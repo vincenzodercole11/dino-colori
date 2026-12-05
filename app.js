@@ -1,0 +1,12786 @@
+/* ==========================================================================
+   DinoColori — Logica Educativa Interattiva (Vanilla JS)
+   Audio gentile (Web Audio API + Sintesi Vocale Italiana), 0 contenuti violenti
+   ========================================================================== */
+
+const DINO_DATA = {
+  verde: {
+    colorLabel: 'VERDE',
+    hex: '#43AA65',
+    tint: 'hsl(138, 68%, 93%)',
+    dinoName: 'Bruno il Brontosauro',
+    image: 'images/verde.jpg',
+    alt: 'Bruno il piccolo Brontosauro verde sorridente vicino a un albero frondoso',
+    fact: 'Bruno ha un collo lunghissimo per raggiungere le foglie verdi più tenere in cima agli alberi. È un gigante gentile e pacifico!',
+    speech: 'Verde! Come Bruno il Brontosauro, che mangia le foglioline verdi sugli alberi alti!',
+    items: ['🌿 Foglie tenere', '🍏 Mela verde', '🐸 Ranocchia'],
+    melody: [523.25, 659.25, 783.99]
+  },
+  rosso: {
+    colorLabel: 'ROSSO',
+    hex: '#E85349',
+    tint: 'hsl(6, 92%, 95%)',
+    dinoName: 'Tito il Triceratopo',
+    image: 'images/rosso.jpg',
+    alt: 'Tito il cucciolo di Triceratopo rosso seduto tra le fragole e i papaveri',
+    fact: 'Tito ha un grande collare rotondo come un ventaglio e adora annusare i papaveri rossi e fare merenda con le fragole dolci!',
+    speech: 'Rosso! Come Tito il Triceratopo, che gioca felice tra le fragole rosse e i papaveri!',
+    items: ['🍓 Fragola dolce', '🌺 Papavero', '🐞 Coccinella'],
+    melody: [587.33, 739.99, 880.0]
+  },
+  giallo: {
+    colorLabel: 'GIALLO',
+    hex: '#F9C74F',
+    tint: 'hsl(46, 100%, 93%)',
+    dinoName: 'Stella lo Stegosauro',
+    image: 'images/giallo.jpg',
+    alt: 'Stella il piccolo Stegosauro giallo tra i girasoli sotto il sole',
+    fact: 'Stella ha tante piastre morbide sulla schiena che si scaldano sotto i raggi del sole giallo, proprio come i petali dei girasoli!',
+    speech: 'Giallo! Come Stella lo Stegosauro, che si scalda felice sotto il sole giallo tra i girasoli!',
+    items: ['☀️ Sole caldo', '🌻 Girasole', '🍋 Limone'],
+    melody: [659.25, 783.99, 987.77]
+  },
+  blu: {
+    colorLabel: 'BLU',
+    hex: '#3298DC',
+    tint: 'hsl(202, 92%, 94%)',
+    dinoName: 'Pipo il Parasaurolofo',
+    image: 'images/blu.jpg',
+    alt: 'Pipo il cucciolo di Parasaurolofo blu vicino a un laghetto azzurro con farfalle',
+    fact: 'Pipo ha una buffa cresta sulla testa che usa come una trombetta musicale per cantare dolci canzoni vicino al laghetto blu!',
+    speech: 'Blu! Come Pipo il Parasaurolofo, che canta dolci melodie vicino all’acqua blu del laghetto!',
+    items: ['💧 Acqua fresca', '🦋 Farfalla blu', '🫐 Mirtilli'],
+    melody: [493.88, 659.25, 783.99]
+  },
+  arancione: {
+    colorLabel: 'ARANCIONE',
+    hex: '#F68B2C',
+    tint: 'hsl(28, 100%, 94%)',
+    dinoName: 'Nino l’Anchilosauro',
+    image: 'images/arancione.jpg',
+    alt: 'Nino il piccolo Anchilosauro arancione con mandarini e zucche',
+    fact: 'Nino porta sulla schiena un guscio robusto proprio come una tartaruga amica e passeggia tra le zucche e i mandarini arancioni!',
+    speech: 'Arancione! Come Nino l’Anchilosauro, con il suo guscio gentile tra i mandarini e le zucche arancioni!',
+    items: ['🍊 Mandarino', '🎃 Zucca tonda', '🥕 Carota'],
+    melody: [523.25, 698.46, 880.0]
+  },
+  viola: {
+    colorLabel: 'VIOLA',
+    hex: '#9B5DE5',
+    tint: 'hsl(272, 85%, 95%)',
+    dinoName: 'Lilli lo Pterodattilo',
+    image: 'images/viola.jpg',
+    alt: 'Lilli il piccolo Pterodattilo viola che vola sopra i campi di lavanda e uva',
+    fact: 'Lilli apre le sue grandi ali morbide per planare nel cielo del tramonto sopra i fiori profumati di lavanda e i grappoli d’uva viola!',
+    speech: 'Viola! Come Lilli, che vola leggera sopra l’uva e i fiori profumati di lavanda viola!',
+    items: ['🍇 Uva matura', '🪻 Lavanda', '🌆 Cielo serale'],
+    melody: [587.33, 698.46, 987.77]
+  }
+};
+
+/* ==========================================================================
+   Stato Globale dell'Applicazione
+   ========================================================================== */
+
+let audioEnabled = false; // Disabilitato automaticamente all'avvio (attivabile a piacere)
+let sfxEnabled = true;    // Effetti sonori ATTIVI di default: Animali, Mano Libera, Veicoli e Sport
+let starsEarned = 0;
+let currentExplorerColor = 'verde';
+let audioCtx = null;
+
+// Stato Mescola Colori
+let mixSlot1 = null;
+let mixSlot2 = null;
+
+// Stato Atelier Pittura
+let activeCrayonHex = '#43AA65';
+let activeCrayonName = 'Verde';
+let activeTemplateId = 'bronto';
+let paintStrokeCount = 0;
+
+// Stato Gioco Uova
+let targetEggColorKey = 'verde';
+let eggRoundSolved = false;
+
+/* ==========================================================================
+   Sistema Sonoro a Doppio Canale Indipendente:
+   1) audioEnabled -> Voce narrante + Xilofono UI/Menu dell'app
+   2) sfxEnabled   -> Effetti di Animali, Mano Libera e Veicoli
+   ========================================================================== */
+
+function ensureAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  if (audioCtx && typeof decodePendingFreehandBuffers === 'function') {
+    decodePendingFreehandBuffers();
+  }
+  if (audioCtx && typeof decodePendingSportsBuffers === 'function') {
+    decodePendingSportsBuffers();
+  }
+}
+
+function playToneInternal(freq = 523.25, delaySec = 0, durationSec = 0.32) {
+  try {
+    ensureAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime + delaySec;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + durationSec + 0.02);
+  } catch (_) {
+    // Ignora errori se il browser blocca l'audio prima del primo tocco
+  }
+}
+
+function playMarimbaNote(freq = 523.25, delaySec = 0, durationSec = 0.32) {
+  if (!audioEnabled) return;
+  playToneInternal(freq, delaySec, durationSec);
+}
+
+function playSfxTone(freq = 523.25, delaySec = 0, durationSec = 0.26) {
+  if (!sfxEnabled) return;
+  playToneInternal(freq, delaySec, durationSec);
+}
+
+function playMelody(notes) {
+  notes.forEach((freq, idx) => {
+    playMarimbaNote(freq, idx * 0.12, 0.36);
+  });
+}
+
+function syncAudioControlsUI() {
+  const audioBtn = document.getElementById('btn-toggle-audio');
+  const mapAudioBtn = document.getElementById('btn-map-toggle-audio');
+  const sfxBtn = document.getElementById('btn-toggle-sfx');
+  const mapSfxBtn = document.getElementById('btn-map-toggle-sfx');
+
+  if (audioBtn) {
+    audioBtn.setAttribute('aria-pressed', String(audioEnabled));
+    audioBtn.classList.toggle('sound-muted', !audioEnabled);
+    document.getElementById('audio-icon').textContent = audioEnabled ? '🗣️' : '🔇';
+    document.getElementById('audio-label').textContent = audioEnabled ? 'Audio App' : 'App Muta';
+  }
+
+  if (mapAudioBtn) {
+    mapAudioBtn.setAttribute('aria-pressed', String(audioEnabled));
+    mapAudioBtn.classList.toggle('sound-muted', !audioEnabled);
+    document.getElementById('map-audio-icon').textContent = audioEnabled ? '🗣️' : '🔇';
+    document.getElementById('map-audio-label').textContent = audioEnabled
+      ? 'Audio App (Voce e Menu): ATTIVO'
+      : 'Audio App (Voce e Menu): MUTO';
+  }
+
+  if (sfxBtn) {
+    sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+    sfxBtn.classList.toggle('primary-green', sfxEnabled);
+    sfxBtn.classList.toggle('sound-muted', !sfxEnabled);
+    document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔕';
+    document.getElementById('sfx-label').textContent = sfxEnabled ? 'Effetti ON' : 'Effetti OFF';
+  }
+
+  if (mapSfxBtn) {
+    mapSfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+    mapSfxBtn.classList.toggle('primary-green', sfxEnabled);
+    mapSfxBtn.classList.toggle('sound-muted', !sfxEnabled);
+    document.getElementById('map-sfx-icon').textContent = sfxEnabled ? '🔊' : '🔕';
+    document.getElementById('map-sfx-label').textContent = sfxEnabled
+      ? 'Effetti (Animali • Mano Libera • Veicoli • Sport): ATTIVI'
+      : 'Effetti (Animali • Mano Libera • Veicoli • Sport): MUTI';
+  }
+
+  const ufsSfxBtn = document.getElementById('btn-ufs-toggle-sfx');
+  if (ufsSfxBtn) {
+    ufsSfxBtn.textContent = sfxEnabled ? '🔊' : '🔕';
+  }
+}
+
+function toggleAppAudioChannel() {
+  audioEnabled = !audioEnabled;
+  syncAudioControlsUI();
+  if (!audioEnabled) {
+    // Silenzia SOLO la voce narrante e l'audio generale dell'app:
+    // gli effetti di Animali, Mano Libera, Veicoli e Sport restano governati da sfxEnabled!
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  } else {
+    playMarimbaNote(659.25);
+  }
+}
+
+function toggleSfxAudioChannel() {
+  sfxEnabled = !sfxEnabled;
+  syncAudioControlsUI();
+  if (!sfxEnabled) {
+    stopRealAnimalSound();
+    if (typeof stopRunnerAudioAll === 'function') stopRunnerAudioAll();
+    if (typeof stopSportsAudioAll === 'function') stopSportsAudioAll();
+    if (typeof pauseKidsSongPlayback === 'function') pauseKidsSongPlayback();
+  } else {
+    playSfxTone(783.99, 0, 0.22);
+    if (typeof syncRunnerLoopAudio === 'function') syncRunnerLoopAudio();
+  }
+}
+
+function speakItalian(text) {
+  if (!audioEnabled || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'it-IT';
+    utter.rate = 0.94;
+    utter.pitch = 1.12;
+
+    const voices = window.speechSynthesis.getVoices();
+    const italianVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('it'));
+    if (italianVoice) {
+      utter.voice = italianVoice;
+    }
+    window.speechSynthesis.speak(utter);
+  } catch (_) {
+    // Fallback silenzioso
+  }
+}
+
+/* ==========================================================================
+   Effetti Stelline e Scintille
+   ========================================================================== */
+
+function addStar(amount = 1) {
+  starsEarned += amount;
+  const counterEl = document.getElementById('star-count');
+  const badgeEl = document.getElementById('star-counter-badge');
+  counterEl.textContent = String(starsEarned);
+  badgeEl.animate(
+    [
+      { transform: 'scale(1)' },
+      { transform: 'scale(1.24) rotate(-5deg)' },
+      { transform: 'scale(1)' }
+    ],
+    { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+  );
+}
+
+function spawnSparkle(x, y, symbol = '✨') {
+  const safeX = x || window.innerWidth / 2;
+  const safeY = y || window.innerHeight / 2;
+  const el = document.createElement('span');
+  el.className = 'sparkle-burst';
+  el.textContent = symbol;
+  el.style.left = `${safeX}px`;
+  el.style.top = `${safeY}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 860);
+}
+
+/* ==========================================================================
+   Navigazione Principale: 4 Mondi (Menu) + Sottomenu Contestuali + Mappa
+   ========================================================================== */
+
+const MENU_WORLDS = {
+  dinosauri: {
+    key: 'dinosauri',
+    icon: '🦕',
+    title: 'Mondo Dinosauri',
+    items: [
+      { key: 'esplora', icon: '🦕', label: 'Amici Dinosauri', badge: '6 Colori', panel: 'esplora' },
+      { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Dolce', panel: 'uova' }
+    ],
+    quickChips: [
+      { label: '🌿 Verde', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('verde', true); } },
+      { label: '🍓 Rosso', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('rosso', true); } },
+      { label: '🌻 Giallo', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('giallo', true); } },
+      { label: '💧 Blu', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('blu', true); } }
+    ]
+  },
+  arte: {
+    key: 'arte',
+    icon: '🎨',
+    title: 'Colori e Pittura',
+    items: [
+      { key: 'mescola', icon: '🧪', label: 'Mescola i Colori', badge: 'Primari', panel: 'mescola' },
+      { key: 'colora', icon: '🖌️', label: 'Colora il Dino', badge: 'Pastelli', panel: 'colora' },
+      { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti + 20 Sfondi', panel: 'libera' }
+    ],
+    quickChips: [
+      { label: '✨ 10 Effetti', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('effects', false); } },
+      { label: '🖼️ 20 Sfondi', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('bgs', false); } },
+      { label: '⛶ Schermo Intero', run: () => { selectSubmenuItem('arte', 'libera', false); enterFreehandFullscreen(); } }
+    ]
+  },
+  puzzle: {
+    key: 'puzzle',
+    icon: '🧩',
+    title: 'Puzzle e Forme (6 • 12 • 24 • 36 Pezzi)',
+    items: [
+      {
+        key: 'puzzle-tutti',
+        icon: '🧩',
+        label: 'Tutte le 12 Forme',
+        badge: '6•12•24•36',
+        panel: 'puzzle',
+        onActivate: (announce) => applyPuzzleCategoryFromSubmenu('tutti', announce)
+      },
+      {
+        key: 'puzzle-geom',
+        icon: '📐',
+        label: 'Forme Geometriche',
+        badge: 'Quadri/Triangoli',
+        panel: 'puzzle',
+        onActivate: (announce) => applyPuzzleCategoryFromSubmenu('geom', announce)
+      },
+      {
+        key: 'puzzle-animali',
+        icon: '🐾',
+        label: 'Sagome Animali',
+        badge: 'Dino/Leone/Mare',
+        panel: 'puzzle',
+        onActivate: (announce) => applyPuzzleCategoryFromSubmenu('animali', announce)
+      },
+      {
+        key: 'puzzle-bimbi',
+        icon: '🎈',
+        label: 'Forme Bambini',
+        badge: 'Cuore/Razzo/Auto',
+        panel: 'puzzle',
+        onActivate: (announce) => applyPuzzleCategoryFromSubmenu('bimbi', announce)
+      }
+    ],
+    quickChips: [
+      { label: '🔢 6 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(6, true); } },
+      { label: '🔢 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } },
+      { label: '🔢 24 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(24, true); } },
+      { label: '🔢 36 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(36, true); } },
+      { label: '🔺 Triangoli', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzleCutStyle('tri', true); } },
+      { label: '🟦 Rettangoli', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzleCutStyle('rect', true); } }
+    ]
+  },
+  canzoni: {
+    key: 'canzoni',
+    icon: '🎵',
+    title: 'Canzoni dei Bambini (Clic & Play)',
+    items: [
+      {
+        key: 'canzoni-tutte',
+        icon: '🎵',
+        label: 'Tutte le 12 Canzoni',
+        badge: 'Clic & Play',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('tutte', announce)
+      },
+      {
+        key: 'canzoni-fattoria',
+        icon: '🏡',
+        label: 'Fattoria e Animali',
+        badge: '5 Canzoni',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('fattoria', announce)
+      },
+      {
+        key: 'canzoni-allegre',
+        icon: '🍉',
+        label: 'Allegre e Balli',
+        badge: '4 Canzoni',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('allegre', announce)
+      },
+      {
+        key: 'canzoni-dolci',
+        icon: '🌙',
+        label: 'Dolci e Ninne',
+        badge: '3 Canzoni',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('dolci', announce)
+      }
+    ],
+    quickChips: [
+      { label: '🏡 Vecchia Fattoria', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('fattoria', true); } },
+      { label: '🍉 Cocomero Tondo', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('cocomero', true); } },
+      { label: '🔔 Fra Martino', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('framartino', true); } },
+      { label: '⭐ Brilla Stellina', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('stellina', true); } },
+      { label: '🚌 Ruote del Bus', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('ruotebus', true); } },
+      { label: '🦈 Squalo Bebè', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('squalo', true); } }
+    ]
+  },
+  animali: {
+    key: 'animali',
+    icon: '🐾',
+    title: 'Mondo Animali',
+    items: [
+      {
+        key: 'animali-quiz',
+        icon: '🎯',
+        label: 'Indovina dal Verso',
+        badge: 'Versi Veri',
+        panel: 'animali',
+        onActivate: (announce) => applyAnimalModeFromSubmenu('quiz', false, announce)
+      },
+      {
+        key: 'animali-sfida',
+        icon: '🧩',
+        label: 'Sfida Indovinello',
+        badge: 'Senza Nomi',
+        panel: 'animali',
+        onActivate: (announce) => applyAnimalModeFromSubmenu('quiz', true, announce)
+      },
+      {
+        key: 'animali-atlante',
+        icon: '📖',
+        label: 'Atlante 40 Animali',
+        badge: '5 Ambienti',
+        panel: 'animali',
+        onActivate: (announce) => applyAnimalModeFromSubmenu('atlas', false, announce)
+      }
+    ],
+    quickChips: [
+      { label: '🌍 Tutti (40)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('tutti', false); } },
+      { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
+      { label: '🌲 Bosco e Monti (10)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('bosco', false); } },
+      { label: '🌿 Prato e Stagno (5)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('stagno', false); } },
+      { label: '🦁 Savana e Mare (12)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
+    ]
+  },
+  avventure: {
+    key: 'avventure',
+    icon: '🚀',
+    title: 'Spidey e Motori',
+    items: [
+      {
+        key: 'spidey-team',
+        icon: '🕷️',
+        label: 'Personaggi Spidey',
+        badge: '24 Eroi e Birbanti',
+        panel: 'spidey',
+        onActivate: (announce) => applySpideyModeFromSubmenu('team', announce)
+      },
+      {
+        key: 'spidey-missions',
+        icon: '🕸️',
+        label: 'Missioni WEB-STER',
+        badge: '24 Sfide',
+        panel: 'spidey',
+        onActivate: (announce) => applySpideyModeFromSubmenu('missions', announce)
+      },
+      {
+        key: 'corsa',
+        icon: '🚗',
+        label: 'Corsa 3 Corsie',
+        badge: '4 Mezzi',
+        panel: 'corsa'
+      }
+    ],
+    quickChips: [
+      { label: '🌟 Tutti Spidey (24)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); } },
+      { label: '🦸 Super Eroi (16)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('eroe', false); } },
+      { label: '🎭 Goblin, Venom & Birbanti (8)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('birbante', false); } },
+      { label: '🦾 Iron Man', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('ironman', true); } },
+      { label: '🛡️ Capitan America', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('cap', true); } },
+      { label: '🧱 La Cosa', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('thing', true); } },
+      { label: '🌱 Groot', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('groot', true); } },
+      { label: '🏍️ Corsa Motori', run: () => { selectSubmenuItem('avventure', 'corsa', false); selectRunnerVehicle('moto', true); } }
+    ]
+  },
+  sport: {
+    key: 'sport',
+    icon: '🏆',
+    title: 'Sport: Bowling, Biliardo e Calcio',
+    items: [
+      {
+        key: 'sport-bowling',
+        icon: '🎳',
+        label: 'Bowling 10 Birilli',
+        badge: 'Strike Vero',
+        panel: 'bowling',
+        onActivate: (announce) => activateBowlingPanel(announce)
+      },
+      {
+        key: 'sport-biliardo',
+        icon: '🎱',
+        label: 'Biliardo Realistico',
+        badge: '15 Bilie',
+        panel: 'biliardo',
+        onActivate: (announce) => activateBiliardoPanel(announce)
+      },
+      {
+        key: 'sport-rigori',
+        icon: '⚽',
+        label: 'Calcio di Rigore',
+        badge: 'Stadio + OLA!',
+        panel: 'rigori'
+      }
+    ],
+    quickChips: [
+      { label: '🎳 Bowling', run: () => { selectSubmenuItem('sport', 'sport-bowling', true); } },
+      { label: '🎱 Biliardo 15 Bilie', run: () => { selectSubmenuItem('sport', 'sport-biliardo', true); } },
+      { label: '⚽ Calcio di Rigore', run: () => { selectSubmenuItem('sport', 'sport-rigori', true); } },
+      { label: '🌊 Ola dello Stadio!', run: () => { selectSubmenuItem('sport', 'sport-rigori', false); triggerStadiumOlaWave(true); } }
+    ]
+  }
+};
+
+let currentWorldKey = 'dinosauri';
+let currentSubItemKey = 'esplora';
+const lastSubItemByWorld = {
+  dinosauri: 'esplora',
+  arte: 'mescola',
+  puzzle: 'puzzle-tutti',
+  canzoni: 'canzoni-tutte',
+  animali: 'animali-quiz',
+  avventure: 'spidey-team',
+  sport: 'sport-bowling'
+};
+
+function renderContextualSubmenu() {
+  const row = document.getElementById('contextual-submenu');
+  const world = MENU_WORLDS[currentWorldKey];
+  if (!row || !world) return;
+
+  row.innerHTML = '';
+  let activeBtnEl = null;
+
+  world.items.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = item.key === currentSubItemKey;
+    btn.className = `submenu-pill-btn${isActive ? ' is-active' : ''}`;
+    btn.dataset.subitem = item.key;
+    btn.id = `submenu-btn-${item.key}`;
+    btn.innerHTML = `<span aria-hidden="true">${item.icon}</span><span>${item.label}</span>`;
+    btn.addEventListener('click', () => selectSubmenuItem(currentWorldKey, item.key, true));
+    row.appendChild(btn);
+    if (isActive) activeBtnEl = btn;
+  });
+
+  // Pulsante rapido universale "Schermo Intero" sempre disponibile per il gioco attivo!
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button';
+  fsBtn.className = 'submenu-pill-btn submenu-fs-pill';
+  fsBtn.id = 'btn-submenu-open-fullscreen';
+  fsBtn.title = 'Apri questo gioco a tutto schermo';
+  fsBtn.innerHTML = '<span aria-hidden="true">⛶</span><span>Schermo Intero</span>';
+  fsBtn.addEventListener('click', () => openActiveGameFullscreen());
+  row.appendChild(fsBtn);
+
+  if (activeBtnEl && window.innerWidth <= 680 && typeof activeBtnEl.scrollIntoView === 'function') {
+    activeBtnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+function announcePanelIntro(panelId) {
+  if (panelId === 'esplora') {
+    const info = DINO_DATA[currentExplorerColor];
+    speakItalian(`Scopri i colori con i dinosauri! Ecco ${info.dinoName}.`);
+  } else if (panelId === 'uova') {
+    const info = DINO_DATA[targetEggColorKey];
+    speakItalian(`Aiutami a trovare l'uovo di colore ${info.colorLabel.toLowerCase()}!`);
+  } else if (panelId === 'mescola') {
+    speakItalian('Mescoliamo i colori primari! Scegli due vasetti di colore.');
+  } else if (panelId === 'colora') {
+    speakItalian('Scegli un pastello e tocca il dinosauro per colorarlo!');
+  } else if (panelId === 'libera') {
+    renderFreehandFrame();
+    speakItalian('Mano libera magica! Tocca il quadro per fare esplosioni tutte diverse di colore!');
+  } else if (panelId === 'corsa') {
+    drawRunnerSceneFrame();
+    playRunnerVehicleOneShot('start');
+  } else if (panelId === 'rigori') {
+    if (typeof drawRigoriScene === 'function') drawRigoriScene();
+    playSportSound('calcio_whistle', 0.85, 1.0);
+    speakItalian('Calcio di rigore! Tocca un angolo della porta per segnare e far partire la Ola dello stadio!');
+  }
+}
+
+function selectSubmenuItem(worldKey, subItemKey, announce = true) {
+  const world = MENU_WORLDS[worldKey];
+  if (!world) return;
+  const item = world.items.find((it) => it.key === subItemKey) || world.items[0];
+
+  stopRealAnimalSound();
+  if (item.panel !== 'corsa' && typeof pauseRunnerGame === 'function') {
+    pauseRunnerGame();
+  }
+  if (item.panel !== 'canzoni' && typeof pauseKidsSongPlayback === 'function') {
+    pauseKidsSongPlayback();
+  }
+
+  currentWorldKey = worldKey;
+  currentSubItemKey = item.key;
+  lastSubItemByWorld[worldKey] = item.key;
+
+  document.querySelectorAll('.nav-card-btn').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.world === worldKey);
+  });
+
+  document.querySelectorAll('.activity-panel').forEach((panel) => {
+    panel.classList.toggle('is-visible', panel.id === `panel-${item.panel}`);
+  });
+
+  renderContextualSubmenu();
+  renderMenuMapOverlay();
+
+  if (window.innerWidth <= 680) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (item.panel === 'libera') {
+    setTimeout(syncFreehandCanvasSize, 30);
+  } else if (item.panel === 'corsa') {
+    drawRunnerSceneFrame();
+  }
+
+  playMarimbaNote(587.33, 0, 0.22);
+
+  if (typeof item.onActivate === 'function') {
+    item.onActivate(announce);
+  } else if (announce) {
+    announcePanelIntro(item.panel);
+  }
+}
+
+function selectWorld(worldKey) {
+  if (!MENU_WORLDS[worldKey]) return;
+  const rememberedKey = lastSubItemByWorld[worldKey] || MENU_WORLDS[worldKey].items[0].key;
+  selectSubmenuItem(worldKey, rememberedKey, true);
+}
+
+function switchActivityTab(tabId) {
+  for (const [wKey, world] of Object.entries(MENU_WORLDS)) {
+    const match = world.items.find((it) => it.panel === tabId || it.key === tabId);
+    if (match) {
+      selectSubmenuItem(wKey, match.key, true);
+      return;
+    }
+  }
+}
+
+function renderMenuMapOverlay() {
+  const grid = document.getElementById('menu-map-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  Object.values(MENU_WORLDS).forEach((world) => {
+    const catBox = document.createElement('section');
+    catBox.className = 'menu-map-category';
+
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'menu-map-cat-title';
+    titleEl.innerHTML = `<span aria-hidden="true">${world.icon}</span><span>${world.title}</span>`;
+    catBox.appendChild(titleEl);
+
+    const sublist = document.createElement('div');
+    sublist.className = 'menu-map-sublist';
+
+    world.items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCurrent = currentWorldKey === world.key && currentSubItemKey === item.key;
+      btn.className = `menu-map-item-btn${isCurrent ? ' is-active' : ''}`;
+      btn.innerHTML = `
+        <span>${item.icon} ${item.label}</span>
+        <span class="menu-map-item-badge">${item.badge || 'Vai ➡️'}</span>
+      `;
+      btn.addEventListener('click', () => {
+        closeMenuMap(false);
+        selectSubmenuItem(world.key, item.key, true);
+      });
+      sublist.appendChild(btn);
+    });
+
+    catBox.appendChild(sublist);
+
+    if (world.quickChips && world.quickChips.length > 0) {
+      const chipsRow = document.createElement('div');
+      chipsRow.className = 'menu-map-quick-chips';
+      world.quickChips.forEach((chip) => {
+        const chipBtn = document.createElement('button');
+        chipBtn.type = 'button';
+        chipBtn.className = 'menu-map-chip-btn';
+        chipBtn.textContent = chip.label;
+        chipBtn.addEventListener('click', () => {
+          closeMenuMap(false);
+          chip.run();
+        });
+        chipsRow.appendChild(chipBtn);
+      });
+      catBox.appendChild(chipsRow);
+    }
+
+    grid.appendChild(catBox);
+  });
+}
+
+function openMenuMap() {
+  const overlay = document.getElementById('menu-map-overlay');
+  const openBtn = document.getElementById('btn-open-menu-map');
+  if (!overlay) return;
+  renderMenuMapOverlay();
+  overlay.hidden = false;
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+  playMarimbaNote(659.25, 0, 0.2);
+}
+
+function closeMenuMap(withSound = true) {
+  const overlay = document.getElementById('menu-map-overlay');
+  const openBtn = document.getElementById('btn-open-menu-map');
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  if (withSound) playMarimbaNote(523.25, 0, 0.18);
+}
+
+/* ==========================================================================
+   ATTIVITÀ 1: Esplora i Colori con i Dinosauri
+   ========================================================================== */
+
+function selectExplorerColor(colorKey, announce = true) {
+  const data = DINO_DATA[colorKey];
+  if (!data) return;
+  currentExplorerColor = colorKey;
+
+  document.querySelectorAll('.color-pebble').forEach((btn) => {
+    btn.classList.toggle('is-selected', btn.dataset.color === colorKey);
+  });
+
+  const showcase = document.getElementById('dino-showcase-card');
+  showcase.style.backgroundColor = data.tint;
+
+  const img = document.getElementById('dino-main-image');
+  img.src = data.image;
+  img.alt = data.alt;
+
+  document.getElementById('dino-color-dot').style.backgroundColor = data.hex;
+  document.getElementById('dino-color-title').textContent = `Colore ${data.colorLabel}`;
+  document.getElementById('dino-name-heading').textContent = data.dinoName;
+  document.getElementById('dino-fact-text').textContent = data.fact;
+
+  const itemsContainer = document.getElementById('dino-nature-items');
+  itemsContainer.innerHTML = data.items
+    .map((item) => `<span class="nature-chip">${item}</span>`)
+    .join('');
+
+  triggerDinoWave(false);
+  playMelody(data.melody);
+
+  if (announce) {
+    speakItalian(data.speech);
+  }
+}
+
+function triggerDinoWave(withSound = true) {
+  const box = document.getElementById('dino-illustration-box');
+  box.classList.remove('dino-happy-bounce');
+  void box.offsetWidth;
+  box.classList.add('dino-happy-bounce');
+
+  if (withSound) {
+    const data = DINO_DATA[currentExplorerColor];
+    playMelody(data.melody);
+    speakItalian(`Ciao! Io sono ${data.dinoName}!`);
+    const rect = box.getBoundingClientRect();
+    spawnSparkle(rect.left + rect.width / 2, rect.top + rect.height / 3, '🦕');
+  }
+}
+
+/* ==========================================================================
+   ATTIVITÀ 2: Laboratorio Mescola i Colori Primari
+   ========================================================================== */
+
+const COLOR_MIX_RULES = {
+  'giallo+rosso': {
+    resultKey: 'arancione',
+    title: 'È nato l’ARANCIONE! 🍊',
+    desc: 'Rosso e Giallo insieme creano il caldo Arancione di Nino l’Anchilosauro!',
+    speech: 'Magia! Rosso più Giallo fa Arancione! Ecco Nino l’Anchilosauro!'
+  },
+  'blu+giallo': {
+    resultKey: 'verde',
+    title: 'È nato il VERDE! 🌿',
+    desc: 'Giallo e Blu insieme creano il bel Verde brillante di Bruno il Brontosauro!',
+    speech: 'Magia! Giallo più Blu fa Verde! Ecco Bruno il Brontosauro!'
+  },
+  'blu+rosso': {
+    resultKey: 'viola',
+    title: 'È nato il VIOLA! 🍇',
+    desc: 'Rosso e Blu insieme creano il dolce Viola di Lilli lo Pterodattilo!',
+    speech: 'Magia! Rosso più Blu fa Viola! Ecco Lilli nel cielo viola!'
+  },
+  'rosso+rosso': {
+    resultKey: 'rosso',
+    title: 'Super ROSSO! 🍓',
+    desc: 'Due gocce di Rosso fanno un Rosso ancora più intenso per Tito il Triceratopo!',
+    speech: 'Rosso più Rosso fa un bellissimo Super Rosso!'
+  },
+  'giallo+giallo': {
+    resultKey: 'giallo',
+    title: 'Super GIALLO! 🌻',
+    desc: 'Due gocce di Giallo brillano come il sole per Stella lo Stegosauro!',
+    speech: 'Giallo più Giallo brilla come il sole!'
+  },
+  'blu+blu': {
+    resultKey: 'blu',
+    title: 'Super BLU! 💧',
+    desc: 'Due gocce di Blu creano un laghetto azzurro per Pipo il Parasaurolofo!',
+    speech: 'Blu più Blu fa il colore del mare e del laghetto!'
+  }
+};
+
+function renderMixerState() {
+  const slot1El = document.getElementById('mix-slot-1');
+  const slot2El = document.getElementById('mix-slot-2');
+  const label1El = document.getElementById('mix-slot-1-label');
+  const label2El = document.getElementById('mix-slot-2-label');
+
+  const applySlotStyle = (slotEl, labelEl, colorKey, emptyLabel) => {
+    if (!colorKey) {
+      slotEl.classList.remove('filled');
+      slotEl.style.backgroundColor = '#ffffff';
+      slotEl.style.color = 'var(--ink-muted)';
+      labelEl.textContent = emptyLabel;
+    } else {
+      const info = DINO_DATA[colorKey];
+      slotEl.classList.add('filled');
+      slotEl.style.backgroundColor = info.hex;
+      slotEl.style.color = colorKey === 'giallo' ? '#2c2219' : '#ffffff';
+      labelEl.textContent = info.colorLabel;
+    }
+  };
+
+  applySlotStyle(slot1El, label1El, mixSlot1, '1° Colore');
+  applySlotStyle(slot2El, label2El, mixSlot2, '2° Colore');
+
+  const cardEl = document.getElementById('mix-result-card');
+  const previewEl = document.getElementById('mix-result-preview');
+  const titleEl = document.getElementById('mix-result-title');
+  const descEl = document.getElementById('mix-result-desc');
+
+  if (mixSlot1 && mixSlot2) {
+    const sortedPair = [mixSlot1, mixSlot2].sort().join('+');
+    const mixOutcome = COLOR_MIX_RULES[sortedPair];
+    const dinoInfo = DINO_DATA[mixOutcome.resultKey];
+
+    cardEl.style.backgroundColor = dinoInfo.tint;
+    cardEl.style.borderColor = dinoInfo.hex;
+    previewEl.innerHTML = `<img src="${dinoInfo.image}" alt="${dinoInfo.dinoName}" />`;
+    titleEl.textContent = mixOutcome.title;
+    descEl.textContent = mixOutcome.desc;
+
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    speakItalian(mixOutcome.speech);
+    addStar(1);
+
+    const rect = cardEl.getBoundingClientRect();
+    spawnSparkle(rect.left + rect.width / 2, rect.top + 20, '🌟');
+  } else {
+    cardEl.style.backgroundColor = '#ffffff';
+    cardEl.style.borderColor = 'var(--border-warm)';
+    previewEl.textContent = '🌈';
+    titleEl.textContent = mixSlot1 ? 'Scegli il 2° colore!' : 'Pronto per la magia!';
+    descEl.textContent = mixSlot1
+      ? 'Tocca un altro vasetto di tempera per vedere cosa succede!'
+      : 'Tocca due colori qui sopra per mescolarli insieme.';
+  }
+}
+
+function pickPrimaryForMix(colorKey) {
+  if (mixSlot1 && mixSlot2) {
+    mixSlot1 = colorKey;
+    mixSlot2 = null;
+  } else if (!mixSlot1) {
+    mixSlot1 = colorKey;
+  } else {
+    mixSlot2 = colorKey;
+  }
+
+  playMarimbaNote(colorKey === 'rosso' ? 523.25 : colorKey === 'giallo' ? 659.25 : 783.99);
+  if (!mixSlot2) {
+    speakItalian(DINO_DATA[colorKey].colorLabel);
+  }
+  renderMixerState();
+}
+
+function resetMixer() {
+  mixSlot1 = null;
+  mixSlot2 = null;
+  playMarimbaNote(440, 0, 0.2);
+  renderMixerState();
+}
+
+/* ==========================================================================
+   ATTIVITÀ 3: Atelier del Piccolo Pittore (SVG da Colorare)
+   ========================================================================== */
+
+const SVG_TEMPLATES = {
+  bronto: `
+    <svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg" aria-label="Disegno di Brontosauro da colorare">
+      <!-- Cielo -->
+      <rect class="colorable-zone" data-part="Cielo" x="0" y="0" width="680" height="320" fill="#F7FBFF" />
+      <!-- Sole -->
+      <circle class="colorable-zone" data-part="Sole" cx="585" cy="76" r="44" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <!-- Nuvola morbida -->
+      <path class="colorable-zone" data-part="Nuvola" d="M105 95 C90 95 78 84 78 70 C78 57 88 47 101 46 C108 31 124 22 142 22 C164 22 182 37 186 57 C198 59 208 69 208 81 C208 94 197 95 184 95 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <!-- Collina lontana -->
+      <path class="colorable-zone" data-part="Collina" d="M0 315 Q190 245 370 305 T680 285 L680 440 L0 440 Z" fill="#F3F8EC" stroke="#3B2D23" stroke-width="4" />
+      <!-- Prato in primo piano -->
+      <path class="colorable-zone" data-part="Prato" d="M0 345 Q340 315 680 350 L680 440 L0 440 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <!-- Tronco Albero -->
+      <path class="colorable-zone" data-part="Tronco" d="M522 355 L528 215 L558 215 L566 355 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <!-- Chioma Albero -->
+      <path class="colorable-zone" data-part="Foglie dell'albero" d="M485 220 C462 212 455 182 474 166 C470 140 496 122 522 128 C540 108 576 114 588 138 C614 142 624 172 606 192 C616 214 596 234 570 228 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <!-- Zampe Posteriori in secondo piano -->
+      <rect class="colorable-zone" data-part="Zampa" x="235" y="298" width="38" height="72" rx="16" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <rect class="colorable-zone" data-part="Zampa" x="348" y="298" width="38" height="72" rx="16" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <!-- Corpo Principale Brontosauro -->
+      <path class="colorable-zone" data-part="Corpo del Brontosauro" d="M108 328 C148 326 178 300 198 265 C222 225 278 216 332 232 C368 242 384 210 392 146 C397 104 414 82 448 82 C480 82 498 102 496 128 C494 152 470 162 444 158 C434 196 428 258 398 308 L398 368 C398 378 362 378 362 368 L362 328 C330 335 286 335 258 328 L258 368 C258 378 222 378 222 368 L222 320 C182 338 136 346 108 328 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4.5" stroke-linejoin="round" />
+      <!-- Pancia Morbida -->
+      <path class="colorable-zone" data-part="Pancia" d="M255 326 C288 302 332 302 364 326 C334 334 288 334 255 326 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <!-- Macchioline sulla schiena -->
+      <circle class="colorable-zone" data-part="Macchiolina" cx="272" cy="252" r="14" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle class="colorable-zone" data-part="Macchiolina" cx="308" cy="248" r="11" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle class="colorable-zone" data-part="Macchiolina" cx="244" cy="272" r="10" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <!-- Occhio e Sorriso Gentile (non colorabili così restano sempre nitidi) -->
+      <circle cx="458" cy="112" r="7" fill="#3B2D23" pointer-events="none" />
+      <circle cx="460" cy="109" r="2.5" fill="#FFFFFF" pointer-events="none" />
+      <circle cx="445" cy="126" r="8" fill="#F8A5A5" opacity="0.7" pointer-events="none" />
+      <path d="M466 134 Q480 144 491 133" fill="none" stroke="#3B2D23" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
+      <!-- Fiorellino sul prato -->
+      <circle class="colorable-zone" data-part="Fiore" cx="145" cy="390" r="16" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle cx="145" cy="390" r="6" fill="#F9C74F" pointer-events="none" />
+    </svg>
+  `,
+  stego: `
+    <svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg" aria-label="Disegno di Stegosauro da colorare">
+      <rect class="colorable-zone" data-part="Cielo" x="0" y="0" width="680" height="330" fill="#F7FBFF" />
+      <circle class="colorable-zone" data-part="Sole" cx="115" cy="82" r="46" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <path class="colorable-zone" data-part="Prato" d="M0 330 Q340 295 680 335 L680 440 L0 440 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <!-- 5 Piastre dorsali grandi e facili da toccare -->
+      <path class="colorable-zone" data-part="Piastra" d="M235 208 L256 154 L288 192 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Piastra" d="M288 190 L322 126 L358 182 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Piastra" d="M356 184 L396 128 L426 194 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Piastra" d="M424 196 L464 152 L482 216 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Piastra" d="M480 220 L516 188 L524 244 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <!-- Corpo Stegosauro -->
+      <path class="colorable-zone" data-part="Corpo dello Stegosauro" d="M136 266 C136 238 164 222 194 228 C212 232 226 218 248 204 C308 168 416 170 486 222 C526 252 562 268 594 262 C578 296 534 314 484 314 L484 368 C484 378 444 378 444 368 L444 324 C392 332 328 332 286 324 L286 368 C286 378 246 378 246 368 L246 312 C214 304 196 290 176 292 C150 294 136 284 136 266 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4.5" stroke-linejoin="round" />
+      <!-- Pancia -->
+      <path class="colorable-zone" data-part="Pancia" d="M286 322 C334 296 396 296 444 322 C396 332 334 332 286 322 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <!-- Macchie tonde -->
+      <circle class="colorable-zone" data-part="Macchiolina" cx="332" cy="236" r="15" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle class="colorable-zone" data-part="Macchiolina" cx="384" cy="242" r="13" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle class="colorable-zone" data-part="Macchiolina" cx="430" cy="256" r="11" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <!-- Viso sorridente -->
+      <circle cx="176" cy="254" r="6.5" fill="#3B2D23" pointer-events="none" />
+      <circle cx="178" cy="251" r="2.2" fill="#FFFFFF" pointer-events="none" />
+      <circle cx="192" cy="268" r="7.5" fill="#F8A5A5" opacity="0.7" pointer-events="none" />
+      <path d="M150 272 Q165 283 180 273" fill="none" stroke="#3B2D23" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
+      <!-- Girasole -->
+      <line x1="585" y1="385" x2="585" y2="305" stroke="#3B2D23" stroke-width="5" />
+      <circle class="colorable-zone" data-part="Petali del girasole" cx="585" cy="292" r="28" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <circle cx="585" cy="292" r="11" fill="#6D4C3D" pointer-events="none" />
+    </svg>
+  `,
+  tricera: `
+    <svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg" aria-label="Disegno di Triceratopo da colorare">
+      <rect class="colorable-zone" data-part="Cielo" x="0" y="0" width="680" height="330" fill="#F7FBFF" />
+      <path class="colorable-zone" data-part="Nuvola" d="M470 98 C455 98 444 86 444 72 C444 58 456 48 470 48 C478 32 496 24 514 26 C536 28 550 44 552 62 C566 64 574 76 572 88 C570 98 558 98 544 98 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <path class="colorable-zone" data-part="Prato" d="M0 328 Q340 300 680 332 L680 440 L0 440 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" />
+      <!-- Corpo Triceratopo -->
+      <path class="colorable-zone" data-part="Corpo del Triceratopo" d="M245 224 C322 198 432 208 486 258 C518 288 552 296 582 286 C566 322 524 336 482 330 L482 372 C482 382 442 382 442 372 L442 336 C394 342 346 342 308 336 L308 372 C308 382 268 382 268 372 L268 318 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4.5" stroke-linejoin="round" />
+      <!-- Collare a ventaglio festonato -->
+      <path class="colorable-zone" data-part="Collare a ventaglio" d="M214 148 C228 118 268 112 292 134 C318 140 334 174 322 206 C312 238 282 258 252 252 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4.5" stroke-linejoin="round" />
+      <!-- Testa dolce -->
+      <path class="colorable-zone" data-part="Viso del Triceratopo" d="M138 248 C136 210 172 176 222 176 C264 176 290 206 286 244 C282 278 248 294 202 292 C160 290 140 272 138 248 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4.5" />
+      <!-- Cornetti arrotondati non appuntiti -->
+      <path class="colorable-zone" data-part="Cornetto" d="M196 184 L182 146 C180 138 192 134 198 142 L216 178 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Cornetto" d="M232 182 L228 144 C228 136 240 136 244 144 L250 182 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <path class="colorable-zone" data-part="Cornetto sul naso" d="M150 226 L138 204 C136 198 146 194 152 200 L166 222 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="4" stroke-linejoin="round" />
+      <!-- Macchie sulla schiena -->
+      <circle class="colorable-zone" data-part="Macchiolina" cx="378" cy="252" r="16" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <circle class="colorable-zone" data-part="Macchiolina" cx="426" cy="266" r="12" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.5" />
+      <!-- Occhio e Sorriso -->
+      <circle cx="196" cy="228" r="7" fill="#3B2D23" pointer-events="none" />
+      <circle cx="198" cy="225" r="2.5" fill="#FFFFFF" pointer-events="none" />
+      <circle cx="212" cy="246" r="8" fill="#F8A5A5" opacity="0.7" pointer-events="none" />
+      <path d="M162 262 Q182 276 202 262" fill="none" stroke="#3B2D23" stroke-width="3.8" stroke-linecap="round" pointer-events="none" />
+      <!-- Fragolina gigante nel prato -->
+      <path class="colorable-zone" data-part="Fragola" d="M102 365 C84 365 78 392 102 408 C126 392 120 365 102 365 Z" fill="#FFFDF7" stroke="#3B2D23" stroke-width="3.8" />
+    </svg>
+  `
+};
+
+const SCALE_NOTES = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
+
+function loadColoringTemplate(templateId) {
+  activeTemplateId = templateId;
+  document.querySelectorAll('.template-pill').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.template === templateId);
+  });
+
+  const board = document.getElementById('svg-board-container');
+  board.innerHTML = SVG_TEMPLATES[templateId];
+
+  board.querySelectorAll('.colorable-zone').forEach((zone) => {
+    zone.addEventListener('click', (ev) => {
+      zone.setAttribute('fill', activeCrayonHex);
+      const note = SCALE_NOTES[paintStrokeCount % SCALE_NOTES.length];
+      paintStrokeCount += 1;
+      playMarimbaNote(note, 0, 0.28);
+      spawnSparkle(ev.clientX, ev.clientY, '🎨');
+
+      if (paintStrokeCount % 6 === 0) {
+        addStar(1);
+      }
+    });
+  });
+}
+
+function applyMagicRainbow() {
+  const paletteHexes = ['#43AA65', '#E85349', '#F9C74F', '#3298DC', '#F68B2C', '#9B5DE5', '#F472B6', '#72EFDD'];
+  const zones = document.querySelectorAll('#svg-board-container .colorable-zone');
+  zones.forEach((zone, i) => {
+    const part = zone.dataset.part || '';
+    if (part === 'Cielo') {
+      zone.setAttribute('fill', '#E0F4FF');
+    } else if (part === 'Sole') {
+      zone.setAttribute('fill', '#F9C74F');
+    } else if (part === 'Prato' || part === 'Collina') {
+      zone.setAttribute('fill', '#B8E994');
+    } else {
+      zone.setAttribute('fill', paletteHexes[i % paletteHexes.length]);
+    }
+  });
+  playMelody([523.25, 659.25, 783.99, 1046.5]);
+  speakItalian('Che meraviglia! Un dinosauro tutto colorato come un arcobaleno!');
+  addStar(1);
+}
+
+/* ==========================================================================
+   ATTIVITÀ 4: Gioco Dolce — Trova l'Uovo del Dinosauro
+   ========================================================================== */
+
+function createEggSvg(hexColor, hatched = false) {
+  if (hatched) {
+    return `
+      <svg width="96" height="108" viewBox="0 0 96 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Guscio inferiore aperto -->
+        <path d="M16 62 L30 72 L46 58 L62 72 L80 60 C80 88 66 102 48 102 C30 102 16 88 16 62 Z" fill="${hexColor}" stroke="#3B2D23" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Cucciolo felice che spunta -->
+        <circle cx="48" cy="44" r="22" fill="${hexColor}" stroke="#3B2D23" stroke-width="3.5" />
+        <circle cx="41" cy="39" r="3.5" fill="#3B2D23" />
+        <circle cx="55" cy="39" r="3.5" fill="#3B2D23" />
+        <path d="M40 49 Q48 56 56 49" fill="none" stroke="#3B2D23" stroke-width="3" stroke-linecap="round" />
+      </svg>
+    `;
+  }
+
+  return `
+    <svg width="96" height="108" viewBox="0 0 96 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M48 10 C72 10 84 48 84 70 C84 92 68 102 48 102 C28 102 12 92 12 70 C12 48 24 10 48 10 Z" fill="${hexColor}" stroke="#3B2D23" stroke-width="3.8" />
+      <circle cx="36" cy="46" r="8" fill="#FFFFFF" opacity="0.55" />
+      <circle cx="60" cy="62" r="10" fill="#FFFFFF" opacity="0.55" />
+      <circle cx="38" cy="78" r="6" fill="#FFFFFF" opacity="0.55" />
+    </svg>
+  `;
+}
+
+function startNewEggRound(announce = false) {
+  eggRoundSolved = false;
+  const allKeys = Object.keys(DINO_DATA);
+
+  // Scegli 4 colori casuali distinti
+  const shuffled = [...allKeys].sort(() => Math.random() - 0.5).slice(0, 4);
+  targetEggColorKey = shuffled[Math.floor(Math.random() * shuffled.length)];
+  const targetData = DINO_DATA[targetEggColorKey];
+
+  const pillEl = document.getElementById('egg-target-pill');
+  pillEl.textContent = targetData.colorLabel;
+  pillEl.style.backgroundColor = targetData.hex;
+  pillEl.style.color = targetEggColorKey === 'giallo' ? '#2c2219' : '#ffffff';
+  pillEl.style.textShadow = targetEggColorKey === 'giallo' ? 'none' : '0 1px 2px rgba(0,0,0,0.22)';
+
+  document.getElementById('egg-feedback-text').textContent = 'Tocca l’ovetto del colore giusto!';
+
+  const gridEl = document.getElementById('eggs-choices-grid');
+  gridEl.innerHTML = '';
+
+  shuffled.forEach((colorKey) => {
+    const info = DINO_DATA[colorKey];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'egg-choice-btn';
+    btn.id = `egg-option-${colorKey}`;
+    btn.setAttribute('aria-label', `Uovo ${info.colorLabel}`);
+    btn.innerHTML = `
+      <div class="egg-art-holder">${createEggSvg(info.hex, false)}</div>
+      <span style="font-family:var(--font-display);font-weight:700;font-size:1.08rem;color:var(--ink-heading);">${info.colorLabel}</span>
+    `;
+
+    btn.addEventListener('click', (ev) => handleEggChoice(colorKey, btn, ev));
+    gridEl.appendChild(btn);
+  });
+
+  if (announce) {
+    speakItalian(`Dov'è l'uovo di colore ${targetData.colorLabel.toLowerCase()}?`);
+  }
+}
+
+function handleEggChoice(chosenKey, btnEl, ev) {
+  const chosenData = DINO_DATA[chosenKey];
+  const targetData = DINO_DATA[targetEggColorKey];
+  const feedbackEl = document.getElementById('egg-feedback-text');
+
+  if (chosenKey === targetEggColorKey) {
+    btnEl.classList.add('hatched-celebrate');
+    btnEl.querySelector('.egg-art-holder').innerHTML = createEggSvg(chosenData.hex, true);
+    feedbackEl.textContent = `🎉 Bravissimo! Hai trovato l’uovo ${chosenData.colorLabel}: è nato ${chosenData.dinoName}!`;
+
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    speakItalian(`Evviva! Quello è proprio il colore ${chosenData.colorLabel.toLowerCase()}! Ciao piccolo dinosauro!`);
+    spawnSparkle(ev.clientX, ev.clientY, '🐣');
+
+    if (!eggRoundSolved) {
+      eggRoundSolved = true;
+      addStar(1);
+    }
+  } else {
+    btnEl.classList.remove('gentle-wiggle');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('gentle-wiggle');
+
+    playMarimbaNote(440, 0, 0.24);
+    feedbackEl.textContent = `😊 Quello è un bell’uovo ${chosenData.colorLabel}! Prova a cercare quello ${targetData.colorLabel}!`;
+    speakItalian(`Quello è ${chosenData.colorLabel.toLowerCase()}! Cerchiamo insieme l'uovo ${targetData.colorLabel.toLowerCase()}.`);
+  }
+}
+
+/* ==========================================================================
+   ATTIVITÀ 5: Gioco Riconosci i 18 Animali con Versi Veri Registrati (.mp3)
+   ========================================================================== */
+
+const ANIMALS_DATA = [
+  {
+    id: 'mucca',
+    name: 'Mucca',
+    articleName: 'la Mucca',
+    emoji: '🐮',
+    call: 'Muggisce',
+    soundUrl: 'sounds/mucca.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#E8F7EE',
+    clue: 'Vive nella fattoria, mangia l’erba verde e ci regala il buon latte bianco!',
+    fact: 'La Mucca ha grandi macchie bianche e nere e mastica felice i fili d’erba fresca.'
+  },
+  {
+    id: 'cane',
+    name: 'Cane',
+    articleName: 'il Cane',
+    emoji: '🐶',
+    call: 'Abbaia',
+    soundUrl: 'sounds/cane.mp3',
+    habitat: '🏡 Amici di Casa',
+    bgTint: '#FFF3DF',
+    clue: 'È un amico fedele e giocherellone che scodinzola felice quando ti vede!',
+    fact: 'Il Cane ha un fiuto super speciale e adora correre nei prati insieme agli amici.'
+  },
+  {
+    id: 'gatto',
+    name: 'Gatto',
+    articleName: 'il Gatto',
+    emoji: '🐱',
+    call: 'Miagola',
+    soundUrl: 'sounds/gatto.mp3',
+    habitat: '🏡 Amici di Casa',
+    bgTint: '#FFEDE4',
+    clue: 'Ha i baffetti morbidi, cammina piano piano sulle zampine e fa le fusa dolci!',
+    fact: 'Il Gatto ama fare i pisolini al sole caldo e giocare con i gomitoli colorati.'
+  },
+  {
+    id: 'pecora',
+    name: 'Pecora',
+    articleName: 'la Pecora',
+    emoji: '🐑',
+    call: 'Bela',
+    soundUrl: 'sounds/pecora.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#EEF6FF',
+    clue: 'Ha un mantello morbido e soffice proprio come una nuvola bianca nel cielo!',
+    fact: 'La Pecora vive in compagnia nel prato verde e ci dona la lana calda.'
+  },
+  {
+    id: 'maialino',
+    name: 'Maialino',
+    articleName: 'il Maialino',
+    emoji: '🐷',
+    call: 'Grugnisce',
+    soundUrl: 'sounds/maialino.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#FFE9F2',
+    clue: 'È tutto rosa e simpatico, con il grugnetto tondo e un buffo codino arricciato!',
+    fact: 'Il Maialino è un animale molto intelligente e pulito che ama rinfrescarsi d’estate.'
+  },
+  {
+    id: 'cavallo',
+    name: 'Cavallo',
+    articleName: 'il Cavallo',
+    emoji: '🐴',
+    call: 'Nitrisce',
+    soundUrl: 'sounds/cavallo.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#F9EFE6',
+    clue: 'Corre veloce e libero nei prati con la lunga criniera che danza nel vento!',
+    fact: 'Il Cavallo va ghiotto di mele rosse croccanti e carote arancioni.'
+  },
+  {
+    id: 'gallo',
+    name: 'Gallo',
+    articleName: 'il Gallo',
+    emoji: '🐓',
+    call: 'Canta al mattino',
+    soundUrl: 'sounds/gallo.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#FFEAD7',
+    clue: 'Ha una bella cresta rossa sulla testa e canta al mattino presto per svegliare la fattoria!',
+    fact: 'Il Gallo ha piume coloratissime sulla coda e saluta il sorgere del sole giallo.'
+  },
+  {
+    id: 'gallina',
+    name: 'Gallina',
+    articleName: 'la Gallina',
+    emoji: '🐔',
+    call: 'Chioccia',
+    soundUrl: 'sounds/gallina.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#FFF9D6',
+    clue: 'Razola allegra sull’aia della fattoria, depone le uova e protegge i suoi pulcini gialli!',
+    fact: 'Mamma Gallina tiene al calduccio i pulcini sotto le sue morbide ali.'
+  },
+  {
+    id: 'anatra',
+    name: 'Anatra',
+    articleName: 'l’Anatra',
+    emoji: '🦆',
+    call: 'Starnazza',
+    soundUrl: 'sounds/anatra.mp3',
+    habitat: '💧 Stagno',
+    bgTint: '#E3F6FC',
+    clue: 'Nuota allegra sull’acqua azzurra dello stagno spingendosi con le zampette arancioni!',
+    fact: 'Le piume dell’Anatra sono impermeabili: scivolano sull’acqua senza mai bagnarsi!'
+  },
+  {
+    id: 'rana',
+    name: 'Rana',
+    articleName: 'la Rana',
+    emoji: '🐸',
+    call: 'Gracida',
+    soundUrl: 'sounds/rana.mp3',
+    habitat: '💧 Stagno',
+    bgTint: '#E4F9E8',
+    clue: 'Tutta verde brillante, fa grandi salti allegri sulle foglie di ninfea nello stagno!',
+    fact: 'La Rana sa nuotare benissimo sott’acqua e saltare altissimo con le zampe posteriori.'
+  },
+  {
+    id: 'ape',
+    name: 'Ape',
+    articleName: 'l’Ape',
+    emoji: '🐝',
+    call: 'Ronza tra i fiori',
+    soundUrl: 'sounds/ape.mp3',
+    habitat: '🌻 Prato Fiorito',
+    bgTint: '#FFF7CE',
+    clue: 'Porta un vestitino a strisce gialle e nere e vola di fiore in fiore per fare il miele!',
+    fact: 'Le Api sono preziose amiche dei fiori: aiutano le piante a far nascere la frutta!'
+  },
+  {
+    id: 'uccellino',
+    name: 'Uccellino',
+    articleName: 'l’Uccellino',
+    emoji: '🐦',
+    call: 'Cinguetta',
+    soundUrl: 'sounds/uccellino.mp3',
+    habitat: '🌳 Alberi e Bosco',
+    bgTint: '#E5F7F0',
+    clue: 'Vola leggero tra i rami verdi degli alberi e canta dolci melodie primaverili!',
+    fact: 'Gli Uccellini costruiscono morbidi nidi tra le foglie per i loro piccoli.'
+  },
+  {
+    id: 'gufo',
+    name: 'Gufo',
+    articleName: 'il Gufo',
+    emoji: '🦉',
+    call: 'Canta di notte',
+    soundUrl: 'sounds/gufo.mp3',
+    habitat: '🌙 Bosco di Notte',
+    bgTint: '#EDE8FF',
+    clue: 'Ha due occhioni grandi e rotondi per vedere al buio e canta piano dal ramo della quercia!',
+    fact: 'Il Gufo sa ruotare la testa quasi tutto intorno ed è il saggio amico del bosco.'
+  },
+  {
+    id: 'asinello',
+    name: 'Asinello',
+    articleName: 'l’Asinello',
+    emoji: '🫏',
+    call: 'Raglia',
+    soundUrl: 'sounds/asinello.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#F2EFE9',
+    clue: 'Ha il pelo grigio morbido, lunghe orecchie simpatiche e cammina sicuro sui sentieri di collina!',
+    fact: 'L’Asinello è un animale dolcissimo, paziente e molto affettuoso con i bambini.'
+  },
+  {
+    id: 'capretta',
+    name: 'Capretta',
+    articleName: 'la Capretta',
+    emoji: '🐐',
+    call: 'Bela allegra',
+    soundUrl: 'sounds/capretta.mp3',
+    habitat: '🏡 Fattoria e Pascolo',
+    bgTint: '#F7F2E4',
+    clue: 'Saltella agile sulle rocce e nei pascoli verdi della fattoria brucando erbetta e fiori!',
+    fact: 'Le Caprette sono curiose ed equilibriste: sanno arrampicarsi ovunque senza scivolare!'
+  },
+  {
+    id: 'delfino',
+    name: 'Delfino',
+    articleName: 'il Delfino',
+    emoji: '🐬',
+    call: 'Fischia nel mare',
+    soundUrl: 'sounds/delfino.mp3',
+    habitat: '🌊 Mare Blu',
+    bgTint: '#DFF3FF',
+    clue: 'Nuota veloce e fa salti acrobatici tra le onde spumeggianti del mare blu!',
+    fact: 'I Delfini parlano sott’acqua con allegri fischi e vivono insieme in grandi gruppi amici.'
+  },
+  {
+    id: 'elefante',
+    name: 'Elefante',
+    articleName: 'l’Elefante',
+    emoji: '🐘',
+    call: 'Barrisce',
+    soundUrl: 'sounds/elefante.mp3',
+    habitat: '🌍 Savana',
+    bgTint: '#EAF0F8',
+    clue: 'È un gigante gentile con grandi orecchie e una lunga proboscide per spruzzare l’acqua!',
+    fact: 'L’Elefante usa la proboscide come una doccia fresca e per raccogliere frutta e foglie.'
+  },
+  {
+    id: 'pinguino',
+    name: 'Pinguino',
+    articleName: 'il Pinguino',
+    emoji: '🐧',
+    call: 'Chiama gli amici',
+    soundUrl: 'sounds/pinguino.mp3',
+    habitat: '❄️ Ghiacci Polari',
+    bgTint: '#E6F4FF',
+    clue: 'Indossa un elegante vestito bianco e nero, cammina dondolando sul ghiaccio e nuota benissimo!',
+    fact: 'Il Pinguino è un uccello che non vola nel cielo, ma sott’acqua sfreccia come un pesciolino!'
+  },
+  {
+    id: 'leone',
+    name: 'Leone',
+    articleName: 'il Leone',
+    emoji: '🦁',
+    call: 'Ruggisce',
+    soundUrl: 'sounds/leone.mp3',
+    habitat: '🌍 Savana',
+    bgTint: '#FFF1D6',
+    clue: 'Ha una grande criniera dorata come il sole e fa un potente ruggito nella savana!',
+    fact: 'Il Leone ama riposare all’ombra degli alberi con tutta la sua grande famiglia di leoncini.'
+  },
+  {
+    id: 'lupo',
+    name: 'Lupo',
+    articleName: 'il Lupo',
+    emoji: '🐺',
+    call: 'Ulula alla luna',
+    soundUrl: 'sounds/lupo.mp3',
+    habitat: '🌲 Bosco e Montagna',
+    bgTint: '#E8EDF5',
+    clue: 'Vive in branco tra i boschi di montagna e canta un lungo ululato per chiamare i compagni!',
+    fact: 'I Lupi sono grandi camminatori e si parlano da lontano cantando tutti insieme.'
+  },
+  {
+    id: 'orso',
+    name: 'Orso',
+    articleName: 'l’Orso',
+    emoji: '🐻',
+    call: 'Brontola dolce',
+    soundUrl: 'sounds/orso.mp3',
+    habitat: '🌲 Bosco e Montagna',
+    bgTint: '#F5E9DC',
+    clue: 'Grande, peloso e goloso di miele e mirtilli, d’inverno fa un lungo pisolino nella tana!',
+    fact: 'L’Orso ha una folta pelliccia marrone e sa nuotare benissimo nei fiumi freschi di montagna.'
+  },
+  {
+    id: 'tigre',
+    name: 'Tigre',
+    articleName: 'la Tigre',
+    emoji: '🐯',
+    call: 'Ruggisce nella giungla',
+    soundUrl: 'sounds/tigre.mp3',
+    habitat: '🌴 Giungla',
+    bgTint: '#FFE8D4',
+    clue: 'Ha un bellissimo mantello arancione a strisce nere e adora fare il bagno nei fiumi della giungla!',
+    fact: 'Ogni Tigre ha un disegno di strisce unico al mondo, proprio come le nostre impronte digitali!'
+  },
+  {
+    id: 'scimmia',
+    name: 'Scimmia',
+    articleName: 'la Scimmia',
+    emoji: '🐵',
+    call: 'Chiacchiera allegra',
+    soundUrl: 'sounds/scimmia.mp3',
+    habitat: '🌴 Giungla',
+    bgTint: '#F9EBD9',
+    clue: 'Salta agile da un ramo all’altro tra le liane della giungla e va ghiotta di banane gialle!',
+    fact: 'Le Scimmie usano anche la lunga coda per tenersi in equilibrio in cima agli alberi.'
+  },
+  {
+    id: 'pappagallo',
+    name: 'Pappagallo',
+    articleName: 'il Pappagallo',
+    emoji: '🦜',
+    call: 'Fischia e chiacchiera',
+    soundUrl: 'sounds/pappagallo.mp3',
+    habitat: '🌴 Giungla',
+    bgTint: '#E4FCE8',
+    clue: 'Ha piume rosse, verdi, gialle e blu come l’arcobaleno e sa imitare suoni e parole!',
+    fact: 'Il Pappagallo ha un becco curvo fortissimo con cui apre noci e semi croccanti.'
+  },
+  {
+    id: 'ippopotamo',
+    name: 'Ippopotamo',
+    articleName: 'l’Ippopotamo',
+    emoji: '🦛',
+    call: 'Sbuffa nell’acqua',
+    soundUrl: 'sounds/ippopotamo.mp3',
+    habitat: '🌍 Savana',
+    bgTint: '#EFE9F7',
+    clue: 'È grande e rotondo, passa il giorno immerso nel fiume fresco tenendo fuori solo naso e orecchie!',
+    fact: 'Anche se è grandissimo, sott’acqua l’Ippopotamo cammina leggero sul fondo del fiume.'
+  },
+  {
+    id: 'coccodrillo',
+    name: 'Coccodrillo',
+    articleName: 'il Coccodrillo',
+    emoji: '🐊',
+    call: 'Brontola nel fiume',
+    soundUrl: 'sounds/coccodrillo.mp3',
+    habitat: '🌴 Giungla',
+    bgTint: '#E3F5DF',
+    clue: 'Tutto verde con una lunga coda squamosa, prende il sole sulla riva e nuota a pelo d’acqua!',
+    fact: 'I Coccodrilli esistono fin dal tempo dei dinosauri e mamma coccodrillo trasporta piano i piccoli!'
+  },
+  {
+    id: 'balena',
+    name: 'Balena',
+    articleName: 'la Balena',
+    emoji: '🐋',
+    call: 'Canta negli abissi',
+    soundUrl: 'sounds/balena.mp3',
+    habitat: '🌊 Mare Blu',
+    bgTint: '#DCF0FF',
+    clue: 'È il gigante buono dell’oceano: fa uno spruzzo d’acqua sul dorso e intona canti magici sottomarini!',
+    fact: 'Il canto melodioso della Balena megattera viaggia per chilometri nell’acqua blu.'
+  },
+  {
+    id: 'foca',
+    name: 'Foca',
+    articleName: 'la Foca',
+    emoji: '🦭',
+    call: 'Abbaia e sbuffa',
+    soundUrl: 'sounds/foca.mp3',
+    habitat: '❄️ Ghiacci Polari',
+    bgTint: '#E8F4FA',
+    clue: 'Ha lunghi baffi simpatici, batte le pinne allegra sugli scogli e fa capriole sott’acqua!',
+    fact: 'I cuccioli di Foca nascono con una pelliccia morbidissima che li tiene sempre al caldo.'
+  },
+  {
+    id: 'aquila',
+    name: 'Aquila',
+    articleName: 'l’Aquila',
+    emoji: '🦅',
+    call: 'Fischia in alto',
+    soundUrl: 'sounds/aquila.mp3',
+    habitat: '⛰️ Montagna',
+    bgTint: '#F4ECE1',
+    clue: 'Apre due ali grandissime per veleggiare in alto sopra le cime innevate delle montagne!',
+    fact: 'L’Aquila ha una vista super acuta e riesce a vedere un fiorellino anche da lontanissimo!'
+  },
+  {
+    id: 'tacchino',
+    name: 'Tacchino',
+    articleName: 'il Tacchino',
+    emoji: '🦃',
+    call: 'Fa glu-glu-glu',
+    soundUrl: 'sounds/tacchino.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#FCECE3',
+    clue: 'Passeggia fiero nel cortile della fattoria aprendo la coda a ruota e facendo un buffo glu-glu!',
+    fact: 'Il Tacchino gonfia le piume come un grande ventaglio per salutare tutta l’aia.'
+  },
+  {
+    id: 'pavone',
+    name: 'Pavone',
+    articleName: 'il Pavone',
+    emoji: '🦚',
+    call: 'Richiama dal giardino',
+    soundUrl: 'sounds/pavone.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#E0FAF5',
+    clue: 'Apre una coda meravigliosa a ventaglio tutta blu, verde e dorata piena di occhietti brillanti!',
+    fact: 'Le piume del Pavone cambiano sfumatura tra il blu e il verde smeraldo sotto i raggi del sole.'
+  },
+  {
+    id: 'oca',
+    name: 'Oca',
+    articleName: 'l’Oca',
+    emoji: '🪿',
+    call: 'Starnazza forte',
+    soundUrl: 'sounds/oca.mp3',
+    habitat: '🏡 Fattoria',
+    bgTint: '#F2F7FA',
+    clue: 'Tutta bianca con il collo lungo e il becco arancione, cammina in fila indiana coi suoi piccoli!',
+    fact: 'Le Oche sono bravissime guardiane della fattoria e volano in cielo formando una grande V!'
+  },
+  {
+    id: 'cigno',
+    name: 'Cigno',
+    articleName: 'il Cigno',
+    emoji: '🦢',
+    call: 'Soffia e chiama',
+    soundUrl: 'sounds/cigno.mp3',
+    habitat: '💧 Stagno',
+    bgTint: '#ECF6FF',
+    clue: 'Elegante e bianchissimo con il lungo collo curvo, scivola silenzioso come una barchetta sul lago!',
+    fact: 'Quando due Cigni si salutano sull’acqua avvicinano i colli formando un bel cuoricino!'
+  },
+  {
+    id: 'fenicottero',
+    name: 'Fenicottero',
+    articleName: 'il Fenicottero',
+    emoji: '🦩',
+    call: 'Chiacchiera in laguna',
+    soundUrl: 'sounds/fenicottero.mp3',
+    habitat: '🌊 Laguna Rosa',
+    bgTint: '#FFE8F2',
+    clue: 'Ha piume tutte rosa e sta in equilibrio su una zampa sola nell’acqua bassa della laguna!',
+    fact: 'I Fenicotteri diventano di questo bel colore rosa grazie ai piccoli gamberetti di cui si nutrono!'
+  },
+  {
+    id: 'colomba',
+    name: 'Colomba',
+    articleName: 'la Colomba',
+    emoji: '🕊️',
+    call: 'Tuba dolce',
+    soundUrl: 'sounds/colomba.mp3',
+    habitat: '🌳 Alberi e Bosco',
+    bgTint: '#F4F8FF',
+    clue: 'Tutta candida e leggera, vola in cielo portando pace e fa un dolce tubare tra i rami!',
+    fact: 'Le Colombe hanno un senso dell’orientamento speciale: ritrovano sempre la strada verso il nido!'
+  },
+  {
+    id: 'cuculo',
+    name: 'Cuculo',
+    articleName: 'il Cuculo',
+    emoji: '🐤',
+    call: 'Canta Cu-cù!',
+    soundUrl: 'sounds/cuculo.mp3',
+    habitat: '🌲 Bosco',
+    bgTint: '#FFF8D9',
+    clue: 'Nascosto tra le foglie verdi di primavera, fa il canto più simpatico del bosco: cu-cù, cu-cù!',
+    fact: 'Il canto del Cuculo annuncia l’arrivo della bella stagione ed ha ispirato gli orologi a cucù!'
+  },
+  {
+    id: 'grillo',
+    name: 'Grillo',
+    articleName: 'il Grillo',
+    emoji: '🦗',
+    call: 'Frinisce la sera',
+    soundUrl: 'sounds/grillo.mp3',
+    habitat: '🌻 Prato di Sera',
+    bgTint: '#E9F8E4',
+    clue: 'Piccolino e salterino nell’erba estiva, suona una musichetta allegra strofinando le ali sotto le stelle!',
+    fact: 'Il Grillo suona come un minuscolo violino per dare la buonanotte a tutto il prato.'
+  },
+  {
+    id: 'volpe',
+    name: 'Volpe',
+    articleName: 'la Volpe',
+    emoji: '🦊',
+    call: 'Squittisce nel bosco',
+    soundUrl: 'sounds/volpe.mp3',
+    habitat: '🌲 Bosco',
+    bgTint: '#FFECDF',
+    clue: 'Furba e veloce, ha il pelo arancione brillante e una grande coda soffice con la punta bianca!',
+    fact: 'Quando fa freddo la Volpe arrotola la sua morbida coda intorno al musetto come una sciarpa calda.'
+  },
+  {
+    id: 'cervo',
+    name: 'Cervo',
+    articleName: 'il Cervo',
+    emoji: '🦌',
+    call: 'Bramisce tra i monti',
+    soundUrl: 'sounds/cervo.mp3',
+    habitat: '🌲 Bosco e Montagna',
+    bgTint: '#F6EDE2',
+    clue: 'Porta sul capo grandi palchi ramificati come i rami di un albero ed è il nobile re della foresta!',
+    fact: 'Ogni primavera al Cervo ricrescono i suoi maestosi palchi e salta agile nelle radure.'
+  },
+  {
+    id: 'scoiattolo',
+    name: 'Scoiattolo',
+    articleName: 'lo Scoiattolo',
+    emoji: '🐿️',
+    call: 'Squittisce tra i rami',
+    soundUrl: 'sounds/scoiattolo.mp3',
+    habitat: '🌳 Alberi e Bosco',
+    bgTint: '#FAEEE0',
+    clue: 'Piccolo acrobata con una codona folta, corre su e giù per i tronchi facendo provvista di ghiande e nocciole!',
+    fact: 'Nascondendo le ghiande nella terra, lo Scoiattolo aiuta a far nascere tanti nuovi alberelli nel bosco!'
+  }
+];
+
+let animalDeckQueue = [];
+let currentTargetAnimal = ANIMALS_DATA[0];
+let currentAnimalChoices = [];
+let discoveredAnimalIds = new Set();
+let riddleOnlyMode = false;
+let animalRoundSolved = false;
+
+const realAnimalAudio = new Audio();
+realAnimalAudio.preload = 'auto';
+let activeAudioHighlightEl = null;
+
+function stopRealAnimalSound() {
+  try {
+    realAnimalAudio.onended = null;
+    realAnimalAudio.onerror = null;
+    realAnimalAudio.pause();
+    realAnimalAudio.currentTime = 0;
+  } catch (_) {}
+  if (activeAudioHighlightEl) {
+    activeAudioHighlightEl.classList.remove('is-playing-audio');
+    activeAudioHighlightEl = null;
+  }
+}
+
+function playRealAnimalSound(animal, highlightEl = null, afterCallback = null) {
+  if (!sfxEnabled || !animal) {
+    if (afterCallback && audioEnabled) afterCallback();
+    return;
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  stopRealAnimalSound();
+
+  if (highlightEl) {
+    activeAudioHighlightEl = highlightEl;
+    highlightEl.classList.add('is-playing-audio');
+  }
+
+  realAnimalAudio.src = animal.soundUrl;
+  realAnimalAudio.onended = () => {
+    if (activeAudioHighlightEl) {
+      activeAudioHighlightEl.classList.remove('is-playing-audio');
+      activeAudioHighlightEl = null;
+    }
+    if (afterCallback && audioEnabled) {
+      afterCallback();
+    }
+  };
+  realAnimalAudio.onerror = () => {
+    if (activeAudioHighlightEl) {
+      activeAudioHighlightEl.classList.remove('is-playing-audio');
+      activeAudioHighlightEl = null;
+    }
+    if (afterCallback && audioEnabled) {
+      afterCallback();
+    }
+  };
+
+  const playPromise = realAnimalAudio.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {
+      if (activeAudioHighlightEl) {
+        activeAudioHighlightEl.classList.remove('is-playing-audio');
+        activeAudioHighlightEl = null;
+      }
+      if (afterCallback && audioEnabled) {
+        afterCallback();
+      }
+    });
+  }
+}
+
+function preloadRoundAnimalSounds(animals) {
+  animals.forEach((a) => {
+    const link = new Audio();
+    link.preload = 'auto';
+    link.src = a.soundUrl;
+  });
+}
+
+function refillAnimalDeck() {
+  animalDeckQueue = [...ANIMALS_DATA].sort(() => Math.random() - 0.5);
+}
+
+function updateAnimalProgressUI() {
+  const countEl = document.getElementById('animal-discovered-count');
+  countEl.textContent = `${discoveredAnimalIds.size} / ${ANIMALS_DATA.length}`;
+}
+
+function announceCurrentAnimalClue() {
+  if (!currentTargetAnimal) return;
+  const callBtn = document.getElementById('btn-play-real-call');
+  playRealAnimalSound(currentTargetAnimal, callBtn, () => {
+    if (riddleOnlyMode && !animalRoundSolved) {
+      speakItalian(`${currentTargetAnimal.clue} Indovina chi è!`);
+    } else {
+      speakItalian(`${currentTargetAnimal.clue} Tocca ${currentTargetAnimal.articleName}!`);
+    }
+  });
+}
+
+function renderAnimalClueBanner() {
+  document.getElementById('animal-clue-sound').textContent = `🔊 ${currentTargetAnimal.call}`;
+  document.getElementById('animal-clue-habitat').textContent = currentTargetAnimal.habitat;
+
+  const questionEl = document.getElementById('animal-clue-text');
+  if (riddleOnlyMode && !animalRoundSolved) {
+    questionEl.innerHTML = `${currentTargetAnimal.clue} <strong>Chi fa questo verso?</strong>`;
+  } else {
+    questionEl.innerHTML = `${currentTargetAnimal.clue} Tocca <strong style="text-transform:uppercase;">${currentTargetAnimal.articleName}</strong>!`;
+  }
+}
+
+function renderAnimalChoiceCards() {
+  const gridEl = document.getElementById('animal-choices-grid');
+  gridEl.innerHTML = '';
+
+  currentAnimalChoices.forEach((animal) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'animal-card-btn';
+    btn.id = `animal-choice-${animal.id}`;
+    btn.setAttribute('aria-label', animal.name);
+
+    const showLabel = !riddleOnlyMode || animalRoundSolved;
+    btn.innerHTML = `
+      <div class="animal-medallion" style="background:${animal.bgTint};" aria-hidden="true">${animal.emoji}</div>
+      <span class="animal-card-name">${showLabel ? animal.name : '❓ Chi sono?'}</span>
+      <span class="animal-card-sound">${showLabel ? `🔊 ${animal.call}` : animal.habitat}</span>
+    `;
+
+    btn.addEventListener('click', (ev) => handleAnimalChoice(animal, btn, ev));
+    gridEl.appendChild(btn);
+  });
+}
+
+function startNewAnimalRound(announce = false) {
+  animalRoundSolved = false;
+  if (animalDeckQueue.length === 0) {
+    refillAnimalDeck();
+  }
+
+  currentTargetAnimal = animalDeckQueue.pop();
+
+  const distractors = ANIMALS_DATA
+    .filter((a) => a.id !== currentTargetAnimal.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+
+  currentAnimalChoices = [currentTargetAnimal, ...distractors].sort(() => Math.random() - 0.5);
+  preloadRoundAnimalSounds(currentAnimalChoices);
+
+  renderAnimalClueBanner();
+  renderAnimalChoiceCards();
+  document.getElementById('animal-feedback-text').textContent =
+    'Ascolta il verso vero e tocca l’animale giusto!';
+
+  if (announce) {
+    announceCurrentAnimalClue();
+  }
+}
+
+function handleAnimalChoice(chosenAnimal, btnEl, ev) {
+  const feedbackEl = document.getElementById('animal-feedback-text');
+
+  if (chosenAnimal.id === currentTargetAnimal.id) {
+    const wasAlreadySolved = animalRoundSolved;
+    animalRoundSolved = true;
+
+    if (riddleOnlyMode) {
+      const nameSpan = btnEl.querySelector('.animal-card-name');
+      const soundSpan = btnEl.querySelector('.animal-card-sound');
+      if (nameSpan) nameSpan.textContent = chosenAnimal.name;
+      if (soundSpan) soundSpan.textContent = `🔊 ${chosenAnimal.call}`;
+    }
+
+    btnEl.classList.add('animal-correct');
+    discoveredAnimalIds.add(chosenAnimal.id);
+    updateAnimalProgressUI();
+    renderAnimalAtlas();
+
+    const allDone = discoveredAnimalIds.size === ANIMALS_DATA.length && !wasAlreadySolved;
+    feedbackEl.textContent = allDone
+      ? `🏆 Evviva! Hai conosciuto tutti i ${ANIMALS_DATA.length} amici animali! ${chosenAnimal.fact}`
+      : `🎉 Sì, è proprio ${chosenAnimal.articleName}! ${chosenAnimal.fact}`;
+
+    spawnSparkle(ev.clientX, ev.clientY, chosenAnimal.emoji);
+    if (!wasAlreadySolved) {
+      addStar(1);
+    }
+
+    playRealAnimalSound(chosenAnimal, btnEl, () => {
+      speakItalian(
+        allDone
+          ? `Campione! È proprio ${chosenAnimal.articleName}! Hai scoperto tutti i quaranta animali!`
+          : `Evviva! È proprio ${chosenAnimal.articleName}! ${chosenAnimal.fact}`
+      );
+    });
+  } else {
+    btnEl.classList.remove('gentle-wiggle');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('gentle-wiggle');
+
+    feedbackEl.textContent = `😊 Hai toccato ${chosenAnimal.articleName} (ascolta il suo verso!). Poi premi "Verso Vero" per cercare l'altro animale!`;
+    playRealAnimalSound(chosenAnimal, btnEl, () => {
+      speakItalian(
+        `Quello era il verso che fa ${chosenAnimal.articleName}! Cerchiamo insieme ${
+          riddleOnlyMode ? 'l’altro animale' : currentTargetAnimal.articleName
+        }!`
+      );
+    });
+  }
+}
+
+let currentAtlasHabitatFilter = 'tutti';
+
+function matchesAtlasHabitatFilter(animal, filterKey) {
+  if (!filterKey || filterKey === 'tutti') return true;
+  const h = animal.habitat || '';
+  if (filterKey === 'fattoria') {
+    return h.includes('Fattoria') || h.includes('Casa');
+  }
+  if (filterKey === 'bosco') {
+    return h.includes('Bosco') || h.includes('Montagna');
+  }
+  if (filterKey === 'stagno') {
+    return h.includes('Stagno') || h.includes('Prato');
+  }
+  if (filterKey === 'mondo') {
+    return (
+      h.includes('Mare') ||
+      h.includes('Savana') ||
+      h.includes('Giungla') ||
+      h.includes('Ghiacci') ||
+      h.includes('Laguna')
+    );
+  }
+  return true;
+}
+
+function setAtlasHabitatFilter(filterKey, playTone = true) {
+  currentAtlasHabitatFilter = filterKey || 'tutti';
+  document.querySelectorAll('#atlas-habitat-submenu [data-habitat-filter]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.habitatFilter === currentAtlasHabitatFilter);
+  });
+  if (playTone) playMarimbaNote(659.25, 0, 0.18);
+  renderAnimalAtlas();
+}
+
+function renderAnimalAtlas() {
+  const atlasGrid = document.getElementById('animal-atlas-grid');
+  if (!atlasGrid) return;
+  atlasGrid.innerHTML = '';
+
+  const filteredAnimals = ANIMALS_DATA.filter((a) =>
+    matchesAtlasHabitatFilter(a, currentAtlasHabitatFilter)
+  );
+
+  filteredAnimals.forEach((animal) => {
+    const discovered = discoveredAnimalIds.has(animal.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `atlas-animal-card${discovered ? ' is-discovered' : ''}`;
+    card.id = `atlas-card-${animal.id}`;
+    card.innerHTML = `
+      ${discovered ? '<span class="atlas-star-corner" title="Scoperto!">⭐</span>' : ''}
+      <div class="atlas-medallion" style="background:${animal.bgTint};" aria-hidden="true">${animal.emoji}</div>
+      <span class="atlas-name">${animal.name}</span>
+      <span class="atlas-call">🔊 ${animal.call}</span>
+    `;
+
+    card.addEventListener('click', (ev) => {
+      discoveredAnimalIds.add(animal.id);
+      updateAnimalProgressUI();
+      card.classList.add('is-discovered');
+      if (!card.querySelector('.atlas-star-corner')) {
+        card.insertAdjacentHTML('afterbegin', '<span class="atlas-star-corner" title="Scoperto!">⭐</span>');
+      }
+      spawnSparkle(ev.clientX, ev.clientY, animal.emoji);
+      playRealAnimalSound(animal, card, () => {
+        speakItalian(`${animal.name}! ${animal.fact}`);
+      });
+    });
+
+    atlasGrid.appendChild(card);
+  });
+}
+
+function syncRiddleToggleButtonUI() {
+  const riddleBtn = document.getElementById('btn-toggle-riddle-only');
+  if (!riddleBtn) return;
+  riddleBtn.setAttribute('aria-pressed', String(riddleOnlyMode));
+  riddleBtn.classList.toggle('is-active', riddleOnlyMode);
+  riddleBtn.textContent = riddleOnlyMode ? '🧩 Sfida Indovinello: ON' : '🧩 Sfida Indovinello: OFF';
+}
+
+function applyAnimalModeFromSubmenu(mode, forceRiddleOnly = false, announce = true) {
+  stopRealAnimalSound();
+  const isQuiz = mode === 'quiz';
+  if (isQuiz) {
+    riddleOnlyMode = Boolean(forceRiddleOnly);
+    syncRiddleToggleButtonUI();
+    renderAnimalClueBanner();
+    renderAnimalChoiceCards();
+  }
+  document.getElementById('btn-animal-mode-quiz').classList.toggle('is-active', isQuiz);
+  document.getElementById('btn-animal-mode-atlas').classList.toggle('is-active', !isQuiz);
+  document.getElementById('animal-quiz-view').hidden = !isQuiz;
+  document.getElementById('animal-atlas-view').hidden = isQuiz;
+
+  if (!isQuiz) {
+    renderAnimalAtlas();
+    if (announce) {
+      speakItalian('Ecco tutti i quaranta animali! Filtra per ambiente o toccane uno per sentire il suo vero verso.');
+    }
+  } else if (announce) {
+    announceCurrentAnimalClue();
+  }
+}
+
+function setAnimalSubmode(mode) {
+  const isQuiz = mode === 'quiz';
+  const mappedSubKey = !isQuiz ? 'animali-atlante' : riddleOnlyMode ? 'animali-sfida' : 'animali-quiz';
+  if (currentWorldKey === 'animali') {
+    currentSubItemKey = mappedSubKey;
+    lastSubItemByWorld.animali = mappedSubKey;
+    renderContextualSubmenu();
+  }
+  playMarimbaNote(587.33, 0, 0.22);
+  applyAnimalModeFromSubmenu(mode, riddleOnlyMode, true);
+}
+
+/* ==========================================================================
+   ATTIVITÀ 6: Spidey e Tutti i Suoi Fantastici Personaggi (24 Eroi e Birbanti!)
+   ========================================================================== */
+
+const SPIDEY_HEROES = {
+  spidey: {
+    id: 'spidey',
+    role: 'eroe',
+    emoji: '🕷️',
+    title: 'Spidey (Peter Parker)',
+    shortName: 'Spidey',
+    tagLabel: 'Squadra Ragno',
+    colorsLabel: 'Colori: ROSSO e BLU',
+    colorsShort: 'Rosso e Blu',
+    dot1: '#E85349',
+    dot2: '#3298DC',
+    pillBg: 'hsl(4, 86%, 95%)',
+    pillBorder: '#E85349',
+    cardTint: 'hsl(202, 92%, 94%)',
+    sfxId: 'spidey',
+    sfxType: 'web',
+    actionIcon: '🕸️',
+    actionLabel: 'Ragnatela Amica!',
+    tapHint: '🕸️ Toccami per la ragnatela!',
+    sparkle1: '🕸️',
+    sparkle2: '🕷️',
+    desc: 'Spidey è il leader gentile della Squadra Ragno! Con il suo costume rosso e blu e il simpatico robottino rosso TRACE-E, lancia morbide ragnatele per aiutare tutti in città!',
+    speech: 'Ciao, sono Spidey! I miei colori sono il Rosso e il Blu. Insieme al mio robottino rosso Treisi aiutiamo sempre tutti gli amici!',
+    gadgets: ['🤖 Amico TRACE-E', '🕸️ Ragnatela morbida', '🤝 Sempre gentile'],
+    missionPrompt: 'Un gattino arancione è rimasto su un ramo alto! Chi usa una morbida amaca di ragnatela ROSSA e BLU insieme al robottino TRACE-E?',
+    missionSpeech: 'Uebster chiama la squadra! Un gattino è rimasto su un ramo alto: chi usa la ragnatela rossa e blu per aiutarlo?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Spidey e TRACE-E">
+        <rect width="360" height="270" fill="#E9F5FF" />
+        <g stroke="#BBDDF9" stroke-width="2.5" fill="none">
+          <circle cx="65" cy="55" r="24" /><circle cx="65" cy="55" r="44" />
+          <line x1="21" y1="55" x2="109" y2="55" /><line x1="65" y1="11" x2="65" y2="99" />
+          <line x1="34" y1="24" x2="96" y2="86" /><line x1="96" y1="24" x2="34" y2="86" />
+        </g>
+        <path d="M96 270 C98 206 132 184 175 184 C218 184 252 206 254 270 Z" fill="#3298DC" stroke="#2D231E" stroke-width="4" />
+        <path d="M136 188 L214 188 L202 270 L148 270 Z" fill="#E85349" stroke="#2D231E" stroke-width="4" />
+        <circle cx="175" cy="228" r="9" fill="#2D231E" />
+        <circle cx="175" cy="215" r="6" fill="#2D231E" />
+        <ellipse cx="175" cy="122" rx="68" ry="64" fill="#E85349" stroke="#2D231E" stroke-width="4.5" />
+        <line x1="175" y1="58" x2="175" y2="186" stroke="#B83229" stroke-width="2.5" />
+        <path d="M122 86 Q175 104 228 86" fill="none" stroke="#B83229" stroke-width="2.5" />
+        <path d="M114 152 Q175 138 236 152" fill="none" stroke="#B83229" stroke-width="2.5" />
+        <path d="M124 126 C120 96 154 90 166 116 C168 134 138 144 124 126 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="5" stroke-linejoin="round" />
+        <path d="M226 126 C230 96 196 90 184 116 C182 134 212 144 226 126 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="5" stroke-linejoin="round" />
+        <g transform="translate(284, 198)">
+          <path d="M-28 22 L-38 38 M28 22 L38 38 M-22 28 L-26 44 M22 28 L26 44" stroke="#3298DC" stroke-width="4.5" stroke-linecap="round" />
+          <ellipse cx="0" cy="14" rx="26" ry="20" fill="#E85349" stroke="#2D231E" stroke-width="3.8" />
+          <ellipse cx="-9" cy="12" rx="6" ry="8" fill="#72EFDD" stroke="#2D231E" stroke-width="2.5" />
+          <ellipse cx="9" cy="12" rx="6" ry="8" fill="#72EFDD" stroke="#2D231E" stroke-width="2.5" />
+        </g>
+      </svg>
+    `
+  },
+
+  gwen: {
+    id: 'gwen',
+    role: 'eroe',
+    emoji: '🤍',
+    title: 'Ghost-Spider (Gwen Stacy)',
+    shortName: 'Ghost-Spider',
+    tagLabel: 'Squadra Ragno',
+    colorsLabel: 'Colori: BIANCO, ROSA e TURCHESE',
+    colorsShort: 'Bianco, Rosa e Turchese',
+    dot1: '#F472B6',
+    dot2: '#4CC9F0',
+    pillBg: 'hsl(330, 88%, 96%)',
+    pillBorder: '#EC4899',
+    cardTint: 'hsl(330, 88%, 96%)',
+    sfxId: 'spidey',
+    sfxType: 'web',
+    actionIcon: '🦋',
+    actionLabel: 'Ali-Ragnatela!',
+    tapHint: '🥁 Toccami per volare a ritmo!',
+    sparkle1: '🎵',
+    sparkle2: '🩷',
+    desc: 'Gwen indossa un cappuccio bianco e rosa con scarpette turchesi! Adora suonare la batteria, planare leggera con le sue ali-ragnatela e trovare tutti gli indizi!',
+    speech: 'Ciao, sono Ghost-Spider! Amo la musica e i miei colori sono il Bianco, il Rosa e il Turchese!',
+    gadgets: ['🥁 Batteria musicale', '🦋 Ali-ragnatela', '🔍 Super detective'],
+    missionPrompt: 'Alla festa dei cuccioli nel parco serve musica allegra! Chi suona la batteria e ha il cappuccio BIANCO, ROSA e TURCHESE?',
+    missionSpeech: 'Alla festa nel parco serve tanta musica allegra! Chi suona la batteria e veste di bianco, rosa e turchese?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Ghost-Spider">
+        <rect width="360" height="270" fill="#FFF0F7" />
+        <text x="44" y="76" font-size="34">🎵</text>
+        <text x="286" y="84" font-size="30">🎶</text>
+        <path d="M98 270 C102 206 134 186 180 186 C226 186 258 206 262 270 Z" fill="#2E3244" stroke="#2D231E" stroke-width="4" />
+        <path d="M126 186 Q180 226 234 186 L250 232 Q180 250 110 232 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" />
+        <path d="M96 142 C92 66 132 38 180 38 C228 38 268 66 264 142 C262 178 236 198 180 198 C124 198 98 178 96 142 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M112 138 C110 78 140 54 180 54 C220 54 250 78 248 138 C246 168 224 184 180 184 C136 184 114 168 112 138 Z" fill="#F472B6" stroke="#2D231E" stroke-width="3.5" />
+        <ellipse cx="180" cy="126" rx="56" ry="52" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" />
+        <path d="M134 128 C130 100 160 94 172 118 C174 134 146 144 134 128 Z" fill="#FFFFFF" stroke="#F472B6" stroke-width="6" stroke-linejoin="round" />
+        <path d="M226 128 C230 100 200 94 188 118 C186 134 214 144 226 128 Z" fill="#FFFFFF" stroke="#F472B6" stroke-width="6" stroke-linejoin="round" />
+        <circle cx="180" cy="214" r="11" fill="#4CC9F0" stroke="#2D231E" stroke-width="3" />
+      </svg>
+    `
+  },
+
+  spin: {
+    id: 'spin',
+    role: 'eroe',
+    emoji: '⚡',
+    title: 'Spin (Miles Morales)',
+    shortName: 'Spin',
+    tagLabel: 'Squadra Ragno',
+    colorsLabel: 'Colori: NERO, ROSSO e GIALLO',
+    colorsShort: 'Nero, Rosso e Giallo',
+    dot1: '#2B2D42',
+    dot2: '#E85349',
+    pillBg: 'hsl(12, 82%, 95%)',
+    pillBorder: '#2B2D42',
+    cardTint: 'hsl(12, 82%, 95%)',
+    sfxId: 'spidey',
+    sfxType: 'zap',
+    actionIcon: '⚡',
+    actionLabel: 'Scintilla Arachno!',
+    tapHint: '⚡ Toccami per la scintilla!',
+    sparkle1: '⚡',
+    sparkle2: '🎨',
+    desc: 'Miles è un piccolo artista pieno di fantasia! Indossa una tuta nera e rossa, ha il robottino TWIST-E, diventa invisibile e brilla con una scintilla gialla amica!',
+    speech: 'Ciao, io sono Spin! Adoro disegnare e dipingere! Il mio costume è Nero e Rosso con scintille Gialle!',
+    gadgets: ['🎨 Pittore creativo', '⚡ Scintilla luminosa', '🤖 Amico TWIST-E'],
+    missionPrompt: 'Dobbiamo dipingere un grande arcobaleno di benvenuto per la scuola! Quale amico artista della Squadra Ragno indossa il costume NERO e ROSSO?',
+    missionSpeech: 'Dobbiamo dipingere un grande arcobaleno colorato! Quale amico della squadra ama dipingere e veste di nero e rosso?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Spin Miles Morales">
+        <rect width="360" height="270" fill="#FFF4F0" />
+        <text x="44" y="80" font-size="34">🎨</text>
+        <text x="284" y="78" font-size="34">⚡</text>
+        <path d="M98 270 C102 206 134 184 180 184 C226 184 258 206 262 270 Z" fill="#2B2D42" stroke="#2D231E" stroke-width="4" />
+        <path d="M120 192 L180 238 L240 192" fill="none" stroke="#E85349" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        <ellipse cx="180" cy="122" rx="66" ry="62" fill="#2B2D42" stroke="#2D231E" stroke-width="4.5" />
+        <line x1="180" y1="60" x2="180" y2="184" stroke="#E85349" stroke-width="3" />
+        <path d="M126 88 Q180 106 234 88" fill="none" stroke="#E85349" stroke-width="3" />
+        <path d="M120 152 Q180 138 240 152" fill="none" stroke="#E85349" stroke-width="3" />
+        <path d="M128 126 C124 96 158 92 170 116 C172 134 142 144 128 126 Z" fill="#FFFFFF" stroke="#E85349" stroke-width="5.5" stroke-linejoin="round" />
+        <path d="M232 126 C236 96 202 92 190 116 C188 134 218 144 232 126 Z" fill="#FFFFFF" stroke="#E85349" stroke-width="5.5" stroke-linejoin="round" />
+      </svg>
+    `
+  },
+
+  ironman: {
+    id: 'ironman',
+    role: 'eroe',
+    emoji: '🦾',
+    title: 'Iron Man (Tony Stark)',
+    shortName: 'Iron Man',
+    tagLabel: 'Super Inventore',
+    colorsLabel: 'Colori: ROSSO, ORO e AZZURRO',
+    colorsShort: 'Rosso e Oro',
+    dot1: '#DC2626',
+    dot2: '#F59E0B',
+    pillBg: 'hsl(42, 100%, 93%)',
+    pillBorder: '#D97706',
+    cardTint: 'hsl(42, 95%, 94%)',
+    sfxId: 'firework',
+    sfxType: 'laser',
+    actionIcon: '🦾',
+    actionLabel: 'Raggio Repulsore!',
+    tapHint: '🦾 Toccami per il Raggio Repulsore!',
+    sparkle1: '✨',
+    sparkle2: '🚀',
+    desc: 'Tony Stark è un geniale inventore amico di Spidey! Vola nel cielo con la sua armatura ROSSA e ORO lucente e una luce AZZURRA brillante sul petto per riparare ogni macchinario!',
+    speech: 'Ciao! Sono Iron Man! Volo con la mia armatura Rossa e Oro e costruisco invenzioni super tecnologiche per aiutare Spidey!',
+    gadgets: ['💎 Luce Azzurra sul petto', '🚀 Stivali a razzo', '🔧 Super inventore'],
+    missionPrompt: 'Il ponte levatoio del porto si è bloccato e serve un super inventore volante! Chi arriva con l’armatura ROSSA e ORO e la luce azzurra sul petto?',
+    missionSpeech: 'Serve un super inventore volante! Chi arriva nel cielo con l’armatura rossa e oro e il reattore luminoso sul petto?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Iron Man">
+        <rect width="360" height="270" fill="#FFF8E1" />
+        <circle cx="62" cy="68" r="24" fill="#BAE6FD" opacity="0.7" />
+        <text x="46" y="79" font-size="30">🚀</text>
+        <text x="284" y="78" font-size="32">✨</text>
+        <!-- Armatura Spalle Rosse e Placca Oro -->
+        <path d="M88 270 C94 200 130 180 180 180 C230 180 266 200 272 270 Z" fill="#DC2626" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M112 194 L144 190 L136 246 L104 242 Z" fill="#FBBF24" stroke="#2D231E" stroke-width="3.2" />
+        <path d="M248 194 L216 190 L224 246 L256 242 Z" fill="#FBBF24" stroke="#2D231E" stroke-width="3.2" />
+        <!-- Reattore Arc Luminoso sul Petto -->
+        <circle cx="180" cy="224" r="22" fill="#38BDF8" stroke="#2D231E" stroke-width="4" />
+        <circle cx="180" cy="224" r="13" fill="#E0F2FE" />
+        <!-- Elmo Rosso Esterno -->
+        <rect x="116" y="50" width="128" height="134" rx="54" fill="#DC2626" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Maschera Frontale Oro di Iron Man -->
+        <path d="M134 76 L160 76 L168 92 L192 92 L200 76 L226 76 C234 104 232 146 214 168 L146 168 C128 146 126 104 134 76 Z" fill="#FBBF24" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <!-- Occhi Luminosi Azzurri -->
+        <rect x="140" y="108" width="32" height="14" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="3.5" />
+        <rect x="188" y="108" width="32" height="14" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="3.5" />
+        <!-- Sorriso cordiale sull'armatura -->
+        <path d="M156 146 L168 152 L192 152 L204 146" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `
+  },
+
+  cap: {
+    id: 'cap',
+    role: 'eroe',
+    emoji: '🛡️',
+    title: 'Capitan America (Steve Rogers)',
+    shortName: 'Capitan America',
+    tagLabel: 'Scudo Stellato',
+    colorsLabel: 'Colori: BLU, ROSSO e BIANCO',
+    colorsShort: 'Blu, Rosso e Bianco',
+    dot1: '#2563EB',
+    dot2: '#EF4444',
+    pillBg: 'hsl(214, 95%, 94%)',
+    pillBorder: '#2563EB',
+    cardTint: 'hsl(214, 92%, 95%)',
+    sfxId: 'stars',
+    sfxType: 'shield',
+    actionIcon: '🛡️',
+    actionLabel: 'Lancia lo Scudo!',
+    tapHint: '🛡️ Toccami per lo Scudo Stellato!',
+    sparkle1: '🛡️',
+    sparkle2: '⭐',
+    desc: 'Capitan America è coraggioso, leale e gentilissimo! Indossa il casco BLU con la lettera "A" e protegge tutta la squadra con il suo famoso scudo rotondo ROSSO, BIANCO e BLU con la stella!',
+    speech: 'Ciao campione! Sono Capitan America! Con il mio scudo rotondo Rosso, Bianco e Blu proteggo sempre tutti gli amici!',
+    gadgets: ['🛡️ Scudo con la stella', '🅰️ Casco con le alette', '🤝 Capitano leale'],
+    missionPrompt: 'Dei palloni giganti stanno rotolando giù dalla collina! Chi protegge i passanti con il grande scudo rotondo BLU, ROSSO e BIANCO con una stella al centro?',
+    missionSpeech: 'Serve uno scudo super resistente! Chi protegge tutti con il famoso scudo rotondo rosso, bianco e blu con la stella?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Capitan America">
+        <rect width="360" height="270" fill="#EFF6FF" />
+        <text x="42" y="76" font-size="32">⭐</text>
+        <!-- Busto Blu con Strisce Rosse/Bianche e Stella -->
+        <path d="M90 270 C96 202 130 182 172 182 C214 182 248 202 254 270 Z" fill="#2563EB" stroke="#2D231E" stroke-width="4.5" />
+        <rect x="136" y="236" width="72" height="34" fill="#FFFFFF" stroke="#2D231E" stroke-width="3" />
+        <rect x="148" y="236" width="16" height="34" fill="#EF4444" />
+        <rect x="180" y="236" width="16" height="34" fill="#EF4444" />
+        <polygon points="172,194 176,206 189,206 179,213 183,225 172,218 161,225 165,213 155,206 168,206" fill="#FFFFFF" stroke="#2D231E" stroke-width="2" />
+        <!-- Alette Bianche sul Casco -->
+        <path d="M108 106 L88 92 L96 118 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M236 106 L256 92 L248 118 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Viso e Casco Blu -->
+        <ellipse cx="172" cy="122" rx="60" ry="58" fill="#F5C6A5" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M112 124 C110 70 138 56 172 56 C206 56 234 70 232 124 L208 124 L196 108 L172 120 L148 108 L136 124 Z" fill="#2563EB" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <!-- Lettera A Bianca sulla Fronte -->
+        <text x="172" y="96" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">A</text>
+        <!-- Occhi e Sorriso -->
+        <circle cx="150" cy="126" r="7" fill="#1E3A8A" /><circle cx="152" cy="124" r="2.5" fill="#FFFFFF" />
+        <circle cx="194" cy="126" r="7" fill="#1E3A8A" /><circle cx="196" cy="124" r="2.5" fill="#FFFFFF" />
+        <path d="M152 152 Q172 168 192 152" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+        <!-- Scudo Iconico Rosso-Bianco-Blu -->
+        <g transform="translate(274, 198)">
+          <circle cx="0" cy="0" r="48" fill="#EF4444" stroke="#2D231E" stroke-width="4" />
+          <circle cx="0" cy="0" r="35" fill="#FFFFFF" stroke="#2D231E" stroke-width="3" />
+          <circle cx="0" cy="0" r="22" fill="#2563EB" stroke="#2D231E" stroke-width="3" />
+          <polygon points="0,-16 4,-5 16,-5 7,2 10,14 0,7 -10,14 -7,2 -16,-5 -4,-5" fill="#FFFFFF" />
+        </g>
+      </svg>
+    `
+  },
+
+  hulk: {
+    id: 'hulk',
+    role: 'eroe',
+    emoji: '💚',
+    title: 'Hulk Amico Gentile',
+    shortName: 'Hulk',
+    tagLabel: 'Forza Gentile',
+    colorsLabel: 'Colori: VERDE e VIOLA',
+    colorsShort: 'Verde e Viola',
+    dot1: '#43AA65',
+    dot2: '#9B5DE5',
+    pillBg: 'hsl(138, 68%, 93%)',
+    pillBorder: '#43AA65',
+    cardTint: 'hsl(138, 68%, 93%)',
+    sfxId: 'dino',
+    sfxType: 'stomp',
+    actionIcon: '💪',
+    actionLabel: 'Super Salto Hulk!',
+    tapHint: '💚 Toccami per il salto di Hulk!',
+    sparkle1: '💚',
+    sparkle2: '💥',
+    desc: 'Hulk è grande, tutto verde e ha un sorriso dolcissimo! Usa la sua grande forza solo per spostare i tronchi caduti, aiutare la Squadra Spidey e coccolare i coniglietti!',
+    speech: 'Ciao piccolo amico! Io sono Hulk, sono tutto Verde con i pantaloncini Viola e uso la mia forza per aiutare gli amici!',
+    gadgets: ['🌿 Colore Verde', '🐰 Amico dei coniglietti', '💪 Forza gentile'],
+    missionPrompt: 'Un grosso tronco è caduto davanti al laghetto delle anatre! Chi è grande, gentile e tutto VERDE con i pantaloncini VIOLA per sollevarlo?',
+    missionSpeech: 'Un tronco blocca il laghetto delle anatre! Quale amico grande, gentile e tutto verde può spostarlo?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Hulk">
+        <rect width="360" height="270" fill="#EAF9EE" />
+        <text x="48" y="82" font-size="32">🍀</text>
+        <text x="282" y="82" font-size="32">🐰</text>
+        <path d="M80 270 C86 196 126 178 180 178 C234 178 274 196 280 270 Z" fill="#43AA65" stroke="#2D231E" stroke-width="4.5" />
+        <rect x="134" y="236" width="92" height="34" rx="10" fill="#9B5DE5" stroke="#2D231E" stroke-width="3.5" />
+        <rect x="114" y="58" width="132" height="126" rx="52" fill="#43AA65" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M114 96 C116 54 148 44 180 44 C212 44 244 54 246 96 C230 82 212 88 198 78 C182 90 164 80 148 88 C134 80 124 88 114 96 Z" fill="#2B2D42" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <circle cx="154" cy="118" r="9" fill="#2D231E" /><circle cx="157" cy="115" r="3" fill="#FFFFFF" />
+        <circle cx="206" cy="118" r="9" fill="#2D231E" /><circle cx="209" cy="115" r="3" fill="#FFFFFF" />
+        <circle cx="136" cy="134" r="9" fill="#8CE99A" /><circle cx="224" cy="134" r="9" fill="#8CE99A" />
+        <path d="M150 144 Q180 168 210 144" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  thing: {
+    id: 'thing',
+    role: 'eroe',
+    emoji: '🧱',
+    title: 'La Cosa (Ben Grimm)',
+    shortName: 'La Cosa',
+    tagLabel: 'Eroe di Roccia',
+    colorsLabel: 'Colori: ARANCIONE ROCCIA e BLU',
+    colorsShort: 'Arancione Roccia e Blu',
+    dot1: '#F97316',
+    dot2: '#2563EB',
+    pillBg: 'hsl(28, 96%, 93%)',
+    pillBorder: '#EA580C',
+    cardTint: 'hsl(28, 92%, 94%)',
+    sfxId: 'dino',
+    sfxType: 'stomp',
+    actionIcon: '🧱',
+    actionLabel: 'Forza di Roccia!',
+    tapHint: '🧱 Toccami: è l’ora delle rocce!',
+    sparkle1: '🧱',
+    sparkle2: '🧡',
+    desc: 'La Cosa è il simpaticissimo gigante buono fatto tutto di rocce ARANCIONI con i pantaloncini BLU dei Fantastici 4! Ha un cuore d’oro, occhi azzurri gentili e aiuta Spidey a sollevare pesi enormi!',
+    speech: 'Ciao amico! Io sono La Cosa! Sono fatto tutto di rocce Arancioni, ho i pantaloni Blu e adoro dare una mano a Spidey!',
+    gadgets: ['🧱 Rocce arancioni', '4️⃣ Pantaloncini Blu', '🧡 Cuore gigante'],
+    missionPrompt: 'Dei grossi massi bloccano il sentiero del parco giochi! Quale eroe simpatico fatto tutto di ROCCE ARANCIONI e pantaloncini BLU li sposta in un attimo?',
+    missionSpeech: 'Dei massi bloccano il sentiero! Chi è l’eroe simpatico fatto tutto di rocce arancioni con i pantaloncini blu?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="La Cosa Ben Grimm">
+        <rect width="360" height="270" fill="#FFF3E6" />
+        <text x="42" y="80" font-size="32">🧱</text>
+        <text x="284" y="80" font-size="30">🧡</text>
+        <!-- Spalle possenti fatte di rocce arancioni -->
+        <path d="M76 270 C82 192 124 174 180 174 C236 174 278 192 284 270 Z" fill="#F97316" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Linee effetto mattoni/roccia sul corpo -->
+        <path d="M102 214 L154 218 L168 194 M258 214 L206 218 L192 194 M180 176 L180 232" fill="none" stroke="#C2410C" stroke-width="3.5" stroke-linecap="round" />
+        <!-- Cintura e pantaloncini Blu Fantastici 4 -->
+        <rect x="122" y="236" width="116" height="34" rx="8" fill="#2563EB" stroke="#2D231E" stroke-width="3.8" />
+        <circle cx="180" cy="252" r="13" fill="#FFFFFF" stroke="#2D231E" stroke-width="2.5" />
+        <text x="180" y="258" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="16" fill="#2563EB">4</text>
+        <!-- Testa squadrata di roccia arancione -->
+        <path d="M114 82 L134 54 L226 54 L246 82 L248 154 L224 180 L136 180 L112 154 Z" fill="#FB923C" stroke="#2D231E" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Linee roccia sulla testa e grande sopracciglio roccioso simpatico -->
+        <path d="M156 54 L162 78 M204 54 L198 78 M124 134 L142 138 M236 134 L218 138" stroke="#C2410C" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M120 98 L176 106 L180 96 L184 106 L240 98 L236 82 L180 88 L124 82 Z" fill="#EA580C" stroke="#2D231E" stroke-width="3.5" stroke-linejoin="round" />
+        <!-- Occhi azzurri dolci e sorriso largo -->
+        <circle cx="152" cy="120" r="9" fill="#FFFFFF" stroke="#2D231E" stroke-width="3" />
+        <circle cx="152" cy="120" r="4.5" fill="#0284C7" />
+        <circle cx="208" cy="120" r="9" fill="#FFFFFF" stroke="#2D231E" stroke-width="3" />
+        <circle cx="208" cy="120" r="4.5" fill="#0284C7" />
+        <path d="M148 148 Q180 168 212 148" fill="none" stroke="#2D231E" stroke-width="4.5" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  groot: {
+    id: 'groot',
+    role: 'eroe',
+    emoji: '🌱',
+    title: 'Baby Groot',
+    shortName: 'Groot',
+    tagLabel: 'Amico Alberello',
+    colorsLabel: 'Colori: MARRONE LEGNO e VERDE',
+    colorsShort: 'Marrone e Verde Foglia',
+    dot1: '#8D5B4C',
+    dot2: '#4ADE80',
+    pillBg: 'hsl(104, 65%, 93%)',
+    pillBorder: '#65A30D',
+    cardTint: 'hsl(104, 65%, 94%)',
+    sfxId: 'flowers',
+    sfxType: 'nature',
+    actionIcon: '🌱',
+    actionLabel: 'Io sono Groot!',
+    tapHint: '🌱 Toccami: Io sono Groot!',
+    sparkle1: '🌱',
+    sparkle2: '🌸',
+    desc: 'Groot è un tenerissimo piccolo alberello spaziale che dice sempre "Io sono Groot!" col sorriso! Con il suo legno MARRONE e le foglioline VERDI fa sbocciare fiori e allunga rami gentili!',
+    speech: 'Io sono Groot! Io sono Groot! Sono un piccolo alberello Marrone con foglioline Verdi e amo ballare e far crescere i fiori!',
+    gadgets: ['🌱 "Io sono Groot!"', '🍃 Rami allungabili', '🌸 Amico dei fiori'],
+    missionPrompt: 'Le piantine dell’orto hanno bisogno di un amico della natura! Quale tenero alberello MARRONE con le foglioline VERDI dice sempre "Io sono Groot"?',
+    missionSpeech: 'Chi è il simpatico alberello marrone con le foglioline verdi che dice sempre: Io sono Groot?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Baby Groot">
+        <rect width="360" height="270" fill="#ECFCCB" />
+        <text x="46" y="78" font-size="32">🌸</text>
+        <text x="282" y="80" font-size="32">🍃</text>
+        <!-- Tronco/Spalle di legno marrone -->
+        <path d="M116 270 C120 206 146 186 180 186 C214 186 240 206 244 270 Z" fill="#9C6644" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M150 202 L156 258 M184 196 L180 264 M210 204 L204 258" stroke="#6F4518" stroke-width="3" stroke-linecap="round" />
+        <!-- Braccino che porge una margherita -->
+        <path d="M236 220 Q274 206 284 184" fill="none" stroke="#9C6644" stroke-width="12" stroke-linecap="round" />
+        <circle cx="288" cy="174" r="14" fill="#FDE047" stroke="#EC4899" stroke-width="6" />
+        <!-- Testa di Alberello con corona di punte di corteccia -->
+        <path d="M124 148 L120 76 L138 92 L152 62 L170 86 L184 58 L200 86 L216 64 L228 90 L242 76 L236 148 C234 176 210 190 180 190 C150 190 126 176 124 148 Z" fill="#B07D56" stroke="#2D231E" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Venature del legno -->
+        <path d="M144 96 L146 116 M182 88 L182 110 M216 96 L212 116" stroke="#7F4F24" stroke-width="3" stroke-linecap="round" />
+        <!-- Germogli e Foglioline Verdi sulla testa -->
+        <ellipse cx="146" cy="58" rx="14" ry="8" transform="rotate(-28 146 58)" fill="#4ADE80" stroke="#2D231E" stroke-width="3" />
+        <ellipse cx="212" cy="56" rx="15" ry="8" transform="rotate(25 212 56)" fill="#22C55E" stroke="#2D231E" stroke-width="3" />
+        <ellipse cx="246" cy="108" rx="12" ry="7" transform="rotate(15 246 108)" fill="#4ADE80" stroke="#2D231E" stroke-width="3" />
+        <!-- Grandi occhioni neri lucidi tenerissimi -->
+        <circle cx="154" cy="134" r="14" fill="#1F2937" />
+        <circle cx="158" cy="129" r="5" fill="#FFFFFF" />
+        <circle cx="206" cy="134" r="14" fill="#1F2937" />
+        <circle cx="210" cy="129" r="5" fill="#FFFFFF" />
+        <!-- Guanciotte e dolce sorriso -->
+        <circle cx="136" cy="150" r="7" fill="#86EFAC" opacity="0.8" />
+        <circle cx="224" cy="150" r="7" fill="#86EFAC" opacity="0.8" />
+        <path d="M164 156 Q180 170 196 156" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  marvel: {
+    id: 'marvel',
+    role: 'eroe',
+    emoji: '⭐',
+    title: 'Ms. Marvel (Kamala Khan)',
+    shortName: 'Ms. Marvel',
+    tagLabel: 'Luce Stellare',
+    colorsLabel: 'Colori: GIALLO, ROSSO e BLU',
+    colorsShort: 'Giallo, Rosso e Blu',
+    dot1: '#F9C74F',
+    dot2: '#E85349',
+    pillBg: 'hsl(46, 100%, 93%)',
+    pillBorder: '#EAB308',
+    cardTint: 'hsl(46, 100%, 93%)',
+    sfxId: 'stars',
+    sfxType: 'cosmic',
+    actionIcon: '✨',
+    actionLabel: 'Mani Giganti Luce!',
+    tapHint: '⭐ Toccami per la Luce Gialla!',
+    sparkle1: '🌟',
+    sparkle2: '✨',
+    desc: 'Kamala è allegra e solare! Il suo vestito blu e rosso ha una saetta gialla brillante: può ingrandire le mani e creare ponti di luce gialla per recuperare gli aquiloni!',
+    speech: 'Ciao, sono Miss Marvel! I miei colori sono il Giallo brillante, il Rosso e il Blu!',
+    gadgets: ['✨ Ponti di Luce Gialla', '🎈 Recupera palloncini', '🌟 Super allegria'],
+    missionPrompt: 'Il palloncino rosso di un bimbo è volato in alto sopra l’albero! Chi brilla di luce GIALLA con la saetta sul costume ROSSO e BLU?',
+    missionSpeech: 'Un palloncino è volato in alto sopra l’albero! Chi brilla di luce gialla con il costume rosso e blu per riprenderlo?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Ms. Marvel">
+        <rect width="360" height="270" fill="#FFFBE6" />
+        <text x="46" y="80" font-size="34">🌟</text>
+        <text x="282" y="80" font-size="34">🎈</text>
+        <path d="M98 270 C104 204 136 184 180 184 C224 184 256 204 262 270 Z" fill="#3298DC" stroke="#2D231E" stroke-width="4" />
+        <path d="M132 186 Q180 208 228 186 L238 206 Q180 226 122 206 Z" fill="#E85349" stroke="#2D231E" stroke-width="3.5" />
+        <polygon points="184,210 166,238 182,238 174,264 200,232 184,232" fill="#F9C74F" stroke="#2D231E" stroke-width="3" stroke-linejoin="round" />
+        <circle cx="180" cy="118" r="68" fill="#5C3A28" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="180" cy="126" rx="54" ry="50" fill="#F3C6A5" stroke="#2D231E" stroke-width="4" />
+        <path d="M132 114 C146 96 168 102 180 110 C192 102 214 96 228 114 C224 134 198 136 180 126 C162 136 136 134 132 114 Z" fill="#3298DC" stroke="#2D231E" stroke-width="3.5" />
+        <circle cx="156" cy="116" r="7" fill="#FFFFFF" /><circle cx="204" cy="116" r="7" fill="#FFFFFF" />
+        <path d="M158 148 Q180 164 202 148" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  panther: {
+    id: 'panther',
+    role: 'eroe',
+    emoji: '💜',
+    title: 'Pantera Nera (T’Challa)',
+    shortName: 'Pantera Nera',
+    tagLabel: 'Re del Wakanda',
+    colorsLabel: 'Colori: NERO e LUCE VIOLA',
+    colorsShort: 'Viola e Nero',
+    dot1: '#9B5DE5',
+    dot2: '#2B2D42',
+    pillBg: 'hsl(272, 85%, 95%)',
+    pillBorder: '#9B5DE5',
+    cardTint: 'hsl(272, 85%, 95%)',
+    sfxId: 'rainbow',
+    sfxType: 'cosmic',
+    actionIcon: '🐾',
+    actionLabel: 'Bagliore Vibranio!',
+    tapHint: '💜 Toccami per la Luce Viola!',
+    sparkle1: '💜',
+    sparkle2: '🐾',
+    desc: 'Agile e veloce come un felino, la tuta di Pantera Nera si illumina di una magica luce VIOLA! Conosce tutti i segreti del Wakanda e protegge gli animali della foresta!',
+    speech: 'Ciao! Io sono Pantera Nera! La mia tuta è Nera e brilla di una bellissima luce Viola!',
+    gadgets: ['💜 Luce Viola magica', '🐾 Salti felini', '🌳 Amico della natura'],
+    missionPrompt: 'Al tramonto una piccola tartaruga cerca la strada verso lo stagno! Chi illumina il sentiero con la sua tuta da felino NERA e VIOLA?',
+    missionSpeech: 'Una piccola tartaruga cerca la strada verso lo stagno! Chi illumina il sentiero con la sua luce viola?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Pantera Nera">
+        <rect width="360" height="270" fill="#F5EEFF" />
+        <text x="46" y="80" font-size="32">💜</text>
+        <text x="282" y="80" font-size="32">🐾</text>
+        <path d="M98 270 C104 204 136 184 180 184 C224 184 256 204 262 270 Z" fill="#2B2D42" stroke="#2D231E" stroke-width="4" />
+        <polygon points="142,196 154,218 166,198" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="2" />
+        <polygon points="170,200 180,224 190,200" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="2" />
+        <polygon points="194,198 206,218 218,196" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="2" />
+        <path d="M126 84 L134 48 L164 68 Z" fill="#2B2D42" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <path d="M234 84 L226 48 L196 68 Z" fill="#2B2D42" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <path d="M134 76 L139 56 L156 69 Z" fill="#9B5DE5" /><path d="M226 76 L221 56 L204 69 Z" fill="#9B5DE5" />
+        <ellipse cx="180" cy="124" rx="62" ry="58" fill="#2B2D42" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M136 96 Q180 82 224 96" fill="none" stroke="#9B5DE5" stroke-width="4" stroke-linecap="round" />
+        <path d="M134 128 C132 104 158 102 168 120 C168 134 144 140 134 128 Z" fill="#FFFFFF" stroke="#9B5DE5" stroke-width="4" />
+        <path d="M226 128 C228 104 202 102 192 120 C192 134 216 140 226 128 Z" fill="#FFFFFF" stroke="#9B5DE5" stroke-width="4" />
+      </svg>
+    `
+  },
+
+  antman: {
+    id: 'antman',
+    role: 'eroe',
+    emoji: '🐜',
+    title: 'Ant-Man (Scott Lang)',
+    shortName: 'Ant-Man',
+    tagLabel: 'Mini Eroe',
+    colorsLabel: 'Colori: ROSSO, ARGENTO e NERO',
+    colorsShort: 'Rosso e Argento',
+    dot1: '#EF4444',
+    dot2: '#94A3B8',
+    pillBg: 'hsl(0, 80%, 95%)',
+    pillBorder: '#64748B',
+    cardTint: 'hsl(210, 45%, 95%)',
+    sfxId: 'bubbles',
+    sfxType: 'shrink',
+    actionIcon: '🐜',
+    actionLabel: 'Diventa Mini!',
+    tapHint: '🐜 Toccami per rimpicciolire!',
+    sparkle1: '🐜',
+    sparkle2: '✨',
+    desc: 'Ant-Man indossa un casco ARGENTATO con la visiera ROSSA e le antennine per parlare con le simpatiche formichine! Con un clic diventa piccolissimo per entrare ovunque!',
+    speech: 'Ciao! Sono Ant-Man! Con la mia tuta Rossa e il casco Argentato posso diventare piccolissimo come una formichina!',
+    gadgets: ['🐜 Parla alle formiche', '🔬 Diventa minuscolo', '🩶 Casco Argentato'],
+    missionPrompt: 'Una chiavetta è caduta dentro una piccolissima fessura! Quale eroe ROSSO e ARGENTO può rimpicciolirsi come una formichina per recuperarla?',
+    missionSpeech: 'Serve qualcuno che diventi piccolo come una formichina! Chi indossa la tuta rossa e il casco argento?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Ant-Man">
+        <rect width="360" height="270" fill="#F1F5F9" />
+        <text x="44" y="82" font-size="34">🐜</text>
+        <text x="284" y="82" font-size="30">🔍</text>
+        <!-- Tuta Rossa e Nera -->
+        <path d="M98 270 C104 204 136 184 180 184 C224 184 256 204 262 270 Z" fill="#EF4444" stroke="#2D231E" stroke-width="4" />
+        <path d="M152 186 L208 186 L196 270 L164 270 Z" fill="#1E293B" stroke="#2D231E" stroke-width="3.5" />
+        <!-- Antennine laterali -->
+        <path d="M116 142 Q98 118 106 86" fill="none" stroke="#64748B" stroke-width="5" stroke-linecap="round" />
+        <circle cx="106" cy="84" r="6" fill="#EF4444" />
+        <path d="M244 142 Q262 118 254 86" fill="none" stroke="#64748B" stroke-width="5" stroke-linecap="round" />
+        <circle cx="254" cy="84" r="6" fill="#EF4444" />
+        <!-- Casco Argento -->
+        <ellipse cx="180" cy="122" rx="62" ry="60" fill="#CBD5E1" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M144 66 L216 66 L206 90 L154 90 Z" fill="#EF4444" stroke="#2D231E" stroke-width="3" />
+        <!-- Grande Visiera Rossa Lucida -->
+        <ellipse cx="154" cy="118" rx="22" ry="18" fill="#EF4444" stroke="#2D231E" stroke-width="3.8" />
+        <ellipse cx="206" cy="118" rx="22" ry="18" fill="#EF4444" stroke="#2D231E" stroke-width="3.8" />
+        <circle cx="148" cy="112" r="5" fill="#FCA5A5" />
+        <circle cx="200" cy="112" r="5" fill="#FCA5A5" />
+        <!-- Boccaglio tecnologico argento scuro -->
+        <rect x="156" y="148" width="48" height="22" rx="10" fill="#64748B" stroke="#2D231E" stroke-width="3.5" />
+      </svg>
+    `
+  },
+
+  wasp: {
+    id: 'wasp',
+    role: 'eroe',
+    emoji: '🐝',
+    title: 'Wasp (Hope van Dyne)',
+    shortName: 'Wasp',
+    tagLabel: 'Ali Dorate',
+    colorsLabel: 'Colori: GIALLO ORO e BLU SCURO',
+    colorsShort: 'Giallo Oro e Blu Scuro',
+    dot1: '#FACC15',
+    dot2: '#1E3A8A',
+    pillBg: 'hsl(50, 98%, 92%)',
+    pillBorder: '#CA8A04',
+    cardTint: 'hsl(50, 96%, 94%)',
+    sfxId: 'stars',
+    sfxType: 'shrink',
+    actionIcon: '🐝',
+    actionLabel: 'Volo di Wasp!',
+    tapHint: '🐝 Toccami per battere le ali!',
+    sparkle1: '🐝',
+    sparkle2: '✨',
+    desc: 'Wasp vola velocissima accanto ad Ant-Man! Ha un costume BLU SCURO e GIALLO ORO con due bellissime alucce luminose per volare tra i petali dei fiori!',
+    speech: 'Zzz-ciao! Sono Wasp! Con le mie alucce luminose e il costume Giallo Oro e Blu Scuro volo dappertutto!',
+    gadgets: ['🪽 Ali luminose', '💛 Costume Giallo e Blu', '🌸 Vola tra i fiori'],
+    missionPrompt: 'Un’apina si è persa tra i girasoli giganti! Quale eroina rimpicciolita vola con le alucce luminose e il costume GIALLO ORO e BLU SCURO?',
+    missionSpeech: 'Chi vola veloce tra i fiori con le alucce luminose e il costume giallo oro e blu scuro?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Wasp">
+        <rect width="360" height="270" fill="#FEFCE8" />
+        <!-- Grandi Alucce Luminose Azzurro-Oro dietro -->
+        <ellipse cx="98" cy="176" rx="58" ry="26" transform="rotate(-24 98 176)" fill="#BAE6FD" stroke="#F59E0B" stroke-width="4" opacity="0.9" />
+        <ellipse cx="262" cy="176" rx="58" ry="26" transform="rotate(24 262 176)" fill="#BAE6FD" stroke="#F59E0B" stroke-width="4" opacity="0.9" />
+        <ellipse cx="106" cy="214" rx="44" ry="18" transform="rotate(14 106 214)" fill="#E0F2FE" stroke="#F59E0B" stroke-width="3.5" />
+        <ellipse cx="254" cy="214" rx="44" ry="18" transform="rotate(-14 254 214)" fill="#E0F2FE" stroke="#F59E0B" stroke-width="3.5" />
+        <!-- Busto Blu Scuro e Oro -->
+        <path d="M112 270 C118 206 144 186 180 186 C216 186 242 206 248 270 Z" fill="#1E293B" stroke="#2D231E" stroke-width="4" />
+        <polygon points="150,192 180,242 210,192 196,270 164,270" fill="#FACC15" stroke="#2D231E" stroke-width="3" />
+        <!-- Casco Wasp Oro e Blu con Antennine -->
+        <path d="M156 64 Q142 36 128 40" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M204 64 Q218 36 232 40" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="180" cy="122" rx="58" ry="56" fill="#1E293B" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Grande Visiera Dorata Amichevole -->
+        <path d="M128 118 C130 84 166 84 180 104 C194 84 230 84 232 118 C228 148 196 150 180 134 C164 150 132 148 128 118 Z" fill="#FDE047" stroke="#2D231E" stroke-width="4" />
+        <path d="M164 156 Q180 166 196 156" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  reptil: {
+    id: 'reptil',
+    role: 'eroe',
+    emoji: '🦖',
+    title: 'Reptil (Humberto Lopez)',
+    shortName: 'Reptil',
+    tagLabel: 'Eroe Dinosauro',
+    colorsLabel: 'Colori: ROSSO, VERDE DINO e ORO',
+    colorsShort: 'Rosso e Verde Dino',
+    dot1: '#EF4444',
+    dot2: '#16A34A',
+    pillBg: 'hsl(142, 72%, 93%)',
+    pillBorder: '#16A34A',
+    cardTint: 'hsl(142, 70%, 94%)',
+    sfxId: 'dino',
+    sfxType: 'stomp',
+    actionIcon: '🦖',
+    actionLabel: 'Potere Dinosauro!',
+    tapHint: '🦖 Toccami: trasformazione Dino!',
+    sparkle1: '🦖',
+    sparkle2: '🦕',
+    desc: 'Reptil ha un magico medaglione D’ORO sul gilet ROSSO! Quando lo tocca può trasformare braccia, coda o ali in quelle di un simpatico DINOSAURO VERDE per aiutare Spidey!',
+    speech: 'Roar amichevole! Sono Reptil! Con il mio medaglione magico mi trasformo nei dinosauri Verdi più simpatici del mondo!',
+    gadgets: ['🏅 Medaglione fossile', '🦖 Coda e ali da Dino', '❤️ Gilet Rosso'],
+    missionPrompt: 'Serve la forza e le ali di un dinosauro amico per esplorare il museo! Chi usa il medaglione d’oro con il gilet ROSSO per trasformarsi in DINOSAURO VERDE?',
+    missionSpeech: 'Chi indossa il gilet rosso con il medaglione d’oro e può trasformarsi in un simpatico dinosauro verde?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Reptil">
+        <rect width="360" height="270" fill="#ECFDF5" />
+        <text x="42" y="80" font-size="34">🦖</text>
+        <text x="286" y="80" font-size="34">🦕</text>
+        <!-- Codina Verde da Dinosauro che spunta allegra! -->
+        <path d="M242 252 Q308 242 316 186 Q284 206 238 222 Z" fill="#22C55E" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <!-- Gilet Rosso e Maglia -->
+        <path d="M104 270 C110 204 140 184 180 184 C220 184 250 204 256 270 Z" fill="#EF4444" stroke="#2D231E" stroke-width="4" />
+        <!-- Medaglione Fossile Oro sul petto -->
+        <circle cx="180" cy="222" r="18" fill="#FBBF24" stroke="#2D231E" stroke-width="3.5" />
+        <text x="180" y="229" text-anchor="middle" font-size="18">🐾</text>
+        <!-- Viso sorridente e ciuffo castano con fascia rossa -->
+        <ellipse cx="180" cy="126" rx="56" ry="52" fill="#E6A983" stroke="#2D231E" stroke-width="4" />
+        <path d="M122 110 C120 60 154 46 186 48 C218 50 242 70 238 110 Z" fill="#4A2C1D" stroke="#2D231E" stroke-width="4" />
+        <rect x="124" y="92" width="112" height="16" rx="8" fill="#EF4444" stroke="#2D231E" stroke-width="3" />
+        <circle cx="158" cy="126" r="7.5" fill="#2D231E" /><circle cx="160" cy="123" r="2.5" fill="#FFFFFF" />
+        <circle cx="202" cy="126" r="7.5" fill="#2D231E" /><circle cx="204" cy="123" r="2.5" fill="#FFFFFF" />
+        <path d="M158 150 Q180 166 202 150" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  whitetiger: {
+    id: 'whitetiger',
+    role: 'eroe',
+    emoji: '🐯',
+    title: 'Tigre Bianca (Ava Ayala)',
+    shortName: 'Tigre Bianca',
+    tagLabel: 'Amica Animali',
+    colorsLabel: 'Colori: BIANCO, NERO e VERDE GIADA',
+    colorsShort: 'Bianco, Nero e Verde Giada',
+    dot1: '#10B981',
+    dot2: '#1E293B',
+    pillBg: 'hsl(160, 70%, 94%)',
+    pillBorder: '#10B981',
+    cardTint: 'hsl(160, 68%, 95%)',
+    sfxId: 'flowers',
+    sfxType: 'nature',
+    actionIcon: '🐯',
+    actionLabel: 'Balzo della Tigre!',
+    tapHint: '🐯 Toccami per il balzo felino!',
+    sparkle1: '🐾',
+    sparkle2: '💚',
+    desc: 'Tigre Bianca indossa un costume BIANCO con strisce NERE e un amuleto magico VERDE GIADA! Capisce il linguaggio di tutti gli animali dello zoo e della foresta!',
+    speech: 'Ciao! Io sono Tigre Bianca! Con il mio amuleto Verde Giada e il costume Bianco a strisce Nere parlo con tutti gli animali!',
+    gadgets: ['💚 Amuleto di Giada', '🐯 Strisce bianche e nere', '🐾 Parla agli animali'],
+    missionPrompt: 'Un cucciolo nello zoo è timido e vuole qualcuno che capisca la sua voce! Chi indossa il costume BIANCO a strisce NERE con l’amuleto VERDE GIADA?',
+    missionSpeech: 'Chi parla con gli animali e indossa il costume bianco a strisce nere con l’amuleto verde giada?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Tigre Bianca">
+        <rect width="360" height="270" fill="#ECFDF5" />
+        <text x="46" y="80" font-size="32">🐾</text>
+        <text x="282" y="80" font-size="32">🌿</text>
+        <!-- Costume Bianco con strisce nere -->
+        <path d="M100 270 C106 204 138 184 180 184 C222 184 254 204 260 270 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" />
+        <path d="M114 222 L138 228 M246 222 L222 228 M120 246 L146 250 M240 246 L214 250" stroke="#1E293B" stroke-width="5" stroke-linecap="round" />
+        <!-- Amuleto di Giada Verde -->
+        <circle cx="180" cy="214" r="16" fill="#10B981" stroke="#2D231E" stroke-width="3.5" />
+        <!-- Coda nera di capelli e orecchiette bianche -->
+        <path d="M128 84 L136 50 L164 68 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" />
+        <path d="M232 84 L224 50 L196 68 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="180" cy="124" rx="60" ry="56" fill="#FFFFFF" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Strisce da tigre sulla maschera -->
+        <path d="M124 114 L142 118 M124 130 L140 132 M236 114 L218 118 M236 130 L220 132 M180 68 L180 88" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round" />
+        <!-- Occhi Verdi Giada e sorriso -->
+        <path d="M138 122 C138 104 162 104 168 120 C166 132 144 134 138 122 Z" fill="#34D399" stroke="#2D231E" stroke-width="3.5" />
+        <path d="M222 122 C222 104 198 104 192 120 C194 132 216 134 222 122 Z" fill="#34D399" stroke="#2D231E" stroke-width="3.5" />
+        <path d="M162 152 Q180 164 198 152" fill="none" stroke="#2D231E" stroke-width="3.8" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  squirrel: {
+    id: 'squirrel',
+    role: 'eroe',
+    emoji: '🐿️',
+    title: 'Squirrel Girl e Tippy-Toe',
+    shortName: 'Squirrel Girl',
+    tagLabel: 'Squadra Scoiattoli',
+    colorsLabel: 'Colori: MARRONE NOCCIOLA e ROSA',
+    colorsShort: 'Marrone Nocciola e Rosa',
+    dot1: '#B45309',
+    dot2: '#F472B6',
+    pillBg: 'hsl(32, 90%, 93%)',
+    pillBorder: '#B45309',
+    cardTint: 'hsl(32, 88%, 94%)',
+    sfxId: 'flowers',
+    sfxType: 'nature',
+    actionIcon: '🐿️',
+    actionLabel: 'Amici Scoiattoli!',
+    tapHint: '🐿️ Toccami per chiamare Tippy-Toe!',
+    sparkle1: '🐿️',
+    sparkle2: '🌰',
+    desc: 'Doreen salta tra i rami con la sua soffice coda MARRONE e la sua inseparabile amica scoiattolina Tippy-Toe dal fiocchetto ROSA! Nessuna ghianda sfugge alla loro squadra!',
+    speech: 'Ciao! Sono Squirrel Girl e lei è Tippy-Toe! Con i nostri amici scoiattoli aiutiamo sempre la Squadra Spidey!',
+    gadgets: ['🐿️ Amica Tippy-Toe', '🌰 Super salti sugli alberi', '🎀 Fiocchetto Rosa'],
+    missionPrompt: 'Tante ghiande sono rotolate in mezzo al prato prima dell’inverno! Chi chiama una squadra di simpatici scoiattoli con il costume MARRONE e ROSA?',
+    missionSpeech: 'Chi ha una grande coda morbida marrone e guida una squadra di simpatici scoiattolini?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Squirrel Girl e Tippy-Toe">
+        <rect width="360" height="270" fill="#FEF3C7" />
+        <text x="44" y="80" font-size="32">🌰</text>
+        <!-- Grande coda soffice da scoiattolo -->
+        <path d="M236 254 C312 246 334 156 292 116 C258 84 234 128 242 186 Z" fill="#B45309" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Giacca Marrone e Colletto soffice -->
+        <path d="M98 270 C104 206 134 186 174 186 C214 186 244 206 250 270 Z" fill="#92400E" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="174" cy="192" rx="46" ry="14" fill="#FDE68A" stroke="#2D231E" stroke-width="3.5" />
+        <!-- Orecchiette da scoiattolo e capelli -->
+        <circle cx="134" cy="64" r="18" fill="#B45309" stroke="#2D231E" stroke-width="4" />
+        <circle cx="214" cy="64" r="18" fill="#B45309" stroke="#2D231E" stroke-width="4" />
+        <circle cx="174" cy="120" r="60" fill="#B45309" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="174" cy="128" rx="50" ry="46" fill="#FAD2B8" stroke="#2D231E" stroke-width="4" />
+        <circle cx="154" cy="124" r="7.5" fill="#2D231E" /><circle cx="156" cy="121" r="2.5" fill="#FFFFFF" />
+        <circle cx="194" cy="124" r="7.5" fill="#2D231E" /><circle cx="196" cy="121" r="2.5" fill="#FFFFFF" />
+        <path d="M156 148 Q174 164 192 148" fill="#FFFFFF" stroke="#2D231E" stroke-width="3.5" />
+        <!-- Scoiattolina Tippy-Toe col fiocco rosa sulla spalla -->
+        <g transform="translate(88, 198)">
+          <circle cx="0" cy="0" r="20" fill="#D97706" stroke="#2D231E" stroke-width="3.2" />
+          <circle cx="-10" cy="-20" r="8" fill="#F472B6" stroke="#2D231E" stroke-width="2.5" />
+          <circle cx="4" cy="-20" r="8" fill="#F472B6" stroke="#2D231E" stroke-width="2.5" />
+          <circle cx="-5" cy="-3" r="3.5" fill="#2D231E" /><circle cx="7" cy="-3" r="3.5" fill="#2D231E" />
+        </g>
+      </svg>
+    `
+  },
+
+  lockjaw: {
+    id: 'lockjaw',
+    role: 'eroe',
+    emoji: '🐶',
+    title: 'Lockjaw (Super Cagnolone)',
+    shortName: 'Lockjaw',
+    tagLabel: 'Teletrasporto',
+    colorsLabel: 'Colori: MARRONE DORATO e BLU',
+    colorsShort: 'Marrone Dorato e Blu',
+    dot1: '#D97706',
+    dot2: '#38BDF8',
+    pillBg: 'hsl(38, 95%, 93%)',
+    pillBorder: '#D97706',
+    cardTint: 'hsl(198, 88%, 94%)',
+    sfxId: 'bubbles',
+    sfxType: 'cosmic',
+    actionIcon: '🌀',
+    actionLabel: 'Bau-Teletrasporto!',
+    tapHint: '🐶 Toccami per il Teletrasporto!',
+    sparkle1: '🐶',
+    sparkle2: '🌀',
+    desc: 'Lockjaw è il cagnolone gigante amico di Ms. Marvel e Spidey! Ha il pelo MARRONE DORATO, un collare BLU e un’antennina luminosa sulla testa che teletrasporta gli amici in un lampo!',
+    speech: 'Bau bau! Sono Lockjaw! Con l’antennina luminosa sulla mia fronte teletrasporto Spidey e gli amici ovunque vogliano andare!',
+    gadgets: ['🌀 Antenna teletrasporto', '🐶 Cagnolone coccolone', '💙 Collare Blu'],
+    missionPrompt: 'La Squadra Spidey deve arrivare subito su un’isola lontana! Quale dolce cagnolone MARRONE DORATO col collare BLU apre un portale di teletrasporto?',
+    missionSpeech: 'Quale grande cagnolone marrone dorato con l’antennina sulla testa teletrasporta subito tutta la squadra?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Lockjaw">
+        <rect width="360" height="270" fill="#E0F2FE" />
+        <circle cx="180" cy="140" r="110" fill="none" stroke="#38BDF8" stroke-width="5" stroke-dasharray="12 8" />
+        <!-- Corpo e Collare Blu -->
+        <path d="M102 270 C108 208 138 190 180 190 C222 190 252 208 258 270 Z" fill="#D97706" stroke="#2D231E" stroke-width="4.5" />
+        <rect x="128" y="188" width="104" height="22" rx="11" fill="#2563EB" stroke="#2D231E" stroke-width="3.8" />
+        <circle cx="180" cy="212" r="10" fill="#FACC15" stroke="#2D231E" stroke-width="3" />
+        <!-- Antenna Diapasone Luminosa sulla fronte -->
+        <path d="M180 76 L180 54 M162 36 L162 54 L198 54 L198 36" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="162" cy="34" r="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" />
+        <circle cx="198" cy="34" r="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" />
+        <!-- Orecchie piegate e grande musone dolce da bulldog -->
+        <ellipse cx="114" cy="118" rx="18" ry="30" transform="rotate(18 114 118)" fill="#92400E" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="246" cy="118" rx="18" ry="30" transform="rotate(-18 246 118)" fill="#92400E" stroke="#2D231E" stroke-width="4" />
+        <rect x="118" y="74" width="124" height="118" rx="48" fill="#F59E0B" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Guance morbide e linguetta rosa -->
+        <ellipse cx="180" cy="156" rx="46" ry="26" fill="#FDE68A" stroke="#2D231E" stroke-width="3.5" />
+        <path d="M170 168 Q180 192 190 168 Z" fill="#FB7185" stroke="#2D231E" stroke-width="3" />
+        <ellipse cx="180" cy="142" rx="14" ry="9" fill="#2D231E" />
+        <circle cx="152" cy="118" r="9" fill="#2D231E" /><circle cx="155" cy="115" r="3" fill="#FFFFFF" />
+        <circle cx="208" cy="118" r="9" fill="#2D231E" /><circle cx="211" cy="115" r="3" fill="#FFFFFF" />
+      </svg>
+    `
+  },
+
+  /* ==================== BIRBANTI BUFFI E DISPETTOSI (8) ==================== */
+
+  goblin: {
+    id: 'goblin',
+    role: 'birbante',
+    emoji: '🎃',
+    title: 'Green Goblin (Goblin Verde)',
+    shortName: 'Green Goblin',
+    tagLabel: 'Birbante sull’Aliante',
+    colorsLabel: 'Colori: VERDE, VIOLA e ARANCIONE',
+    colorsShort: 'Verde, Viola e Zucche',
+    dot1: '#22C55E',
+    dot2: '#9333EA',
+    pillBg: 'hsl(276, 88%, 95%)',
+    pillBorder: '#9333EA',
+    cardTint: 'hsl(120, 68%, 94%)',
+    sfxId: 'confetti',
+    sfxType: 'trick',
+    actionIcon: '🎃',
+    actionLabel: 'Zucca Coriandoli!',
+    tapHint: '🎃 Toccami per uno scherzetto di coriandoli!',
+    sparkle1: '🎃',
+    sparkle2: '🎊',
+    desc: 'Ih-ih-ih! Green Goblin è il folletto birichino VERDE col lungo cappello VIOLA! Vola sul suo aliante e lancia buffe zucchette arancioni piene di coriandoli e bolle!',
+    speech: 'Ih-ih-ih! Sono Goblin Verde! Volo sul mio aliante Viola e faccio tanti scherzetti buffi con le mie zucche di coriandoli!',
+    gadgets: ['🛸 Aliante volante', '🎃 Zucche di coriandoli', '🎩 Cappello Viola'],
+    missionPrompt: 'Qualcuno sta volando sopra il parco lasciando una scia di coriandoli dalle zucchette arancioni! Quale birbante VERDE col cappello a punta VIOLA è stato?',
+    missionSpeech: 'Chi vola sull’aliante con il cappello viola, la faccia verde e le buffe zucchette di coriandoli?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Green Goblin">
+        <rect width="360" height="270" fill="#F0FDF4" />
+        <text x="40" y="84" font-size="34">🎊</text>
+        <!-- Tuta Viola -->
+        <path d="M104 270 C110 206 140 186 180 186 C220 186 250 206 256 270 Z" fill="#9333EA" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Orecchie lunghe a punta da folletto -->
+        <polygon points="122,126 78,106 122,150" fill="#4ADE80" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <polygon points="238,126 282,106 238,150" fill="#4ADE80" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <!-- Viso Verde Sorridente Birichino -->
+        <ellipse cx="180" cy="134" rx="58" ry="52" fill="#4ADE80" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Cappello Viola a Punta Piegata -->
+        <path d="M120 104 C128 54 176 28 258 38 C226 58 224 76 240 104 Z" fill="#9333EA" stroke="#2D231E" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Occhi Gialli allegri e gran sorriso -->
+        <ellipse cx="156" cy="126" rx="12" ry="10" fill="#FDE047" stroke="#2D231E" stroke-width="3.5" />
+        <circle cx="156" cy="126" r="4.5" fill="#2D231E" />
+        <ellipse cx="204" cy="126" rx="12" ry="10" fill="#FDE047" stroke="#2D231E" stroke-width="3.5" />
+        <circle cx="204" cy="126" r="4.5" fill="#2D231E" />
+        <path d="M148 152 Q180 176 212 152 Z" fill="#FFFFFF" stroke="#2D231E" stroke-width="3.8" stroke-linejoin="round" />
+        <!-- Zucchetta Arancione buffa accanto -->
+        <g transform="translate(292, 188)">
+          <circle cx="0" cy="0" r="26" fill="#F97316" stroke="#2D231E" stroke-width="3.8" />
+          <rect x="-4" y="-34" width="8" height="10" rx="3" fill="#16A34A" stroke="#2D231E" stroke-width="2.5" />
+          <polygon points="-10,-6 -4,-14 0,-6" fill="#FDE047" />
+          <polygon points="10,-6 4,-14 0,-6" fill="#FDE047" />
+          <path d="M-12 8 Q0 18 12 8" fill="none" stroke="#FDE047" stroke-width="4" stroke-linecap="round" />
+        </g>
+      </svg>
+    `
+  },
+
+  venom: {
+    id: 'venom',
+    role: 'birbante',
+    emoji: '🖤',
+    title: 'Venom',
+    shortName: 'Venom',
+    tagLabel: 'Ragnatele Nere',
+    colorsLabel: 'Colori: NERO NOTTE e BIANCO',
+    colorsShort: 'Nero Notte e Bianco',
+    dot1: '#1E293B',
+    dot2: '#F8FAFC',
+    pillBg: 'hsl(220, 30%, 92%)',
+    pillBorder: '#1E293B',
+    cardTint: 'hsl(220, 35%, 93%)',
+    sfxId: 'spidey',
+    sfxType: 'web',
+    actionIcon: '🖤',
+    actionLabel: 'Ragnatela Nera!',
+    tapHint: '🖤 Toccami per il salto elastico!',
+    sparkle1: '🕸️',
+    sparkle2: '🖤',
+    desc: 'Venom è il buffo rivale di Spidey vestito tutto di NERO NOTTE con grandissimi occhi BIANCHI e un enorme ragno BIANCO sul petto! Lancia ragnatele nere super elastiche!',
+    speech: 'Eheheh! Io sono Venom! Il mio costume è tutto Nero con grandi occhi Bianchi e un grosso ragno Bianco sul petto!',
+    gadgets: ['🖤 Costume Nero lucido', '🕷️ Grande ragno Bianco', '🕸️ Ragnatele elastiche'],
+    missionPrompt: 'Qualcuno ha appeso delle ragnatele elastiche NERE vicino al carretto dei gelati per prenderne due! Chi ha il costume tutto NERO con grandi occhi e ragno BIANCHI?',
+    missionSpeech: 'Chi indossa un costume tutto nero lucido con grandissimi occhi bianchi e un ragno bianco sul petto?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Venom versione per bambini">
+        <rect width="360" height="270" fill="#E2E8F0" />
+        <g stroke="#94A3B8" stroke-width="2.5" fill="none">
+          <circle cx="62" cy="60" r="28" /><line x1="26" y1="60" x2="98" y2="60" /><line x1="62" y1="24" x2="62" y2="96" />
+        </g>
+        <!-- Spalle Grandi Nere Bluastre -->
+        <path d="M84 270 C90 198 128 178 180 178 C232 178 270 198 276 270 Z" fill="#1E293B" stroke="#0F172A" stroke-width="4.5" />
+        <!-- Grande Simbolo del Ragno Bianco sul Petto -->
+        <ellipse cx="180" cy="232" rx="16" ry="20" fill="#FFFFFF" />
+        <circle cx="180" cy="208" r="9" fill="#FFFFFF" />
+        <path d="M164 218 L124 204 M164 230 L118 228 M164 242 L126 254 M196 218 L236 204 M196 230 L242 228 M196 242 L234 254" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+        <!-- Testa Tonda Nera -->
+        <ellipse cx="180" cy="118" rx="66" ry="62" fill="#1E293B" stroke="#0F172A" stroke-width="4.5" />
+        <!-- Grandissimi Occhi Bianchi sinuosi e buffi -->
+        <path d="M120 116 C114 78 152 72 170 104 C172 124 138 134 120 116 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4" />
+        <path d="M240 116 C246 78 208 72 190 104 C188 124 222 134 240 116 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4" />
+        <!-- Grande Sorriso Buffo Bianco con linguetta allegra -->
+        <path d="M134 142 Q180 176 226 142 Q180 156 134 142 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M174 156 Q186 178 198 160" fill="#FB7185" stroke="#0F172A" stroke-width="3" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  docock: {
+    id: 'docock',
+    role: 'birbante',
+    emoji: '🐙',
+    title: 'Doc Ock e il polpetto CAL',
+    shortName: 'Doc Ock',
+    tagLabel: '4 Tentacoli Robot',
+    colorsLabel: 'Colori: VERDE e GIALLO',
+    colorsShort: 'Verde e Giallo',
+    dot1: '#16A34A',
+    dot2: '#FACC15',
+    pillBg: 'hsl(84, 80%, 92%)',
+    pillBorder: '#16A34A',
+    cardTint: 'hsl(84, 78%, 94%)',
+    sfxId: 'bubbles',
+    sfxType: 'trick',
+    actionIcon: '🐙',
+    actionLabel: 'Tentacoli in Azione!',
+    tapHint: '🐙 Toccami per muovere i tentacoli!',
+    sparkle1: '🐙',
+    sparkle2: '⚙️',
+    desc: 'La Dottoressa Octopus indossa grandi occhialoni GIALLI, una tuta VERDE e ha 4 braccia meccaniche allungabili! Insieme al suo robottino polpetto CAL combina pasticci tecnologici!',
+    speech: 'Aha! Sono Doc Ock! Con i miei occhialoni Gialli, la tuta Verde e i miei quattro tentacoli meccanici afferro tutto in un lampo!',
+    gadgets: ['🐙 4 Tentacoli robot', '🥽 Occhialoni Gialli', '🤖 Polpetto CAL'],
+    missionPrompt: 'Qualcuno sta prendendo quattro ciambelle tutte insieme usando 4 lunghe braccia robotiche! Chi indossa la tuta VERDE e gli occhialoni GIALLI?',
+    missionSpeech: 'Chi usa quattro tentacoli meccanici e indossa una tuta verde con grandi occhialoni gialli?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Doc Ock">
+        <rect width="360" height="270" fill="#F7FEE7" />
+        <!-- 4 Tentacoli Meccanici Argento/Giallo -->
+        <path d="M126 210 C62 190 44 128 74 88" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" />
+        <path d="M234 210 C298 190 316 128 286 88" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" />
+        <path d="M122 238 C64 242 46 210 56 178" fill="none" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+        <path d="M238 238 C296 242 314 210 304 178" fill="none" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+        <circle cx="74" cy="88" r="10" fill="#FACC15" stroke="#2D231E" stroke-width="3" />
+        <circle cx="286" cy="88" r="10" fill="#FACC15" stroke="#2D231E" stroke-width="3" />
+        <!-- Tuta Verde e Gialla -->
+        <path d="M112 270 C118 206 144 188 180 188 C216 188 242 206 248 270 Z" fill="#16A34A" stroke="#2D231E" stroke-width="4" />
+        <rect x="156" y="190" width="48" height="80" fill="#FACC15" stroke="#2D231E" stroke-width="3" />
+        <!-- Capelli Castani a Caschetto e Viso -->
+        <circle cx="180" cy="118" r="62" fill="#6D4C41" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="180" cy="130" rx="50" ry="46" fill="#FAD2B8" stroke="#2D231E" stroke-width="4" />
+        <!-- Grandi Occhialoni Gialli -->
+        <circle cx="156" cy="124" r="20" fill="#FEF08A" stroke="#CA8A04" stroke-width="5" />
+        <circle cx="204" cy="124" r="20" fill="#FEF08A" stroke="#CA8A04" stroke-width="5" />
+        <line x1="176" y1="124" x2="184" y2="124" stroke="#CA8A04" stroke-width="5" />
+        <circle cx="156" cy="124" r="5.5" fill="#2D231E" /><circle cx="204" cy="124" r="5.5" fill="#2D231E" />
+        <path d="M162 154 Q180 166 198 154" fill="none" stroke="#2D231E" stroke-width="3.8" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  rhino: {
+    id: 'rhino',
+    role: 'birbante',
+    emoji: '🦏',
+    title: 'Rhino',
+    shortName: 'Rhino',
+    tagLabel: 'Corazza Grigia',
+    colorsLabel: 'Colori: GRIGIO CORAZZA e AVORIO',
+    colorsShort: 'Grigio Corazza e Avorio',
+    dot1: '#64748B',
+    dot2: '#E2E8F0',
+    pillBg: 'hsl(210, 28%, 92%)',
+    pillBorder: '#64748B',
+    cardTint: 'hsl(210, 32%, 94%)',
+    sfxId: 'dino',
+    sfxType: 'stomp',
+    actionIcon: '🦏',
+    actionLabel: 'Carica Bum-Bum!',
+    tapHint: '🦏 Toccami per il passo Bum-Bum!',
+    sparkle1: '🦏',
+    sparkle2: '💨',
+    desc: 'Rhino indossa una grossa e buffa armatura GRIGIA da rinoceronte con un grande corno AVORIO sulla fronte! Corre facendo "Bum-Bum!" ma è anche un gran golosone di gelati!',
+    speech: 'Bum-bum! Sono Rhino! Con la mia grossa corazza Grigia e il mio corno da rinoceronte sono super robusto!',
+    gadgets: ['🦏 Corno sulla fronte', '🛡️ Corazza Grigia', '🍦 Goloso di gelati'],
+    missionPrompt: 'Senti questi passi pesanti "Bum-Bum-Bum"? Quale birbante fortissimo indossa una grande corazza GRIGIA con un corno da rinoceronte sulla fronte?',
+    missionSpeech: 'Chi fa bum-bum quando corre e indossa una grande corazza grigia da rinoceronte?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Rhino">
+        <rect width="360" height="270" fill="#F1F5F9" />
+        <text x="44" y="84" font-size="32">💨</text>
+        <text x="284" y="84" font-size="32">🍦</text>
+        <!-- Spallone Grigie da Rinoceronte -->
+        <path d="M72 270 C78 188 122 170 180 170 C238 170 282 188 288 270 Z" fill="#94A3B8" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Orecchiette e Casco Grigio da Rinoceronte -->
+        <ellipse cx="118" cy="96" rx="12" ry="18" transform="rotate(-24 118 96)" fill="#64748B" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="242" cy="96" rx="12" ry="18" transform="rotate(24 242 96)" fill="#64748B" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="180" cy="128" rx="64" ry="58" fill="#94A3B8" stroke="#2D231E" stroke-width="4.5" />
+        <!-- Grande Corno Avorio sulla Fronte -->
+        <polygon points="180,26 158,92 202,92" fill="#FEFCE8" stroke="#2D231E" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Viso simpatico all'interno del casco -->
+        <rect x="138" y="108" width="84" height="56" rx="24" fill="#FAD2B8" stroke="#2D231E" stroke-width="4" />
+        <circle cx="160" cy="128" r="6.5" fill="#2D231E" />
+        <circle cx="200" cy="128" r="6.5" fill="#2D231E" />
+        <path d="M162 148 Q180 158 198 148" fill="none" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  electro: {
+    id: 'electro',
+    role: 'birbante',
+    emoji: '⚡',
+    title: 'Electro',
+    shortName: 'Electro',
+    tagLabel: 'Mille Scintille',
+    colorsLabel: 'Colori: BLU ELETTRICO, GIALLO e VERDE',
+    colorsShort: 'Blu Elettrico e Giallo',
+    dot1: '#FACC15',
+    dot2: '#0284C7',
+    pillBg: 'hsl(196, 94%, 93%)',
+    pillBorder: '#0284C7',
+    cardTint: 'hsl(196, 92%, 94%)',
+    sfxId: 'firework',
+    sfxType: 'zap',
+    actionIcon: '⚡',
+    actionLabel: 'Super Scintille!',
+    tapHint: '⚡ Toccami per accendere le scintille!',
+    sparkle1: '⚡',
+    sparkle2: '💡',
+    desc: 'Zzzap! Electro ama l’energia e le luci brillanti! Ha una maschera a forma di stella GIALLA e brilla di BLU ELETTRICO e VERDE sfrecciando come una saetta!',
+    speech: 'Zzzap! Sono Electro! Brillo di Giallo e Blu Elettrico e adoro sfrecciare tra mille scintille luminose!',
+    gadgets: ['⚡ Corona di fulmini', '💡 Accende ogni luce', '💙 Energia Blu e Gialla'],
+    missionPrompt: 'Tutte le giostre del luna park lampeggiano a mille colori! Quale birbante frizzante ha i capelli e la maschera fatti di FULMINI GIALLI e BLU ELETTRICO?',
+    missionSpeech: 'Chi sfreccia come un fulmine con scintille gialle e blu elettrico?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Electro">
+        <rect width="360" height="270" fill="#E0F2FE" />
+        <text x="42" y="80" font-size="34">⚡</text>
+        <text x="286" y="80" font-size="34">💡</text>
+        <!-- Tuta Verde e Blu Elettrico -->
+        <path d="M104 270 C110 206 140 186 180 186 C220 186 250 206 256 270 Z" fill="#0284C7" stroke="#2D231E" stroke-width="4" />
+        <polygon points="184,196 164,228 182,228 172,262 202,222 184,222" fill="#FDE047" stroke="#2D231E" stroke-width="3" />
+        <!-- Corona a Stella di Fulmini Gialli intorno al viso -->
+        <polygon points="180,34 198,74 242,56 222,98 262,118 220,138 238,176 196,162 180,192 164,162 122,176 140,138 98,118 138,98 118,56 162,74" fill="#FDE047" stroke="#2D231E" stroke-width="4" stroke-linejoin="round" />
+        <!-- Viso Blu Elettrico Luminoso -->
+        <circle cx="180" cy="122" r="44" fill="#38BDF8" stroke="#2D231E" stroke-width="4" />
+        <circle cx="162" cy="116" r="7.5" fill="#FFFFFF" /><circle cx="198" cy="116" r="7.5" fill="#FFFFFF" />
+        <path d="M160 140 Q180 156 200 140" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  sandman: {
+    id: 'sandman',
+    role: 'birbante',
+    emoji: '🏖️',
+    title: 'Uomo Sabbia (Sandman)',
+    shortName: 'Uomo Sabbia',
+    tagLabel: 'Castelli Giganti',
+    colorsLabel: 'Colori: GIALLO SABBIA e VERDE',
+    colorsShort: 'Giallo Sabbia e Verde',
+    dot1: '#EAB308',
+    dot2: '#16A34A',
+    pillBg: 'hsl(45, 92%, 91%)',
+    pillBorder: '#CA8A04',
+    cardTint: 'hsl(45, 90%, 93%)',
+    sfxId: 'splat',
+    sfxType: 'trick',
+    actionIcon: '🏰',
+    actionLabel: 'Onda di Sabbia!',
+    tapHint: '🏖️ Toccami per un castello di sabbia!',
+    sparkle1: '🏖️',
+    sparkle2: '🏰',
+    desc: 'L’Uomo Sabbia indossa una maglietta a righe VERDI e può trasformarsi in una soffice montagna di SABBIA DORATA per costruire castelli giganti alti fino alle nuvole!',
+    speech: 'Ciao dalla spiaggia! Sono l’Uomo Sabbia! Indosso la maglia a righe Verdi e costruisco castelli di Sabbia Dorata giganti!',
+    gadgets: ['🏰 Castelli di sabbia', '👕 Maglia a righe Verdi', '🏖️ Onde di sabbia dorata'],
+    missionPrompt: 'In spiaggia è apparso un castello di sabbia alto come un palazzo! Chi può trasformare le mani in SABBIA DORATA e indossa la maglia a righe VERDI?',
+    missionSpeech: 'Chi costruisce enormi castelli di sabbia dorata e indossa una maglia a righe verdi?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Uomo Sabbia">
+        <rect width="360" height="270" fill="#FEF9C3" />
+        <text x="42" y="82" font-size="34">🏰</text>
+        <!-- Onda/Mano di Sabbia Dorata -->
+        <path d="M242 270 C250 198 282 146 314 162 C338 174 326 240 318 270 Z" fill="#FACC15" stroke="#2D231E" stroke-width="4" />
+        <!-- Maglia a Righe Verdi -->
+        <path d="M92 270 C98 202 132 182 176 182 C220 182 254 202 260 270 Z" fill="#22C55E" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M102 216 L250 216 M96 244 L256 244" stroke="#14532D" stroke-width="12" />
+        <!-- Viso e Capelli Sabbiosi -->
+        <ellipse cx="176" cy="124" rx="56" ry="52" fill="#FDE047" stroke="#2D231E" stroke-width="4.5" />
+        <path d="M122 104 C124 62 152 54 176 54 C200 54 228 62 230 104 Q202 92 176 98 Q150 92 122 104 Z" fill="#CA8A04" stroke="#2D231E" stroke-width="4" />
+        <circle cx="154" cy="124" r="7.5" fill="#2D231E" /><circle cx="198" cy="124" r="7.5" fill="#2D231E" />
+        <path d="M154 148 Q176 164 198 148" fill="#FFFFFF" stroke="#2D231E" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  blackcat: {
+    id: 'blackcat',
+    role: 'birbante',
+    emoji: '🐱',
+    title: 'Gatta Nera (Black Cat)',
+    shortName: 'Gatta Nera',
+    tagLabel: 'Salti sui Tetti',
+    colorsLabel: 'Colori: NERO e BIANCO ARGENTO',
+    colorsShort: 'Nero e Bianco Argento',
+    dot1: '#1E293B',
+    dot2: '#E2E8F0',
+    pillBg: 'hsl(215, 28%, 94%)',
+    pillBorder: '#334155',
+    cardTint: 'hsl(215, 32%, 95%)',
+    sfxId: 'spidey',
+    sfxType: 'web',
+    actionIcon: '🐾',
+    actionLabel: 'Salto Felino!',
+    tapHint: '🐱 Toccami: Miao-acrobazia!',
+    sparkle1: '🐱',
+    sparkle2: '💎',
+    desc: 'Miao! Gatta Nera ha morbidi capelli BIANCO ARGENTO, una mascherina NERA e salta agile sui tetti! Adora le cose luccicanti, ma alla fine restituisce sempre tutto a Spidey!',
+    speech: 'Miao! Sono Gatta Nera! Salto agile sui tetti con il mio costume Nero e i capelli Bianco Argento!',
+    gadgets: ['🐱 Orecchiette da gatta', '🤍 Capelli Bianco Argento', '💎 Ama ciò che brilla'],
+    missionPrompt: 'Un gomitolo luccicante è sparito con un agile balzo sui tetti e un allegro "Miao!" Chi ha i capelli BIANCO ARGENTO e la mascherina NERA?',
+    missionSpeech: 'Chi salta agile sui tetti dicendo Miao con i capelli bianco argento e la tuta nera?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Gatta Nera">
+        <rect width="360" height="270" fill="#F8FAFC" />
+        <text x="44" y="80" font-size="32">🐾</text>
+        <text x="284" y="80" font-size="32">💎</text>
+        <!-- Capelli Bianchi Morbidi dietro -->
+        <ellipse cx="180" cy="136" rx="76" ry="70" fill="#F1F5F9" stroke="#2D231E" stroke-width="4" />
+        <!-- Tuta Nera con Bordo Soffice Bianco -->
+        <path d="M104 270 C110 206 140 186 180 186 C220 186 250 206 256 270 Z" fill="#1E293B" stroke="#2D231E" stroke-width="4" />
+        <ellipse cx="180" cy="192" rx="44" ry="13" fill="#FFFFFF" stroke="#2D231E" stroke-width="3.5" />
+        <!-- Orecchiette Nere da Gattina -->
+        <polygon points="128,78 136,44 162,66" fill="#1E293B" stroke="#2D231E" stroke-width="4" />
+        <polygon points="232,78 224,44 198,66" fill="#1E293B" stroke="#2D231E" stroke-width="4" />
+        <!-- Viso e Mascherina Nera -->
+        <ellipse cx="180" cy="126" rx="52" ry="48" fill="#FAD2B8" stroke="#2D231E" stroke-width="4" />
+        <path d="M130 116 C142 96 168 104 180 112 C192 104 218 96 230 116 C226 134 200 136 180 126 C160 136 134 134 130 116 Z" fill="#1E293B" stroke="#2D231E" stroke-width="3.5" />
+        <circle cx="156" cy="116" r="6.5" fill="#38BDF8" /><circle cx="204" cy="116" r="6.5" fill="#38BDF8" />
+        <path d="M164 150 Q180 162 196 150" fill="none" stroke="#2D231E" stroke-width="3.8" stroke-linecap="round" />
+      </svg>
+    `
+  },
+
+  zola: {
+    id: 'zola',
+    role: 'birbante',
+    emoji: '📺',
+    title: 'Arnim Zola',
+    shortName: 'Arnim Zola',
+    tagLabel: 'Robot con Schermo',
+    colorsLabel: 'Colori: VIOLA, ORO e SCHERMO VERDE',
+    colorsShort: 'Viola, Oro e Schermo Verde',
+    dot1: '#7E22CE',
+    dot2: '#4ADE80',
+    pillBg: 'hsl(280, 82%, 94%)',
+    pillBorder: '#7E22CE',
+    cardTint: 'hsl(280, 78%, 95%)',
+    sfxId: 'bubbles',
+    sfxType: 'laser',
+    actionIcon: '📺',
+    actionLabel: 'Bip-Bop Zola!',
+    tapHint: '📺 Toccami per fare Bip-Bop sullo schermo!',
+    sparkle1: '📺',
+    sparkle2: '🤖',
+    desc: 'Arnim Zola è il robot più buffo della serie! Ha un grande corpo VIOLA e ORO e la sua faccia simpatica compare disegnata su uno schermo TV VERDE proprio sulla pancia!',
+    speech: 'Bip-bop! Io sono il grandioso Arnim Zola! Guarda la mia faccia sullo schermo Verde dentro la mia armatura Viola e Oro!',
+    gadgets: ['📺 Faccia sullo schermo TV', '🤖 Armatura Viola e Oro', '📡 Antennina robot'],
+    missionPrompt: 'Un buffo robot fa "Bip-Bop!" mostrando la sua faccia su un grande SCHERMO TV VERDE al centro della pancia VIOLA e ORO! Chi è?',
+    missionSpeech: 'Quale buffo robot viola e oro ha la faccia disegnata su uno schermo verde sulla pancia?',
+    svg: `
+      <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" aria-label="Arnim Zola">
+        <rect width="360" height="270" fill="#FAF5FF" />
+        <text x="42" y="80" font-size="32">🤖</text>
+        <text x="286" y="80" font-size="32">📡</text>
+        <!-- Cupola Superiore e Antenna Oro -->
+        <line x1="180" y1="54" x2="180" y2="28" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" />
+        <circle cx="180" cy="24" r="9" fill="#4ADE80" stroke="#2D231E" stroke-width="3" />
+        <ellipse cx="180" cy="68" rx="34" ry="20" fill="#FBBF24" stroke="#2D231E" stroke-width="4" />
+        <!-- Grande Corpo Robotico Viola e Spallacci Oro -->
+        <rect x="96" y="76" width="168" height="194" rx="34" fill="#7E22CE" stroke="#2D231E" stroke-width="4.5" />
+        <rect x="74" y="92" width="28" height="64" rx="12" fill="#FBBF24" stroke="#2D231E" stroke-width="4" />
+        <rect x="258" y="92" width="28" height="64" rx="12" fill="#FBBF24" stroke="#2D231E" stroke-width="4" />
+        <!-- Grande Schermo TV Verde sulla Pancia con Faccina -->
+        <rect x="120" y="102" width="120" height="106" rx="18" fill="#BBF7D0" stroke="#FBBF24" stroke-width="6" />
+        <circle cx="156" cy="142" r="10" fill="#14532D" /><circle cx="204" cy="142" r="10" fill="#14532D" />
+        <path d="M144 124 L168 130 M216 124 L192 130" stroke="#14532D" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M150 174 Q180 194 210 174" fill="none" stroke="#14532D" stroke-width="5" stroke-linecap="round" />
+        <!-- Pulsantini robot sotto lo schermo -->
+        <circle cx="154" cy="234" r="8" fill="#EF4444" stroke="#2D231E" stroke-width="2.5" />
+        <circle cx="180" cy="234" r="8" fill="#FACC15" stroke="#2D231E" stroke-width="2.5" />
+        <circle cx="206" cy="234" r="8" fill="#4ADE80" stroke="#2D231E" stroke-width="2.5" />
+      </svg>
+    `
+  }
+};
+
+const SPIDEY_HERO_ORDER = [
+  // Squadra Ragno + Big Marvel Stars richiesti per primi!
+  'spidey', 'gwen', 'spin',
+  'ironman', 'cap', 'hulk', 'thing', 'groot',
+  'marvel', 'panther', 'antman', 'wasp', 'reptil', 'whitetiger', 'squirrel', 'lockjaw',
+  // Birbanti Buffi (Goblin e Venom in pole position!)
+  'goblin', 'venom', 'docock', 'rhino', 'electro', 'sandman', 'blackcat', 'zola'
+];
+
+let currentSpideyHeroId = 'spidey';
+let currentSpideyGroupFilter = 'tutti';
+let currentSpideyMissionFilter = 'tutti';
+let spideyMissionQueue = [];
+let currentMissionHero = SPIDEY_HEROES.spidey;
+let spideyMissionsCompleted = 0;
+let spideyMissionSolved = false;
+
+function getFilteredSpideyHeroList(filterKey) {
+  const ordered = SPIDEY_HERO_ORDER.map((id) => SPIDEY_HEROES[id]).filter(Boolean);
+  if (filterKey === 'eroe' || filterKey === 'birbante') {
+    return ordered.filter((h) => h.role === filterKey);
+  }
+  return ordered;
+}
+
+function playSpideyCharacterSfx(hero, isPowerAction = false) {
+  if (!sfxEnabled || !hero) return;
+
+  // Riproduce anche il vero file .mp3 tematico su canale sfxEnabled
+  if (isPowerAction && hero.sfxId && typeof playFreehandEffectSound === 'function') {
+    playFreehandEffectSound(hero.sfxId, false);
+  }
+
+  // Sintesi acustica dedicata al potere del personaggio (sempre governata da sfxEnabled!)
+  try {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    if (hero.sfxType === 'laser') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(isPowerAction ? 880 : 540, now);
+      osc.frequency.exponentialRampToValueAtTime(isPowerAction ? 240 : 760, now + 0.24);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    } else if (hero.sfxType === 'stomp') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.28);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    } else if (hero.sfxType === 'shield') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(659.25, now);
+      osc.frequency.setValueAtTime(987.77, now + 0.07);
+      osc.frequency.setValueAtTime(1318.5, now + 0.14);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    } else if (hero.sfxType === 'zap') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.linearRampToValueAtTime(920, now + 0.11);
+      osc.frequency.linearRampToValueAtTime(480, now + 0.22);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    } else if (hero.sfxType === 'trick') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(392, now);
+      osc.frequency.setValueAtTime(466.16, now + 0.08);
+      osc.frequency.setValueAtTime(587.33, now + 0.16);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.17, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    } else {
+      // 'web' / 'nature' / 'cosmic' / 'shrink': morbido whoosh ascendente da supereroe!
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.19);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.17, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    }
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  } catch (_) {
+    // Ignora blocchi pre-touch
+  }
+}
+
+function renderSpideyHeroesBar() {
+  const barEl = document.getElementById('spidey-heroes-bar');
+  if (!barEl) return;
+
+  const list = getFilteredSpideyHeroList(currentSpideyGroupFilter);
+  barEl.innerHTML = '';
+
+  list.forEach((hero) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spidey-hero-pill' + (hero.id === currentSpideyHeroId ? ' is-selected' : '');
+    btn.id = `hero-pill-${hero.id}`;
+    btn.dataset.hero = hero.id;
+    btn.style.setProperty('--hero-pill-bg', hero.pillBg);
+    btn.style.setProperty('--hero-pill-border', hero.pillBorder);
+
+    btn.innerHTML = `
+      <span class="spidey-pill-emoji">${hero.emoji}</span>
+      <span class="spidey-pill-name">${hero.shortName}</span>
+      <span class="spidey-pill-tag">${hero.role === 'birbante' ? '🎭 Birbante' : '🦸 Eroe'}</span>
+    `;
+    btn.addEventListener('click', () => selectSpideyHero(hero.id, true, true));
+    barEl.appendChild(btn);
+  });
+}
+
+function setSpideyGroupFilter(filterKey, playClickSfx = true) {
+  currentSpideyGroupFilter = filterKey;
+  document.querySelectorAll('#spidey-group-filter [data-spidey-filter]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.spideyFilter === filterKey);
+  });
+
+  const visibleList = getFilteredSpideyHeroList(filterKey);
+  if (visibleList.length > 0 && !visibleList.some((h) => h.id === currentSpideyHeroId)) {
+    currentSpideyHeroId = visibleList[0].id;
+  }
+
+  renderSpideyHeroesBar();
+  selectSpideyHero(currentSpideyHeroId, false, playClickSfx);
+}
+
+function setSpideyMissionFilter(filterKey) {
+  currentSpideyMissionFilter = filterKey;
+  document.querySelectorAll('#spidey-mission-group-filter [data-spidey-mfilter]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.spideyMfilter === filterKey);
+  });
+  spideyMissionQueue = [];
+  playSfxTone(587.33, 0, 0.2);
+  startNewSpideyMission(true);
+}
+
+function selectSpideyHero(heroId, announce = true, withSfx = false) {
+  const hero = SPIDEY_HEROES[heroId];
+  if (!hero) return;
+  currentSpideyHeroId = heroId;
+
+  document.querySelectorAll('.spidey-hero-pill').forEach((btn) => {
+    btn.classList.toggle('is-selected', btn.dataset.hero === heroId);
+  });
+
+  document.getElementById('spidey-showcase-card').style.backgroundColor = hero.cardTint;
+  document.getElementById('spidey-svg-holder').innerHTML = hero.svg;
+  document.getElementById('spidey-dot-1').style.backgroundColor = hero.dot1;
+  document.getElementById('spidey-dot-2').style.backgroundColor = hero.dot2;
+  document.getElementById('spidey-colors-label').textContent = hero.colorsLabel;
+  document.getElementById('spidey-hero-title').textContent = hero.title;
+  document.getElementById('spidey-hero-desc').textContent = hero.desc;
+
+  const roleBadge = document.getElementById('spidey-role-badge');
+  if (roleBadge) {
+    const isVillain = hero.role === 'birbante';
+    roleBadge.className = 'spidey-role-badge ' + (isVillain ? 'is-birbante' : 'is-eroe');
+    roleBadge.textContent = isVillain ? `🎭 ${hero.tagLabel}` : `🦸 ${hero.tagLabel}`;
+  }
+
+  const tapHint = document.getElementById('spidey-tap-hint');
+  if (tapHint) tapHint.textContent = hero.tapHint;
+
+  const actIcon = document.getElementById('spidey-action-icon');
+  const actLabel = document.getElementById('spidey-action-label');
+  if (actIcon) actIcon.textContent = hero.actionIcon;
+  if (actLabel) actLabel.textContent = hero.actionLabel;
+
+  document.getElementById('spidey-hero-gadgets').innerHTML = hero.gadgets
+    .map((g) => `<span class="nature-chip">${g}</span>`)
+    .join('');
+
+  shootFriendlyWeb(false);
+  playMelody([523.25, 659.25, 783.99]);
+
+  if (withSfx) {
+    playSpideyCharacterSfx(hero, false);
+  }
+
+  if (announce) {
+    speakItalian(hero.speech);
+  }
+}
+
+function shootFriendlyWeb(withSound = true) {
+  const stage = document.getElementById('spidey-portrait-box');
+  if (!stage) return;
+  stage.classList.remove('web-bounce');
+  void stage.offsetWidth;
+  stage.classList.add('web-bounce');
+
+  if (withSound) {
+    const hero = SPIDEY_HEROES[currentSpideyHeroId] || SPIDEY_HEROES.spidey;
+    playMelody([587.33, 783.99, 1046.5]);
+    playSpideyCharacterSfx(hero, true);
+    speakItalian(`${hero.actionLabel} Vai ${hero.shortName}!`);
+    const rect = stage.getBoundingClientRect();
+    spawnSparkle(rect.left + rect.width * 0.32, rect.top + rect.height * 0.45, hero.sparkle1 || '🕸️');
+    spawnSparkle(rect.left + rect.width * 0.68, rect.top + rect.height * 0.35, hero.sparkle2 || '✨');
+  }
+}
+
+function startNewSpideyMission(announce = false) {
+  spideyMissionSolved = false;
+  const pool = getFilteredSpideyHeroList(currentSpideyMissionFilter);
+  const allHeroObjs = pool.length >= 3 ? pool : Object.values(SPIDEY_HEROES);
+
+  if (spideyMissionQueue.length === 0) {
+    spideyMissionQueue = [...allHeroObjs].sort(() => Math.random() - 0.5);
+  }
+
+  currentMissionHero = spideyMissionQueue.pop();
+  const isVillain = currentMissionHero.role === 'birbante';
+
+  const callerBadge = document.getElementById('spidey-mission-caller-badge');
+  if (callerBadge) {
+    callerBadge.textContent = isVillain ? '🚨 Allerta Birbante!' : '💻 WEB-STER chiama!';
+    callerBadge.style.background = isVillain ? 'var(--col-viola)' : 'var(--col-blu)';
+    callerBadge.style.boxShadow = isVillain ? '0 3px 0 var(--col-viola-dark)' : '0 3px 0 var(--col-blu-dark)';
+  }
+
+  document.getElementById('spidey-mission-colors-hint').textContent = `🎨 ${currentMissionHero.colorsShort}`;
+  document.getElementById('spidey-mission-text').textContent = currentMissionHero.missionPrompt;
+  document.getElementById('spidey-mission-feedback').textContent = isVillain
+    ? 'Tocca il birbante buffo con i colori giusti per risolvere il pasticcio!'
+    : 'Tocca il super eroe amico con i colori giusti per completare la missione!';
+
+  const distractors = allHeroObjs
+    .filter((h) => h.id !== currentMissionHero.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+
+  const options = [currentMissionHero, ...distractors].sort(() => Math.random() - 0.5);
+  const choicesEl = document.getElementById('spidey-mission-choices');
+  choicesEl.innerHTML = '';
+
+  options.forEach((hero) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spidey-mission-card';
+    btn.id = `spidey-mission-opt-${hero.id}`;
+    btn.innerHTML = `
+      <div class="spidey-mini-avatar">${hero.svg}</div>
+      <span class="animal-card-name">${hero.emoji} ${hero.shortName}</span>
+      <span class="animal-card-sound">${hero.colorsShort}</span>
+    `;
+    btn.addEventListener('click', (ev) => handleSpideyMissionChoice(hero, btn, ev));
+    choicesEl.appendChild(btn);
+  });
+
+  if (announce) {
+    speakItalian(currentMissionHero.missionSpeech);
+  }
+}
+
+function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
+  const feedbackEl = document.getElementById('spidey-mission-feedback');
+
+  if (chosenHero.id === currentMissionHero.id) {
+    btnEl.classList.add('animal-correct');
+    const isVillain = chosenHero.role === 'birbante';
+    feedbackEl.textContent = isVillain
+      ? `🎉 Trovato! Era proprio ${chosenHero.shortName} (${chosenHero.colorsShort})! La Squadra Spidey rimette tutto in ordine!`
+      : `🎉 Missione compiuta con ${chosenHero.shortName} (${chosenHero.colorsShort})! Fantastico lavoro di squadra!`;
+
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    playSpideyCharacterSfx(chosenHero, true);
+    speakItalian(
+      isVillain
+        ? `Evviva! Hai scoperto il birbante ${chosenHero.shortName}! Forza Squadra Ragno!`
+        : `Evviva! ${chosenHero.shortName} ha completato la missione! Forza Squadra Ragno!`
+    );
+    spawnSparkle(ev.clientX, ev.clientY, chosenHero.sparkle1 || '🕸️');
+
+    if (!spideyMissionSolved) {
+      spideyMissionSolved = true;
+      spideyMissionsCompleted += 1;
+      document.getElementById('spidey-missions-count').textContent = String(spideyMissionsCompleted);
+      addStar(1);
+    }
+  } else {
+    btnEl.classList.remove('gentle-wiggle');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('gentle-wiggle');
+    playMarimbaNote(440, 0, 0.24);
+    playSfxTone(330, 0, 0.18);
+    feedbackEl.textContent = `😊 Quello è ${chosenHero.shortName} (${chosenHero.colorsShort})! Cerchiamo chi ha i colori ${currentMissionHero.colorsShort}!`;
+    speakItalian(
+      `Quello è ${chosenHero.shortName}, con i colori ${chosenHero.colorsShort}! Cerchiamo chi ha i colori ${currentMissionHero.colorsShort}!`
+    );
+  }
+}
+
+function applySpideyModeFromSubmenu(mode, announce = true) {
+  const isTeam = mode === 'team';
+  document.getElementById('btn-spidey-mode-team').classList.toggle('is-active', isTeam);
+  document.getElementById('btn-spidey-mode-missions').classList.toggle('is-active', !isTeam);
+  document.getElementById('spidey-team-view').hidden = !isTeam;
+  document.getElementById('spidey-missions-view').hidden = isTeam;
+
+  if (announce) {
+    if (!isTeam) {
+      speakItalian(currentMissionHero.missionSpeech);
+    } else {
+      speakItalian(SPIDEY_HEROES[currentSpideyHeroId].speech);
+    }
+  }
+}
+
+function setSpideySubmode(mode) {
+  const isTeam = mode === 'team';
+  const mappedSubKey = isTeam ? 'spidey-team' : 'spidey-missions';
+  if (currentWorldKey === 'avventure') {
+    currentSubItemKey = mappedSubKey;
+    lastSubItemByWorld.avventure = mappedSubKey;
+    renderContextualSubmenu();
+  }
+  playMarimbaNote(587.33, 0, 0.22);
+  playSfxTone(587.33, 0, 0.16);
+  applySpideyModeFromSubmenu(mode, true);
+}
+
+/* ==========================================================================
+   Inizializzazione Eventi
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+
+  // Sblocca subito il motore audio al primo tocco su iPhone / Android
+  document.addEventListener('touchstart', () => ensureAudioContext(), { passive: true, once: true });
+
+  // Doppio controllo audio indipendente: 1) Audio App (Voce/Menu)  2) Effetti (Animali, Mano Libera, Veicoli)
+  const audioBtn = document.getElementById('btn-toggle-audio');
+  const mapAudioBtn = document.getElementById('btn-map-toggle-audio');
+  const sfxBtn = document.getElementById('btn-toggle-sfx');
+  const mapSfxBtn = document.getElementById('btn-map-toggle-sfx');
+
+  if (audioBtn) audioBtn.addEventListener('click', toggleAppAudioChannel);
+  if (mapAudioBtn) mapAudioBtn.addEventListener('click', toggleAppAudioChannel);
+  if (sfxBtn) sfxBtn.addEventListener('click', toggleSfxAudioChannel);
+  if (mapSfxBtn) mapSfxBtn.addEventListener('click', toggleSfxAudioChannel);
+  syncAudioControlsUI();
+
+  // Menu Principale a 4 Categorie + Finestra Mappa Completa (Menu + Sottomenu)
+  document.querySelectorAll('.nav-card-btn').forEach((btn) => {
+    btn.addEventListener('click', () => selectWorld(btn.dataset.world));
+  });
+
+  const openMenuBtn = document.getElementById('btn-open-menu-map');
+  const closeMenuBtn = document.getElementById('btn-close-menu-map');
+  const menuOverlay = document.getElementById('menu-map-overlay');
+  if (openMenuBtn) openMenuBtn.addEventListener('click', openMenuMap);
+  if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => closeMenuMap(true));
+  if (menuOverlay) {
+    menuOverlay.addEventListener('click', (ev) => {
+      if (ev.target === menuOverlay) closeMenuMap(true);
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && menuOverlay && !menuOverlay.hidden) {
+      closeMenuMap(true);
+    }
+  });
+
+  // Attività 1: Esplora Colori
+  document.querySelectorAll('.color-pebble').forEach((btn) => {
+    btn.addEventListener('click', () => selectExplorerColor(btn.dataset.color, true));
+  });
+
+  document.getElementById('btn-speak-dino').addEventListener('click', () => {
+    const data = DINO_DATA[currentExplorerColor];
+    playMarimbaNote(659.25);
+    speakItalian(`${data.dinoName}. ${data.fact}`);
+  });
+
+  document.getElementById('btn-wave-dino').addEventListener('click', () => triggerDinoWave(true));
+  document.getElementById('dino-illustration-box').addEventListener('click', () => triggerDinoWave(true));
+
+  // Attività 2: Mescola Colori
+  document.querySelectorAll('.paint-pot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => pickPrimaryForMix(btn.dataset.mixColor));
+  });
+  document.getElementById('btn-reset-mixer').addEventListener('click', resetMixer);
+  document.getElementById('mix-slot-1').addEventListener('click', resetMixer);
+  document.getElementById('mix-slot-2').addEventListener('click', resetMixer);
+
+  // Attività 3: Colora il Dino
+  document.querySelectorAll('.crayon-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.crayon-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      activeCrayonHex = btn.dataset.hex;
+      activeCrayonName = btn.dataset.name;
+      playMarimbaNote(698.46, 0, 0.22);
+      speakItalian(activeCrayonName);
+    });
+  });
+
+  document.querySelectorAll('.template-pill[data-template]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playMarimbaNote(587.33, 0, 0.22);
+      loadColoringTemplate(btn.dataset.template);
+    });
+  });
+
+  document.getElementById('btn-magic-rainbow').addEventListener('click', applyMagicRainbow);
+  document.getElementById('btn-clear-canvas').addEventListener('click', () => {
+    playMarimbaNote(493.88, 0, 0.22);
+    loadColoringTemplate(activeTemplateId);
+  });
+
+  // Attività 4: Gioco Uova
+  document.getElementById('btn-repeat-egg-voice').addEventListener('click', () => {
+    const info = DINO_DATA[targetEggColorKey];
+    playMarimbaNote(659.25, 0, 0.22);
+    speakItalian(`Cerchiamo l'uovo di colore ${info.colorLabel.toLowerCase()}!`);
+  });
+
+  document.getElementById('btn-next-egg-round').addEventListener('click', () => {
+    playMarimbaNote(587.33, 0, 0.22);
+    startNewEggRound(true);
+  });
+
+  // Attività 5: Gioco 18 Animali & Atlante (+ Sottomenu Ambienti)
+  document.getElementById('btn-animal-mode-quiz').addEventListener('click', () => setAnimalSubmode('quiz'));
+  document.getElementById('btn-animal-mode-atlas').addEventListener('click', () => setAnimalSubmode('atlas'));
+
+  document.querySelectorAll('#atlas-habitat-submenu [data-habitat-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => setAtlasHabitatFilter(btn.dataset.habitatFilter, true));
+  });
+
+  const riddleBtn = document.getElementById('btn-toggle-riddle-only');
+  riddleBtn.addEventListener('click', () => {
+    riddleOnlyMode = !riddleOnlyMode;
+    syncRiddleToggleButtonUI();
+    if (currentWorldKey === 'animali' && document.getElementById('animal-atlas-view').hidden) {
+      currentSubItemKey = riddleOnlyMode ? 'animali-sfida' : 'animali-quiz';
+      lastSubItemByWorld.animali = currentSubItemKey;
+      renderContextualSubmenu();
+    }
+    playMarimbaNote(659.25, 0, 0.22);
+    renderAnimalClueBanner();
+    renderAnimalChoiceCards();
+  });
+
+  const playRealCallBtn = document.getElementById('btn-play-real-call');
+  playRealCallBtn.addEventListener('click', () => {
+    playRealAnimalSound(currentTargetAnimal, playRealCallBtn, null);
+  });
+
+  document.getElementById('btn-repeat-animal-clue').addEventListener('click', () => {
+    announceCurrentAnimalClue();
+  });
+
+  document.getElementById('btn-next-animal-round').addEventListener('click', () => {
+    playMarimbaNote(587.33, 0, 0.22);
+    startNewAnimalRound(true);
+  });
+
+  // Attività 6: Spidey e Tutti i Suoi Fantastici Personaggi (24 Eroi e Birbanti!)
+  document.getElementById('btn-spidey-mode-team').addEventListener('click', () => setSpideySubmode('team'));
+  document.getElementById('btn-spidey-mode-missions').addEventListener('click', () => setSpideySubmode('missions'));
+
+  document.querySelectorAll('#spidey-group-filter [data-spidey-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => setSpideyGroupFilter(btn.dataset.spideyFilter, true));
+  });
+
+  document.querySelectorAll('#spidey-mission-group-filter [data-spidey-mfilter]').forEach((btn) => {
+    btn.addEventListener('click', () => setSpideyMissionFilter(btn.dataset.spideyMfilter));
+  });
+
+  document.getElementById('btn-speak-spidey').addEventListener('click', () => {
+    playMarimbaNote(659.25, 0, 0.22);
+    speakItalian(SPIDEY_HEROES[currentSpideyHeroId].speech);
+  });
+
+  document.getElementById('btn-shoot-web').addEventListener('click', () => shootFriendlyWeb(true));
+  document.getElementById('spidey-portrait-box').addEventListener('click', () => shootFriendlyWeb(true));
+
+  document.getElementById('btn-repeat-spidey-mission').addEventListener('click', () => {
+    playMarimbaNote(659.25, 0, 0.22);
+    speakItalian(currentMissionHero.missionSpeech);
+  });
+
+  document.getElementById('btn-next-spidey-mission').addEventListener('click', () => {
+    playMarimbaNote(587.33, 0, 0.22);
+    playSfxTone(587.33, 0, 0.16);
+    startNewSpideyMission(true);
+  });
+
+  // Attività 7: Mano Libera Magica (10 Effetti + 20 Sfondi)
+  initFreehandMagicStage();
+
+  // Attività 8: Corsa a 3 Corsie (Moto, Auto, Bus, Aereo)
+  initRunner3LaneGame();
+
+  // Attività 9, 10, 11 & 12: Bowling, Biliardo, Calcio di Rigore, Puzzle Magico e Canzoni Bimbi!
+  initCueAndBowlingGames();
+  initPenaltyKickGame();
+  initMagicPuzzleGame();
+  initKidsSongsJukebox();
+
+  // Modalità Tutto Schermo Universale per tutti i giochi!
+  initUniversalGameFullscreen();
+
+  // Stato Iniziale + Sottomenu Contestuale e Mappa Completa
+  renderContextualSubmenu();
+  renderMenuMapOverlay();
+  selectExplorerColor('verde', false);
+  loadColoringTemplate('bronto');
+  startNewEggRound(false);
+  refillAnimalDeck();
+  startNewAnimalRound(false);
+  renderAnimalAtlas();
+  updateAnimalProgressUI();
+  renderSpideyHeroesBar();
+  selectSpideyHero('spidey', false, false);
+  startNewSpideyMission(false);
+});
+
+/* ==========================================================================
+   ATTIVITÀ 7: Mano Libera Magica — 10 Effetti Bomba Colore & 20 Sfondi
+   ========================================================================== */
+
+const FREEHAND_PALETTE = [
+  '#E85349', '#F9C74F', '#43AA65', '#3298DC',
+  '#F68B2C', '#9B5DE5', '#F472B6', '#00BBF9',
+  '#00F5D4', '#FF5D8F'
+];
+
+const FREEHAND_EFFECTS = [
+  { id: 'splat', icon: '🎨', label: 'Bomba Vernice', soundUrl: 'sounds/fh_splat.mp3', soundName: 'Splash di vernice!' },
+  { id: 'firework', icon: '🎆', label: 'Fuochi Arcobaleno', soundUrl: 'sounds/fh_firework.mp3', soundName: 'Scoppio di fuochi!' },
+  { id: 'bubbles', icon: '🫧', label: 'Bolle Magiche', soundUrl: 'sounds/fh_bubbles.mp3', soundName: 'Bolle d’acqua!' },
+  { id: 'stars', icon: '⭐', label: 'Pioggia di Stelle', soundUrl: 'sounds/fh_stars.mp3', soundName: 'Campanellini stellari!' },
+  { id: 'rainbow', icon: '🌈', label: 'Onda Arcobaleno', soundUrl: 'sounds/fh_rainbow.mp3', soundName: 'Arpa arcobaleno!' },
+  { id: 'flowers', icon: '🌸', label: 'Sboccia-Fiori', soundUrl: 'sounds/fh_flowers.mp3', soundName: 'Fiori di primavera!' },
+  { id: 'confetti', icon: '🎊', label: 'Festa Coriandoli', soundUrl: 'sounds/fh_confetti.mp3', soundName: 'Trombetta di festa!' },
+  { id: 'dino', icon: '🦕', label: 'Orma Dinosauro', soundUrl: 'sounds/fh_dino.mp3', soundName: 'Passo di dinosauro!' },
+  { id: 'spidey', icon: '🕸️', label: 'Ragnatela Colorata', soundUrl: 'sounds/fh_spidey.mp3', soundName: 'Lancio ragnatela!' },
+  { id: 'hearts', icon: '💖', label: 'Vortice Cuoricini', soundUrl: 'sounds/fh_hearts.mp3', soundName: 'Battito e carillon!' }
+];
+
+const FREEHAND_BACKGROUNDS = [
+  { id: 'carta', emoji: '📄', name: '1. Foglio Crema', preview: 'linear-gradient(135deg,#FFFDF7,#F8EFE0)' },
+  { id: 'prato', emoji: '☀️', name: '2. Prato Soleggiato', preview: 'linear-gradient(180deg,#BCE6FF,#A8E6A1)' },
+  { id: 'arcobaleno', emoji: '🌈', name: '3. Valle Arcobaleno', preview: 'linear-gradient(135deg,#FFD6E0,#FFF5BA,#C4F1BE)' },
+  { id: 'dino_isola', emoji: '🦕', name: '4. Isola Dinosauri', preview: 'linear-gradient(180deg,#FFE5B4,#9AE6B4)' },
+  { id: 'mare', emoji: '🌊', name: '5. Fondo del Mare', preview: 'linear-gradient(180deg,#64DFDF,#227C9D)' },
+  { id: 'spazio', emoji: '🚀', name: '6. Spazio e Pianeti', preview: 'linear-gradient(180deg,#1D2D50,#3E497A)' },
+  { id: 'fattoria', emoji: '🏡', name: '7. Fattoria Allegra', preview: 'linear-gradient(180deg,#D4F1F9,#95D5B2)' },
+  { id: 'spidey_city', emoji: '🕸️', name: '8. Città di Spidey', preview: 'linear-gradient(180deg,#A2D2FF,#CDB4DB)' },
+  { id: 'primavera', emoji: '🌸', name: '9. Giardino Fiori', preview: 'linear-gradient(180deg,#FFE5EC,#C7F9CC)' },
+  { id: 'spiaggia', emoji: '🏖️', name: '10. Spiaggia Dorata', preview: 'linear-gradient(180deg,#90E0EF,#FFE699)' },
+  { id: 'neve', emoji: '❄️', name: '11. Regno di Neve', preview: 'linear-gradient(180deg,#CAF0F8,#F1FAFF)' },
+  { id: 'autunno', emoji: '🍂', name: '12. Bosco Autunno', preview: 'linear-gradient(180deg,#FFF1D0,#F4A261)' },
+  { id: 'castello', emoji: '🏰', name: '13. Castello Fiabe', preview: 'linear-gradient(180deg,#F3D9FA,#D0F4DE)' },
+  { id: 'giungla', emoji: '🌴', name: '14. Giungla Verde', preview: 'linear-gradient(180deg,#D8F3DC,#52B788)' },
+  { id: 'tramonto', emoji: '🌅', name: '15. Tramonto Viola', preview: 'linear-gradient(180deg,#FFB5A7,#B8C0FF)' },
+  { id: 'palloncini', emoji: '🎈', name: '16. Festa Palloncini', preview: 'linear-gradient(180deg,#E0FBFC,#FFD6FF)' },
+  { id: 'farfalle', emoji: '🦋', name: '17. Collina Lavanda', preview: 'linear-gradient(180deg,#F8EDEB,#DEC9E9)' },
+  { id: 'trenino', emoji: '🚂', name: '18. Prato Trenino', preview: 'linear-gradient(180deg,#D9ED92,#99D98C)' },
+  { id: 'caramelle', emoji: '🍭', name: '19. Mondo Caramella', preview: 'linear-gradient(135deg,#FFCFD2,#FBF8CC,#B9FBC0)' },
+  { id: 'notte', emoji: '🌙', name: '20. Notte Stellata', preview: 'linear-gradient(180deg,#23395B,#406E8E)' }
+];
+
+let FH_W = 960;
+let FH_H = 560;
+let fhIsFullscreen = false;
+let fhBgCanvas = null;
+let fhPaintCanvas = null;
+let fhMainCanvas = null;
+let fhMainCtx = null;
+
+let fhSelectedEffectMode = 'auto'; // 'auto' ruota tutti i 10 effetti ad ogni tocco!
+let fhAutoCycleIndex = 0;
+let fhCurrentBgIndex = 0;
+let fhParticles = [];
+let fhWaves = [];
+let fhAnimId = null;
+let fhTouchCount = 0;
+const fhPointerLastPos = new Map();
+
+// Motore Audio Polifonico Dedicato per Mano Libera (10 veri suoni correlati agli effetti!)
+const fhRawAudioBytes = new Map();
+const fhDecodedBuffers = new Map();
+const fhDecodingIds = new Set();
+const fhFallbackAudioMap = new Map();
+let fhLastDragSoundMs = 0;
+
+function decodePendingFreehandBuffers() {
+  if (!audioCtx) return;
+  fhRawAudioBytes.forEach((rawBuf, effId) => {
+    if (fhDecodedBuffers.has(effId) || fhDecodingIds.has(effId)) return;
+    fhDecodingIds.add(effId);
+    try {
+      audioCtx.decodeAudioData(
+        rawBuf.slice(0),
+        (decoded) => {
+          fhDecodedBuffers.set(effId, decoded);
+          fhDecodingIds.delete(effId);
+        },
+        () => {
+          fhDecodingIds.delete(effId);
+        }
+      );
+    } catch (_) {
+      fhDecodingIds.delete(effId);
+    }
+  });
+}
+
+function preloadFreehandEffectSounds() {
+  FREEHAND_EFFECTS.forEach((eff) => {
+    if (!eff.soundUrl) return;
+    const tag = new Audio();
+    tag.preload = 'auto';
+    tag.src = eff.soundUrl;
+    fhFallbackAudioMap.set(eff.id, tag);
+
+    fetch(eff.soundUrl)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (!buf) return;
+        fhRawAudioBytes.set(eff.id, buf);
+        if (audioCtx) decodePendingFreehandBuffers();
+      })
+      .catch(() => {});
+  });
+}
+
+function playFreehandEffectSound(effectId, isDragTrail = false) {
+  if (!sfxEnabled) return;
+
+  if (isDragTrail) {
+    const nowMs = performance.now();
+    if (nowMs - fhLastDragSoundMs < 155) return;
+    fhLastDragSoundMs = nowMs;
+  }
+
+  ensureAudioContext();
+  decodePendingFreehandBuffers();
+
+  const decoded = fhDecodedBuffers.get(effectId);
+  if (audioCtx && decoded) {
+    try {
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = decoded;
+      // Leggera variazione naturale di intonazione ad ogni tocco multi-touch
+      src.playbackRate.value = isDragTrail
+        ? 1.06 + Math.random() * 0.12
+        : 0.95 + Math.random() * 0.11;
+      gain.gain.value = isDragTrail ? 0.42 : 0.88;
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(0);
+      return;
+    } catch (_) {}
+  }
+
+  // Fallback immediato HTML5 Audio se il buffer WebAudio sta ancora decodificando al primissimo tocco
+  const baseTag = fhFallbackAudioMap.get(effectId);
+  if (baseTag) {
+    try {
+      const clone = baseTag.cloneNode();
+      clone.volume = isDragTrail ? 0.42 : 0.88;
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  }
+}
+
+function pickRandomColor(excludeHex = '') {
+  const pool = FREEHAND_PALETTE.filter((c) => c !== excludeHex);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function drawCloudFh(ctx, cx, cy, scale = 1, fill = 'rgba(255,255,255,0.9)') {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(-28, 6, 22, 0, Math.PI * 2);
+  ctx.arc(0, -6, 30, 0, Math.PI * 2);
+  ctx.arc(30, 5, 23, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStarShapeFh(ctx, cx, cy, spikes, outerR, innerR, color, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHeartShapeFh(ctx, cx, cy, size, color, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.scale(size / 24, size / 24);
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.bezierCurveTo(-14, -6, -24, 6, 0, 24);
+  ctx.bezierCurveTo(24, 6, 14, -6, 0, 8);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFreehandSceneToBg(bgIndex) {
+  if (!fhBgCanvas) return;
+  const ctx = fhBgCanvas.getContext('2d');
+  const scene = FREEHAND_BACKGROUNDS[bgIndex] || FREEHAND_BACKGROUNDS[0];
+  const W = FH_W;
+  const H = FH_H;
+  const horizonY = H * 0.74;
+  ctx.clearRect(0, 0, W, H);
+
+  const fillGrad = (topHex, botHex) => {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, topHex);
+    g.addColorStop(1, botHex);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  };
+
+  const drawHills = (color1, color2, yBase = horizonY) => {
+    ctx.fillStyle = color1;
+    ctx.beginPath();
+    ctx.moveTo(0, yBase);
+    ctx.quadraticCurveTo(W * 0.28, yBase - 80, W * 0.56, yBase - 10);
+    ctx.quadraticCurveTo(W * 0.8, yBase + 42, W, yBase - 32);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.fill();
+
+    ctx.fillStyle = color2;
+    ctx.beginPath();
+    ctx.moveTo(0, yBase + 42);
+    ctx.quadraticCurveTo(W * 0.42, yBase - 22, W, yBase + 32);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.fill();
+  };
+
+  switch (scene.id) {
+    case 'carta':
+      fillGrad('#FFFDF8', '#F7EFE1');
+      ctx.strokeStyle = 'rgba(210, 190, 160, 0.25)';
+      ctx.lineWidth = 2;
+      for (let y = 65; y < H; y += 60) {
+        ctx.beginPath();
+        ctx.moveTo(32, y);
+        ctx.lineTo(W - 32, y);
+        ctx.stroke();
+      }
+      break;
+
+    case 'prato':
+      fillGrad('#CBEBFF', '#FEF9E7');
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath();
+      ctx.arc(W * 0.84, H * 0.18, 48, 0, Math.PI * 2);
+      ctx.fill();
+      drawCloudFh(ctx, W * 0.22, H * 0.19, 1.05);
+      drawCloudFh(ctx, W * 0.55, H * 0.15, 0.9);
+      drawHills('#A7E8BD', '#74C69D', horizonY);
+      break;
+
+    case 'arcobaleno': {
+      fillGrad('#E2F4FF', '#FFF9F2');
+      const maxArcR = Math.min(W * 0.42, H * 0.58);
+      ['#FF6B6B', '#FF9F1C', '#FFD166', '#52B788', '#4CC9F0', '#9B5DE5'].forEach((col, i) => {
+        const r = Math.max(24, maxArcR - i * 16);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 16;
+        ctx.beginPath();
+        ctx.arc(W / 2, horizonY + 35, r, Math.PI, 0);
+        ctx.stroke();
+      });
+      drawCloudFh(ctx, W / 2 - maxArcR + 20, horizonY + 15, 1.2);
+      drawCloudFh(ctx, W / 2 + maxArcR - 20, horizonY + 15, 1.2);
+      drawHills('#B7E4C7', '#95D5B2', horizonY + 25);
+      break;
+    }
+
+    case 'dino_isola': {
+      fillGrad('#FFF0D4', '#FFE3B3');
+      const vx = W * 0.72;
+      ctx.fillStyle = '#C9A27E';
+      ctx.beginPath();
+      ctx.moveTo(vx - 125, horizonY + 20);
+      ctx.lineTo(vx - 30, horizonY - 165);
+      ctx.lineTo(vx + 30, horizonY - 165);
+      ctx.lineTo(vx + 125, horizonY + 20);
+      ctx.fill();
+      drawHeartShapeFh(ctx, vx, horizonY - 210, 32, '#FF8FA3');
+      drawHills('#95D5B2', '#52B788', horizonY);
+      const px = W * 0.18;
+      ctx.strokeStyle = '#8D6E63';
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(px - 20, horizonY + 35);
+      ctx.quadraticCurveTo(px - 32, horizonY - 65, px, horizonY - 145);
+      ctx.stroke();
+      [-0.8, -0.3, 0.3, 0.8].forEach((a) => {
+        ctx.save();
+        ctx.translate(px, horizonY - 145);
+        ctx.rotate(a);
+        ctx.fillStyle = '#40916C';
+        ctx.beginPath();
+        ctx.ellipse(36, 0, 42, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      break;
+    }
+
+    case 'mare':
+      fillGrad('#90E0EF', '#1D6FA5');
+      ctx.fillStyle = '#F6E2B3';
+      ctx.beginPath();
+      ctx.moveTo(0, H - 85);
+      ctx.quadraticCurveTo(W * 0.5, H - 120, W, H - 80);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fill();
+      for (let x = 80; x < W; x += 170) {
+        ctx.strokeStyle = '#2A9D8F';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, H - 70);
+        ctx.quadraticCurveTo(x - 20, H - 140, x + 10, H - 195);
+        ctx.stroke();
+      }
+      drawStarShapeFh(ctx, W * 0.28, H - 52, 5, 22, 10, '#FF9F1C', 0.2);
+      break;
+
+    case 'spazio':
+      fillGrad('#1B263B', '#33415C');
+      for (let i = 0; i < 42; i++) {
+        ctx.fillStyle = i % 3 === 0 ? '#FFE66D' : '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc((i * 173) % W, (i * 97) % H, (i % 3) + 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FF9F1C';
+      ctx.beginPath();
+      ctx.arc(W * 0.76, H * 0.28, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFE66D';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.76, H * 0.28, 86, 20, -0.28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#FFF3B0';
+      ctx.beginPath();
+      ctx.arc(W * 0.2, H * 0.22, 40, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case 'fattoria': {
+      fillGrad('#D8F3FF', '#FFFDF5');
+      drawCloudFh(ctx, W * 0.24, H * 0.17, 1.0);
+      drawHills('#B7E4C7', '#74C69D', horizonY);
+      const bx = W * 0.7;
+      ctx.fillStyle = '#E85349';
+      ctx.fillRect(bx - 65, horizonY - 95, 130, 105);
+      ctx.fillStyle = '#B83229';
+      ctx.beginPath();
+      ctx.moveTo(bx - 80, horizonY - 95);
+      ctx.lineTo(bx, horizonY - 152);
+      ctx.lineTo(bx + 80, horizonY - 95);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 4.5;
+      ctx.strokeRect(bx - 22, horizonY - 52, 44, 62);
+      ctx.fillStyle = '#FFFFFF';
+      for (let x = 40; x < W * 0.52; x += 44) {
+        ctx.fillRect(x, horizonY - 16, 12, 46);
+      }
+      ctx.fillRect(32, horizonY - 2, W * 0.5, 9);
+      break;
+    }
+
+    case 'spidey_city': {
+      fillGrad('#BDE0FE', '#E2ECE9');
+      const cols = ['#90CAF9', '#F48FB1', '#CE93D8', '#80DEEA', '#FFCC80', '#9FA8DA'];
+      const count = Math.max(4, Math.floor(W / 145));
+      const step = W / count;
+      for (let i = 0; i < count; i++) {
+        const bh = H * (0.34 + ((i * 37) % 22) / 100);
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.fillRect(i * step + 8, H - bh, step - 16, bh);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 3;
+      for (let r = 35; r <= 140; r += 35) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI / 2);
+        ctx.stroke();
+      }
+      break;
+    }
+
+    case 'primavera':
+      fillGrad('#FFE5EC', '#FFFDF9');
+      drawHills('#C7F9CC', '#80ED99', horizonY);
+      for (let x = 70; x < W; x += 120) {
+        ctx.strokeStyle = '#40916C';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, H - 30);
+        ctx.lineTo(x, horizonY + 25);
+        ctx.stroke();
+        drawStarShapeFh(ctx, x, horizonY + 20, 6, 19, 9, x % 240 === 70 ? '#FF8FA3' : '#FFD166');
+      }
+      break;
+
+    case 'spiaggia':
+      fillGrad('#ADE8F4', '#CAF0F8');
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath();
+      ctx.arc(W * 0.18, H * 0.17, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#48CAE4';
+      ctx.fillRect(0, H * 0.6, W, H * 0.18);
+      ctx.fillStyle = '#FFE5A3';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.75);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.7, W, H * 0.76);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fill();
+      ctx.strokeStyle = '#8D6E63';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.78, H * 0.86);
+      ctx.lineTo(W * 0.78, H * 0.58);
+      ctx.stroke();
+      ctx.fillStyle = '#EF476F';
+      ctx.beginPath();
+      ctx.arc(W * 0.78, H * 0.6, 64, Math.PI, 0);
+      ctx.fill();
+      break;
+
+    case 'neve':
+      fillGrad('#CAF0F8', '#EDF6F9');
+      ctx.fillStyle = '#A8DADC';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 10);
+      ctx.lineTo(W * 0.28, horizonY - 175);
+      ctx.lineTo(W * 0.55, horizonY + 10);
+      ctx.lineTo(W * 0.8, horizonY - 155);
+      ctx.lineTo(W, horizonY + 10);
+      ctx.fill();
+      drawHills('#FFFFFF', '#E8F6FA', horizonY);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(W * 0.22, horizonY + 20, 34, 0, Math.PI * 2);
+      ctx.arc(W * 0.22, horizonY - 32, 24, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case 'autunno':
+      fillGrad('#FFF3D6', '#FFE5B4');
+      drawHills('#F4A261', '#E76F51', horizonY);
+      [0.16, 0.39, 0.64, 0.85].forEach((ratio, idx) => {
+        const tx = W * ratio;
+        const cols = ['#E9C46A', '#F4A261', '#E76F51', '#E9C46A'];
+        ctx.fillStyle = '#7F5539';
+        ctx.fillRect(tx - 9, horizonY - 68, 18, 85);
+        ctx.fillStyle = cols[idx];
+        ctx.beginPath();
+        ctx.arc(tx, horizonY - 90, 46, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      break;
+
+    case 'castello': {
+      fillGrad('#F3D9FA', '#FFF8FC');
+      drawCloudFh(ctx, W * 0.24, H * 0.18, 1.05);
+      drawHills('#D0F4DE', '#A9DEF9', horizonY);
+      const cx = W * 0.74;
+      ctx.fillStyle = '#FFCFD2';
+      ctx.fillRect(cx - 70, horizonY - 130, 140, 135);
+      ctx.fillRect(cx - 88, horizonY - 168, 40, 173);
+      ctx.fillRect(cx + 48, horizonY - 168, 40, 173);
+      ctx.fillStyle = '#B5838D';
+      [cx - 68, cx + 68, cx].forEach((rx, idx) => {
+        const topY = idx === 2 ? horizonY - 185 : horizonY - 212;
+        const baseY = idx === 2 ? horizonY - 130 : horizonY - 168;
+        ctx.beginPath();
+        ctx.moveTo(rx - 26, baseY);
+        ctx.lineTo(rx, topY);
+        ctx.lineTo(rx + 26, baseY);
+        ctx.fill();
+      });
+      break;
+    }
+
+    case 'giungla':
+      fillGrad('#D8F3DC', '#B7E4C7');
+      drawHills('#74C69D', '#40916C', horizonY);
+      ctx.strokeStyle = '#52B788';
+      ctx.lineWidth = 7;
+      for (let x = 95; x < W; x += 200) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.quadraticCurveTo(x + 32, H * 0.22, x - 10, H * 0.38);
+        ctx.stroke();
+      }
+      break;
+
+    case 'tramonto':
+      fillGrad('#FFCAD4', '#B8C0FF');
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.66, 68, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#9D8DF1';
+      ctx.fillRect(0, H * 0.66, W, H * 0.34);
+      break;
+
+    case 'palloncini':
+      fillGrad('#E0FBFC', '#FFFDF9');
+      [
+        [0.16, 0.26, '#FF6B6B'], [0.34, 0.2, '#FFD166'], [0.68, 0.24, '#4CC9F0'], [0.84, 0.29, '#C77DFF']
+      ].forEach(([rx, ry, bcol]) => {
+        const bx = W * rx;
+        const by = H * ry;
+        ctx.strokeStyle = 'rgba(90,90,90,0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 32);
+        ctx.quadraticCurveTo(bx - 10, by + 80, bx + 4, by + 125);
+        ctx.stroke();
+        ctx.fillStyle = bcol;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 28, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      drawHills('#D8F3DC', '#95D5B2', horizonY + 25);
+      break;
+
+    case 'farfalle':
+      fillGrad('#F8EDEB', '#F9F5FF');
+      drawHills('#E2CFEA', '#C8B6FF', horizonY);
+      drawCloudFh(ctx, W * 0.78, H * 0.18, 1.05);
+      break;
+
+    case 'trenino':
+      fillGrad('#E9F7EF', '#FFFDF7');
+      drawHills('#B5E48C', '#99D98C', horizonY);
+      ctx.strokeStyle = '#8D6E63';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, H - 65);
+      ctx.quadraticCurveTo(W * 0.5, H - 125, W, H - 55);
+      ctx.stroke();
+      break;
+
+    case 'caramelle':
+      fillGrad('#FFF0F3', '#FFFDF2');
+      drawHills('#FFCCD5', '#FFB3C1', horizonY);
+      [0.2, 0.8].forEach((ratio, idx) => {
+        const lx = W * ratio;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(lx, horizonY + 25);
+        ctx.lineTo(lx, horizonY - 85);
+        ctx.stroke();
+        ctx.fillStyle = idx === 0 ? '#FF85A1' : '#72EFDD';
+        ctx.beginPath();
+        ctx.arc(lx, horizonY - 95, 34, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      break;
+
+    case 'notte':
+      fillGrad('#1D3557', '#457B9D');
+      for (let i = 0; i < 30; i++) {
+        drawStarShapeFh(ctx, ((i * 197) % (W - 60)) + 30, ((i * 83) % (H * 0.6)) + 28, 5, 8, 4, '#FFE66D');
+      }
+      ctx.fillStyle = '#FFE66D';
+      ctx.beginPath();
+      ctx.arc(W * 0.8, H * 0.2, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#24436B';
+      ctx.beginPath();
+      ctx.arc(W * 0.8 + 18, H * 0.2 - 12, 39, 0, Math.PI * 2);
+      ctx.fill();
+      drawHills('#2B4C7E', '#1B3358', horizonY + 25);
+      break;
+  }
+}
+
+function renderFreehandFrame() {
+  if (!fhMainCtx || !fhBgCanvas || !fhPaintCanvas) return;
+  fhMainCtx.clearRect(0, 0, FH_W, FH_H);
+  fhMainCtx.drawImage(fhBgCanvas, 0, 0);
+  fhMainCtx.drawImage(fhPaintCanvas, 0, 0);
+
+  // Onde/Anelli in espansione
+  for (let i = fhWaves.length - 1; i >= 0; i--) {
+    const w = fhWaves[i];
+    w.r += w.speed;
+    w.alpha -= 0.024;
+    if (w.alpha <= 0) {
+      fhWaves.splice(i, 1);
+      continue;
+    }
+    fhMainCtx.save();
+    fhMainCtx.globalAlpha = Math.max(0, w.alpha);
+    fhMainCtx.strokeStyle = w.color;
+    fhMainCtx.lineWidth = w.lineWidth;
+    fhMainCtx.beginPath();
+    fhMainCtx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+    fhMainCtx.stroke();
+    fhMainCtx.restore();
+  }
+
+  // Particelle vive 60fps
+  for (let i = fhParticles.length - 1; i >= 0; i--) {
+    const p = fhParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.rot += p.vRot;
+    p.life -= p.decay;
+
+    if (p.life <= 0) {
+      fhParticles.splice(i, 1);
+      continue;
+    }
+
+    fhMainCtx.save();
+    fhMainCtx.globalAlpha = Math.max(0, p.life);
+    if (p.kind === 'star') {
+      drawStarShapeFh(fhMainCtx, p.x, p.y, 5, p.size, p.size * 0.46, p.color, p.rot);
+    } else if (p.kind === 'heart') {
+      drawHeartShapeFh(fhMainCtx, p.x, p.y, p.size, p.color, p.rot);
+    } else if (p.kind === 'bubble') {
+      fhMainCtx.fillStyle = p.color;
+      fhMainCtx.beginPath();
+      fhMainCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fhMainCtx.fill();
+      fhMainCtx.strokeStyle = '#FFFFFF';
+      fhMainCtx.lineWidth = 2.5;
+      fhMainCtx.stroke();
+      fhMainCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      fhMainCtx.beginPath();
+      fhMainCtx.arc(p.x - p.size * 0.3, p.y - p.size * 0.3, p.size * 0.24, 0, Math.PI * 2);
+      fhMainCtx.fill();
+    } else if (p.kind === 'confetti') {
+      fhMainCtx.translate(p.x, p.y);
+      fhMainCtx.rotate(p.rot);
+      fhMainCtx.fillStyle = p.color;
+      fhMainCtx.fillRect(-p.size * 0.7, -p.size * 0.38, p.size * 1.4, p.size * 0.76);
+    } else {
+      fhMainCtx.fillStyle = p.color;
+      fhMainCtx.beginPath();
+      fhMainCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fhMainCtx.fill();
+    }
+    fhMainCtx.restore();
+  }
+
+  if (fhParticles.length > 0 || fhWaves.length > 0) {
+    fhAnimId = requestAnimationFrame(renderFreehandFrame);
+  } else {
+    fhAnimId = null;
+  }
+}
+
+function ensureFreehandLoop() {
+  if (!fhAnimId) {
+    fhAnimId = requestAnimationFrame(renderFreehandFrame);
+  }
+}
+
+function triggerColorBurstAt(x, y, isDragTrail = false) {
+  if (!fhPaintCanvas) return;
+  const pCtx = fhPaintCanvas.getContext('2d');
+  const scale = isDragTrail ? 0.58 : 1.0;
+
+  let effectObj;
+  if (fhSelectedEffectMode === 'auto') {
+    if (!isDragTrail) {
+      effectObj = FREEHAND_EFFECTS[fhAutoCycleIndex % FREEHAND_EFFECTS.length];
+      fhAutoCycleIndex += 1;
+    } else {
+      effectObj = FREEHAND_EFFECTS[(fhAutoCycleIndex + FREEHAND_EFFECTS.length - 1) % FREEHAND_EFFECTS.length];
+    }
+  } else {
+    effectObj = FREEHAND_EFFECTS.find((e) => e.id === fhSelectedEffectMode) || FREEHAND_EFFECTS[0];
+  }
+
+  const mainCol = pickRandomColor();
+  const secondCol = pickRandomColor(mainCol);
+
+  playFreehandEffectSound(effectObj.id, isDragTrail);
+
+  if (!isDragTrail) {
+    fhTouchCount += 1;
+    if (fhTouchCount % 8 === 0) addStar(1);
+    const badge = document.getElementById('freehand-last-effect');
+    if (badge) {
+      badge.textContent = `${effectObj.icon} ${effectObj.label} — 🔊 ${effectObj.soundName}`;
+    }
+    const fsBadge = document.getElementById('fs-live-badge');
+    if (fsBadge) {
+      fsBadge.textContent = `${effectObj.icon} ${effectObj.label}`;
+    }
+  }
+
+  pCtx.save();
+  switch (effectObj.id) {
+    case 'splat': {
+      // 1. Bomba di Vernice organica con goccioline satelliti
+      pCtx.fillStyle = mainCol;
+      pCtx.beginPath();
+      const baseR = 34 * scale;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const wobble = baseR * (0.72 + (i % 2 === 0 ? 0.45 : 0.05) + Math.random() * 0.22);
+        const px = x + Math.cos(ang) * wobble;
+        const py = y + Math.sin(ang) * wobble;
+        if (i === 0) pCtx.moveTo(px, py);
+        else pCtx.lineTo(px, py);
+      }
+      pCtx.closePath();
+      pCtx.fill();
+
+      for (let d = 0; d < 10; d++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = (38 + Math.random() * 44) * scale;
+        pCtx.beginPath();
+        pCtx.arc(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, (4 + Math.random() * 7) * scale, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      for (let k = 0; k < 16; k++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = (3 + Math.random() * 6) * scale;
+        fhParticles.push({
+          kind: 'dot', x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          gravity: 0.18, size: 7 * scale, color: mainCol, rot: 0, vRot: 0, life: 1, decay: 0.032
+        });
+      }
+      break;
+    }
+
+    case 'firework': {
+      // 2. Fuochi d'Artificio Arcobaleno a raggiera
+      const rays = isDragTrail ? 12 : 22;
+      for (let i = 0; i < rays; i++) {
+        const ang = (i / rays) * Math.PI * 2;
+        const col = FREEHAND_PALETTE[i % FREEHAND_PALETTE.length];
+        const len = (42 + (i % 3) * 14) * scale;
+        pCtx.strokeStyle = col;
+        pCtx.lineWidth = 4 * scale;
+        pCtx.lineCap = 'round';
+        pCtx.beginPath();
+        pCtx.moveTo(x + Math.cos(ang) * 8 * scale, y + Math.sin(ang) * 8 * scale);
+        pCtx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+        pCtx.stroke();
+
+        fhParticles.push({
+          kind: 'dot', x, y, vx: Math.cos(ang) * 6.5 * scale, vy: Math.sin(ang) * 6.5 * scale,
+          gravity: 0.08, size: 6 * scale, color: col, rot: 0, vRot: 0, life: 1, decay: 0.028
+        });
+      }
+      fhWaves.push({ x, y, r: 10, speed: 5.5, alpha: 0.9, color: '#FFD166', lineWidth: 5 });
+      break;
+    }
+
+    case 'bubbles': {
+      // 3. Bolle di Sapone Iridescenti
+      const count = isDragTrail ? 5 : 11;
+      for (let i = 0; i < count; i++) {
+        const bx = x + (Math.random() - 0.5) * 70 * scale;
+        const by = y + (Math.random() - 0.5) * 70 * scale;
+        const br = (10 + Math.random() * 18) * scale;
+        const bcol = pickRandomColor();
+        pCtx.globalAlpha = 0.34;
+        pCtx.fillStyle = bcol;
+        pCtx.beginPath();
+        pCtx.arc(bx, by, br, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.globalAlpha = 0.85;
+        pCtx.strokeStyle = '#FFFFFF';
+        pCtx.lineWidth = 2.5;
+        pCtx.stroke();
+
+        fhParticles.push({
+          kind: 'bubble', x: bx, y: by,
+          vx: (Math.random() - 0.5) * 2.5, vy: -1.8 - Math.random() * 2.6,
+          gravity: -0.03, size: br * 0.85, color: bcol + '66', rot: 0, vRot: 0, life: 1, decay: 0.022
+        });
+      }
+      break;
+    }
+
+    case 'stars': {
+      // 4. Pioggia di Stelline Dorate e Colorate
+      drawStarShapeFh(pCtx, x, y, 5, 32 * scale, 15 * scale, '#F9C74F', Math.random());
+      const nStars = isDragTrail ? 6 : 14;
+      for (let i = 0; i < nStars; i++) {
+        const ang = (i / nStars) * Math.PI * 2 + Math.random() * 0.3;
+        const col = i % 2 === 0 ? '#F9C74F' : pickRandomColor();
+        fhParticles.push({
+          kind: 'star', x, y,
+          vx: Math.cos(ang) * (3 + Math.random() * 5) * scale,
+          vy: Math.sin(ang) * (3 + Math.random() * 5) * scale - 1.5,
+          gravity: 0.14, size: (12 + Math.random() * 10) * scale,
+          color: col, rot: Math.random(), vRot: 0.12, life: 1, decay: 0.024
+        });
+      }
+      break;
+    }
+
+    case 'rainbow': {
+      // 5. Onda Arcobaleno Concentrica
+      const rainbowCols = ['#E85349', '#F68B2C', '#F9C74F', '#43AA65', '#3298DC', '#9B5DE5'];
+      rainbowCols.forEach((col, idx) => {
+        pCtx.strokeStyle = col;
+        pCtx.lineWidth = 5.5 * scale;
+        pCtx.beginPath();
+        pCtx.arc(x, y, (12 + idx * 8.5) * scale, 0, Math.PI * 2);
+        pCtx.stroke();
+
+        if (!isDragTrail) {
+          fhWaves.push({ x, y, r: 10 + idx * 9, speed: 4.2, alpha: 0.85, color: col, lineWidth: 4 });
+        }
+      });
+      break;
+    }
+
+    case 'flowers': {
+      // 6. Sboccia-Fiori Colorati
+      const petalCol = mainCol;
+      const rPetal = 16 * scale;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        pCtx.fillStyle = petalCol;
+        pCtx.beginPath();
+        pCtx.arc(x + Math.cos(ang) * 20 * scale, y + Math.sin(ang) * 20 * scale, rPetal, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      pCtx.fillStyle = '#F9C74F';
+      pCtx.beginPath();
+      pCtx.arc(x, y, 14 * scale, 0, Math.PI * 2);
+      pCtx.fill();
+
+      for (let k = 0; k < 10; k++) {
+        const ang = Math.random() * Math.PI * 2;
+        fhParticles.push({
+          kind: 'dot', x, y, vx: Math.cos(ang) * 4 * scale, vy: Math.sin(ang) * 4 * scale,
+          gravity: 0.06, size: 8 * scale, color: k % 2 ? petalCol : secondCol, rot: 0, vRot: 0, life: 1, decay: 0.03
+        });
+      }
+      break;
+    }
+
+    case 'confetti': {
+      // 7. Festa di Coriandoli
+      const count = isDragTrail ? 10 : 24;
+      for (let i = 0; i < count; i++) {
+        const col = FREEHAND_PALETTE[i % FREEHAND_PALETTE.length];
+        const cx = x + (Math.random() - 0.5) * 90 * scale;
+        const cy = y + (Math.random() - 0.5) * 90 * scale;
+        pCtx.save();
+        pCtx.translate(cx, cy);
+        pCtx.rotate(Math.random() * Math.PI);
+        pCtx.fillStyle = col;
+        pCtx.fillRect(-8 * scale, -4 * scale, 16 * scale, 8 * scale);
+        pCtx.restore();
+
+        const ang = Math.random() * Math.PI * 2;
+        fhParticles.push({
+          kind: 'confetti', x, y,
+          vx: Math.cos(ang) * (2.5 + Math.random() * 5.5) * scale,
+          vy: Math.sin(ang) * (2.5 + Math.random() * 5.5) * scale - 2,
+          gravity: 0.16, size: 11 * scale, color: col, rot: Math.random(), vRot: 0.18, life: 1, decay: 0.025
+        });
+      }
+      break;
+    }
+
+    case 'dino': {
+      // 8. Orma Colorata di Cucciolo di Dinosauro!
+      pCtx.save();
+      pCtx.translate(x, y);
+      pCtx.rotate((Math.random() - 0.5) * 0.5);
+      pCtx.scale(scale, scale);
+      pCtx.fillStyle = mainCol;
+      pCtx.beginPath();
+      pCtx.ellipse(0, 12, 26, 22, 0, 0, Math.PI * 2);
+      pCtx.fill();
+      [[-20, -16, -0.3], [0, -22, 0], [20, -16, 0.3]].forEach(([tx, ty, rot]) => {
+        pCtx.save();
+        pCtx.translate(tx, ty);
+        pCtx.rotate(rot);
+        pCtx.beginPath();
+        pCtx.ellipse(0, 0, 10, 16, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+      });
+      pCtx.restore();
+      fhWaves.push({ x, y, r: 18, speed: 3.8, alpha: 0.8, color: mainCol, lineWidth: 4 });
+      break;
+    }
+
+    case 'spidey': {
+      // 9. Ragnatela Colorata Stile Squadra Spidey!
+      const webCol = Math.random() < 0.5 ? '#E85349' : '#3298DC';
+      const maxR = 54 * scale;
+      pCtx.strokeStyle = webCol;
+      pCtx.lineWidth = 3 * scale;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        pCtx.beginPath();
+        pCtx.moveTo(x, y);
+        pCtx.lineTo(x + Math.cos(ang) * maxR, y + Math.sin(ang) * maxR);
+        pCtx.stroke();
+      }
+      [0.42, 0.75, 1.0].forEach((ratio) => {
+        pCtx.beginPath();
+        pCtx.arc(x, y, maxR * ratio, 0, Math.PI * 2);
+        pCtx.stroke();
+      });
+      for (let k = 0; k < 10; k++) {
+        const ang = (k / 10) * Math.PI * 2;
+        fhParticles.push({
+          kind: 'star', x, y, vx: Math.cos(ang) * 5 * scale, vy: Math.sin(ang) * 5 * scale,
+          gravity: 0.05, size: 9 * scale, color: k % 2 ? '#E85349' : '#3298DC', rot: 0, vRot: 0.14, life: 1, decay: 0.03
+        });
+      }
+      break;
+    }
+
+    case 'hearts': {
+      // 10. Vortice di Cuoricini Colorati
+      drawHeartShapeFh(pCtx, x, y, 30 * scale, mainCol, (Math.random() - 0.5) * 0.4);
+      const count = isDragTrail ? 5 : 12;
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2;
+        const col = i % 2 === 0 ? '#F472B6' : secondCol;
+        fhParticles.push({
+          kind: 'heart', x, y,
+          vx: Math.cos(ang) * (3 + Math.random() * 3.5) * scale,
+          vy: Math.sin(ang) * (3 + Math.random() * 3.5) * scale - 1.2,
+          gravity: 0.05, size: (16 + Math.random() * 10) * scale,
+          color: col, rot: (Math.random() - 0.5) * 0.4, vRot: 0.04, life: 1, decay: 0.025
+        });
+      }
+      break;
+    }
+  }
+  pCtx.restore();
+
+  renderFreehandFrame();
+  ensureFreehandLoop();
+}
+
+function setFreehandEffectMode(effectId, announce = true) {
+  fhSelectedEffectMode = effectId;
+  const allEffectButtons = [
+    { id: 'auto', icon: '🎲', label: 'Sorpresa' },
+    ...FREEHAND_EFFECTS
+  ];
+  const found = allEffectButtons.find((e) => e.id === effectId) || allEffectButtons[0];
+
+  document.querySelectorAll('[data-fh-effect]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.fhEffect === effectId);
+  });
+
+  const fsBadge = document.getElementById('fs-live-badge');
+  if (fsBadge) {
+    fsBadge.textContent = `${found.icon} ${found.label}`;
+  }
+
+  const badge = document.getElementById('freehand-last-effect');
+  if (badge) {
+    badge.textContent =
+      effectId === 'auto'
+        ? '🎲 Sorpresa a ogni tocco: 10 effetti + 10 suoni diversi!'
+        : `${found.icon} ${found.label} — 🔊 ${found.soundName || ''}`;
+  }
+
+  if (announce) {
+    if (effectId === 'auto') {
+      playMarimbaNote(698.46, 0, 0.22);
+      speakItalian('Effetto sorpresa a ogni tocco!');
+    } else {
+      playFreehandEffectSound(effectId, false);
+    }
+  }
+}
+
+function selectFreehandBackground(bgIdx, announce = false) {
+  fhCurrentBgIndex = (bgIdx + FREEHAND_BACKGROUNDS.length) % FREEHAND_BACKGROUNDS.length;
+  drawFreehandSceneToBg(fhCurrentBgIndex);
+  renderFreehandFrame();
+
+  const counterEl = document.getElementById('freehand-bg-counter');
+  if (counterEl) {
+    counterEl.textContent = `Sfondo ${fhCurrentBgIndex + 1} / ${FREEHAND_BACKGROUNDS.length}`;
+  }
+
+  document.querySelectorAll('[data-fh-bg-idx]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.fhBgIdx) === fhCurrentBgIndex);
+  });
+
+  if (announce) {
+    playMarimbaNote(659.25, 0, 0.2);
+    const cleanName = FREEHAND_BACKGROUNDS[fhCurrentBgIndex].name.replace(/^\d+\.\s*/, '');
+    speakItalian(cleanName);
+  }
+}
+
+function clearFreehandPaint() {
+  if (!fhPaintCanvas) return;
+  fhPaintCanvas.getContext('2d').clearRect(0, 0, FH_W, FH_H);
+  fhParticles = [];
+  fhWaves = [];
+  renderFreehandFrame();
+  playFreehandEffectSound('bubbles', false);
+}
+
+// Converte le coordinate schermo (clientX, clientY) in coordinate normalizzate locali (0..1)
+// anche quando il contenitore è ruotato di 90° in orizzontale via CSS (.is-css-landscape-90)!
+function getElementLocalUV(el, ev) {
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) {
+    return { u: 0.5, v: 0.5, localW: 1, localH: 1, rotated90: false };
+  }
+  if (el.closest && el.closest('.is-css-landscape-90')) {
+    return {
+      u: (ev.clientY - rect.top) / rect.height,
+      v: (rect.right - ev.clientX) / rect.width,
+      localW: rect.height,
+      localH: rect.width,
+      rotated90: true
+    };
+  }
+  return {
+    u: (ev.clientX - rect.left) / rect.width,
+    v: (ev.clientY - rect.top) / rect.height,
+    localW: rect.width,
+    localH: rect.height,
+    rotated90: false
+  };
+}
+
+let fhWantLandscape = true;
+
+function syncFreehandOrientationClass() {
+  const wrap = document.getElementById('freehand-canvas-wrap');
+  if (!wrap) return;
+  if (!fhIsFullscreen) {
+    wrap.classList.remove('is-css-landscape-90');
+    return;
+  }
+  const vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 390;
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 844;
+  const needCss90 = fhWantLandscape && vh > vw;
+  wrap.classList.toggle('is-css-landscape-90', needCss90);
+}
+
+function syncFreehandCanvasSize() {
+  if (!fhMainCanvas || !fhBgCanvas || !fhPaintCanvas) return;
+  syncFreehandOrientationClass();
+
+  let targetW = 960;
+  let targetH = 560;
+
+  if (fhIsFullscreen) {
+    const rawW = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 390;
+    const rawH = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 844;
+    const wrap = document.getElementById('freehand-canvas-wrap');
+    const isCss90 = Boolean(wrap && wrap.classList.contains('is-css-landscape-90'));
+    const effW = isCss90 ? rawH : rawW;
+    const effH = isCss90 ? rawW : rawH;
+
+    if (effH > effW) {
+      targetW = 680;
+      targetH = Math.max(680, Math.round(680 * (effH / effW)));
+    } else {
+      targetW = 1040;
+      targetH = Math.max(420, Math.round(1040 * (effH / effW)));
+    }
+  } else if (window.innerWidth <= 680) {
+    targetW = 800;
+    targetH = 640; // corrisponde a aspect-ratio 4 / 3.2 su mobile
+  }
+
+  if (targetW === FH_W && targetH === FH_H) return;
+
+  // Salva gli schizzi già disegnati dal bambino così ruotando il telefono non vanno persi!
+  const prevW = FH_W;
+  const prevH = FH_H;
+  const snapshot = document.createElement('canvas');
+  snapshot.width = prevW;
+  snapshot.height = prevH;
+  snapshot.getContext('2d').drawImage(fhPaintCanvas, 0, 0);
+
+  FH_W = targetW;
+  FH_H = targetH;
+
+  fhMainCanvas.width = FH_W;
+  fhMainCanvas.height = FH_H;
+  fhBgCanvas.width = FH_W;
+  fhBgCanvas.height = FH_H;
+  fhPaintCanvas.width = FH_W;
+  fhPaintCanvas.height = FH_H;
+
+  // Ridisegna gli schizzi preservando le proporzioni (senza schiacciarli!)
+  const pCtx = fhPaintCanvas.getContext('2d');
+  const fitScale = Math.min(FH_W / prevW, FH_H / prevH);
+  const drawW = prevW * fitScale;
+  const drawH = prevH * fitScale;
+  pCtx.drawImage(snapshot, (FH_W - drawW) / 2, (FH_H - drawH) / 2, drawW, drawH);
+
+  drawFreehandSceneToBg(fhCurrentBgIndex);
+  renderFreehandFrame();
+}
+
+function enterFreehandFullscreen() {
+  const wrap = document.getElementById('freehand-canvas-wrap');
+  if (!wrap) return;
+
+  fhIsFullscreen = true;
+  fhWantLandscape = true;
+  document.body.classList.add('fh-immersive-active');
+  wrap.classList.add('is-immersive-fs');
+
+  // Richiedi il Fullscreen nativo + orientamento Orizzontale (con fallback CSS 90° automatico!)
+  const reqFs = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+  if (reqFs) {
+    try {
+      const p = reqFs.call(wrap, { navigationUI: 'hide' });
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  syncFreehandCanvasSize();
+  setTimeout(syncFreehandCanvasSize, 120);
+  setTimeout(syncFreehandCanvasSize, 320);
+  playMelody([523.25, 659.25, 783.99]);
+}
+
+function exitFreehandFullscreen() {
+  const wrap = document.getElementById('freehand-canvas-wrap');
+  fhIsFullscreen = false;
+  document.body.classList.remove('fh-immersive-active');
+  if (wrap) {
+    wrap.classList.remove('is-immersive-fs');
+    wrap.classList.remove('is-css-landscape-90');
+  }
+
+  if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+    try {
+      screen.orientation.unlock();
+    } catch (_) {}
+  }
+
+  const drawer = document.getElementById('freehand-fs-drawer');
+  const toggleBtn = document.getElementById('btn-fs-toggle-drawer');
+  if (drawer) drawer.hidden = true;
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) {
+    const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exitFn) {
+      try {
+        const p = exitFn.call(document);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  setTimeout(syncFreehandCanvasSize, 60);
+  playMarimbaNote(523.25, 0, 0.2);
+}
+
+function setFreehandLocalSubpanel(subKey, playTone = true) {
+  const showEffects = subKey !== 'bgs';
+  const btnEff = document.getElementById('btn-fh-sub-effects');
+  const btnBgs = document.getElementById('btn-fh-sub-bgs');
+  const panelEff = document.getElementById('fh-subpanel-effects');
+  const panelBgs = document.getElementById('fh-subpanel-bgs');
+
+  if (btnEff) btnEff.classList.toggle('is-active', showEffects);
+  if (btnBgs) btnBgs.classList.toggle('is-active', !showEffects);
+  if (panelEff) panelEff.hidden = !showEffects;
+  if (panelBgs) panelBgs.hidden = showEffects;
+
+  if (playTone) playMarimbaNote(659.25, 0, 0.18);
+}
+
+function initFreehandMagicStage() {
+  fhMainCanvas = document.getElementById('freehand-canvas');
+  if (!fhMainCanvas) return;
+  fhMainCtx = fhMainCanvas.getContext('2d');
+
+  fhBgCanvas = document.createElement('canvas');
+  fhBgCanvas.width = FH_W;
+  fhBgCanvas.height = FH_H;
+
+  fhPaintCanvas = document.createElement('canvas');
+  fhPaintCanvas.width = FH_W;
+  fhPaintCanvas.height = FH_H;
+
+  preloadFreehandEffectSounds();
+
+  const effectsStrip = document.getElementById('freehand-effects-strip');
+  const fsEffectsStrip = document.getElementById('fs-effects-strip');
+  const allEffectButtons = [
+    { id: 'auto', icon: '🎲', label: 'Sorpresa a Ogni Tocco (Tutti i 10!)', shortLabel: 'Sorpresa (10)' },
+    ...FREEHAND_EFFECTS.map((e) => ({ ...e, shortLabel: e.label }))
+  ];
+
+  effectsStrip.innerHTML = '';
+  fsEffectsStrip.innerHTML = '';
+  allEffectButtons.forEach((eff) => {
+    // Pulsante vista normale
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `effect-chip-btn${eff.id === 'auto' ? ' is-active' : ''}`;
+    btn.dataset.fhEffect = eff.id;
+    btn.id = `fh-effect-btn-${eff.id}`;
+    btn.innerHTML = `<span>${eff.icon}</span><span>${eff.label}</span>`;
+    btn.addEventListener('click', () => setFreehandEffectMode(eff.id, true));
+    effectsStrip.appendChild(btn);
+
+    // Chip compatto per il cassetto Tutto Schermo
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.className = `fs-mini-chip${eff.id === 'auto' ? ' is-active' : ''}`;
+    fsBtn.dataset.fhEffect = eff.id;
+    fsBtn.innerHTML = `<span>${eff.icon}</span><span>${eff.shortLabel}</span>`;
+    fsBtn.addEventListener('click', () => setFreehandEffectMode(eff.id, true));
+    fsEffectsStrip.appendChild(fsBtn);
+  });
+
+  // Costruisci griglia/barra dei 20 Sfondi (sia normale sia Tutto Schermo)
+  const bgGrid = document.getElementById('freehand-bg-grid');
+  const fsBgStrip = document.getElementById('fs-bg-strip');
+  bgGrid.innerHTML = '';
+  fsBgStrip.innerHTML = '';
+  FREEHAND_BACKGROUNDS.forEach((bg, idx) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `bg-scene-card${idx === 0 ? ' is-active' : ''}`;
+    card.dataset.fhBgIdx = String(idx);
+    card.id = `fh-bg-card-${bg.id}`;
+    card.innerHTML = `
+      <div class="bg-scene-swatch" style="background:${bg.preview};" aria-hidden="true">${bg.emoji}</div>
+      <span class="bg-scene-label">${bg.name}</span>
+    `;
+    card.addEventListener('click', () => selectFreehandBackground(idx, true));
+    bgGrid.appendChild(card);
+
+    const fsChip = document.createElement('button');
+    fsChip.type = 'button';
+    fsChip.className = `fs-mini-chip${idx === 0 ? ' is-active' : ''}`;
+    fsChip.dataset.fhBgIdx = String(idx);
+    fsChip.innerHTML = `<span>${bg.emoji}</span><span>${bg.name}</span>`;
+    fsChip.addEventListener('click', () => selectFreehandBackground(idx, true));
+    fsBgStrip.appendChild(fsChip);
+  });
+
+  // Controlli vista normale + controlli Tutto Schermo
+  document.getElementById('btn-prev-bg').addEventListener('click', () => {
+    selectFreehandBackground(fhCurrentBgIndex - 1, true);
+  });
+  document.getElementById('btn-next-bg').addEventListener('click', () => {
+    selectFreehandBackground(fhCurrentBgIndex + 1, true);
+  });
+  document.getElementById('btn-fs-next-bg').addEventListener('click', () => {
+    selectFreehandBackground(fhCurrentBgIndex + 1, true);
+  });
+  document.getElementById('btn-clear-freehand').addEventListener('click', clearFreehandPaint);
+  document.getElementById('btn-fs-clear').addEventListener('click', clearFreehandPaint);
+
+  document.getElementById('btn-enter-fullscreen').addEventListener('click', enterFreehandFullscreen);
+  document.getElementById('btn-corner-fullscreen').addEventListener('click', enterFreehandFullscreen);
+  document.getElementById('btn-exit-fullscreen').addEventListener('click', exitFreehandFullscreen);
+
+  const btnFsRotate = document.getElementById('btn-fs-rotate');
+  if (btnFsRotate) {
+    btnFsRotate.addEventListener('click', () => {
+      fhWantLandscape = !fhWantLandscape;
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock(fhWantLandscape ? 'landscape' : 'portrait').catch(() => {});
+      }
+      syncFreehandCanvasSize();
+      playSfxTone(659.25, 0, 0.12);
+    });
+  }
+
+  const btnFhSubEffects = document.getElementById('btn-fh-sub-effects');
+  const btnFhSubBgs = document.getElementById('btn-fh-sub-bgs');
+  if (btnFhSubEffects) {
+    btnFhSubEffects.addEventListener('click', () => setFreehandLocalSubpanel('effects', true));
+  }
+  if (btnFhSubBgs) {
+    btnFhSubBgs.addEventListener('click', () => setFreehandLocalSubpanel('bgs', true));
+  }
+
+  const toggleDrawerBtn = document.getElementById('btn-fs-toggle-drawer');
+  const fsDrawer = document.getElementById('freehand-fs-drawer');
+  toggleDrawerBtn.addEventListener('click', () => {
+    const nextHidden = !fsDrawer.hidden;
+    fsDrawer.hidden = nextHidden;
+    toggleDrawerBtn.setAttribute('aria-expanded', String(!nextHidden));
+    playMarimbaNote(587.33, 0, 0.18);
+  });
+
+  // Se l'utente esce dal Fullscreen nativo col tasto Indietro di Android o ESC
+  const onNativeFsChange = () => {
+    const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!fsActive && fhIsFullscreen) {
+      const wrap = document.getElementById('freehand-canvas-wrap');
+      fhIsFullscreen = false;
+      document.body.classList.remove('fh-immersive-active');
+      if (wrap) {
+        wrap.classList.remove('is-immersive-fs');
+        wrap.classList.remove('is-css-landscape-90');
+      }
+      fsDrawer.hidden = true;
+      toggleDrawerBtn.setAttribute('aria-expanded', 'false');
+    }
+    setTimeout(syncFreehandCanvasSize, 60);
+  };
+  document.addEventListener('fullscreenchange', onNativeFsChange);
+  document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+  // Adattamento istantaneo alla rotazione automatica del telefonino (Verticale <-> Orizzontale)
+  const onViewportRotateOrResize = () => {
+    syncFreehandCanvasSize();
+    setTimeout(syncFreehandCanvasSize, 180);
+  };
+  window.addEventListener('resize', onViewportRotateOrResize);
+  window.addEventListener('orientationchange', onViewportRotateOrResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onViewportRotateOrResize);
+  }
+  if (screen.orientation && typeof screen.orientation.addEventListener === 'function') {
+    screen.orientation.addEventListener('change', onViewportRotateOrResize);
+  }
+
+  // Coordinate precise da evento touch/mouse -> coordinate dinamiche (FH_W x FH_H), anche ruotate a 90°!
+  const getCanvasCoords = (ev) => {
+    const uv = getElementLocalUV(fhMainCanvas, ev);
+    return {
+      x: uv.u * FH_W,
+      y: uv.v * FH_H
+    };
+  };
+
+  fhMainCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (!fsDrawer.hidden) {
+      // Chiudi automaticamente il cassettino quando il bimbo tocca la tela per dipingere!
+      fsDrawer.hidden = true;
+      toggleDrawerBtn.setAttribute('aria-expanded', 'false');
+    }
+    try {
+      fhMainCanvas.setPointerCapture(ev.pointerId);
+    } catch (_) {}
+    const pt = getCanvasCoords(ev);
+    fhPointerLastPos.set(ev.pointerId, pt);
+    triggerColorBurstAt(pt.x, pt.y, false);
+  });
+
+  fhMainCanvas.addEventListener('pointermove', (ev) => {
+    if (!fhPointerLastPos.has(ev.pointerId)) return;
+    ev.preventDefault();
+    const prev = fhPointerLastPos.get(ev.pointerId);
+    const pt = getCanvasCoords(ev);
+    const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+    if (dist >= 44) {
+      fhPointerLastPos.set(ev.pointerId, pt);
+      triggerColorBurstAt(pt.x, pt.y, true);
+    }
+  });
+
+  const endPointer = (ev) => {
+    fhPointerLastPos.delete(ev.pointerId);
+  };
+  fhMainCanvas.addEventListener('pointerup', endPointer);
+  fhMainCanvas.addEventListener('pointercancel', endPointer);
+
+  syncFreehandCanvasSize();
+  selectFreehandBackground(0, false);
+}
+
+/* ==========================================================================
+   ATTIVITÀ 8: Corsa a 3 Corsie (Moto, Auto, Bus, Aereo) — Stile Temple Run 3D
+   Con Veri Suoni Registrati (.mp3) di Motore, Decollo, Cambio Corsia e Clacson!
+   ========================================================================== */
+
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+    this.rect(x, y, w, h);
+  };
+}
+
+const RUNNER_VEHICLES = {
+  moto: {
+    id: 'moto',
+    name: 'Moto Rossa',
+    isSky: false,
+    startSound: 'sounds/moto_start.mp3',
+    loopSound: 'sounds/moto_loop.mp3',
+    hornSound: 'sounds/moto_horn.mp3',
+    hornLabel: '📯 Clacson Moto!'
+  },
+  auto: {
+    id: 'auto',
+    name: 'Auto Sportiva Blu',
+    isSky: false,
+    startSound: 'sounds/auto_start.mp3',
+    loopSound: 'sounds/auto_loop.mp3',
+    hornSound: 'sounds/auto_horn.mp3',
+    hornLabel: '📯 Clacson Auto!'
+  },
+  bus: {
+    id: 'bus',
+    name: 'Scuolabus Giallo',
+    isSky: false,
+    startSound: 'sounds/bus_start.mp3',
+    loopSound: 'sounds/bus_loop.mp3',
+    hornSound: 'sounds/bus_horn.mp3',
+    hornLabel: '📯 Tromba Bus!'
+  },
+  aereo: {
+    id: 'aereo',
+    name: 'Aereo Azzurro',
+    isSky: true,
+    startSound: 'sounds/aereo_start.mp3',
+    loopSound: 'sounds/aereo_loop.mp3',
+    hornSound: 'sounds/aereo_horn.mp3',
+    hornLabel: '🛩️ Turbo Elica!'
+  }
+};
+
+const RUNNER_W = 720;
+const RUNNER_H = 540;
+const RUNNER_HORIZON_Y = 172;
+const RUNNER_PLAYER_Y = 458;
+
+let runnerCanvas = null;
+let runnerCtx = null;
+let runnerVehicleKey = 'moto';
+let runnerTargetLane = 1; // 0 = Sinistra, 1 = Centro, 2 = Destra
+let runnerVisualLane = 1.0;
+let runnerIsPlaying = false;
+let runnerRafId = null;
+let runnerRoadPhase = 0;
+let runnerPropAngle = 0;
+let runnerScore = 0;
+let runnerSpawnTimer = 0;
+let runnerBumpWobble = 0;
+let runnerObjects = []; // { lane: 0|1|2, z: 0..1.15, kind: 'star'|'balloon'|'cone'|'puddle'|'cloud', color, hit }
+let runnerSideScenery = []; // Alberi o nuvolette laterali in prospettiva
+let runnerFloatTexts = []; // "+1 ⭐", "Splash!"
+
+const runnerLoopAudio = new Audio();
+runnerLoopAudio.loop = true;
+runnerLoopAudio.volume = 0.36;
+
+const runnerOneShotAudio = new Audio();
+runnerOneShotAudio.volume = 0.9;
+
+const runnerShiftAudio = new Audio('sounds/lane_shift.mp3');
+runnerShiftAudio.volume = 0.48;
+
+const runnerSplashAudio = new Audio('sounds/splash.mp3');
+runnerSplashAudio.volume = 0.72;
+
+function stopRunnerAudioAll() {
+  try {
+    runnerLoopAudio.pause();
+    runnerOneShotAudio.pause();
+    runnerShiftAudio.pause();
+    runnerSplashAudio.pause();
+  } catch (_) {}
+}
+
+function syncRunnerLoopAudio() {
+  const veh = RUNNER_VEHICLES[runnerVehicleKey];
+  if (!veh) return;
+  if (runnerIsPlaying && sfxEnabled) {
+    if (!runnerLoopAudio.src.endsWith(veh.loopSound)) {
+      runnerLoopAudio.src = veh.loopSound;
+    }
+    const p = runnerLoopAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } else {
+    try {
+      runnerLoopAudio.pause();
+    } catch (_) {}
+  }
+}
+
+function playRunnerVehicleOneShot(kind = 'start') {
+  if (!sfxEnabled) return;
+  const veh = RUNNER_VEHICLES[runnerVehicleKey];
+  if (!veh) return;
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    runnerOneShotAudio.pause();
+    runnerOneShotAudio.currentTime = 0;
+    runnerOneShotAudio.src = kind === 'horn' ? veh.hornSound : veh.startSound;
+    const p = runnerOneShotAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+function playLaneShiftSound() {
+  if (!sfxEnabled) return;
+  try {
+    runnerShiftAudio.currentTime = 0;
+    const p = runnerShiftAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+function steerRunnerLane(deltaOrExact, isExact = false) {
+  const prevLane = runnerTargetLane;
+  if (isExact) {
+    runnerTargetLane = Math.max(0, Math.min(2, deltaOrExact));
+  } else {
+    runnerTargetLane = Math.max(0, Math.min(2, runnerTargetLane + deltaOrExact));
+  }
+
+  if (runnerTargetLane !== prevLane) {
+    playLaneShiftSound();
+  }
+  if (!runnerIsPlaying) {
+    drawRunnerSceneFrame();
+  }
+}
+
+function selectRunnerVehicle(vehKey, announce = true) {
+  if (!RUNNER_VEHICLES[vehKey]) return;
+  runnerVehicleKey = vehKey;
+  const veh = RUNNER_VEHICLES[vehKey];
+
+  document.querySelectorAll('.runner-veh-btn').forEach((btn) => {
+    btn.classList.toggle('is-selected', btn.dataset.vehicle === vehKey);
+  });
+
+  const hornBtn = document.getElementById('btn-runner-horn');
+  if (hornBtn) {
+    hornBtn.textContent = veh.hornLabel;
+  }
+
+  // Converti eventuali ostacoli stradali/aerei quando cambi tra strada e cielo
+  runnerObjects.forEach((obj) => {
+    if (veh.isSky && (obj.kind === 'cone' || obj.kind === 'puddle')) {
+      obj.kind = 'cloud';
+    } else if (!veh.isSky && obj.kind === 'cloud') {
+      obj.kind = 'puddle';
+    }
+  });
+
+  if (announce) {
+    playRunnerVehicleOneShot('start');
+  }
+  if (runnerIsPlaying) {
+    syncRunnerLoopAudio();
+  }
+  drawRunnerSceneFrame();
+}
+
+function startRunnerGame() {
+  if (runnerIsPlaying) return;
+  runnerIsPlaying = true;
+  document.getElementById('runner-play-icon').textContent = '⏸️';
+  document.getElementById('runner-play-label').textContent = 'Pausa';
+  syncRunnerLoopAudio();
+  if (!runnerRafId) {
+    runnerRafId = requestAnimationFrame(stepRunnerGameLoop);
+  }
+}
+
+function pauseRunnerGame() {
+  runnerIsPlaying = false;
+  const iconEl = document.getElementById('runner-play-icon');
+  const labelEl = document.getElementById('runner-play-label');
+  if (iconEl) iconEl.textContent = '▶️';
+  if (labelEl) labelEl.textContent = 'Parti!';
+  syncRunnerLoopAudio();
+  if (runnerRafId) {
+    cancelAnimationFrame(runnerRafId);
+    runnerRafId = null;
+  }
+  drawRunnerSceneFrame();
+}
+
+// Proiezione prospettica 3D (z = 0 all'orizzonte -> z = 1 al veicolo del bimbo)
+function projectTrackPoint(laneFloat, z) {
+  const persp = z * z; // Accelerazione prospettica naturale stile Temple Run
+  const y = RUNNER_HORIZON_Y + (RUNNER_H - RUNNER_HORIZON_Y) * persp;
+  const roadW = 92 + (620 - 92) * persp;
+  const laneW = roadW / 3;
+  const x = RUNNER_W / 2 + (laneFloat - 1) * laneW;
+  const scale = 0.18 + 0.92 * persp;
+  return { x, y, roadW, laneW, scale };
+}
+
+function spawnRunnerWave() {
+  const veh = RUNNER_VEHICLES[runnerVehicleKey];
+  // Scegli una corsia per l'ostacolo morbido (lasciando SEMPRE almeno 2 corsie libere e sicure!)
+  const allLanes = [0, 1, 2];
+  const obstacleLane = Math.random() < 0.65 ? allLanes[Math.floor(Math.random() * 3)] : -1;
+
+  if (obstacleLane >= 0) {
+    const obsKind = veh.isSky ? 'cloud' : Math.random() < 0.5 ? 'cone' : 'puddle';
+    runnerObjects.push({
+      lane: obstacleLane,
+      z: 0.02,
+      kind: obsKind,
+      color: '#F68B2C',
+      hit: false
+    });
+  }
+
+  // Metti una stellina o palloncino premio in una corsia libera!
+  const freeLanes = allLanes.filter((l) => l !== obstacleLane);
+  const prizeLane = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+  const isStar = Math.random() < 0.58;
+  const balloonColors = ['#E85349', '#F9C74F', '#43AA65', '#9B5DE5', '#F472B6'];
+  runnerObjects.push({
+    lane: prizeLane,
+    z: 0.02,
+    kind: isStar ? 'star' : 'balloon',
+    color: balloonColors[Math.floor(Math.random() * balloonColors.length)],
+    hit: false
+  });
+}
+
+function drawVehicle3DRear(ctx, vehKey, cx, cy, tiltRad) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tiltRad);
+
+  // Ombra morbida sotto il mezzo
+  ctx.fillStyle = 'rgba(20, 30, 45, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(0, 38, vehKey === 'aereo' ? 68 : 54, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (vehKey === 'moto') {
+    // Ruota posteriore larga
+    ctx.fillStyle = '#2B2D42';
+    ctx.beginPath();
+    ctx.roundRect(-16, 4, 32, 42, 12);
+    ctx.fill();
+    // Marmitte cromate
+    ctx.fillStyle = '#CFD8DC';
+    ctx.fillRect(-26, 14, 9, 20);
+    ctx.fillRect(17, 14, 9, 20);
+    // Carena rossa sportiva
+    ctx.fillStyle = '#E85349';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(-24, -22, 48, 34, 16);
+    ctx.fill();
+    ctx.stroke();
+    // Fanale posteriore luminoso
+    ctx.fillStyle = '#FFE66D';
+    ctx.beginPath();
+    ctx.roundRect(-11, -12, 22, 9, 4);
+    ctx.fill();
+    // Manubrio
+    ctx.strokeStyle = '#2B2D42';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-36, -28);
+    ctx.lineTo(36, -28);
+    ctx.stroke();
+    // Pilota simpatico con casco azzurro
+    ctx.fillStyle = '#3298DC';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(0, -46, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(-14, -52, 28, 7);
+  } else if (vehKey === 'auto') {
+    // Ruote posteriori
+    ctx.fillStyle = '#2B2D42';
+    ctx.beginPath();
+    ctx.roundRect(-58, 8, 22, 34, 7);
+    ctx.roundRect(36, 8, 22, 34, 7);
+    ctx.fill();
+    // Carrozzeria Auto Blu arrotondata
+    ctx.fillStyle = '#3298DC';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.roundRect(-54, -22, 108, 48, 18);
+    ctx.fill();
+    ctx.stroke();
+    // Tettuccio e lunotto posteriore
+    ctx.fillStyle = '#72EFDD';
+    ctx.beginPath();
+    ctx.roundRect(-38, -48, 76, 30, 14);
+    ctx.fill();
+    ctx.stroke();
+    // Fari posteriori rossi + targa DINO
+    ctx.fillStyle = '#E85349';
+    ctx.beginPath();
+    ctx.roundRect(-46, -8, 20, 12, 5);
+    ctx.roundRect(26, -8, 20, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = '#FFFDF7';
+    ctx.fillRect(-16, 4, 32, 13);
+  } else if (vehKey === 'bus') {
+    // Ruote gemelle del Bus
+    ctx.fillStyle = '#2B2D42';
+    ctx.beginPath();
+    ctx.roundRect(-60, 14, 22, 32, 6);
+    ctx.roundRect(38, 14, 22, 32, 6);
+    ctx.fill();
+    // Grande Scuolabus Giallo Allegro
+    ctx.fillStyle = '#F9C74F';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-58, -68, 116, 94, 18);
+    ctx.fill();
+    ctx.stroke();
+    // Striscia arancione e paraurti
+    ctx.fillStyle = '#F68B2C';
+    ctx.fillRect(-56, -12, 112, 12);
+    ctx.fillStyle = '#4A5568';
+    ctx.beginPath();
+    ctx.roundRect(-60, 18, 120, 12, 6);
+    ctx.fill();
+    // Grande finestrino posteriore azzurro
+    ctx.fillStyle = '#BDE0FE';
+    ctx.beginPath();
+    ctx.roundRect(-42, -54, 84, 34, 10);
+    ctx.fill();
+    ctx.stroke();
+    // Luci posteriori
+    ctx.fillStyle = '#E85349';
+    ctx.beginPath();
+    ctx.arc(-42, 6, 8, 0, Math.PI * 2);
+    ctx.arc(42, 6, 8, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (vehKey === 'aereo') {
+    // Scie bianche morbide sulle punte delle ali
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-78, 4);
+    ctx.lineTo(-82, 34);
+    ctx.moveTo(78, 4);
+    ctx.lineTo(82, 34);
+    ctx.stroke();
+
+    // Grandi Ali Bianche e Rosse
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.roundRect(-88, -14, 176, 24, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E85349';
+    ctx.beginPath();
+    ctx.arc(-68, -2, 8, 0, Math.PI * 2);
+    ctx.arc(68, -2, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fusoliera Azzurra Tonda
+    ctx.fillStyle = '#3298DC';
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 28, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Timone di coda verticale con stellina gialla
+    ctx.fillStyle = '#F9C74F';
+    ctx.beginPath();
+    ctx.moveTo(-8, -16);
+    ctx.lineTo(0, -56);
+    ctx.lineTo(8, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Elica rotante anteriore/superiore
+    ctx.save();
+    ctx.translate(0, -40);
+    ctx.rotate(runnerPropAngle);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.fillRect(-34, -4, 68, 8);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawRunnerObject3D(ctx, obj) {
+  const pt = projectTrackPoint(obj.lane, obj.z);
+  const s = pt.scale;
+  ctx.save();
+  ctx.translate(pt.x, pt.y);
+  ctx.scale(s, s);
+
+  if (obj.kind === 'star') {
+    drawStarShapeFh(ctx, 0, -24, 5, 28, 13, '#F9C74F', runnerRoadPhase * 2);
+  } else if (obj.kind === 'balloon') {
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(0, 14);
+    ctx.stroke();
+    ctx.fillStyle = obj.color;
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -28, 22, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (obj.kind === 'cone') {
+    // Birillo morbido arancione e bianco
+    ctx.fillStyle = '#F68B2C';
+    ctx.strokeStyle = '#2D231E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, 4);
+    ctx.lineTo(-6, -42);
+    ctx.lineTo(6, -42);
+    ctx.lineTo(22, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(-12, -22, 24, 9);
+  } else if (obj.kind === 'puddle') {
+    ctx.fillStyle = '#48CAE4';
+    ctx.strokeStyle = '#90E0EF';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 38, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (obj.kind === 'cloud') {
+    drawCloudFh(ctx, 0, -20, 0.92, 'rgba(255, 255, 255, 0.96)');
+  }
+
+  ctx.restore();
+}
+
+function drawRunnerSceneFrame() {
+  if (!runnerCtx) return;
+  const ctx = runnerCtx;
+  const isSky = RUNNER_VEHICLES[runnerVehicleKey].isSky;
+  ctx.clearRect(0, 0, RUNNER_W, RUNNER_H);
+
+  if (isSky) {
+    // Cielo luminoso ad alta quota per l'Aereo!
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, RUNNER_H);
+    skyGrad.addColorStop(0, '#48CAE4');
+    skyGrad.addColorStop(0.5, '#ADE8F4');
+    skyGrad.addColorStop(1, '#CAF0F8');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, RUNNER_W, RUNNER_H);
+
+    // Sole e grande arcobaleno lontano
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.arc(610, 74, 40, 0, Math.PI * 2);
+    ctx.fill();
+    drawCloudFh(ctx, 135, 86, 1.0);
+    drawCloudFh(ctx, 430, 66, 0.85);
+
+    // Pista celeste traslucida a 3 corsie nel cielo
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.beginPath();
+    ctx.moveTo(RUNNER_W / 2 - 46, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 46, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 310, RUNNER_H);
+    ctx.lineTo(RUNNER_W / 2 - 310, RUNNER_H);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Cielo + Prato Verde Soleggiato per Moto, Auto e Bus!
+    const skyG = ctx.createLinearGradient(0, 0, 0, RUNNER_HORIZON_Y);
+    skyG.addColorStop(0, '#8ECAE6');
+    skyG.addColorStop(1, '#E0F7FA');
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, RUNNER_W, RUNNER_HORIZON_Y + 4);
+
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.arc(600, 68, 38, 0, Math.PI * 2);
+    ctx.fill();
+    drawCloudFh(ctx, 145, 76, 0.95);
+    drawCloudFh(ctx, 410, 58, 0.8);
+
+    // Colline e Prato laterale
+    const grassG = ctx.createLinearGradient(0, RUNNER_HORIZON_Y, 0, RUNNER_H);
+    grassG.addColorStop(0, '#95D5B2');
+    grassG.addColorStop(1, '#52B788');
+    ctx.fillStyle = grassG;
+    ctx.fillRect(0, RUNNER_HORIZON_Y, RUNNER_W, RUNNER_H - RUNNER_HORIZON_Y);
+
+    // Cordoli esterni bianco-rossi della pista
+    ctx.fillStyle = '#E85349';
+    ctx.beginPath();
+    ctx.moveTo(RUNNER_W / 2 - 52, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 52, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 332, RUNNER_H);
+    ctx.lineTo(RUNNER_W / 2 - 332, RUNNER_H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Asfalto grigio morbido a 3 corsie in prospettiva 3D
+    ctx.fillStyle = '#4A5568';
+    ctx.beginPath();
+    ctx.moveTo(RUNNER_W / 2 - 46, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 46, RUNNER_HORIZON_Y);
+    ctx.lineTo(RUNNER_W / 2 + 310, RUNNER_H);
+    ctx.lineTo(RUNNER_W / 2 - 310, RUNNER_H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Strisce bianche animate che dividono le 3 corsie (stile Temple Run!)
+  ctx.strokeStyle = isSky ? 'rgba(255,255,255,0.85)' : '#FFFDF7';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const z1 = ((i / 9) + runnerRoadPhase) % 1;
+    const z2 = Math.min(1, z1 + 0.055);
+    if (z2 <= z1) continue;
+
+    [-0.5, 0.5].forEach((dividerOffset) => {
+      // dividerOffset -0.5 separa corsia 0 e 1; +0.5 separa corsia 1 e 2
+      const p1 = projectTrackPoint(1 + dividerOffset, z1);
+      const p2 = projectTrackPoint(1 + dividerOffset, z2);
+      ctx.lineWidth = Math.max(2, 6 * p1.scale);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    });
+  }
+
+  // Alberelli / Nuvolette ai lati della pista che sfrecciano in prospettiva
+  runnerSideScenery.forEach((sc) => {
+    const pt = projectTrackPoint(sc.side < 0 ? -0.65 : 2.65, sc.z);
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.scale(pt.scale, pt.scale);
+    if (isSky) {
+      drawCloudFh(ctx, 0, -15, 0.75, 'rgba(255,255,255,0.85)');
+    } else {
+      ctx.fillStyle = '#7F5539';
+      ctx.fillRect(-7, -36, 14, 38);
+      ctx.fillStyle = '#2D6A4F';
+      ctx.beginPath();
+      ctx.arc(0, -52, 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // Disegna oggetti in ordine di profondità (dal più lontano al più vicino)
+  const sortedObjs = [...runnerObjects].sort((a, b) => a.z - b.z);
+  sortedObjs.forEach((obj) => {
+    if (!obj.hit) {
+      drawRunnerObject3D(ctx, obj);
+    }
+  });
+
+  // Disegna il veicolo del bambino nella corsia corrente
+  const playerPt = projectTrackPoint(runnerVisualLane, 0.88);
+  const steerTilt = (runnerTargetLane - runnerVisualLane) * 0.25 + Math.sin(runnerBumpWobble) * 0.14;
+  const engineBounce = runnerIsPlaying ? Math.sin(runnerRoadPhase * Math.PI * 8) * 2.2 : 0;
+  drawVehicle3DRear(ctx, runnerVehicleKey, playerPt.x, RUNNER_PLAYER_Y + engineBounce, steerTilt);
+
+  // Testi flottanti ("+1 ⭐", "Splash!")
+  for (let i = runnerFloatTexts.length - 1; i >= 0; i--) {
+    const ft = runnerFloatTexts[i];
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.font = '700 24px Fredoka, sans-serif';
+    ctx.fillStyle = ft.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+
+  // Messaggio invito gentile quando il gioco è in pausa
+  if (!runnerIsPlaying) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(28, 38, 56, 0.52)';
+    ctx.beginPath();
+    ctx.roundRect(RUNNER_W / 2 - 210, RUNNER_H / 2 - 44, 420, 88, 26);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 24px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('▶️ Tocca la strada o premi "Parti!"', RUNNER_W / 2, RUNNER_H / 2 - 4);
+    ctx.font = '600 17px Nunito, sans-serif';
+    ctx.fillText('Scorri col dito tra le 3 corsie!', RUNNER_W / 2, RUNNER_H / 2 + 26);
+    ctx.restore();
+  }
+}
+
+function stepRunnerGameLoop() {
+  if (!runnerIsPlaying) {
+    runnerRafId = null;
+    return;
+  }
+
+  // Velocità dolce e adatta ai bambini piccoli
+  const speed = 0.0082;
+  runnerRoadPhase = (runnerRoadPhase + speed * 1.4) % 1;
+  runnerPropAngle += 0.45;
+  runnerVisualLane += (runnerTargetLane - runnerVisualLane) * 0.18;
+
+  if (runnerBumpWobble > 0) {
+    runnerBumpWobble = Math.max(0, runnerBumpWobble - 0.35);
+  }
+
+  // Aggiorna alberi/nuvole laterali
+  runnerSideScenery.forEach((sc) => {
+    sc.z += speed;
+    if (sc.z > 1.05) sc.z -= 1.05;
+  });
+
+  // Genera regolarmente stelline e birilli morbidi
+  runnerSpawnTimer += 1;
+  if (runnerSpawnTimer >= 58) {
+    runnerSpawnTimer = 0;
+    spawnRunnerWave();
+  }
+
+  // Aggiorna oggetti nelle 3 corsie e controlla collisioni gentili
+  for (let i = runnerObjects.length - 1; i >= 0; i--) {
+    const obj = runnerObjects[i];
+    obj.z += speed;
+
+    if (!obj.hit && obj.z >= 0.83 && obj.z <= 0.94) {
+      if (Math.abs(runnerVisualLane - obj.lane) < 0.42) {
+        obj.hit = true;
+        const pt = projectTrackPoint(obj.lane, 0.88);
+
+        if (obj.kind === 'star' || obj.kind === 'balloon') {
+          runnerScore += 1;
+          document.getElementById('runner-score-count').textContent = String(runnerScore);
+          playSfxTone(659.25, 0, 0.22);
+          playSfxTone(880.0, 0.1, 0.26);
+          if (runnerScore % 5 === 0) addStar(1);
+          runnerFloatTexts.push({ x: pt.x, y: pt.y - 45, text: '+1 ⭐', color: '#FFE66D', life: 1.0 });
+        } else {
+          // Ostacolo morbido non punitivo: piccolo rimbalzo buffo o splash reale!
+          runnerBumpWobble = Math.PI * 2;
+          if (obj.kind === 'puddle' && sfxEnabled) {
+            try {
+              runnerSplashAudio.currentTime = 0;
+              runnerSplashAudio.play().catch(() => {});
+            } catch (_) {}
+            runnerFloatTexts.push({ x: pt.x, y: pt.y - 45, text: '💦 Splash!', color: '#90E0EF', life: 1.0 });
+          } else {
+            playSfxTone(392.0, 0, 0.22);
+            runnerFloatTexts.push({ x: pt.x, y: pt.y - 45, text: obj.kind === 'cloud' ? '☁️ Puff!' : '🚧 Ops!', color: '#FFD166', life: 1.0 });
+          }
+        }
+      }
+    }
+
+    if (obj.z > 1.12) {
+      runnerObjects.splice(i, 1);
+    }
+  }
+
+  for (let i = runnerFloatTexts.length - 1; i >= 0; i--) {
+    runnerFloatTexts[i].y -= 1.5;
+    runnerFloatTexts[i].life -= 0.03;
+    if (runnerFloatTexts[i].life <= 0) runnerFloatTexts.splice(i, 1);
+  }
+
+  drawRunnerSceneFrame();
+  runnerRafId = requestAnimationFrame(stepRunnerGameLoop);
+}
+
+function initRunner3LaneGame() {
+  runnerCanvas = document.getElementById('runner-canvas');
+  if (!runnerCanvas) return;
+  runnerCtx = runnerCanvas.getContext('2d');
+
+  // Prepara 8 elementi scenografici laterali
+  runnerSideScenery = [];
+  for (let i = 0; i < 8; i++) {
+    runnerSideScenery.push({
+      side: i % 2 === 0 ? -1 : 1,
+      z: (i / 8)
+    });
+  }
+
+  // Bottoni scelta mezzo (Moto, Auto, Bus, Aereo)
+  document.querySelectorAll('.runner-veh-btn').forEach((btn) => {
+    btn.addEventListener('click', () => selectRunnerVehicle(btn.dataset.vehicle, true));
+  });
+
+  // Parti / Pausa + Rombo Vero + Clacson Vero + Sinistra / Destra
+  document.getElementById('btn-runner-toggle-play').addEventListener('click', () => {
+    if (runnerIsPlaying) pauseRunnerGame();
+    else startRunnerGame();
+  });
+
+  document.getElementById('btn-runner-rev').addEventListener('click', () => {
+    playRunnerVehicleOneShot('start');
+  });
+
+  document.getElementById('btn-runner-horn').addEventListener('click', () => {
+    playRunnerVehicleOneShot('horn');
+  });
+
+  document.getElementById('btn-runner-left').addEventListener('click', () => {
+    if (!runnerIsPlaying) startRunnerGame();
+    steerRunnerLane(-1, false);
+  });
+
+  document.getElementById('btn-runner-right').addEventListener('click', () => {
+    if (!runnerIsPlaying) startRunnerGame();
+    steerRunnerLane(1, false);
+  });
+
+  // Swipe Sinistra/Destra + Tocco diretto sulle 3 corsie (compatibile anche con rotazione 90° Orizzontale!)
+  let touchStartLocalX = null;
+  let swiped = false;
+
+  runnerCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    const uv = getElementLocalUV(runnerCanvas, ev);
+    touchStartLocalX = uv.u * uv.localW;
+    swiped = false;
+    if (!runnerIsPlaying) {
+      startRunnerGame();
+    }
+  });
+
+  runnerCanvas.addEventListener('pointermove', (ev) => {
+    if (touchStartLocalX === null || swiped) return;
+    const uv = getElementLocalUV(runnerCanvas, ev);
+    const dx = uv.u * uv.localW - touchStartLocalX;
+    if (Math.abs(dx) >= 28) {
+      swiped = true;
+      steerRunnerLane(dx > 0 ? 1 : -1, false);
+    }
+  });
+
+  runnerCanvas.addEventListener('pointerup', (ev) => {
+    if (touchStartLocalX !== null && !swiped) {
+      const uv = getElementLocalUV(runnerCanvas, ev);
+      const tappedLane = uv.u < 0.34 ? 0 : uv.u > 0.66 ? 2 : 1;
+      steerRunnerLane(tappedLane, true);
+    }
+    touchStartLocalX = null;
+  });
+
+  // Frecce tastiera su PC
+  window.addEventListener('keydown', (ev) => {
+    const panel = document.getElementById('panel-corsa');
+    if (!panel || !panel.classList.contains('is-visible')) return;
+    if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      if (!runnerIsPlaying) startRunnerGame();
+      steerRunnerLane(-1, false);
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      if (!runnerIsPlaying) startRunnerGame();
+      steerRunnerLane(1, false);
+    } else if (ev.key === ' ') {
+      ev.preventDefault();
+      playRunnerVehicleOneShot('horn');
+    }
+  });
+
+  selectRunnerVehicle('moto', false);
+  drawRunnerSceneFrame();
+}
+
+/* ==========================================================================
+   ATTIVITÀ 9 & 10: Bowling 10 Birilli, Mini Biliardo 6 Buche & Calcio di Rigore
+   Con Veri Suoni Registrati (.mp3) Polifonici Indipendenti (sfxEnabled) + OLA!
+   ========================================================================== */
+
+const SPORT_SOUND_FILES = {
+  bowling_roll: 'sounds/bowling_roll.mp3',
+  bowling_strike: 'sounds/bowling_strike.mp3',
+  biliardo_cue: 'sounds/biliardo_cue.mp3',
+  biliardo_clack: 'sounds/biliardo_clack.mp3',
+  biliardo_pocket: 'sounds/biliardo_pocket.mp3',
+  calcio_whistle: 'sounds/calcio_whistle.mp3',
+  calcio_kick: 'sounds/calcio_kick.mp3',
+  calcio_goal_ola: 'sounds/calcio_goal_ola.mp3',
+  calcio_save: 'sounds/calcio_save.mp3',
+  puzzle_pickup: 'sounds/puzzle_pickup.mp3',
+  puzzle_slide: 'sounds/puzzle_slide.mp3',
+  puzzle_snap: 'sounds/puzzle_snap.mp3',
+  puzzle_drop: 'sounds/puzzle_drop.mp3',
+  puzzle_win: 'sounds/puzzle_win.mp3'
+};
+
+const sportRawBytes = new Map();
+const sportDecodedBuffers = new Map();
+const sportDecodingSet = new Set();
+const sportFallbackTags = new Map();
+const activeSportSources = new Set();
+const activeSportHtmlClones = new Set();
+
+function decodePendingSportsBuffers() {
+  if (!audioCtx) return;
+  sportRawBytes.forEach((buf, key) => {
+    if (sportDecodedBuffers.has(key) || sportDecodingSet.has(key)) return;
+    sportDecodingSet.add(key);
+    try {
+      audioCtx.decodeAudioData(
+        buf.slice(0),
+        (decoded) => {
+          sportDecodedBuffers.set(key, decoded);
+          sportDecodingSet.delete(key);
+        },
+        () => {
+          sportDecodingSet.delete(key);
+        }
+      );
+    } catch (_) {
+      sportDecodingSet.delete(key);
+    }
+  });
+}
+
+function preloadSportsSounds() {
+  Object.entries(SPORT_SOUND_FILES).forEach(([key, url]) => {
+    const tag = new Audio();
+    tag.preload = 'auto';
+    tag.src = url;
+    sportFallbackTags.set(key, tag);
+
+    fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (!buf) return;
+        sportRawBytes.set(key, buf);
+        if (audioCtx) decodePendingSportsBuffers();
+      })
+      .catch(() => {});
+  });
+}
+
+function stopSportsAudioAll() {
+  activeSportSources.forEach((src) => {
+    try {
+      src.stop(0);
+    } catch (_) {}
+  });
+  activeSportSources.clear();
+
+  activeSportHtmlClones.forEach((clone) => {
+    try {
+      clone.pause();
+    } catch (_) {}
+  });
+  activeSportHtmlClones.clear();
+}
+
+function playSportSound(key, volume = 0.88, playbackRate = 1.0) {
+  if (!sfxEnabled) return;
+  ensureAudioContext();
+  decodePendingSportsBuffers();
+
+  const safeVol = Math.max(0.05, Math.min(1.0, volume));
+  const decoded = sportDecodedBuffers.get(key);
+
+  if (audioCtx && decoded) {
+    try {
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = decoded;
+      src.playbackRate.value = playbackRate;
+      gain.gain.value = safeVol;
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      activeSportSources.add(src);
+      src.onended = () => activeSportSources.delete(src);
+      src.start(0);
+      return;
+    } catch (_) {}
+  }
+
+  const baseTag = sportFallbackTags.get(key);
+  if (baseTag) {
+    try {
+      const clone = baseTag.cloneNode();
+      clone.volume = safeVol;
+      activeSportHtmlClones.add(clone);
+      clone.onended = () => activeSportHtmlClones.delete(clone);
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => activeSportHtmlClones.delete(clone));
+      }
+    } catch (_) {}
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Attivazione Pannelli Indipendenti: Bowling (#panel-bowling) e Biliardo (#panel-biliardo)
+   -------------------------------------------------------------------------- */
+
+function activateBowlingPanel(announce = true) {
+  requestAnimationFrame(() => {
+    drawBowlingScene();
+  });
+  if (announce) {
+    speakItalian('Pista da Bowling! Fai rotolare la palla per abbattere tutti i dieci birilli!');
+  }
+}
+
+function activateBiliardoPanel(announce = true) {
+  requestAnimationFrame(() => {
+    syncBiliardoPowerUI(0, bilPresetPowerPct);
+    drawBiliardoScene();
+  });
+  if (announce) {
+    speakItalian('Tavolo da Biliardo! Trascina sul panno per mirare e tira giù la barra della stecca per imbucare le bilie!');
+  }
+}
+
+/* --------------------------------------------------------------------------
+   GIOCO 9A: BOWLING REALISTICO 10 BIRILLI
+   (Pista 39 Listelli + Zona Oliata/Backend Hook + Canalette Vere + Fisica Rigida 8x
+    + Sponde Kickback "Messenger" + Spazzatrice Meccanica + Tabellone 10 Frame)
+   -------------------------------------------------------------------------- */
+
+const BOWL_W = 840;
+const BOWL_H = 540;
+const BOWL_SUBSTEPS = 8;
+
+// Coordinate fisiche in unità di mezza-corsia (1.0 = 20.75 pollici = 52.7 cm)
+const BOWL_BALL_R = 0.205;         // Raggio palla regolamentare (4.25")
+const BOWL_PIN_R = 0.115;          // Raggio pancia birillo in piedi (2.38")
+const BOWL_PIN_TUMBLE_R = 0.212;   // Raggio spazzata reale birillo da 15" inclinato in volo
+const BOWL_BALL_MASS = 6.80;       // Palla 15 lb (6.80 kg)
+const BOWL_PIN_MASS = 1.53;        // Birillo in acero (1.53 kg)
+
+const BOWL_STANCE_S = 0.55;        // Posizione palla sulla pedana
+const BOWL_FOUL_S = 1.45;          // Linea di fallo con fotocellula
+const BOWL_ARROWS_S = 5.65;        // 7 Frecce di mira (Rangefinders)
+const BOWL_OIL_END_S = 11.20;      // Fine olio (39 ft) -> inizio Backend asciutto!
+const BOWL_HEADPIN_S = 15.20;      // Birillo #1 (60 ft)
+const BOWL_TAILPLANK_S = 17.38;    // Fine piano birilli -> caduta nella fossa (Pit)
+const BOWL_PIT_BACK_S = 18.35;     // Telo ammortizzante di fondo
+const BOWL_KICKBACK_X = 1.34;      // Sponde laterali "Kickback" zona birilli
+
+// Posizioni regolamentari triangolo equilatero USBC (distanza 12" = 0.578 unità)
+const BOWL_RACK_COORDS = [
+  { num: 1, x: 0.000, s: 15.200 },
+  { num: 2, x: -0.289, s: 15.701 },
+  { num: 3, x: 0.289, s: 15.701 },
+  { num: 4, x: -0.578, s: 16.202 },
+  { num: 5, x: 0.000, s: 16.202 },
+  { num: 6, x: 0.578, s: 16.202 },
+  { num: 7, x: -0.867, s: 16.703 },
+  { num: 8, x: -0.289, s: 16.703 },
+  { num: 9, x: 0.289, s: 16.703 },
+  { num: 10, x: 0.867, s: 16.703 }
+];
+
+// Grafo diagonale tra file per rilevamento ufficiale degli SPLIT
+const BOWL_SPLIT_ADJ = {
+  1: [2, 3],
+  2: [1, 4, 5],
+  3: [1, 5, 6],
+  4: [2, 7, 8],
+  5: [2, 3, 8, 9],
+  6: [3, 9, 10],
+  7: [4],
+  8: [4, 5],
+  9: [5, 6],
+  10: [6]
+};
+
+const BOWL_SPIN_MODES = [
+  { key: 'straight', label: '⬆️ Giro: Dritto', hookVal: 0.0 },
+  { key: 'hookLeft', label: '↰ Giro: Hook SX', hookVal: -1.0 },
+  { key: 'hookRight', label: '↱ Giro: Hook DX', hookVal: 1.0 }
+];
+
+const BOWL_POWER_PRESETS = [
+  { key: 'soft', label: '⚡ Forza: Giro+ (22 km/h)', kmh: 22, vs: 0.128 },
+  { key: 'med', label: '⚡ Forza: Media (27 km/h)', kmh: 27, vs: 0.158 },
+  { key: 'hard', label: '⚡ Forza: Forte (33 km/h)', kmh: 33, vs: 0.192 }
+];
+
+let bowlCanvas = null;
+let bowlCtx = null;
+let bowlBallColor = '#D93829';
+let bowlBallCoreColor = '#FF7A59';
+let bowlSpinIdx = 0;   // Default all'apertura: Dritto senza Hook!
+let bowlPowerIdx = 1;  // Default: 27 km/h
+let bowlStartX = 0.0;  // Default: centrata sulla pedana davanti al birillo #1
+let bowlAimSlope = 0.0; // Default: mira perfettamente dritta senza inclinazione
+let bowlLastShotKmh = 27;
+
+let bowlStrikesTotal = 0;
+let bowlFrames = []; // 10 frame: { rolls: number[], isSplit: boolean }
+let bowlCurrentFrame = 0; // 0..9
+let bowlGameOver = false;
+let bowlPreRollStanding = 10;
+
+// Macchina a stati pista: 'aim' | 'rolling' | 'settling' | 'sweeping'
+let bowlPhase = 'aim';
+let bowlSettleFrames = 0;
+let bowlSweepTimer = 0; // 0..1 animazione barra spazzatrice meccanica
+let bowlSweepAction = 'spare'; // 'spare' (pulisce solo i caduti) | 'full' (nuovo rack da 10)
+let bowlFoulFlash = 0;
+let bowlLastClackMs = 0;
+
+let bowlPins = [];
+let bowlBall = {
+  active: false,
+  x: 0.0,
+  s: BOWL_STANCE_S,
+  vx: 0,
+  vs: 0,
+  hookSpin: 0.0,
+  rollPitch: 0,
+  rollYaw: 0.0,
+  inGutter: 0,    // 0 = in pista, -1 = canaletta SX, +1 = canaletta DX
+  gutterDrop: 0,  // 0..1 affondamento visivo nella canaletta
+  inPit: false,
+  hitAnyPin: false
+};
+
+let bowlParticles = [];
+let bowlBannerText = '';
+let bowlBannerSub = '';
+let bowlBannerTimer = 0;
+let bowlRafId = null;
+let bowlAutoResetTimer = null;
+
+function syncBowlingSpinButtonsUI() {
+  const mode = BOWL_SPIN_MODES[bowlSpinIdx] || BOWL_SPIN_MODES[0];
+  const shortLabels = { straight: '⬆️ Dritto', hookLeft: '↰ Hook SX', hookRight: '↱ Hook DX' };
+  const btnBowlSpin = document.getElementById('btn-bowl-spin');
+  const btnBowlSpinFs = document.getElementById('btn-bowl-spin-fs');
+  if (btnBowlSpin) {
+    btnBowlSpin.textContent = mode.label;
+    btnBowlSpin.classList.toggle('is-active', mode.hookVal !== 0);
+  }
+  if (btnBowlSpinFs) {
+    btnBowlSpinFs.textContent = shortLabels[mode.key] || mode.label;
+  }
+}
+
+// Proiezione prospettica 3D continua (x in mezze-corsie, s in profondità 0..18.5)
+function projectBowlAlley(x, s, yLift = 0) {
+  const u = Math.max(-0.04, Math.min(1.04, s / 18.4));
+  const depth = 1.0 + 1.66 * Math.pow(Math.max(0, u), 0.82);
+  const persp = 1.0 / depth; // 1.00 sulla pedana -> 0.414 sul birillo 1 -> 0.376 fondo fossa
+  const halfLaneW = 282 * persp;
+  const baseScreenY = 162 + 346 * ((persp - 0.376) / (1.0 - 0.376));
+  const screenX = BOWL_W / 2 + x * halfLaneW;
+  const screenY = baseScreenY - yLift * halfLaneW;
+  return { x: screenX, y: screenY, halfLaneW, scale: persp };
+}
+
+// Inversa analitica dallo schermo (cx, cy) alle coordinate fisiche (x, s) della pista
+function unprojectScreenToBowl(cx, cy) {
+  const normPersp = Math.max(0.001, Math.min(1.0, (cy - 162) / 346));
+  const persp = 0.376 + normPersp * (1.0 - 0.376);
+  const depth = 1.0 / persp;
+  const u = Math.pow(Math.max(0, (depth - 1.0) / 1.66), 1 / 0.82);
+  const s = u * 18.4;
+  const halfLaneW = 282 * persp;
+  const x = (cx - BOWL_W / 2) / halfLaneW;
+  return { x, s };
+}
+
+function createFreshBowlingRack() {
+  bowlPins = BOWL_RACK_COORDS.map((rc) => ({
+    num: rc.num,
+    homeX: rc.x,
+    homeS: rc.s,
+    x: rc.x,
+    s: rc.s,
+    vx: 0,
+    vs: 0,
+    yLift: 0,
+    vyLift: 0,
+    tilt: 0,
+    vTilt: 0,
+    tiltDir: 0,
+    wobblePhase: 0,
+    wobbleAmp: 0,
+    inPit: false,
+    pitDrop: 0,
+    fallen: false,
+    swept: false
+  }));
+  bowlPreRollStanding = 10;
+}
+
+function positionBallAtStance() {
+  bowlBall.active = false;
+  bowlBall.x = bowlStartX;
+  bowlBall.s = BOWL_STANCE_S;
+  bowlBall.vx = 0;
+  bowlBall.vs = 0;
+  bowlBall.inGutter = 0;
+  bowlBall.gutterDrop = 0;
+  bowlBall.inPit = false;
+  bowlBall.hitAnyPin = false;
+  bowlBall.rollPitch = 0.25;
+  bowlBall.rollYaw = BOWL_SPIN_MODES[bowlSpinIdx].hookVal * -0.35;
+}
+
+// Avvia una nuova partita regolamentare completa da 10 Frame (mantiene anche il nome storico resetBowlingPins)
+function resetBowlingPins() {
+  if (bowlAutoResetTimer) {
+    clearTimeout(bowlAutoResetTimer);
+    bowlAutoResetTimer = null;
+  }
+  bowlFrames = Array.from({ length: 10 }, () => ({ rolls: [], isSplit: false }));
+  bowlCurrentFrame = 0;
+  bowlGameOver = false;
+  bowlPhase = 'aim';
+  bowlSpinIdx = 0;    // Parte sempre Dritto senza Hook!
+  bowlStartX = 0.0;   // Palla centrata davanti al birillo #1
+  bowlAimSlope = 0.0; // Mira dritta
+  bowlSweepTimer = 0;
+  bowlBannerText = '';
+  bowlBannerSub = '';
+  bowlBannerTimer = 0;
+  syncBowlingSpinButtonsUI();
+  createFreshBowlingRack();
+  positionBallAtStance();
+  updateBowlingHUD();
+  drawBowlingScene();
+}
+
+// Rileva se i birilli rimasti in piedi formano uno SPLIT ufficiale USBC
+function detectBowlingSplit(standingNums) {
+  if (standingNums.length < 2) return false;
+  if (standingNums.includes(1)) return false; // Se c'è il birillo 1 non è mai Split!
+  const set = new Set(standingNums);
+  const visited = new Set();
+  const queue = [standingNums[0]];
+  visited.add(standingNums[0]);
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    (BOWL_SPLIT_ADJ[cur] || []).forEach((nb) => {
+      if (set.has(nb) && !visited.has(nb)) {
+        visited.add(nb);
+        queue.push(nb);
+      }
+    });
+  }
+  return visited.size < standingNums.length;
+}
+
+// Calcola punteggi cumulativi ufficiali USBC sui 10 Frame (Strike = 10 + 2 tiri, Spare = 10 + 1 tiro)
+function computeBowlingScorecard() {
+  const flatRolls = [];
+  const frameRollStart = [];
+  for (let f = 0; f < 10; f++) {
+    frameRollStart.push(flatRolls.length);
+    bowlFrames[f].rolls.forEach((r) => flatRolls.push(r));
+  }
+
+  const cumulative = Array(10).fill(null);
+  let running = 0;
+  let liveProvisional = 0;
+
+  for (let f = 0; f < 10; f++) {
+    const fr = bowlFrames[f];
+    if (fr.rolls.length === 0) continue;
+    const idx = frameRollStart[f];
+
+    if (f < 9) {
+      if (fr.rolls[0] === 10) {
+        // Strike
+        const b1 = flatRolls[idx + 1];
+        const b2 = flatRolls[idx + 2];
+        liveProvisional += 10 + (b1 ?? 0) + (b2 ?? 0);
+        if (b1 !== undefined && b2 !== undefined) {
+          running += 10 + b1 + b2;
+          cumulative[f] = running;
+        }
+      } else if (fr.rolls.length >= 2) {
+        const sum2 = fr.rolls[0] + fr.rolls[1];
+        if (sum2 === 10) {
+          // Spare
+          const b1 = flatRolls[idx + 2];
+          liveProvisional += 10 + (b1 ?? 0);
+          if (b1 !== undefined) {
+            running += 10 + b1;
+            cumulative[f] = running;
+          }
+        } else {
+          // Open frame
+          running += sum2;
+          liveProvisional += sum2;
+          cumulative[f] = running;
+        }
+      } else {
+        liveProvisional += fr.rolls[0];
+      }
+    } else {
+      // 10° Frame (fino a 3 lanci in caso di Strike o Spare)
+      const sum10 = fr.rolls.reduce((a, b) => a + b, 0);
+      liveProvisional += sum10;
+      const is10Done =
+        (fr.rolls[0] === 10 && fr.rolls.length === 3) ||
+        (fr.rolls.length >= 2 && fr.rolls[0] + fr.rolls[1] === 10 && fr.rolls.length === 3) ||
+        (fr.rolls.length === 2 && fr.rolls[0] + fr.rolls[1] < 10);
+      if (is10Done) {
+        running += sum10;
+        cumulative[9] = running;
+      }
+    }
+  }
+
+  return { cumulative, totalLive: cumulative.filter((v) => v !== null).pop() ?? liveProvisional };
+}
+
+function formatRollSymbol(frameIdx, rollIdx, rolls) {
+  const val = rolls[rollIdx];
+  if (val === undefined) return { text: '', cls: '' };
+  const fmtZero = (n) => (n === 0 ? '-' : String(n));
+
+  if (frameIdx < 9) {
+    if (rolls[0] === 10) {
+      return rollIdx === 0 ? { text: '', cls: '' } : { text: 'X', cls: 'is-strike' };
+    }
+    if (rollIdx === 0) {
+      return {
+        text: fmtZero(val),
+        cls: bowlFrames[frameIdx].isSplit ? 'is-split' : ''
+      };
+    }
+    if (rolls[0] + rolls[1] === 10) {
+      return { text: '/', cls: 'is-spare' };
+    }
+    return { text: fmtZero(val), cls: '' };
+  }
+
+  // 10° Frame (3 caselle)
+  if (rollIdx === 0) {
+    if (val === 10) return { text: 'X', cls: 'is-strike' };
+    return { text: fmtZero(val), cls: bowlFrames[9].isSplit ? 'is-split' : '' };
+  }
+  if (rollIdx === 1) {
+    if (rolls[0] === 10) {
+      return val === 10 ? { text: 'X', cls: 'is-strike' } : { text: fmtZero(val), cls: '' };
+    }
+    if (rolls[0] + val === 10) return { text: '/', cls: 'is-spare' };
+    return { text: fmtZero(val), cls: '' };
+  }
+  // 3° tiro del 10° frame
+  if (rolls[0] === 10 && rolls[1] < 10 && rolls[1] + val === 10) {
+    return { text: '/', cls: 'is-spare' };
+  }
+  if (val === 10) return { text: 'X', cls: 'is-strike' };
+  return { text: fmtZero(val), cls: '' };
+}
+
+function renderBowlingScoreboardDOM() {
+  const grid = document.getElementById('bowling-scoreboard-grid');
+  if (!grid) return;
+
+  const { cumulative, totalLive } = computeBowlingScorecard();
+  let html = '';
+
+  for (let f = 0; f < 10; f++) {
+    const fr = bowlFrames[f];
+    const isCur = !bowlGameOver && f === bowlCurrentFrame;
+    const cumStr = cumulative[f] !== null ? String(cumulative[f]) : '';
+
+    if (f < 9) {
+      const r0 = formatRollSymbol(f, 0, fr.rolls);
+      const r1 = formatRollSymbol(f, 1, fr.rolls);
+      html += `
+        <div class="bowl-frame-cell${isCur ? ' is-current' : ''}">
+          <div class="bowl-frame-head">${f + 1}</div>
+          <div class="bowl-frame-rolls">
+            <span class="bowl-roll-box ${r0.cls}">${r0.text}</span>
+            <span class="bowl-roll-box ${r1.cls}">${r1.text}</span>
+          </div>
+          <div class="bowl-frame-cum">${cumStr}</div>
+        </div>`;
+    } else {
+      const r0 = formatRollSymbol(9, 0, fr.rolls);
+      const r1 = formatRollSymbol(9, 1, fr.rolls);
+      const r2 = formatRollSymbol(9, 2, fr.rolls);
+      html += `
+        <div class="bowl-frame-cell${isCur ? ' is-current' : ''}">
+          <div class="bowl-frame-head">10</div>
+          <div class="bowl-frame-rolls is-tenth">
+            <span class="bowl-roll-box ${r0.cls}">${r0.text}</span>
+            <span class="bowl-roll-box ${r1.cls}">${r1.text}</span>
+            <span class="bowl-roll-box ${r2.cls}">${r2.text}</span>
+          </div>
+          <div class="bowl-frame-cum">${cumStr}</div>
+        </div>`;
+    }
+  }
+
+  html += `
+    <div class="bowl-frame-cell is-total">
+      <div class="bowl-frame-head">TOT</div>
+      <div class="bowl-frame-cum">${totalLive}</div>
+    </div>`;
+
+  grid.innerHTML = html;
+}
+
+function updateBowlingHUD() {
+  const downCount = bowlPins.filter((p) => p.fallen || p.swept).length;
+  const scoreEl = document.getElementById('bowling-pins-score');
+  const strikeEl = document.getElementById('bowling-strikes-count');
+  const statusEl = document.getElementById('bowling-frame-status');
+  const speedEl = document.getElementById('bowling-speed-kmh');
+
+  if (scoreEl) scoreEl.textContent = `${downCount} / 10`;
+  if (strikeEl) strikeEl.textContent = String(bowlStrikesTotal);
+  if (speedEl) speedEl.textContent = `${bowlLastShotKmh} km/h`;
+
+  if (statusEl) {
+    if (bowlGameOver) {
+      const { totalLive } = computeBowlingScorecard();
+      statusEl.textContent = `Partita Finita: ${totalLive} pt`;
+    } else {
+      const rollNum = bowlFrames[bowlCurrentFrame].rolls.length + 1;
+      const spareHint =
+        rollNum === 2 && bowlPreRollStanding < 10 ? ' (Spare)' : rollNum === 3 ? ' (Bonus)' : '';
+      statusEl.textContent = `Frame ${bowlCurrentFrame + 1}/10 • ${rollNum}° Tiro${spareHint}`;
+    }
+  }
+
+  renderBowlingScoreboardDOM();
+}
+
+// Calcola la curva reale di anteprima integrando scivolamento su olio + hook sul backend asciutto!
+function computeBowlingPreviewPath() {
+  const pts = [];
+  const preset = BOWL_POWER_PRESETS[bowlPowerIdx];
+  const hookVal = BOWL_SPIN_MODES[bowlSpinIdx].hookVal;
+  let px = bowlStartX;
+  let ps = BOWL_STANCE_S;
+  let vs = preset.vs;
+  let vx = bowlAimSlope * vs;
+  let inGut = false;
+
+  pts.push({ x: px, s: ps, dry: false, gutter: false });
+  for (let step = 0; step < 120; step++) {
+    ps += vs;
+    const oilGrip =
+      ps < BOWL_OIL_END_S
+        ? 0.08
+        : 0.08 + 0.92 * Math.min(1, (ps - BOWL_OIL_END_S) / 1.8);
+    if (!inGut) {
+      vx += hookVal * 0.00112 * oilGrip;
+      px += vx;
+      if (Math.abs(px) > 1.02) {
+        inGut = true;
+        px = px > 0 ? 1.16 : -1.16;
+      }
+    }
+    pts.push({ x: px, s: ps, dry: ps >= BOWL_OIL_END_S, gutter: inGut });
+    if (ps >= 14.95) break;
+  }
+  return pts;
+}
+
+// Lancia la palla da bowling con velocità reale (km/h), angolo e curva (hook)!
+function launchBowlingBall(customOpts = null) {
+  if (bowlPhase !== 'aim') return;
+
+  if (bowlGameOver) {
+    resetBowlingPins();
+  }
+
+  const preset = BOWL_POWER_PRESETS[bowlPowerIdx];
+  const baseHook = BOWL_SPIN_MODES[bowlSpinIdx].hookVal;
+
+  const vs = customOpts && customOpts.vs ? customOpts.vs : preset.vs;
+  const slope = customOpts && customOpts.slope !== undefined ? customOpts.slope : bowlAimSlope;
+  const extraCurve = customOpts && customOpts.extraHook !== undefined ? customOpts.extraHook : 0;
+
+  bowlLastShotKmh = Math.round(Math.max(18, Math.min(36, (vs / 0.158) * 27)));
+  bowlPhase = 'rolling';
+  bowlSettleFrames = 0;
+
+  bowlBall.active = true;
+  bowlBall.x = bowlStartX;
+  bowlBall.s = BOWL_STANCE_S;
+  bowlBall.vs = vs;
+  bowlBall.vx = slope * vs;
+  bowlBall.hookSpin = Math.max(-1.65, Math.min(1.65, baseHook + extraCurve));
+  bowlBall.inGutter = 0;
+  bowlBall.gutterDrop = 0;
+  bowlBall.inPit = false;
+  bowlBall.hitAnyPin = false;
+  bowlFoulFlash = 1.0;
+
+  updateBowlingHUD();
+  playSportSound('bowling_roll', 0.88, 0.92 + (vs - 0.128) * 1.4);
+  ensureBowlingAnimLoop();
+}
+
+function playPinWoodClack(intensity = 0.7) {
+  const now = performance.now();
+  if (now - bowlLastClackMs < 42) return;
+  bowlLastClackMs = now;
+  playSportSound(
+    'biliardo_clack',
+    Math.max(0.18, Math.min(0.88, intensity)),
+    1.16 + Math.random() * 0.28
+  );
+}
+
+function spawnBowlingImpactSparks(x, s, count = 16) {
+  const pt = projectBowlAlley(x, s, 0.22);
+  const sparkPalette = ['#FDE047', '#FB923C', '#EF4444', '#60A5FA', '#FFFFFF'];
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + Math.random() * 0.35;
+    const spd = 2.0 + Math.random() * 5.2;
+    bowlParticles.push({
+      x: pt.x,
+      y: pt.y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.8,
+      color: sparkPalette[i % sparkPalette.length],
+      size: 3.5 + Math.random() * 4.0,
+      life: 1.0
+    });
+  }
+}
+
+// Motore fisico rigido sub-steppato (8 sotto-passi a frame!) per Palla, Canalette, Sponde Kickback e 10 Birilli
+function stepBowlingPhysicsSubstep() {
+  const dt = 1 / BOWL_SUBSTEPS;
+
+  // 1. Dinamica Palla da Bowling (Olio -> Backend Hook -> Canalette -> Impatto Birilli)
+  if (bowlBall.active) {
+    if (bowlBall.inGutter !== 0) {
+      // La palla è caduta nella canaletta concava: guida verso x = ±1.17 senza mai risalire in pista!
+      const targetGutX = bowlBall.inGutter * 1.17;
+      bowlBall.x += (targetGutX - bowlBall.x) * 0.16 * dt * 4;
+      bowlBall.vx = 0;
+      bowlBall.gutterDrop = Math.min(1, bowlBall.gutterDrop + 0.08 * dt * 4);
+      bowlBall.vs *= Math.pow(0.996, dt);
+    } else {
+      // Coefficiente d'attrito reale: basso sull'olio (skid), alto sul legno asciutto in fondo (hook)!
+      const oilGrip =
+        bowlBall.s < BOWL_OIL_END_S
+          ? 0.08
+          : 0.08 + 0.92 * Math.min(1, (bowlBall.s - BOWL_OIL_END_S) / 1.8);
+      bowlBall.vx += bowlBall.hookSpin * 0.00112 * oilGrip * dt;
+      bowlBall.vs *= Math.pow(oilGrip > 0.4 ? 0.9975 : 0.9992, dt);
+      bowlBall.x += bowlBall.vx * dt;
+
+      // Controllo caduta nella Canaletta laterale (solo lungo la corsia prima dei birilli!)
+      if (!bowlBall.hitAnyPin && Math.abs(bowlBall.x) > 1.025 && bowlBall.s < 14.95) {
+        bowlBall.inGutter = bowlBall.x > 0 ? 1 : -1;
+        // Tonfo cupo reale di caduta nella canaletta!
+        playSportSound('biliardo_pocket', 0.72, 0.76);
+      } else if (bowlBall.s >= 14.95 && Math.abs(bowlBall.x) > BOWL_KICKBACK_X - BOWL_BALL_R) {
+        const sign = bowlBall.x > 0 ? 1 : -1;
+        bowlBall.x = sign * (BOWL_KICKBACK_X - BOWL_BALL_R);
+        bowlBall.vx = -bowlBall.vx * 0.35;
+      }
+    }
+
+    bowlBall.s += bowlBall.vs * dt;
+    bowlBall.rollPitch += bowlBall.vs * 3.8 * dt;
+    bowlBall.rollYaw += bowlBall.hookSpin * 0.16 * dt;
+
+    if (bowlBall.s >= BOWL_TAILPLANK_S + 0.18 && !bowlBall.inPit) {
+      bowlBall.inPit = true;
+    }
+    if (bowlBall.s >= BOWL_PIT_BACK_S + 0.35) {
+      bowlBall.active = false;
+    }
+  }
+
+  // 2. Collisioni Rigide Palla (6.8 kg) -> Birilli (1.53 kg) con vera deflessione della palla (~18%)!
+  if (bowlBall.active && bowlBall.inGutter === 0 && !bowlBall.inPit && bowlBall.s >= 14.65) {
+    for (let i = 0; i < bowlPins.length; i++) {
+      const pin = bowlPins[i];
+      if (pin.swept || pin.inPit) continue;
+
+      const pinRad = pin.tilt > 0.35 ? BOWL_PIN_TUMBLE_R * 0.85 : BOWL_PIN_R;
+      const minD = BOWL_BALL_R + pinRad;
+      const dx = pin.x - bowlBall.x;
+      const ds = pin.s - bowlBall.s;
+      const dist = Math.hypot(dx, ds);
+
+      if (dist < minD && dist > 0.0001) {
+        const nx = dx / dist;
+        const ns = ds / dist;
+        const overlap = minD - dist;
+
+        const invBall = 1 / BOWL_BALL_MASS;
+        const invPin = 1 / BOWL_PIN_MASS;
+        const invSum = invBall + invPin;
+
+        // Separa compenetrazione in base alle masse
+        bowlBall.x -= nx * overlap * (invBall / invSum);
+        bowlBall.s -= ns * overlap * (invBall / invSum);
+        pin.x += nx * overlap * (invPin / invSum);
+        pin.s += ns * overlap * (invPin / invSum);
+
+        // Velocità relativa lungo la normale d'urto
+        const rvx = pin.vx - bowlBall.vx;
+        const rvs = pin.vs - bowlBall.vs;
+        const velAlongNormal = rvx * nx + rvs * ns;
+
+        if (velAlongNormal < 0) {
+          const restitution = 0.74;
+          const j = (-(1 + restitution) * velAlongNormal) / invSum;
+
+          // La palla pesante devia leggermente (~18%), rendendo il taschino 1-3 decisivo per lo Strike!
+          bowlBall.vx -= (j * nx) * invBall;
+          bowlBall.vs -= (j * ns) * invBall * 0.65;
+
+          // Il birillo in acero schizza via con energia reale + trasferimento di spin laterale della palla!
+          const spinKickX = bowlBall.hookSpin * 0.018;
+          pin.vx += (j * nx) * invPin + spinKickX;
+          pin.vs += (j * ns) * invPin;
+
+          const hitSpeed = Math.hypot(pin.vx, pin.vs);
+          pin.tiltDir = Math.atan2(pin.vx, Math.max(0.02, pin.vs));
+          pin.vTilt = Math.max(pin.vTilt, 0.09 + hitSpeed * 0.55);
+          pin.vyLift = Math.max(pin.vyLift, Math.min(0.042, hitSpeed * 0.14));
+
+          if (!bowlBall.hitAnyPin) {
+            bowlBall.hitAnyPin = true;
+            playSportSound('bowling_strike', 0.94, 0.96 + Math.random() * 0.08);
+            spawnBowlingImpactSparks((bowlBall.x + pin.x) * 0.5, pin.s, 18);
+          } else {
+            playPinWoodClack(Math.min(0.9, hitSpeed * 4.5));
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Collisioni Rigide Catena Birillo <-> Birillo (45 coppie, inclusi birilli "Messenger" di sponda!)
+  for (let i = 0; i < bowlPins.length; i++) {
+    const a = bowlPins[i];
+    if (a.swept || a.inPit) continue;
+
+    for (let j = i + 1; j < bowlPins.length; j++) {
+      const b = bowlPins[j];
+      if (b.swept || b.inPit) continue;
+
+      const radA = a.tilt > 0.32 ? BOWL_PIN_TUMBLE_R : BOWL_PIN_R;
+      const radB = b.tilt > 0.32 ? BOWL_PIN_TUMBLE_R : BOWL_PIN_R;
+      const minD = radA + radB;
+
+      const dx = b.x - a.x;
+      const ds = b.s - a.s;
+      const dist = Math.hypot(dx, ds);
+
+      if (dist < minD && dist > 0.0001) {
+        const nx = dx / dist;
+        const ns = ds / dist;
+        const overlap = (minD - dist) * 0.5;
+
+        a.x -= nx * overlap;
+        a.s -= ns * overlap;
+        b.x += nx * overlap;
+        b.s += ns * overlap;
+
+        const rvx = b.vx - a.vx;
+        const rvs = b.vs - a.vs;
+        const relN = rvx * nx + rvs * ns;
+
+        if (relN < 0) {
+          const restitution = 0.68;
+          const imp = -(1 + restitution) * relN * 0.5;
+
+          a.vx -= imp * nx;
+          a.vs -= imp * ns;
+          b.vx += imp * nx;
+          b.vs += imp * ns;
+
+          const impMag = Math.abs(imp);
+          if (impMag > 0.006) {
+            playPinWoodClack(Math.min(0.82, impMag * 8.5));
+          }
+
+          // Trasferimento urto -> inclinazione o oscillazione (wobble!)
+          [a, b].forEach((p) => {
+            const spd = Math.hypot(p.vx, p.vs);
+            if (spd > 0.022) {
+              p.tiltDir = Math.atan2(p.vx, Math.max(0.015, Math.abs(p.vs)));
+              p.vTilt = Math.max(p.vTilt, 0.055 + spd * 0.52);
+              p.vyLift = Math.max(p.vyLift, Math.min(0.028, spd * 0.09));
+            } else if (spd > 0.007 && !p.fallen) {
+              // Tocco leggero: il birillo oscilla in bilico!
+              p.wobbleAmp = Math.max(p.wobbleAmp, 0.22 + spd * 6.5);
+              p.tiltDir = Math.atan2(p.vx, 0.02);
+            }
+          });
+        }
+      }
+    }
+  }
+
+  // 4. Integrazione moto, gravità, oscillazione in bilico, sponde Kickback e caduta nella Fossa (Pit)
+  for (let i = 0; i < bowlPins.length; i++) {
+    const p = bowlPins[i];
+    if (p.swept) continue;
+
+    p.x += p.vx * dt;
+    p.s += p.vs * dt;
+
+    // Attrito sul parquet d'acero (più alto nella fossa ammortizzata)
+    const fric = p.inPit ? 0.90 : p.fallen ? 0.976 : 0.955;
+    p.vx *= Math.pow(fric, dt);
+    p.vs *= Math.pow(fric, dt);
+
+    // Salto verticale del birillo all'impatto
+    if (p.yLift > 0 || p.vyLift !== 0) {
+      p.yLift += p.vyLift * dt;
+      p.vyLift -= 0.0038 * dt;
+      if (p.yLift <= 0) {
+        p.yLift = 0;
+        if (Math.abs(p.vyLift) > 0.009) {
+          p.vyLift = -p.vyLift * 0.28;
+          playPinWoodClack(0.26);
+        } else {
+          p.vyLift = 0;
+        }
+      }
+    }
+
+    // Rimbalzo sulle sponde laterali "Kickback" (genera i veri birilli "Messenger"!)
+    if (!p.inPit && Math.abs(p.x) > BOWL_KICKBACK_X - BOWL_PIN_R) {
+      const sign = p.x > 0 ? 1 : -1;
+      p.x = sign * (BOWL_KICKBACK_X - BOWL_PIN_R);
+      if (Math.abs(p.vx) > 0.032) {
+        p.vx = -p.vx * 0.62;
+        playPinWoodClack(0.55);
+      } else {
+        p.vx = 0;
+      }
+    }
+
+    // Caduta del birillo oltre il Tailplank (fossa posteriore) o lento nelle canalette laterali
+    if (!p.inPit) {
+      const slowInSideGutter =
+        Math.abs(p.x) > 1.05 && Math.hypot(p.vx, p.vs) < 0.028 && p.s > 14.8;
+      if (p.s > BOWL_TAILPLANK_S || slowInSideGutter) {
+        p.inPit = true;
+        p.fallen = true;
+        p.vTilt = Math.max(p.vTilt, 0.09);
+      }
+    } else {
+      p.pitDrop = Math.min(1, p.pitDrop + 0.08 * dt * 3);
+      if (p.s > BOWL_PIT_BACK_S) {
+        p.s = BOWL_PIT_BACK_S;
+        p.vs = -Math.abs(p.vs) * 0.18;
+      }
+    }
+
+    // Inclinazione gravitazionale del birillo vs recupero in bilico (wobble)
+    if (p.vTilt > 0 || p.tilt > 0) {
+      p.tilt += p.vTilt * dt;
+      if (p.tilt > 0.34) {
+        // Superato l'angolo critico del baricentro: la gravità lo fa cadere sul legno!
+        p.fallen = true;
+        p.wobbleAmp = 0;
+        if (p.tilt < Math.PI * 0.49) {
+          p.vTilt += 0.0055 * dt;
+        } else {
+          p.tilt = Math.PI * 0.49;
+          if (p.vTilt > 0.03) {
+            p.vTilt = -p.vTilt * 0.22;
+            playPinWoodClack(0.32);
+          } else {
+            p.vTilt = 0;
+          }
+        }
+      } else if (!p.fallen) {
+        // Sotto l'angolo critico: coppia raddrizzante della base piatta!
+        p.vTilt -= 0.0042 * dt;
+        if (p.tilt <= 0) {
+          p.tilt = 0;
+          p.vTilt = 0;
+        }
+      }
+    }
+
+    if (p.wobbleAmp > 0.002 && !p.fallen) {
+      p.wobblePhase += 0.24 * dt;
+      p.wobbleAmp *= Math.pow(0.972, dt);
+      // Un wobble fortissimo al limite può comunque farlo crollare all'ultimo istante!
+      if (p.wobbleAmp > 0.42) {
+        p.fallen = true;
+        p.vTilt = 0.065;
+        p.wobbleAmp = 0;
+      }
+    }
+
+    // Spostamento significativo dal proprio punto equivale a birillo abbattuto
+    if (!p.fallen && Math.hypot(p.x - p.homeX, p.s - p.homeS) > 0.26) {
+      p.fallen = true;
+      p.vTilt = Math.max(p.vTilt, 0.07);
+    }
+  }
+}
+
+function areBowlingObjectsSettled() {
+  if (bowlBall.active) return false;
+  for (let i = 0; i < bowlPins.length; i++) {
+    const p = bowlPins[i];
+    if (p.swept) continue;
+    if (Math.hypot(p.vx, p.vs) > 0.006) return false;
+    if (Math.abs(p.vTilt) > 0.008) return false;
+    if (!p.fallen && p.wobbleAmp > 0.04) return false;
+    if (p.fallen && p.tilt < Math.PI * 0.46) return false;
+  }
+  return true;
+}
+
+// Registra il tiro nel Tabellone Ufficiale a 10 Frame e aziona la Spazzatrice Meccanica!
+function evaluateCompletedBowlingRoll() {
+  const standingPins = bowlPins.filter((p) => !p.fallen && !p.swept);
+  const standingCount = standingPins.length;
+  const knockedThisRoll = Math.max(0, bowlPreRollStanding - standingCount);
+
+  const fr = bowlFrames[bowlCurrentFrame];
+  const rollIndex = fr.rolls.length;
+  fr.rolls.push(knockedThisRoll);
+
+  let needFullRack = false;
+  let advanceNextFrame = false;
+
+  if (bowlCurrentFrame < 9) {
+    // Frame 1..9
+    if (rollIndex === 0) {
+      if (knockedThisRoll === 10) {
+        // STRIKE!
+        bowlStrikesTotal += 1;
+        addStar(1);
+        bowlBannerText = '🎳 STRIKE! X';
+        bowlBannerSub = 'Tutti i 10 birilli esplosi nel taschino!';
+        bowlBannerTimer = 1.25;
+        speakItalian('Strike spettacolare! Tutti e dieci i birilli abbattuti!');
+        needFullRack = true;
+        advanceNextFrame = true;
+      } else {
+        const standingNums = standingPins.map((p) => p.num);
+        const isSplit = detectBowlingSplit(standingNums);
+        fr.isSplit = isSplit;
+        if (knockedThisRoll === 0) {
+          bowlBannerText = bowlBall.inGutter !== 0 ? '🕳️ Canaletta!' : '😮 Liscio!';
+          bowlBannerSub = 'Ora hai il 2° tiro per tentare lo SPARE!';
+        } else if (isSplit) {
+          bowlBannerText = `⚡ SPLIT (${standingNums.join('-')})!`;
+          bowlBannerSub = `${knockedThisRoll} giù • Sfida tecnica per lo Spare!`;
+        } else {
+          bowlBannerText = `👏 ${knockedThisRoll} Birilli Giù!`;
+          bowlBannerSub = `Ne restano ${standingCount}: mira per fare SPARE (/)!`;
+        }
+        bowlBannerTimer = 1.1;
+        needFullRack = false;
+        advanceNextFrame = false;
+      }
+    } else {
+      // 2° Tiro dei Frame 1..9
+      if (standingCount === 0) {
+        addStar(1);
+        bowlBannerText = '✨ SPARE! /';
+        bowlBannerSub = 'Chiusura perfetta al secondo tiro!';
+        bowlBannerTimer = 1.2;
+        speakItalian('Spare perfetto! Hai chiuso tutti i birilli rimasti!');
+      } else {
+        bowlBannerText = `Frame ${bowlCurrentFrame + 1}: ${10 - standingCount} birilli`;
+        bowlBannerSub = knockedThisRoll > 0 ? `+${knockedThisRoll} al secondo tiro` : 'Nessun altro birillo colpito';
+        bowlBannerTimer = 1.0;
+      }
+      needFullRack = true;
+      advanceNextFrame = true;
+    }
+  } else {
+    // 10° FRAME UFFICIALE (fino a 3 tiri con Strike o Spare!)
+    if (rollIndex === 0) {
+      if (knockedThisRoll === 10) {
+        bowlStrikesTotal += 1;
+        addStar(1);
+        bowlBannerText = '🎳 STRIKE al 10° Frame!';
+        bowlBannerSub = 'Hai guadagnato 2 tiri bonus!';
+        bowlBannerTimer = 1.2;
+        needFullRack = true;
+      } else {
+        fr.isSplit = detectBowlingSplit(standingPins.map((p) => p.num));
+        bowlBannerText = `${knockedThisRoll} Birilli al 10° Frame`;
+        bowlBannerSub = 'Tenta lo Spare per vincere il 3° tiro bonus!';
+        bowlBannerTimer = 1.0;
+        needFullRack = false;
+      }
+    } else if (rollIndex === 1) {
+      if (fr.rolls[0] === 10) {
+        if (knockedThisRoll === 10) {
+          bowlStrikesTotal += 1;
+          addStar(1);
+          bowlBannerText = '🔥 DOPPIO STRIKE!';
+          bowlBannerSub = 'Ultimo tiro bonus del 10° Frame!';
+          bowlBannerTimer = 1.2;
+          needFullRack = true;
+        } else {
+          bowlBannerText = `+${knockedThisRoll} Birilli`;
+          bowlBannerSub = 'Ultimo tiro bonus per lo Spare!';
+          bowlBannerTimer = 1.0;
+          needFullRack = false;
+        }
+      } else if (fr.rolls[0] + knockedThisRoll === 10) {
+        addStar(1);
+        bowlBannerText = '✨ SPARE al 10° Frame!';
+        bowlBannerSub = 'Hai guadagnato 1 tiro bonus su 10 birilli!';
+        bowlBannerTimer = 1.2;
+        needFullRack = true;
+      } else {
+        bowlGameOver = true;
+      }
+    } else {
+      // 3° Tiro finale del 10° Frame
+      if (knockedThisRoll === 10) {
+        bowlStrikesTotal += 1;
+        addStar(1);
+      }
+      bowlGameOver = true;
+    }
+  }
+
+  if (bowlGameOver) {
+    const { totalLive } = computeBowlingScorecard();
+    addStar(2);
+    bowlBannerText = `🏆 Partita Conclusa: ${totalLive} Punti!`;
+    bowlBannerSub = 'Premi Lancia o Nuova Partita per rigiocare sui 10 Frame!';
+    bowlBannerTimer = 1.8;
+    speakItalian(`Partita conclusa con ${totalLive} punti! Complimenti campione!`);
+    bowlSweepAction = 'gameover';
+  } else if (advanceNextFrame) {
+    bowlCurrentFrame += 1;
+    bowlSweepAction = 'full';
+  } else {
+    bowlSweepAction = needFullRack ? 'full' : 'spare';
+  }
+
+  updateBowlingHUD();
+
+  // Avvia il ciclo animato della Spazzatrice Meccanica (Pinsetter Sweep Bar)
+  bowlPhase = 'sweeping';
+  bowlSweepTimer = 0.001;
+}
+
+function finishPinsetterSweep() {
+  if (bowlSweepAction === 'full') {
+    createFreshBowlingRack();
+  } else if (bowlSweepAction === 'spare') {
+    // Rimuove dal piano solo i birilli caduti ("deadwood") e raddrizza perfettamente i rimasti!
+    bowlPins.forEach((p) => {
+      if (p.fallen) {
+        p.swept = true;
+      } else {
+        p.x = p.homeX;
+        p.s = p.homeS;
+        p.vx = 0;
+        p.vs = 0;
+        p.tilt = 0;
+        p.vTilt = 0;
+        p.wobbleAmp = 0;
+      }
+    });
+    bowlPreRollStanding = bowlPins.filter((p) => !p.swept).length;
+  }
+
+  positionBallAtStance();
+  bowlPhase = 'aim';
+  bowlSweepTimer = 0;
+  updateBowlingHUD();
+}
+
+// Disegna un singolo birillo regolamentare in acero tornito 3D con doppia striscia rossa sul collo!
+function drawRealisticMaplePin(ctx, pin, isReflection = false) {
+  if (pin.swept) return;
+  const pt = projectBowlAlley(pin.x, pin.s, isReflection ? 0 : pin.yLift);
+  const pitOffsetPx = isReflection ? 0 : pin.pitDrop * 22 * pt.scale;
+  const s = pt.halfLaneW / 112; // ~1.04 al birillo #1
+
+  ctx.save();
+  ctx.translate(pt.x, pt.y + pitOffsetPx);
+
+  if (isReflection) {
+    ctx.scale(1, -0.58);
+    ctx.globalAlpha = 0.14;
+  } else {
+    // Ombra ellittica realistica sul parquet d'acero
+    const shadowStretch = 1 + Math.sin(pin.tilt) * 1.15;
+    const shadowShiftX = Math.sin(pin.tilt) * Math.sin(pin.tiltDir) * 20 * s;
+    ctx.fillStyle = pin.inPit ? 'rgba(5, 8, 15, 0.45)' : 'rgba(28, 16, 6, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(
+      shadowShiftX,
+      4 * s,
+      14 * s * shadowStretch,
+      5.5 * s,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  const wobbleAng = !pin.fallen ? Math.sin(pin.wobblePhase) * pin.wobbleAmp : 0;
+  const screenRot =
+    pin.tilt * (Math.sin(pin.tiltDir) >= 0 ? 1 : -1) * (0.55 + 0.45 * Math.abs(Math.sin(pin.tiltDir))) +
+    wobbleAng;
+  const foreshortenY = 1 - 0.36 * Math.sin(pin.tilt) * Math.abs(Math.cos(pin.tiltDir));
+
+  ctx.rotate(screenRot);
+  ctx.scale(s, s * Math.max(0.55, foreshortenY));
+
+  // Sagoma ufficiale birillo in acero verniciato (altezza ~68px in scala 1.0)
+  const pinGrad = ctx.createLinearGradient(-15, -34, 15, -34);
+  pinGrad.addColorStop(0, '#DFCBB2');
+  pinGrad.addColorStop(0.28, '#FFFDF9');
+  pinGrad.addColorStop(0.62, '#F7F1E5');
+  pinGrad.addColorStop(1, '#C5B097');
+
+  ctx.fillStyle = pinGrad;
+  ctx.strokeStyle = isReflection ? 'transparent' : 'rgba(42, 30, 22, 0.72)';
+  ctx.lineWidth = 1.6;
+
+  ctx.beginPath();
+  ctx.moveTo(-8.5, 2);
+  ctx.bezierCurveTo(-16.5, -10, -15.5, -27, -6.5, -39);
+  ctx.bezierCurveTo(-5.2, -44, -8.5, -53, -7.2, -59);
+  ctx.bezierCurveTo(-5.8, -65, 5.8, -65, 7.2, -59);
+  ctx.bezierCurveTo(8.5, -53, 5.2, -44, 6.5, -39);
+  ctx.bezierCurveTo(15.5, -27, 16.5, -10, 8.5, 2);
+  ctx.closePath();
+  ctx.fill();
+  if (!isReflection) ctx.stroke();
+
+  // Doppia corona rossa regolamentare USBC sul collo del birillo
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#D92D20';
+  ctx.fillRect(-12, -44.5, 24, 3.8);
+  ctx.fillRect(-12, -37.5, 24, 4.2);
+
+  // Specular highlight verticale della laccatura lucida
+  if (!isReflection) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-4.2, -23, 2.6, 12, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-2.6, -56, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.restore();
+}
+
+// Disegna la Palla da Bowling in Resina Reattiva 3D con riflessi e 3 fori per le dita in rotazione sferica!
+function drawRealisticBowlingBall(ctx) {
+  const bx = bowlPhase === 'aim' ? bowlStartX : bowlBall.x;
+  const bs = bowlPhase === 'aim' ? BOWL_STANCE_S : bowlBall.s;
+  if (bowlPhase !== 'aim' && !bowlBall.active) return;
+
+  const pt = projectBowlAlley(bx, bs, 0);
+  const r = BOWL_BALL_R * pt.halfLaneW;
+  const gutSink = bowlBall.gutterDrop * r * 0.34;
+  const pitSink = bowlBall.inPit ? r * 0.55 : 0;
+  const cx = pt.x;
+  const cy = pt.y - r * 0.88 + gutSink + pitSink;
+
+  ctx.save();
+
+  // Ombra morbida di contatto sul legno (o dentro la canaletta)
+  ctx.fillStyle = bowlBall.inGutter !== 0 ? 'rgba(5, 8, 15, 0.52)' : 'rgba(20, 12, 6, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(cx + r * 0.08, pt.y + gutSink + 2, r * 0.92, r * 0.30, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sfera 3D marmorizzata in resina reattiva
+  ctx.translate(cx, cy);
+  const grad = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.08, 0, 0, r);
+  grad.addColorStop(0, bowlBallCoreColor);
+  grad.addColorStop(0.55, bowlBallColor);
+  grad.addColorStop(1, '#141118');
+
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = 'rgba(15, 18, 28, 0.78)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Venatura marmorizzata che ruota insieme alla sfera!
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.rotate(bowlBall.rollYaw);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = r * 0.24;
+  ctx.beginPath();
+  const swirlY = Math.sin(bowlBall.rollPitch) * r * 0.55;
+  ctx.bezierCurveTo(-r, swirlY - r * 0.3, -r * 0.2, swirlY + r * 0.5, r, swirlY - r * 0.2);
+  ctx.stroke();
+
+  // 3 Fori regolamentari (Medio, Anulare + Pollice) proiettati su sfera 3D!
+  const holes = [
+    { lat: 0.22, lon: -0.18, hr: 0.105 },
+    { lat: 0.22, lon: 0.18, hr: 0.105 },
+    { lat: -0.18, lon: 0.0, hr: 0.125 }
+  ];
+  holes.forEach((h) => {
+    const theta = bowlBall.rollPitch + h.lat;
+    const zVis = Math.cos(theta) * Math.cos(h.lon);
+    if (zVis > 0.08) {
+      const hx = Math.sin(h.lon) * r * 0.78;
+      const hy = -Math.sin(theta) * r * 0.78;
+      const foreshorten = Math.max(0.35, zVis);
+      ctx.fillStyle = 'rgba(10, 12, 18, 0.85)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, r * h.hr, r * h.hr * foreshorten, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+
+  // Riflesso speculare curvo dei neon della sala bowling sulla palla lucida
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.33, -r * 0.36, r * 0.28, r * 0.13, -0.62, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Disegna il Pannello Luminoso Sopra-Pista (Masking Unit) con le 10 Spie Birilli in tempo reale!
+function drawOverheadPinIndicatorHood(ctx) {
+  const hoodLeft = BOWL_W / 2 - 178;
+  const hoodW = 356;
+
+  // Struttura metallica sospesa sopra i birilli
+  const hoodGrad = ctx.createLinearGradient(0, 6, 0, 76);
+  hoodGrad.addColorStop(0, '#0F172A');
+  hoodGrad.addColorStop(1, '#1E293B');
+  ctx.fillStyle = hoodGrad;
+  ctx.strokeStyle = '#38BDF8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(hoodLeft, 8, hoodW, 66, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cono di luce riflettore caldo sui 10 birilli sottostanti
+  const spotGrad = ctx.createLinearGradient(0, 74, 0, 185);
+  spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.22)');
+  spotGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+  ctx.fillStyle = spotGrad;
+  ctx.beginPath();
+  ctx.moveTo(hoodLeft + 26, 74);
+  ctx.lineTo(hoodLeft + hoodW - 26, 74);
+  ctx.lineTo(BOWL_W / 2 + 148, 188);
+  ctx.lineTo(BOWL_W / 2 - 148, 188);
+  ctx.closePath();
+  ctx.fill();
+
+  // Telemetria Live sul Masking Unit della pista (così anche a Schermo Intero vedi Frame e Punti!)
+  const { totalLive } = computeBowlingScorecard();
+  const rollInFr = bowlGameOver ? '-' : bowlFrames[bowlCurrentFrame].rolls.length + 1;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#38BDF8';
+  ctx.font = '700 13px Fredoka, sans-serif';
+  ctx.fillText(
+    bowlGameOver ? `FINALE: ${totalLive} PT` : `FRAME ${bowlCurrentFrame + 1}/10 • ${rollInFr}° TIRO`,
+    hoodLeft + 14,
+    28
+  );
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '700 11.5px Nunito, sans-serif';
+  ctx.fillText(`Punti: ${totalLive}  •  ${bowlLastShotKmh} km/h`, hoodLeft + 14, 46);
+  ctx.fillStyle = '#FDE047';
+  ctx.fillText(BOWL_SPIN_MODES[bowlSpinIdx].label, hoodLeft + 14, 63);
+
+  // Triangolo luminoso delle 10 Spie Birilli (1..10) a destra sul Masking Unit!
+  const rackCenterX = hoodLeft + hoodW - 68;
+  const rowY = [60, 47, 34, 21]; // Riga 1 in basso, Riga 4 in alto
+  const pinMapRows = [
+    [{ n: 1, dx: 0 }],
+    [{ n: 2, dx: -11 }, { n: 3, dx: 11 }],
+    [{ n: 4, dx: -22 }, { n: 5, dx: 0 }, { n: 6, dx: 22 }],
+    [{ n: 7, dx: -33 }, { n: 8, dx: -11 }, { n: 9, dx: 11 }, { n: 10, dx: 33 }]
+  ];
+
+  pinMapRows.forEach((row, rIdx) => {
+    row.forEach((item) => {
+      const pObj = bowlPins[item.n - 1];
+      const standing = pObj && !pObj.fallen && !pObj.swept;
+      const lx = rackCenterX + item.dx;
+      const ly = rowY[rIdx];
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4.6, 0, Math.PI * 2);
+      ctx.fillStyle = standing ? '#FDE047' : 'rgba(148, 163, 184, 0.20)';
+      ctx.fill();
+      if (standing) {
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    });
+  });
+
+  // Display centrale LED (SPLIT / SPAZZATRICE / DINO BOWL)
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 14px Fredoka, sans-serif';
+  const curFr = bowlFrames[bowlCurrentFrame];
+  const centerTag =
+    curFr && curFr.isSplit && curFr.rolls.length === 1
+      ? '⚠️ SPLIT'
+      : bowlPhase === 'sweeping'
+        ? '⚙️ PULIZIA'
+        : '🎳 PRO';
+  ctx.fillText(centerTag, BOWL_W / 2 + 24, 45);
+}
+
+// Disegna la Barra Spazzatrice Meccanica (Pinsetter Sweep Bar) quando scende a pulire i birilli!
+function drawMechanicalSweepBar(ctx) {
+  if (bowlPhase !== 'sweeping' || bowlSweepTimer <= 0) return;
+
+  // Ciclo: 0..0.28 scende davanti al birillo 1 -> 0.28..0.78 spazza fino al fondo -> 0.78..1.0 risale
+  let barS = 14.65;
+  let barLift = 0;
+  if (bowlSweepTimer < 0.25) {
+    const k = bowlSweepTimer / 0.25;
+    barLift = (1 - k) * 0.65;
+    barS = 14.65;
+  } else if (bowlSweepTimer < 0.78) {
+    const k = (bowlSweepTimer - 0.25) / 0.53;
+    barS = 14.65 + k * 2.85;
+    barLift = 0.02;
+    // Spinge fisicamente nella fossa tutti i birilli caduti!
+    bowlPins.forEach((p) => {
+      if (p.fallen && !p.swept && p.s < barS + 0.15) {
+        p.s = barS + 0.15;
+        if (p.s > BOWL_TAILPLANK_S) p.inPit = true;
+      }
+    });
+  } else {
+    const k = (bowlSweepTimer - 0.78) / 0.22;
+    barS = 17.5;
+    barLift = k * 0.70;
+  }
+
+  const leftPt = projectBowlAlley(-1.06, barS, barLift);
+  const rightPt = projectBowlAlley(1.06, barS, barLift);
+  const barH = Math.max(10, 18 * leftPt.scale);
+
+  ctx.save();
+  // Aste telescopiche verticali della macchina
+  ctx.strokeStyle = '#64748B';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(leftPt.x + 10, 74);
+  ctx.lineTo(leftPt.x + 10, leftPt.y - barH);
+  ctx.moveTo(rightPt.x - 10, 74);
+  ctx.lineTo(rightPt.x - 10, rightPt.y - barH);
+  ctx.stroke();
+
+  // Traversa spazzatrice gialla/antracite Dino-Pro
+  const barGrad = ctx.createLinearGradient(0, leftPt.y - barH, 0, leftPt.y);
+  barGrad.addColorStop(0, '#FACC15');
+  barGrad.addColorStop(0.55, '#EAB308');
+  barGrad.addColorStop(1, '#1E293B');
+  ctx.fillStyle = barGrad;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(leftPt.x, leftPt.y - barH, rightPt.x - leftPt.x, barH, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBowlingScene() {
+  if (!bowlCtx) return;
+  const ctx = bowlCtx;
+  ctx.clearRect(0, 0, BOWL_W, BOWL_H);
+
+  // 1. Parete di fondo sala bowling professionale (atmosfera blu notte + luci pista calde)
+  const bgWall = ctx.createLinearGradient(0, 0, 0, 185);
+  bgWall.addColorStop(0, '#0B101E');
+  bgWall.addColorStop(0.65, '#162038');
+  bgWall.addColorStop(1, '#1E293B');
+  ctx.fillStyle = bgWall;
+  ctx.fillRect(0, 0, BOWL_W, 185);
+
+  // Pavimento laterale e corsie adiacenti soffuse
+  const floorOuter = ctx.createLinearGradient(0, 165, 0, BOWL_H);
+  floorOuter.addColorStop(0, '#1B2234');
+  floorOuter.addColorStop(1, '#2B354F');
+  ctx.fillStyle = floorOuter;
+  ctx.fillRect(0, 165, BOWL_W, BOWL_H - 165);
+
+  // Strisce LED blu lungo i camminamenti esterni della pista
+  const ledTopL = projectBowlAlley(-1.42, 18.2);
+  const ledBotL = projectBowlAlley(-1.42, 0.0);
+  const ledTopR = projectBowlAlley(1.42, 18.2);
+  const ledBotR = projectBowlAlley(1.42, 0.0);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(ledTopL.x, ledTopL.y);
+  ctx.lineTo(ledBotL.x, ledBotL.y);
+  ctx.moveTo(ledTopR.x, ledTopR.y);
+  ctx.lineTo(ledBotR.x, ledBotR.y);
+  ctx.stroke();
+
+  // 2. Fossa Posteriore Scura dei Birilli (Pin Pit) + Sponde Laterali "Kickback"
+  const pitTL = projectBowlAlley(-BOWL_KICKBACK_X, BOWL_PIT_BACK_S);
+  const pitTR = projectBowlAlley(BOWL_KICKBACK_X, BOWL_PIT_BACK_S);
+  const pitBL = projectBowlAlley(-BOWL_KICKBACK_X, 14.6);
+  const pitBR = projectBowlAlley(BOWL_KICKBACK_X, 14.6);
+
+  ctx.fillStyle = '#090D16';
+  ctx.beginPath();
+  ctx.moveTo(pitTL.x, pitTL.y - 36);
+  ctx.lineTo(pitTR.x, pitTR.y - 36);
+  ctx.lineTo(pitBR.x, pitBR.y);
+  ctx.lineTo(pitBL.x, pitBL.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sponde Kickback laterali imbottite (dove rimbalzano i birilli Messenger!)
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(pitTL.x, pitTL.y - 34);
+  ctx.lineTo(pitBL.x, pitBL.y);
+  ctx.lineTo(pitBL.x + 9, pitBL.y);
+  ctx.lineTo(pitTL.x + 7, pitTL.y - 34);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(pitTR.x, pitTR.y - 34);
+  ctx.lineTo(pitBR.x, pitBR.y);
+  ctx.lineTo(pitBR.x - 9, pitBR.y);
+  ctx.lineTo(pitTR.x - 7, pitTR.y - 34);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Canalette Laterali Concave Vere (Sinistra e Destra, da s = 1.45 a s = 17.4)
+  [-1, 1].forEach((side) => {
+    const gInTop = projectBowlAlley(side * 1.0, BOWL_TAILPLANK_S);
+    const gOutTop = projectBowlAlley(side * 1.34, BOWL_TAILPLANK_S);
+    const gOutBot = projectBowlAlley(side * 1.34, BOWL_FOUL_S);
+    const gInBot = projectBowlAlley(side * 1.0, BOWL_FOUL_S);
+
+    const gutGrad = ctx.createLinearGradient(gInBot.x, 0, gOutBot.x, 0);
+    gutGrad.addColorStop(0, '#1E293B');
+    gutGrad.addColorStop(0.48, '#0F172A');
+    gutGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = gutGrad;
+    ctx.beginPath();
+    ctx.moveTo(gInTop.x, gInTop.y);
+    ctx.lineTo(gOutTop.x, gOutTop.y);
+    ctx.lineTo(gOutBot.x, gOutBot.y);
+    ctx.lineTo(gInBot.x, gInBot.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Filetto d'ombra concavo centrale della canaletta
+    const gMidTop = projectBowlAlley(side * 1.17, BOWL_TAILPLANK_S);
+    const gMidBot = projectBowlAlley(side * 1.17, BOWL_FOUL_S);
+    ctx.strokeStyle = 'rgba(2, 6, 23, 0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(gMidTop.x, gMidTop.y);
+    ctx.lineTo(gMidBot.x, gMidBot.y);
+    ctx.stroke();
+  });
+
+  // 4. Piano Pista Regolamentare in Acero a 39 Listelli (s = 0.0 pedana -> s = 17.38 tailplank)
+  const laneTL = projectBowlAlley(-1.0, BOWL_TAILPLANK_S);
+  const laneTR = projectBowlAlley(1.0, BOWL_TAILPLANK_S);
+  const laneBR = projectBowlAlley(1.0, -0.15);
+  const laneBL = projectBowlAlley(-1.0, -0.15);
+
+  const mapleGrad = ctx.createLinearGradient(0, laneTL.y, 0, laneBL.y);
+  mapleGrad.addColorStop(0, '#DFA86A');     // Pin deck asciutto
+  mapleGrad.addColorStop(0.24, '#E8B87D');  // Backend asciutto
+  mapleGrad.addColorStop(0.55, '#F5CFA0');  // Zona centrale oliata lucida
+  mapleGrad.addColorStop(0.84, '#EBB97E');  // Linea di lancio
+  mapleGrad.addColorStop(1, '#DFAD74');     // Pedana di rincorsa
+  ctx.fillStyle = mapleGrad;
+  ctx.beginPath();
+  ctx.moveTo(laneTL.x, laneTL.y);
+  ctx.lineTo(laneTR.x, laneTR.y);
+  ctx.lineTo(laneBR.x, laneBR.y);
+  ctx.lineTo(laneBL.x, laneBL.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Disegna i listelli d'acero alternati in vera prospettiva (ogni ~2 listelli su 39 per nitidezza)
+  for (let b = -18; b <= 18; b += 2) {
+    const bx1 = b / 19.5;
+    const bx2 = (b + 1) / 19.5;
+    const pT1 = projectBowlAlley(bx1, BOWL_TAILPLANK_S);
+    const pT2 = projectBowlAlley(bx2, BOWL_TAILPLANK_S);
+    const pB2 = projectBowlAlley(bx2, -0.15);
+    const pB1 = projectBowlAlley(bx1, -0.15);
+
+    ctx.fillStyle = b % 4 === 0 ? 'rgba(155, 92, 34, 0.11)' : 'rgba(255, 248, 232, 0.09)';
+    ctx.beginPath();
+    ctx.moveTo(pT1.x, pT1.y);
+    ctx.lineTo(pT2.x, pT2.y);
+    ctx.lineTo(pB2.x, pB2.y);
+    ctx.lineTo(pB1.x, pB1.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 5. Riflesso Lucido Speculare sulla Zona Oliata (s = 1.45 -> 11.20) + Riflesso dei Birilli!
+  const oilTL = projectBowlAlley(-0.96, BOWL_OIL_END_S);
+  const oilTR = projectBowlAlley(0.96, BOWL_OIL_END_S);
+  const oilBR = projectBowlAlley(0.96, BOWL_FOUL_S);
+  const oilBL = projectBowlAlley(-0.96, BOWL_FOUL_S);
+
+  const sheenGrad = ctx.createLinearGradient(0, oilTL.y, 0, oilBL.y);
+  sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.03)');
+  sheenGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.22)');
+  sheenGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.12)');
+  sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0.18)');
+  ctx.fillStyle = sheenGrad;
+  ctx.beginPath();
+  ctx.moveTo(oilTL.x, oilTL.y);
+  ctx.lineTo(oilTR.x, oilTR.y);
+  ctx.lineTo(oilBR.x, oilBR.y);
+  ctx.lineTo(oilBL.x, oilBL.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sottile indicatore visivo fine olio ("Backend Dry Zone") a 39 piedi
+  const dryLineL = projectBowlAlley(-0.98, BOWL_OIL_END_S);
+  const dryLineR = projectBowlAlley(0.98, BOWL_OIL_END_S);
+  ctx.strokeStyle = 'rgba(120, 68, 25, 0.22)';
+  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(dryLineL.x, dryLineL.y);
+  ctx.lineTo(dryLineR.x, dryLineR.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Riflesso soffuso dei birilli in piedi sul legno lucido!
+  bowlPins.forEach((pin) => {
+    if (!pin.fallen && !pin.swept) {
+      drawRealisticMaplePin(ctx, pin, true);
+    }
+  });
+
+  // 6. Sette Frecce di Mira Regolamentari a V rovesciata (Rangefinder Chevrons) + Puntini Pedana
+  const arrowXs = [-0.75, -0.50, -0.25, 0.0, 0.25, 0.50, 0.75];
+  arrowXs.forEach((ax) => {
+    const arrowS = BOWL_ARROWS_S - Math.abs(ax) * 0.55;
+    const ap = projectBowlAlley(ax, arrowS);
+    const aw = 7.5 * ap.scale;
+    const ah = 18 * ap.scale;
+    ctx.fillStyle = 'rgba(92, 45, 16, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(ap.x, ap.y - ah);
+    ctx.lineTo(ap.x + aw, ap.y + ah * 0.45);
+    ctx.lineTo(ap.x, ap.y + ah * 0.12);
+    ctx.lineTo(ap.x - aw, ap.y + ah * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  // Puntini di allineamento sulla pedana (Approach Dots) + Linea Nera di Fallo con Fotocellula!
+  arrowXs.forEach((dx) => {
+    const dp = projectBowlAlley(dx, 0.22);
+    ctx.fillStyle = 'rgba(65, 35, 15, 0.62)';
+    ctx.beginPath();
+    ctx.arc(dp.x, dp.y, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const foulL = projectBowlAlley(-1.34, BOWL_FOUL_S);
+  const foulR = projectBowlAlley(1.34, BOWL_FOUL_S);
+  ctx.strokeStyle = '#14110F';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(foulL.x, foulL.y);
+  ctx.lineTo(foulR.x, foulR.y);
+  ctx.stroke();
+
+  // Fotocellule rosse ai lati della linea di fallo
+  [foulL, foulR].forEach((fp) => {
+    ctx.fillStyle = bowlFoulFlash > 0 ? '#EF4444' : '#7F1D1D';
+    ctx.beginPath();
+    ctx.arc(fp.x, fp.y, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 7. Curva di Mira Fisica (Skid sull'olio -> Hook sul Backend asciutto!) quando si mira
+  if (bowlPhase === 'aim') {
+    const pathPts = computeBowlingPreviewPath();
+    ctx.save();
+    for (let i = 1; i < pathPts.length; i += 2) {
+      const p0 = projectBowlAlley(pathPts[i - 1].x, pathPts[i - 1].s);
+      const p1 = projectBowlAlley(pathPts[i].x, pathPts[i].s);
+      ctx.strokeStyle = pathPts[i].gutter
+        ? 'rgba(239, 68, 68, 0.85)'
+        : pathPts[i].dry
+          ? '#FACC15'
+          : 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = Math.max(2.4, 5.2 * p0.scale);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+
+    // Mirino finale sul punto d'ingresso ai birilli
+    const last = pathPts[pathPts.length - 1];
+    const targetScreen = projectBowlAlley(last.x, last.s);
+    ctx.strokeStyle = last.gutter ? '#EF4444' : '#FDE047';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(targetScreen.x, targetScreen.y, 9, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Suggerimento discreto sulla pedana
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(BOWL_W / 2 - 220, BOWL_H - 31, 440, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '700 12.5px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      '👣 Trascina la palla sulla pedana • 🎯 Tocca le frecce • 👆 Scorri in su per lanciare!',
+      BOWL_W / 2,
+      BOWL_H - 15
+    );
+    ctx.restore();
+  }
+
+  // 8. Ordina in profondità (dal più lontano s maggiore al più vicino s minore) Birilli e Palla!
+  const drawables = bowlPins
+    .filter((p) => !p.swept)
+    .map((p) => ({ kind: 'pin', s: p.s, obj: p }));
+
+  if (bowlPhase === 'aim' || bowlBall.active) {
+    drawables.push({
+      kind: 'ball',
+      s: bowlPhase === 'aim' ? BOWL_STANCE_S : bowlBall.s,
+      obj: bowlBall
+    });
+  }
+
+  drawables.sort((a, b) => b.s - a.s);
+  drawables.forEach((d) => {
+    if (d.kind === 'pin') {
+      drawRealisticMaplePin(ctx, d.obj, false);
+    } else {
+      drawRealisticBowlingBall(ctx);
+    }
+  });
+
+  // 9. Barra Spazzatrice Meccanica + Masking Unit Superiore con Spie 10 Birilli
+  drawMechanicalSweepBar(ctx);
+  drawOverheadPinIndicatorHood(ctx);
+
+  // 10. Scintille d'impatto e Banner Televisivo Strike / Spare / Split
+  for (let i = bowlParticles.length - 1; i >= 0; i--) {
+    const ptc = bowlParticles[i];
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ptc.life);
+    ctx.fillStyle = ptc.color;
+    ctx.beginPath();
+    ctx.arc(ptc.x, ptc.y, ptc.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (bowlBannerTimer > 0 && bowlBannerText) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, bowlBannerTimer * 1.8);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(BOWL_W / 2 - 220, 84, 440, 62, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FDE047';
+    ctx.font = '700 22px Fredoka, sans-serif';
+    ctx.fillText(bowlBannerText, BOWL_W / 2, 111);
+
+    if (bowlBannerSub) {
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '700 13px Nunito, sans-serif';
+      ctx.fillText(bowlBannerSub, BOWL_W / 2, 133);
+    }
+    ctx.restore();
+  }
+}
+
+function stepBowlingLoop() {
+  let keepGoing = false;
+
+  if (bowlPhase === 'rolling' || bowlPhase === 'settling') {
+    keepGoing = true;
+    for (let sub = 0; sub < BOWL_SUBSTEPS; sub++) {
+      stepBowlingPhysicsSubstep();
+    }
+
+    if (bowlPhase === 'rolling' && !bowlBall.active) {
+      bowlPhase = 'settling';
+      bowlSettleFrames = 0;
+    }
+
+    if (bowlPhase === 'settling') {
+      bowlSettleFrames += 1;
+      if (areBowlingObjectsSettled() || bowlSettleFrames > 85) {
+        evaluateCompletedBowlingRoll();
+      }
+    }
+  } else if (bowlPhase === 'sweeping') {
+    keepGoing = true;
+    bowlSweepTimer += 0.022;
+    if (bowlSweepTimer >= 1.0) {
+      finishPinsetterSweep();
+    }
+  }
+
+  if (bowlFoulFlash > 0) {
+    keepGoing = true;
+    bowlFoulFlash = Math.max(0, bowlFoulFlash - 0.04);
+  }
+
+  for (let i = bowlParticles.length - 1; i >= 0; i--) {
+    keepGoing = true;
+    const p = bowlParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.18;
+    p.life -= 0.032;
+    if (p.life <= 0) bowlParticles.splice(i, 1);
+  }
+
+  if (bowlBannerTimer > 0) {
+    keepGoing = true;
+    bowlBannerTimer = Math.max(0, bowlBannerTimer - 0.012);
+  }
+
+  drawBowlingScene();
+
+  if (keepGoing) {
+    bowlRafId = requestAnimationFrame(stepBowlingLoop);
+  } else {
+    bowlRafId = null;
+  }
+}
+
+function ensureBowlingAnimLoop() {
+  if (!bowlRafId) {
+    bowlRafId = requestAnimationFrame(stepBowlingLoop);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   GIOCO 9B: BILIARDO REALISTICO 2:1 (15 Bilie Piene e Rigate + Ghost Ball +
+             Barra Potenza Stecca + Effetto Seguito/Retrocesso + Fisica 8x)
+   -------------------------------------------------------------------------- */
+
+const BIL_W = 880;
+const BIL_H = 480;
+const BIL_LEFT = 50;
+const BIL_RIGHT = 830;   // Larghezza panno = 780px
+const BIL_TOP = 45;
+const BIL_BOTTOM = 435;  // Altezza panno = 390px (Proporzione regolamentare esatta 2:1!)
+const BIL_BALL_R = 13.0;
+const BIL_CORNER_GAP = 27;
+const BIL_SIDE_GAP = 23;
+const BIL_POCKET_R = 23.5;
+
+const BIL_POCKETS = [
+  { x: BIL_LEFT - 4, y: BIL_TOP - 4, isCorner: true },
+  { x: (BIL_LEFT + BIL_RIGHT) / 2, y: BIL_TOP - 9, isCorner: false },
+  { x: BIL_RIGHT + 4, y: BIL_TOP - 4, isCorner: true },
+  { x: BIL_LEFT - 4, y: BIL_BOTTOM + 4, isCorner: true },
+  { x: (BIL_LEFT + BIL_RIGHT) / 2, y: BIL_BOTTOM + 9, isCorner: false },
+  { x: BIL_RIGHT + 4, y: BIL_BOTTOM + 4, isCorner: true }
+];
+
+// Segmenti fisici reali delle 6 sponde + ganasce inclinate (knuckles) delle buche!
+const BIL_MID_X = (BIL_LEFT + BIL_RIGHT) / 2;
+const BIL_CUSHION_SEGMENTS = [
+  // Sponda superiore sinistra + ganasce
+  [BIL_LEFT + BIL_CORNER_GAP, BIL_TOP, BIL_MID_X - BIL_SIDE_GAP, BIL_TOP],
+  [BIL_LEFT + BIL_CORNER_GAP, BIL_TOP, BIL_LEFT + 6, BIL_TOP - 16],
+  [BIL_MID_X - BIL_SIDE_GAP, BIL_TOP, BIL_MID_X - 15, BIL_TOP - 16],
+  // Sponda superiore destra + ganasce
+  [BIL_MID_X + BIL_SIDE_GAP, BIL_TOP, BIL_RIGHT - BIL_CORNER_GAP, BIL_TOP],
+  [BIL_MID_X + BIL_SIDE_GAP, BIL_TOP, BIL_MID_X + 15, BIL_TOP - 16],
+  [BIL_RIGHT - BIL_CORNER_GAP, BIL_TOP, BIL_RIGHT - 6, BIL_TOP - 16],
+  // Sponda inferiore sinistra + ganasce
+  [BIL_LEFT + BIL_CORNER_GAP, BIL_BOTTOM, BIL_MID_X - BIL_SIDE_GAP, BIL_BOTTOM],
+  [BIL_LEFT + BIL_CORNER_GAP, BIL_BOTTOM, BIL_LEFT + 6, BIL_BOTTOM + 16],
+  [BIL_MID_X - BIL_SIDE_GAP, BIL_BOTTOM, BIL_MID_X - 15, BIL_BOTTOM + 16],
+  // Sponda inferiore destra + ganasce
+  [BIL_MID_X + BIL_SIDE_GAP, BIL_BOTTOM, BIL_RIGHT - BIL_CORNER_GAP, BIL_BOTTOM],
+  [BIL_MID_X + BIL_SIDE_GAP, BIL_BOTTOM, BIL_MID_X + 15, BIL_BOTTOM + 16],
+  [BIL_RIGHT - BIL_CORNER_GAP, BIL_BOTTOM, BIL_RIGHT - 6, BIL_BOTTOM + 16],
+  // Sponda corta sinistra + ganasce
+  [BIL_LEFT, BIL_TOP + BIL_CORNER_GAP, BIL_LEFT, BIL_BOTTOM - BIL_CORNER_GAP],
+  [BIL_LEFT, BIL_TOP + BIL_CORNER_GAP, BIL_LEFT - 16, BIL_TOP + 6],
+  [BIL_LEFT, BIL_BOTTOM - BIL_CORNER_GAP, BIL_LEFT - 16, BIL_BOTTOM - 6],
+  // Sponda corta destra + ganasce
+  [BIL_RIGHT, BIL_TOP + BIL_CORNER_GAP, BIL_RIGHT, BIL_BOTTOM - BIL_CORNER_GAP],
+  [BIL_RIGHT, BIL_TOP + BIL_CORNER_GAP, BIL_RIGHT + 16, BIL_TOP + 6],
+  [BIL_RIGHT, BIL_BOTTOM - BIL_CORNER_GAP, BIL_RIGHT + 16, BIL_BOTTOM - 6]
+];
+
+// Tutte le 15 Bilie regolamentari da Pool Americano (1..7 Piene, 8 Nera, 9..15 Rigate)
+const BIL_ALL_15_DEFS = [
+  { num: 1, name: '1 Gialla', color: '#F5B700', striped: false },
+  { num: 2, name: '2 Blu', color: '#1D4ED8', striped: false },
+  { num: 3, name: '3 Rossa', color: '#DC2626', striped: false },
+  { num: 4, name: '4 Viola', color: '#6D28D9', striped: false },
+  { num: 5, name: '5 Arancione', color: '#EA580C', striped: false },
+  { num: 6, name: '6 Verde', color: '#15803D', striped: false },
+  { num: 7, name: '7 Amaranto', color: '#881337', striped: false },
+  { num: 8, name: '8 Nera', color: '#18181B', striped: false },
+  { num: 9, name: '9 Gialla Rigata', color: '#F5B700', striped: true },
+  { num: 10, name: '10 Blu Rigata', color: '#1D4ED8', striped: true },
+  { num: 11, name: '11 Rossa Rigata', color: '#DC2626', striped: true },
+  { num: 12, name: '12 Viola Rigata', color: '#6D28D9', striped: true },
+  { num: 13, name: '13 Arancione Rigata', color: '#EA580C', striped: true },
+  { num: 14, name: '14 Verde Rigata', color: '#15803D', striped: true },
+  { num: 15, name: '15 Amaranto Rigata', color: '#881337', striped: true }
+];
+
+let bilCanvas = null;
+let bilCtx = null;
+let bilBalls = [];
+let bilPottedOrder = [];
+let bilParticles = [];
+let bilRackMode = 15; // 15 = Pool completo (Piene + Rigate), 9 = 9-Ball a rombo
+let bilSpinMode = 'flat'; // 'flat' | 'top' (Seguito) | 'back' (Retrocesso)
+let bilAimAngle = 0;
+let bilCuePull = 0;        // Spostamento visivo stecca durante il caricamento (0..62px)
+let bilPresetPowerPct = 65; // Potenza usata dal pulsante "Colpisci!" o ultima barra
+let bilShotsTaken = 0;
+let bilBallInHand = false; // Quando la bianca finisce in buca, puoi riposizionarla col dito!
+let bilDraggingCueBall = false;
+let bilIsAimingTable = false;
+let bilRafId = null;
+let bilLastClackMs = 0;
+let bilLastCushionMs = 0;
+
+function resetBiliardoTable() {
+  bilBalls = [];
+  bilPottedOrder = [];
+  bilShotsTaken = 0;
+  bilBallInHand = false;
+  bilCuePull = 0;
+
+  const midY = (BIL_TOP + BIL_BOTTOM) / 2;
+  const headX = BIL_LEFT + (BIL_RIGHT - BIL_LEFT) * 0.25; // Linea di battuta (1/4 tavolo)
+  const footX = BIL_LEFT + (BIL_RIGHT - BIL_LEFT) * 0.74; // Acchito (Foot spot)
+
+  // Pallino Bianco (num 0)
+  bilBalls.push({
+    num: 0,
+    name: 'Pallino Bianco',
+    color: '#FAF8F2',
+    striped: false,
+    x: headX,
+    y: midY,
+    vx: 0,
+    vy: 0,
+    rollPhase: 0,
+    rollTilt: 0.3,
+    spinCarryX: 0,
+    spinCarryY: 0,
+    spinActive: false,
+    potted: false
+  });
+
+  const dxRow = BIL_BALL_R * 1.745;
+  const dyStep = BIL_BALL_R * 2.02;
+
+  if (bilRackMode === 9) {
+    // Rombo regolamentare 9-Ball (1 in punta, 9 al centro!)
+    const order9 = [1, 2, 3, 4, 9, 5, 6, 7, 8];
+    const diamondOffsets = [
+      [0, 0],
+      [1, -0.5], [1, 0.5],
+      [2, -1], [2, 0], [2, 1],
+      [3, -0.5], [3, 0.5],
+      [4, 0]
+    ];
+    order9.forEach((bNum, idx) => {
+      const def = BIL_ALL_15_DEFS.find((d) => d.num === bNum);
+      const [rCol, rOff] = diamondOffsets[idx];
+      bilBalls.push({
+        ...def,
+        x: footX + rCol * dxRow + (Math.random() - 0.5) * 0.16,
+        y: midY + rOff * dyStep + (Math.random() - 0.5) * 0.16,
+        vx: 0,
+        vy: 0,
+        rollPhase: Math.random() * Math.PI * 2,
+        rollTilt: (Math.random() - 0.5) * 1.2,
+        potted: false
+      });
+    });
+  } else {
+    // Triangolo regolamentare 15 Bilie (1 in punta, 8 Nera al centro della 3ª fila!)
+    const rackOrder15 = [
+      1,
+      9, 2,
+      3, 8, 10,
+      11, 4, 12, 5,
+      6, 13, 14, 7, 15
+    ];
+    let k = 0;
+    for (let row = 0; row < 5; row++) {
+      for (let pos = 0; pos <= row; pos++) {
+        const def = BIL_ALL_15_DEFS.find((d) => d.num === rackOrder15[k]);
+        const yOff = (pos - row / 2) * dyStep;
+        bilBalls.push({
+          ...def,
+          x: footX + row * dxRow + (Math.random() - 0.5) * 0.18,
+          y: midY + yOff + (Math.random() - 0.5) * 0.18,
+          vx: 0,
+          vy: 0,
+          rollPhase: Math.random() * Math.PI * 2,
+          rollTilt: (Math.random() - 0.5) * 1.2,
+          potted: false
+        });
+        k += 1;
+      }
+    }
+  }
+
+  bilAimAngle = 0;
+  syncBiliardoPowerUI(0, bilPresetPowerPct);
+  updateBiliardoHUD();
+  renderBiliardoPottedTray();
+
+  const fb = document.getElementById('biliardo-feedback-text');
+  if (fb) {
+    fb.innerHTML =
+      'Trascina sul tavolo per orientare il mirino <strong>Ghost Ball</strong>, poi tira giù la barra <strong>Stecca</strong> (o premi <strong>Colpisci!</strong>) per spaccare!';
+  }
+  drawBiliardoScene();
+}
+
+function updateBiliardoHUD() {
+  const totalTarget = bilBalls.length - 1;
+  const pottedCount = bilBalls.filter((b) => b.num > 0 && b.potted).length;
+  const scoreEl = document.getElementById('biliardo-potted-score');
+  const shotsEl = document.getElementById('biliardo-shots-count');
+  if (scoreEl) scoreEl.textContent = `${pottedCount} / ${totalTarget}`;
+  if (shotsEl) shotsEl.textContent = String(bilShotsTaken);
+}
+
+function renderBiliardoPottedTray() {
+  const tray = document.getElementById('biliardo-potted-tray');
+  if (!tray) return;
+  if (bilPottedOrder.length === 0) {
+    tray.innerHTML = '<span class="biliardo-tray-empty">Nessuna bilia ancora in buca</span>';
+    return;
+  }
+  tray.innerHTML = bilPottedOrder
+    .map((b) => {
+      const bg = b.striped
+        ? `linear-gradient(180deg, #FAF8F2 0%, #FAF8F2 22%, ${b.color} 22%, ${b.color} 78%, #FAF8F2 78%, #FAF8F2 100%)`
+        : b.color;
+      return `<span class="mini-potted-ball" style="background:${bg};" title="${b.name}"><span>${b.num}</span></span>`;
+    })
+    .join('');
+}
+
+function syncBiliardoPowerUI(livePullPct, displayPct) {
+  const pctEl = document.getElementById('bil-power-pct');
+  const fillEl = document.getElementById('bil-power-fill');
+  const knobEl = document.getElementById('bil-power-knob');
+  const trackEl = document.getElementById('bil-power-track');
+
+  if (pctEl) pctEl.textContent = `${Math.round(displayPct)}%`;
+  if (trackEl) trackEl.setAttribute('aria-valuenow', String(Math.round(livePullPct)));
+
+  const isTrackHoriz = Boolean(trackEl && trackEl.offsetWidth > trackEl.offsetHeight * 1.4);
+  if (fillEl) {
+    if (isTrackHoriz) {
+      fillEl.style.width = `${livePullPct}%`;
+      fillEl.style.height = '100%';
+    } else {
+      fillEl.style.height = `${livePullPct}%`;
+      fillEl.style.width = '100%';
+    }
+  }
+  if (knobEl && trackEl) {
+    if (isTrackHoriz) {
+      const maxLeft = Math.max(4, trackEl.offsetWidth - 68);
+      knobEl.style.left = `${4 + (livePullPct / 100) * maxLeft}px`;
+      knobEl.style.top = '3px';
+    } else {
+      const maxTop = Math.max(5, trackEl.offsetHeight - 54);
+      knobEl.style.top = `${5 + (livePullPct / 100) * maxTop}px`;
+      knobEl.style.left = '3px';
+    }
+  }
+}
+
+function areBiliardoBallsMoving() {
+  return bilBalls.some((b) => !b.potted && Math.hypot(b.vx, b.vy) > 0.03);
+}
+
+function autoAimNearestBallAngle() {
+  const cue = bilBalls[0];
+  if (!cue) return 0;
+  let bestAng = 0;
+  let bestScore = Infinity;
+  bilBalls.forEach((b) => {
+    if (b.num === 0 || b.potted) return;
+    const d = Math.hypot(b.x - cue.x, b.y - cue.y);
+    if (d < bestScore) {
+      bestScore = d;
+      bestAng = Math.atan2(b.y - cue.y, b.x - cue.x);
+    }
+  });
+  return bestAng;
+}
+
+// Calcolo esatto del raggio di mira (Ghost Ball + vettori di deviazione post-urto!)
+function computeBiliardoAimRaycast(cue, angleRad) {
+  const dirX = Math.cos(angleRad);
+  const dirY = Math.sin(angleRad);
+  const sumR = BIL_BALL_R * 2;
+
+  let bestT = Infinity;
+  let hitBall = null;
+
+  // Intersezione analitica raggio-cerchio (raggio espanso = 2 * R)
+  for (let i = 1; i < bilBalls.length; i++) {
+    const b = bilBalls[i];
+    if (b.potted) continue;
+    const ocX = cue.x - b.x;
+    const ocY = cue.y - b.y;
+    const proj = ocX * dirX + ocY * dirY;
+    const cVal = ocX * ocX + ocY * ocY - sumR * sumR;
+    const disc = proj * proj - cVal;
+    if (disc >= 0) {
+      const t = -proj - Math.sqrt(disc);
+      if (t > 0.5 && t < bestT) {
+        bestT = t;
+        hitBall = b;
+      }
+    }
+  }
+
+  // Intersezione con i bordi del panno se non tocca prima una bilia
+  const railMinX = BIL_LEFT + BIL_BALL_R;
+  const railMaxX = BIL_RIGHT - BIL_BALL_R;
+  const railMinY = BIL_TOP + BIL_BALL_R;
+  const railMaxY = BIL_BOTTOM - BIL_BALL_R;
+
+  let railT = Infinity;
+  if (dirX > 0.0001) railT = Math.min(railT, (railMaxX - cue.x) / dirX);
+  else if (dirX < -0.0001) railT = Math.min(railT, (railMinX - cue.x) / dirX);
+  if (dirY > 0.0001) railT = Math.min(railT, (railMaxY - cue.y) / dirY);
+  else if (dirY < -0.0001) railT = Math.min(railT, (railMinY - cue.y) / dirY);
+
+  if (railT < bestT) {
+    bestT = Math.max(0, railT);
+    hitBall = null;
+  }
+
+  const ghostX = cue.x + dirX * bestT;
+  const ghostY = cue.y + dirY * bestT;
+
+  let objDirX = 0;
+  let objDirY = 0;
+  let cueDeflectX = 0;
+  let cueDeflectY = 0;
+
+  if (hitBall) {
+    const nx = (hitBall.x - ghostX) / sumR;
+    const ny = (hitBall.y - ghostY) / sumR;
+    objDirX = nx;
+    objDirY = ny;
+
+    // Componente tangenziale residua del pallino bianco + effetto Seguito/Retrocesso
+    const dotN = dirX * nx + dirY * ny;
+    let tx = dirX - dotN * nx;
+    let ty = dirY - dotN * ny;
+    if (bilSpinMode === 'top') {
+      tx += dirX * 0.45;
+      ty += dirY * 0.45;
+    } else if (bilSpinMode === 'back') {
+      tx -= nx * 0.55;
+      ty -= ny * 0.55;
+    }
+    const tLen = Math.hypot(tx, ty);
+    if (tLen > 0.04) {
+      cueDeflectX = tx / tLen;
+      cueDeflectY = ty / tLen;
+    }
+  }
+
+  return { ghostX, ghostY, hitBall, objDirX, objDirY, cueDeflectX, cueDeflectY };
+}
+
+function shootCueBallWithPct(powerPct) {
+  const cue = bilBalls[0];
+  if (!cue || cue.potted || areBiliardoBallsMoving()) return;
+
+  if (bilBalls.filter((b) => b.num > 0 && !b.potted).length === 0) {
+    resetBiliardoTable();
+  }
+
+  const clampedPct = Math.max(8, Math.min(100, powerPct));
+  // Velocità calibrata realistica (da appoggio morbido 2.6 a spaccata potente 22.5 px/frame!)
+  const speed = 2.4 + Math.pow(clampedPct / 100, 1.12) * 20.2;
+  const dirX = Math.cos(bilAimAngle);
+  const dirY = Math.sin(bilAimAngle);
+
+  cue.vx = dirX * speed;
+  cue.vy = dirY * speed;
+  cue.potted = false;
+  bilBallInHand = false;
+
+  // Imposta rotazione longitudinale (Seguito o Retrocesso) che agisce al primo impatto!
+  if (bilSpinMode === 'top') {
+    cue.spinCarryX = dirX * speed * 0.34;
+    cue.spinCarryY = dirY * speed * 0.34;
+    cue.spinActive = true;
+  } else if (bilSpinMode === 'back') {
+    cue.spinCarryX = -dirX * speed * 0.42;
+    cue.spinCarryY = -dirY * speed * 0.42;
+    cue.spinActive = true;
+  } else {
+    cue.spinCarryX = 0;
+    cue.spinCarryY = 0;
+    cue.spinActive = false;
+  }
+
+  bilShotsTaken += 1;
+  bilCuePull = 0;
+  syncBiliardoPowerUI(0, clampedPct);
+  updateBiliardoHUD();
+
+  const cueVol = Math.min(1.0, 0.32 + (clampedPct / 100) * 0.68);
+  const cuePitch = 1.08 - (clampedPct / 100) * 0.16;
+  playSportSound('biliardo_cue', cueVol, cuePitch);
+  ensureBiliardoLoop();
+}
+
+// Collisione cerchio-segmento contro sponde in gomma e ganasce angolate delle buche
+function collideBallWithSegment(ball, x1, y1, x2, y2) {
+  const sx = x2 - x1;
+  const sy = y2 - y1;
+  const segLenSq = sx * sx + sy * sy;
+  if (segLenSq === 0) return false;
+
+  let t = ((ball.x - x1) * sx + (ball.y - y1) * sy) / segLenSq;
+  t = Math.max(0, Math.min(1, t));
+  const closestX = x1 + t * sx;
+  const closestY = y1 + t * sy;
+
+  const dx = ball.x - closestX;
+  const dy = ball.y - closestY;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > 0 && dist < BIL_BALL_R) {
+    const nx = dx / dist;
+    const ny = dy / dist;
+    ball.x = closestX + nx * BIL_BALL_R;
+    ball.y = closestY + ny * BIL_BALL_R;
+
+    const vn = ball.vx * nx + ball.vy * ny;
+    if (vn < 0) {
+      // Restituzione sponda in gomma e=0.79
+      ball.vx -= 1.79 * vn * nx;
+      ball.vy -= 1.79 * vn * ny;
+      // Leggero smorzamento tangenziale sul panno della sponda
+      ball.vx *= 0.97;
+      ball.vy *= 0.97;
+      return Math.abs(vn);
+    }
+  }
+  return 0;
+}
+
+function stepBiliardoPhysics() {
+  const SUBSTEPS = 8;
+  const dt = 1 / SUBSTEPS;
+  let anyMoving = false;
+  let pottedThisTurn = [];
+  let scratchedCue = false;
+
+  for (let sub = 0; sub < SUBSTEPS; sub++) {
+    // 1. Integrazione moto + attrito reale da panno Simonis (drag + attrito volvente di Coulomb)
+    for (let i = 0; i < bilBalls.length; i++) {
+      const b = bilBalls[i];
+      if (b.potted) continue;
+
+      const spd = Math.hypot(b.vx, b.vy);
+      if (spd > 0.001) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        // Rotolamento visivo 3D della fascia/numero
+        b.rollPhase = (b.rollPhase + (spd * dt) / BIL_BALL_R) % (Math.PI * 2);
+        b.rollTilt = Math.atan2(b.vy, b.vx);
+
+        // Attrito combinato: fluido ad alta velocità + arresto naturale preciso a bassa velocità
+        const drag = Math.pow(0.992, dt);
+        const coulombDecel = 0.036 * dt;
+        const nextSpd = Math.max(0, spd * drag - coulombDecel);
+        if (nextSpd < 0.028) {
+          b.vx = 0;
+          b.vy = 0;
+          b.spinActive = false;
+        } else {
+          const ratio = nextSpd / spd;
+          b.vx *= ratio;
+          b.vy *= ratio;
+          anyMoving = true;
+        }
+      }
+
+      // 2. Attrazione gravitazionale del bordo buca + caduta in buca
+      for (const pk of BIL_POCKETS) {
+        const dPk = Math.hypot(b.x - pk.x, b.y - pk.y);
+        if (dPk < BIL_POCKET_R + 4 && dPk >= BIL_POCKET_R - 4) {
+          // Bordo inclinato della buca
+          b.vx += ((pk.x - b.x) / dPk) * 0.14 * dt;
+          b.vy += ((pk.y - b.y) / dPk) * 0.14 * dt;
+        }
+        if (dPk < BIL_POCKET_R - 2.5) {
+          playSportSound('biliardo_pocket', 0.92, b.num === 0 ? 0.86 : 1.02);
+          for (let k = 0; k < 10; k++) {
+            const ang = (k / 10) * Math.PI * 2;
+            bilParticles.push({
+              x: pk.x,
+              y: pk.y,
+              vx: Math.cos(ang) * 2.6,
+              vy: Math.sin(ang) * 2.6,
+              color: b.color,
+              life: 1.0
+            });
+          }
+
+          b.vx = 0;
+          b.vy = 0;
+          b.potted = true;
+          if (b.num === 0) {
+            scratchedCue = true;
+          } else {
+            bilPottedOrder.push(b);
+            pottedThisTurn.push(b);
+          }
+          break;
+        }
+      }
+      if (b.potted) continue;
+
+      // 3. Collisione contro tutti i 18 segmenti delle sponde e ganasce
+      let maxBounceVn = 0;
+      for (const [x1, y1, x2, y2] of BIL_CUSHION_SEGMENTS) {
+        const bounceVn = collideBallWithSegment(b, x1, y1, x2, y2);
+        if (bounceVn > maxBounceVn) maxBounceVn = bounceVn;
+      }
+
+      // Contenimento di sicurezza esterno per tiri fortissimi dentro il tunnel buca
+      if (b.x < BIL_LEFT - 18 || b.x > BIL_RIGHT + 18 || b.y < BIL_TOP - 18 || b.y > BIL_BOTTOM + 18) {
+        b.x = Math.max(BIL_LEFT + BIL_BALL_R, Math.min(BIL_RIGHT - BIL_BALL_R, b.x));
+        b.y = Math.max(BIL_TOP + BIL_BALL_R, Math.min(BIL_BOTTOM - BIL_BALL_R, b.y));
+        b.vx *= -0.5;
+        b.vy *= -0.5;
+      }
+
+      const nowCush = performance.now();
+      if (maxBounceVn > 1.2 && nowCush - bilLastCushionMs > 45) {
+        bilLastCushionMs = nowCush;
+        playSportSound('biliardo_cue', Math.min(0.42, maxBounceVn * 0.035), 0.72);
+      }
+    }
+
+    // 4. Collisioni rigide sfera-sfera tra bilie in resina fenolica (restituzione e=0.95)
+    for (let i = 0; i < bilBalls.length; i++) {
+      const a = bilBalls[i];
+      if (a.potted) continue;
+      for (let j = i + 1; j < bilBalls.length; j++) {
+        const b = bilBalls[j];
+        if (b.potted) continue;
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = BIL_BALL_R * 2;
+
+        if (dist > 0 && dist < minDist) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = (minDist - dist) * 0.505;
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+
+          const dvx = a.vx - b.vx;
+          const dvy = a.vy - b.vy;
+          const relVn = dvx * nx + dvy * ny;
+
+          if (relVn > 0) {
+            const impulse = relVn * 0.975; // (1 + e)/2 con e=0.95
+            a.vx -= impulse * nx;
+            a.vy -= impulse * ny;
+            b.vx += impulse * nx;
+            b.vy += impulse * ny;
+
+            // Applica eventuale effetto Seguito o Retrocesso del pallino bianco al primo impatto!
+            if (a.num === 0 && a.spinActive) {
+              a.vx += a.spinCarryX;
+              a.vy += a.spinCarryY;
+              a.spinActive = false;
+            } else if (b.num === 0 && b.spinActive) {
+              b.vx += b.spinCarryX;
+              b.vy += b.spinCarryY;
+              b.spinActive = false;
+            }
+
+            anyMoving = true;
+            const nowMs = performance.now();
+            if (relVn > 0.35 && nowMs - bilLastClackMs > 24) {
+              bilLastClackMs = nowMs;
+              const vol = Math.min(1.0, 0.18 + relVn * 0.065);
+              playSportSound('biliardo_clack', vol, 0.95 + Math.random() * 0.12);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  for (let i = bilParticles.length - 1; i >= 0; i--) {
+    anyMoving = true;
+    const p = bilParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.045;
+    if (p.life <= 0) bilParticles.splice(i, 1);
+  }
+
+  if (pottedThisTurn.length > 0 || scratchedCue) {
+    updateBiliardoHUD();
+    renderBiliardoPottedTray();
+  }
+
+  if (pottedThisTurn.length > 0) {
+    const lastB = pottedThisTurn[pottedThisTurn.length - 1];
+    const fb = document.getElementById('biliardo-feedback-text');
+    if (fb) {
+      fb.innerHTML = `🎉 Grande tiro! Imbucata la bilia <strong>${lastB.name}</strong>!`;
+    }
+  }
+
+  // Quando tutte le bilie si fermano, gestisci Pallino in Mano (se fallo) o Vittoria!
+  if (!anyMoving) {
+    const cue = bilBalls[0];
+    if (cue.potted) {
+      cue.potted = false;
+      cue.x = BIL_LEFT + (BIL_RIGHT - BIL_LEFT) * 0.25;
+      cue.y = (BIL_TOP + BIL_BOTTOM) / 2;
+      cue.vx = 0;
+      cue.vy = 0;
+      bilBallInHand = true;
+      const fb = document.getElementById('biliardo-feedback-text');
+      if (fb) {
+        fb.innerHTML =
+          '⚪ <strong>Pallino in mano!</strong> Trascina la bilia bianca dove preferisci sul tavolo, poi mira e tira!';
+      }
+    }
+
+    const remaining = bilBalls.filter((x) => x.num > 0 && !x.potted).length;
+    if (remaining === 0) {
+      addStar(2);
+      const fb = document.getElementById('biliardo-feedback-text');
+      if (fb) {
+        fb.innerHTML = `🏆 <strong>Tavolo pulito in ${bilShotsTaken} tiri!</strong> Tutte le bilie imbucate!`;
+      }
+      speakItalian('Partita perfetta! Hai imbucato tutte le bilie del tavolo!');
+      setTimeout(resetBiliardoTable, 2600);
+    }
+  }
+
+  drawBiliardoScene();
+
+  if (anyMoving) {
+    bilRafId = requestAnimationFrame(stepBiliardoPhysics);
+  } else {
+    bilRafId = null;
+  }
+}
+
+function ensureBiliardoLoop() {
+  if (!bilRafId) {
+    bilRafId = requestAnimationFrame(stepBiliardoPhysics);
+  }
+}
+
+function drawRealisticPoolBall(ctx, b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+
+  // Ombra morbida direzionale sul panno
+  ctx.fillStyle = 'rgba(0, 20, 8, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(2.6, 3.6, BIL_BALL_R * 1.02, BIL_BALL_R * 0.92, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Clipping sferico
+  ctx.beginPath();
+  ctx.arc(0, 0, BIL_BALL_R, 0, Math.PI * 2);
+  ctx.save();
+  ctx.clip();
+
+  if (b.num === 0) {
+    // Pallino Bianco Aramith con puntini rossi di rotazione!
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(-BIL_BALL_R, -BIL_BALL_R, BIL_BALL_R * 2, BIL_BALL_R * 2);
+
+    ctx.fillStyle = '#DC2626';
+    const rx = Math.cos(b.rollPhase) * BIL_BALL_R * 0.52;
+    const ry = Math.sin(b.rollPhase * 0.8) * BIL_BALL_R * 0.42;
+    ctx.beginPath();
+    ctx.arc(rx, ry, 2.3, 0, Math.PI * 2);
+    ctx.arc(-rx * 0.7, -ry * 0.7, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (b.striped) {
+    // Bilia Rigata (9..15): calotta avorio + fascia equatoriale colorata che ruota in 3D!
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(-BIL_BALL_R, -BIL_BALL_R, BIL_BALL_R * 2, BIL_BALL_R * 2);
+
+    ctx.save();
+    ctx.rotate(b.rollTilt);
+    const bandShift = Math.sin(b.rollPhase) * 3.2;
+    ctx.fillStyle = b.color;
+    ctx.fillRect(-BIL_BALL_R - 2, -6.8 + bandShift * 0.35, BIL_BALL_R * 2 + 4, 13.6);
+    ctx.restore();
+  } else {
+    // Bilia Piena (1..8)
+    ctx.fillStyle = b.color;
+    ctx.fillRect(-BIL_BALL_R, -BIL_BALL_R, BIL_BALL_R * 2, BIL_BALL_R * 2);
+  }
+
+  // Bollino numerato (1..15) che oscilla leggermente col rotolamento
+  if (b.num > 0) {
+    const numOffX = Math.cos(b.rollTilt) * Math.sin(b.rollPhase) * 2.4;
+    const numOffY = Math.sin(b.rollTilt) * Math.sin(b.rollPhase) * 2.4;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(numOffX, numOffY, 6.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 8.5px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(b.num), numOffX, numOffY + 0.4);
+  }
+
+  // Ombreggiatura sferica 3D realistica (luce in alto a sinistra + bordo scuro in basso a destra)
+  const shadeGrad = ctx.createRadialGradient(
+    -BIL_BALL_R * 0.35,
+    -BIL_BALL_R * 0.35,
+    BIL_BALL_R * 0.1,
+    0,
+    0,
+    BIL_BALL_R
+  );
+  shadeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  shadeGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+  shadeGrad.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(-BIL_BALL_R, -BIL_BALL_R, BIL_BALL_R * 2, BIL_BALL_R * 2);
+
+  // Punto luce speculare lucido da resina fenolica
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+  ctx.beginPath();
+  ctx.ellipse(-4.4, -4.8, 3.8, 2.1, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore(); // fine clip
+
+  // Contorno nitido sottile
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.arc(0, 0, BIL_BALL_R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Alone azzurro se il Pallino Bianco è "in mano" e spostabile!
+  if (b.num === 0 && bilBallInHand && !areBiliardoBallsMoving()) {
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(0, 0, BIL_BALL_R + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawBiliardoScene() {
+  if (!bilCtx) return;
+  const ctx = bilCtx;
+  ctx.clearRect(0, 0, BIL_W, BIL_H);
+
+  // 1. Mobile esterno in mogano/noce scuro bisellato con riflessi legno
+  const woodGrad = ctx.createLinearGradient(0, 0, BIL_W, BIL_H);
+  woodGrad.addColorStop(0, '#5C3317');
+  woodGrad.addColorStop(0.35, '#7F4F24');
+  woodGrad.addColorStop(0.7, '#653A1A');
+  woodGrad.addColorStop(1, '#43240F');
+  ctx.fillStyle = woodGrad;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, BIL_W, BIL_H, 26);
+  ctx.fill();
+
+  // Cornice interna lucida del legno
+  ctx.strokeStyle = 'rgba(255, 220, 175, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(6, 6, BIL_W - 12, BIL_H - 12, 22);
+  ctx.stroke();
+
+  // Placca metallica ottonata agli angoli e al centro
+  ctx.fillStyle = '#D4A359';
+  [
+    [24, 22], [BIL_MID_X, 16], [BIL_W - 24, 22],
+    [24, BIL_H - 22], [BIL_MID_X, BIL_H - 16], [BIL_W - 24, BIL_H - 22]
+  ].forEach(([px, py], i) => {
+    ctx.beginPath();
+    ctx.arc(px, py, i % 3 === 1 ? 24 : 26, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 2. Panno da torneo verde Simonis (con leggera vignettatura realistica sotto le sponde)
+  const baizeGrad = ctx.createRadialGradient(BIL_MID_X, BIL_H / 2, 50, BIL_MID_X, BIL_H / 2, 460);
+  baizeGrad.addColorStop(0, '#1E9E49');
+  baizeGrad.addColorStop(0.75, '#168039');
+  baizeGrad.addColorStop(1, '#0F5E29');
+  ctx.fillStyle = baizeGrad;
+  ctx.fillRect(BIL_LEFT - 14, BIL_TOP - 14, BIL_RIGHT - BIL_LEFT + 28, BIL_BOTTOM - BIL_TOP + 28);
+
+  // 3. Disegna i 6 cuscinetti delle sponde in gomma rivestita con ganasce angolate!
+  ctx.fillStyle = '#11692E';
+  const drawRailPoly = (pts) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0A471E';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  };
+
+  // Sponda Top-SX & Top-DX
+  drawRailPoly([[BIL_LEFT + 6, BIL_TOP - 14], [BIL_MID_X - 15, BIL_TOP - 14], [BIL_MID_X - BIL_SIDE_GAP, BIL_TOP], [BIL_LEFT + BIL_CORNER_GAP, BIL_TOP]]);
+  drawRailPoly([[BIL_MID_X + 15, BIL_TOP - 14], [BIL_RIGHT - 6, BIL_TOP - 14], [BIL_RIGHT - BIL_CORNER_GAP, BIL_TOP], [BIL_MID_X + BIL_SIDE_GAP, BIL_TOP]]);
+  // Sponda Bottom-SX & Bottom-DX
+  drawRailPoly([[BIL_LEFT + BIL_CORNER_GAP, BIL_BOTTOM], [BIL_MID_X - BIL_SIDE_GAP, BIL_BOTTOM], [BIL_MID_X - 15, BIL_BOTTOM + 14], [BIL_LEFT + 6, BIL_BOTTOM + 14]]);
+  drawRailPoly([[BIL_MID_X + BIL_SIDE_GAP, BIL_BOTTOM], [BIL_RIGHT - BIL_CORNER_GAP, BIL_BOTTOM], [BIL_RIGHT - 6, BIL_BOTTOM + 14], [BIL_MID_X + 15, BIL_BOTTOM + 14]]);
+  // Sponda Left & Right
+  drawRailPoly([[BIL_LEFT - 14, BIL_TOP + 6], [BIL_LEFT, BIL_TOP + BIL_CORNER_GAP], [BIL_LEFT, BIL_BOTTOM - BIL_CORNER_GAP], [BIL_LEFT - 14, BIL_BOTTOM - 6]]);
+  drawRailPoly([[BIL_RIGHT, BIL_TOP + BIL_CORNER_GAP], [BIL_RIGHT + 14, BIL_TOP + 6], [BIL_RIGHT + 14, BIL_BOTTOM - 6], [BIL_RIGHT, BIL_BOTTOM - BIL_CORNER_GAP]]);
+
+  // 4. 18 Diamantini madreperla regolamentari (a 1/8 della lunghezza tavolo!)
+  const drawDiamond = (dx, dy) => {
+    ctx.fillStyle = '#FFFDF5';
+    ctx.beginPath();
+    ctx.moveTo(dx, dy - 4);
+    ctx.lineTo(dx + 4, dy);
+    ctx.lineTo(dx, dy + 4);
+    ctx.lineTo(dx - 4, dy);
+    ctx.closePath();
+    ctx.fill();
+  };
+  const bedW = BIL_RIGHT - BIL_LEFT;
+  const bedH = BIL_TOP - BIL_BOTTOM;
+  [1, 2, 3, 5, 6, 7].forEach((n) => {
+    const x = BIL_LEFT + (n / 8) * bedW;
+    drawDiamond(x, 18);
+    drawDiamond(x, BIL_H - 18);
+  });
+  [1, 2, 3].forEach((n) => {
+    const y = BIL_TOP + (n / 4) * (BIL_BOTTOM - BIL_TOP);
+    drawDiamond(18, y);
+    drawDiamond(BIL_W - 18, y);
+  });
+
+  // 5. Linea di battuta (Head String) + Bollino d'acchito (Foot Spot)
+  const headX = BIL_LEFT + bedW * 0.25;
+  const footX = BIL_LEFT + bedW * 0.74;
+  const midY = (BIL_TOP + BIL_BOTTOM) / 2;
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(headX, BIL_TOP + 2);
+  ctx.lineTo(headX, BIL_BOTTOM - 2);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+  [[headX, midY], [BIL_MID_X, midY], [footX, midY]].forEach(([sx, sy]) => {
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 6. Pozzetti scuri profondi delle 6 Buche
+  BIL_POCKETS.forEach((pk) => {
+    const pGrad = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, BIL_POCKET_R + 2);
+    pGrad.addColorStop(0, '#05070A');
+    pGrad.addColorStop(0.75, '#11161D');
+    pGrad.addColorStop(1, '#261C14');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.arc(pk.x, pk.y, BIL_POCKET_R, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 7. Mirino realistico stile 8 Ball Pool (Raggio + Ghost Ball + Linea Bilia Colpita + Deviazione Bianca + Stecca!)
+  const cue = bilBalls[0];
+  if (cue && !cue.potted && !areBiliardoBallsMoving()) {
+    const ray = computeBiliardoAimRaycast(cue, bilAimAngle);
+
+    // Linea principale dalla bilia bianca alla Ghost Ball
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(cue.x, cue.y);
+    ctx.lineTo(ray.ghostX, ray.ghostY);
+    ctx.stroke();
+
+    // Cerchio Ghost Ball nel punto esatto di contatto!
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(ray.ghostX, ray.ghostY, BIL_BALL_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Vettore direzione della bilia bersaglio + vettore deviazione della bianca!
+    if (ray.hitBall) {
+      ctx.strokeStyle = '#FFE66D';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ray.hitBall.x, ray.hitBall.y);
+      ctx.lineTo(ray.hitBall.x + ray.objDirX * 88, ray.hitBall.y + ray.objDirY * 88);
+      ctx.stroke();
+
+      if (Math.hypot(ray.cueDeflectX, ray.cueDeflectY) > 0.1) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ray.ghostX, ray.ghostY);
+        ctx.lineTo(ray.ghostX + ray.cueDeflectX * 48, ray.ghostY + ray.cueDeflectY * 48);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Stecca da torneo tornita in acero e palissandro!
+    ctx.save();
+    ctx.translate(cue.x, cue.y);
+    ctx.rotate(bilAimAngle + Math.PI);
+    const offset = BIL_BALL_R + 7 + bilCuePull;
+
+    // Ombra stecca
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+    ctx.fillRect(offset + 2, 4, 220, 6);
+
+    // Cuoietto blu (punta gessata) + ghiera bianca
+    ctx.fillStyle = '#0284C7';
+    ctx.fillRect(offset, -2.6, 5, 5.2);
+    ctx.fillStyle = '#FAF8F2';
+    ctx.fillRect(offset + 5, -2.8, 6, 5.6);
+
+    // Puntale conico in acero canadese
+    const shaftGrad = ctx.createLinearGradient(0, -5, 0, 5);
+    shaftGrad.addColorStop(0, '#FDE6C4');
+    shaftGrad.addColorStop(0.5, '#F3CFA4');
+    shaftGrad.addColorStop(1, '#C99E67');
+    ctx.fillStyle = shaftGrad;
+    ctx.beginPath();
+    ctx.moveTo(offset + 11, -2.8);
+    ctx.lineTo(offset + 135, -5.2);
+    ctx.lineTo(offset + 135, 5.2);
+    ctx.lineTo(offset + 11, 2.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Calcio intarsiato in ebano/mogano + anello dorato
+    ctx.fillStyle = '#D4A359';
+    ctx.fillRect(offset + 135, -5.3, 4, 10.6);
+    ctx.fillStyle = '#29170B';
+    ctx.beginPath();
+    ctx.moveTo(offset + 139, -5.3);
+    ctx.lineTo(offset + 228, -6.8);
+    ctx.lineTo(offset + 228, 6.8);
+    ctx.lineTo(offset + 139, 5.3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // 8. Disegna tutte le bilie in gioco con rendering 3D
+  bilBalls.forEach((b) => {
+    if (!b.potted) drawRealisticPoolBall(ctx, b);
+  });
+
+  // Indicatore visivo punto d'effetto sul pallino (Seguito / Retrocesso)
+  if (cue && !cue.potted && !areBiliardoBallsMoving() && bilSpinMode !== 'flat') {
+    ctx.save();
+    ctx.fillStyle = bilSpinMode === 'top' ? '#22C55E' : '#EF4444';
+    const dotY = bilSpinMode === 'top' ? cue.y - 6 : cue.y + 6;
+    ctx.beginPath();
+    ctx.arc(cue.x, dotY, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 9. Scintille imbucata
+  bilParticles.forEach((p) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function initCueAndBowlingGames() {
+  preloadSportsSounds();
+
+  bowlCanvas = document.getElementById('bowling-canvas');
+  bilCanvas = document.getElementById('biliardo-canvas');
+  if (!bowlCanvas || !bilCanvas) return;
+  bowlCtx = bowlCanvas.getContext('2d');
+  bilCtx = bilCanvas.getContext('2d');
+
+  // Scelta palla da bowling in resina reattiva
+  document.querySelectorAll('.sport-color-dot').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sport-color-dot').forEach((b) => b.classList.remove('is-selected'));
+      btn.classList.add('is-selected');
+      bowlBallColor = btn.dataset.bowlCol || '#D93829';
+      bowlBallCoreColor = btn.dataset.bowlCore || '#FF7A59';
+      playSfxTone(659.25, 0, 0.12);
+      drawBowlingScene();
+    });
+  });
+
+  // Selettore Effetto Giro (Hook SX / Dritto / Hook DX) e Forza Lancio (22 / 27 / 33 km/h)
+  const btnBowlSpin = document.getElementById('btn-bowl-spin');
+  const btnBowlSpinFs = document.getElementById('btn-bowl-spin-fs');
+  const btnBowlPower = document.getElementById('btn-bowl-power-cycle');
+  const btnBowlResetFs = document.getElementById('btn-bowl-reset-fs');
+
+  const cycleBowlingSpinMode = () => {
+    bowlSpinIdx = (bowlSpinIdx + 1) % BOWL_SPIN_MODES.length;
+    const mode = BOWL_SPIN_MODES[bowlSpinIdx];
+    syncBowlingSpinButtonsUI();
+    bowlBall.rollYaw = mode.hookVal * -0.35;
+    playSfxTone(587.33, 0, 0.12);
+    drawBowlingScene();
+  };
+
+  if (btnBowlSpin) btnBowlSpin.addEventListener('click', cycleBowlingSpinMode);
+  if (btnBowlSpinFs) btnBowlSpinFs.addEventListener('click', cycleBowlingSpinMode);
+
+  if (btnBowlPower) {
+    btnBowlPower.addEventListener('click', () => {
+      bowlPowerIdx = (bowlPowerIdx + 1) % BOWL_POWER_PRESETS.length;
+      const preset = BOWL_POWER_PRESETS[bowlPowerIdx];
+      btnBowlPower.textContent = preset.label;
+      bowlLastShotKmh = preset.kmh;
+      playSfxTone(698.46, 0, 0.12);
+      updateBowlingHUD();
+      drawBowlingScene();
+    });
+  }
+
+  // Comandi di precisione Pedana (39 listelli), Angolo di Mira, Lancio e Nuova Partita
+  const btnPosLeft = document.getElementById('btn-bowl-pos-left');
+  const btnPosRight = document.getElementById('btn-bowl-pos-right');
+
+  if (btnPosLeft) {
+    btnPosLeft.addEventListener('click', () => {
+      if (bowlPhase !== 'aim') return;
+      bowlStartX = Math.max(-0.88, bowlStartX - 0.09);
+      bowlBall.x = bowlStartX;
+      playSfxTone(493.88, 0, 0.1);
+      drawBowlingScene();
+    });
+  }
+  if (btnPosRight) {
+    btnPosRight.addEventListener('click', () => {
+      if (bowlPhase !== 'aim') return;
+      bowlStartX = Math.min(0.88, bowlStartX + 0.09);
+      bowlBall.x = bowlStartX;
+      playSfxTone(523.25, 0, 0.1);
+      drawBowlingScene();
+    });
+  }
+
+  document.getElementById('btn-bowl-aim-left').addEventListener('click', () => {
+    if (bowlPhase !== 'aim') return;
+    bowlAimSlope = Math.max(-0.085, bowlAimSlope - 0.0075);
+    playSfxTone(554.37, 0, 0.1);
+    drawBowlingScene();
+  });
+  document.getElementById('btn-bowl-aim-right').addEventListener('click', () => {
+    if (bowlPhase !== 'aim') return;
+    bowlAimSlope = Math.min(0.085, bowlAimSlope + 0.0075);
+    playSfxTone(587.33, 0, 0.1);
+    drawBowlingScene();
+  });
+
+  document.getElementById('btn-bowl-roll').addEventListener('click', () => launchBowlingBall(null));
+  const triggerBowlReset = () => {
+    playSfxTone(659.25, 0, 0.16);
+    resetBowlingPins();
+  };
+  document.getElementById('btn-bowl-reset').addEventListener('click', triggerBowlReset);
+  if (btnBowlResetFs) btnBowlResetFs.addEventListener('click', triggerBowlReset);
+
+  // Controller Touch/Mouse Realistico sulla Pista (compatibile anche con rotazione Orizzontale 90°!):
+  let bowlGesture = null;
+
+  const getBowlCanvasCoords = (ev) => {
+    const uv = getElementLocalUV(bowlCanvas, ev);
+    return {
+      cx: uv.u * BOWL_W,
+      cy: uv.v * BOWL_H,
+      t: performance.now()
+    };
+  };
+
+  bowlCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (bowlPhase !== 'aim') return;
+    try {
+      bowlCanvas.setPointerCapture(ev.pointerId);
+    } catch (_) {}
+
+    const pt = getBowlCanvasCoords(ev);
+    const mode = pt.cy >= 382 ? 'stance' : 'aim';
+    bowlGesture = {
+      mode,
+      startX: pt.cx,
+      startY: pt.cy,
+      startT: pt.t,
+      pts: [pt]
+    };
+
+    if (mode === 'stance') {
+      const world = unprojectScreenToBowl(pt.cx, 456);
+      bowlStartX = Math.max(-0.88, Math.min(0.88, world.x));
+      bowlBall.x = bowlStartX;
+    } else {
+      const world = unprojectScreenToBowl(pt.cx, Math.max(166, pt.cy));
+      const ds = Math.max(2.2, world.s - BOWL_STANCE_S);
+      bowlAimSlope = Math.max(-0.09, Math.min(0.09, (world.x - bowlStartX) / ds));
+    }
+    drawBowlingScene();
+  });
+
+  bowlCanvas.addEventListener('pointermove', (ev) => {
+    if (!bowlGesture || bowlPhase !== 'aim') return;
+    ev.preventDefault();
+    const pt = getBowlCanvasCoords(ev);
+    bowlGesture.pts.push(pt);
+    if (bowlGesture.pts.length > 18) bowlGesture.pts.shift();
+
+    const dyFromStart = pt.cy - bowlGesture.startY;
+    if (bowlGesture.mode === 'stance' && dyFromStart > -36) {
+      // Spostamento fluido orizzontale sulla pedana
+      const world = unprojectScreenToBowl(pt.cx, 456);
+      bowlStartX = Math.max(-0.88, Math.min(0.88, world.x));
+      bowlBall.x = bowlStartX;
+      drawBowlingScene();
+    } else if (bowlGesture.mode === 'aim' && dyFromStart > -42) {
+      // Regolazione fine della mira sulle frecce/listelli
+      const world = unprojectScreenToBowl(pt.cx, Math.max(166, pt.cy));
+      const ds = Math.max(2.2, world.s - BOWL_STANCE_S);
+      bowlAimSlope = Math.max(-0.09, Math.min(0.09, (world.x - bowlStartX) / ds));
+      drawBowlingScene();
+    }
+  });
+
+  const finishBowlGesture = (ev) => {
+    if (!bowlGesture) return;
+    try {
+      bowlCanvas.releasePointerCapture(ev.pointerId);
+    } catch (_) {}
+
+    const endPt = getBowlCanvasCoords(ev);
+    bowlGesture.pts.push(endPt);
+    const totalDy = endPt.cy - bowlGesture.startY;
+    const totalDt = Math.max(16, endPt.t - bowlGesture.startT);
+
+    // Se l'utente ha effettuato un vero gesto di lancio in avanti (Swipe verso i birilli!)
+    if (totalDy < -46 && totalDt < 950 && bowlPhase === 'aim') {
+      const recent = bowlGesture.pts[Math.max(0, bowlGesture.pts.length - 5)];
+      const flickDy = Math.max(20, -(endPt.cy - recent.cy));
+      const flickDt = Math.max(14, endPt.t - recent.t);
+      const pxPerMs = flickDy / flickDt; // tipicamente ~0.35 .. 2.2 px/ms
+
+      const normPower = Math.max(0, Math.min(1, (pxPerMs - 0.28) / 1.55));
+      const vs = 0.124 + normPower * 0.076; // 21 km/h .. 34 km/h
+
+      const startWorld = unprojectScreenToBowl(bowlGesture.startX, Math.min(485, bowlGesture.startY));
+      const endWorld = unprojectScreenToBowl(endPt.cx, Math.max(175, endPt.cy));
+      const dsWorld = Math.max(2.4, endWorld.s - startWorld.s);
+      const flickSlope = Math.max(-0.095, Math.min(0.095, (endWorld.x - bowlStartX) / dsWorld));
+
+      // Quando è selezionato "⬆️ Giro: Dritto" (default), il tiro resta 100% dritto senza hook!
+      let extraHook = 0;
+      if (BOWL_SPIN_MODES[bowlSpinIdx].hookVal !== 0) {
+        const midPt = bowlGesture.pts[Math.floor(bowlGesture.pts.length / 2)];
+        const curveArchPx = endPt.cx - (2 * midPt.cx - bowlGesture.startX);
+        extraHook = Math.max(-0.65, Math.min(0.65, (curveArchPx / 180) * 0.7));
+      }
+
+      bowlAimSlope = flickSlope;
+      bowlGesture = null;
+      launchBowlingBall({ vs, slope: flickSlope, extraHook });
+      return;
+    }
+
+    bowlGesture = null;
+    drawBowlingScene();
+  };
+
+  bowlCanvas.addEventListener('pointerup', finishBowlGesture);
+  bowlCanvas.addEventListener('pointercancel', () => {
+    bowlGesture = null;
+  });
+
+  // Opzioni Biliardo Realistico: 15 Bilie / 9 Bilie / Effetto sul Pallino / Reset
+  const btnRack15 = document.getElementById('btn-bil-rack-15');
+  const btnRack9 = document.getElementById('btn-bil-rack-9');
+  const btnSpin = document.getElementById('btn-bil-spin-cycle');
+
+  if (btnRack15 && btnRack9) {
+    btnRack15.addEventListener('click', () => {
+      bilRackMode = 15;
+      btnRack15.classList.add('is-active');
+      btnRack9.classList.remove('is-active');
+      playSfxTone(659.25, 0, 0.14);
+      resetBiliardoTable();
+    });
+    btnRack9.addEventListener('click', () => {
+      bilRackMode = 9;
+      btnRack9.classList.add('is-active');
+      btnRack15.classList.remove('is-active');
+      playSfxTone(659.25, 0, 0.14);
+      resetBiliardoTable();
+    });
+  }
+
+  const btnSpinFs = document.getElementById('btn-bil-spin-fs');
+  const btnResetFs = document.getElementById('btn-bil-reset-fs');
+
+  const cycleBilSpin = () => {
+    const order = ['flat', 'top', 'back'];
+    bilSpinMode = order[(order.indexOf(bilSpinMode) + 1) % order.length];
+    const labels = {
+      flat: '⚪ Effetto: Piatto',
+      top: '⬆️ Effetto: Seguito',
+      back: '⬇️ Effetto: Retrocesso'
+    };
+    const icons = { flat: '⚪', top: '⬆️', back: '⬇️' };
+    if (btnSpin) {
+      btnSpin.textContent = labels[bilSpinMode];
+      btnSpin.classList.toggle('is-active', bilSpinMode !== 'flat');
+    }
+    if (btnSpinFs) {
+      btnSpinFs.textContent = icons[bilSpinMode];
+    }
+    playSfxTone(740, 0, 0.12);
+    drawBiliardoScene();
+  };
+
+  if (btnSpin) btnSpin.addEventListener('click', cycleBilSpin);
+  if (btnSpinFs) btnSpinFs.addEventListener('click', cycleBilSpin);
+
+  document.getElementById('btn-biliardo-shoot').addEventListener('click', () => {
+    shootCueBallWithPct(bilPresetPowerPct);
+  });
+
+  const triggerBilReset = () => {
+    playSfxTone(659.25, 0, 0.18);
+    resetBiliardoTable();
+  };
+  document.getElementById('btn-biliardo-reset').addEventListener('click', triggerBilReset);
+  if (btnResetFs) btnResetFs.addEventListener('click', triggerBilReset);
+
+  // 1) MIRA SUL TAVOLO (compatibile anche con rotazione Orizzontale 90° CSS!)
+  const getBilCoords = (ev) => {
+    const uv = getElementLocalUV(bilCanvas, ev);
+    return {
+      x: uv.u * BIL_W,
+      y: uv.v * BIL_H
+    };
+  };
+
+  let bilTableTouchMode = null; // 'stick' | 'target' | 'place_cue'
+
+  bilCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (areBiliardoBallsMoving()) return;
+    try {
+      bilCanvas.setPointerCapture(ev.pointerId);
+    } catch (_) {}
+
+    const pt = getBilCoords(ev);
+    const cue = bilBalls[0];
+    const dx = pt.x - cue.x;
+    const dy = pt.y - cue.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Se è Pallino in Mano e tocca la bilia bianca, permette di spostarla ovunque sul panno!
+    if (bilBallInHand && dist <= BIL_BALL_R * 2.4) {
+      bilDraggingCueBall = true;
+      bilTableTouchMode = 'place_cue';
+      return;
+    }
+
+    bilIsAimingTable = true;
+    const stickDirX = -Math.cos(bilAimAngle);
+    const stickDirY = -Math.sin(bilAimAngle);
+    const alongStick = dx * stickDirX + dy * stickDirY;
+
+    const touchedObjectBall = bilBalls.some(
+      (b) => b.num > 0 && !b.potted && Math.hypot(pt.x - b.x, pt.y - b.y) <= BIL_BALL_R * 1.9
+    );
+
+    if (!touchedObjectBall && alongStick >= 0 && dist > 10) {
+      // Ha toccato dal lato della stecca: la stecca resta esattamente sotto il dito!
+      bilTableTouchMode = 'stick';
+      bilAimAngle = Math.atan2(cue.y - pt.y, cue.x - pt.x);
+    } else if (dist > 10) {
+      // Ha toccato davanti (es. una bilia o una buca): il mirino punta lì!
+      bilTableTouchMode = 'target';
+      bilAimAngle = Math.atan2(dy, dx);
+    }
+    drawBiliardoScene();
+  });
+
+  bilCanvas.addEventListener('pointermove', (ev) => {
+    if (!bilIsAimingTable && !bilDraggingCueBall) return;
+    ev.preventDefault();
+    const pt = getBilCoords(ev);
+    const cue = bilBalls[0];
+
+    if (bilDraggingCueBall && bilTableTouchMode === 'place_cue') {
+      const candX = Math.max(BIL_LEFT + BIL_BALL_R + 4, Math.min(BIL_RIGHT - BIL_BALL_R - 4, pt.x));
+      const candY = Math.max(BIL_TOP + BIL_BALL_R + 4, Math.min(BIL_BOTTOM - BIL_BALL_R - 4, pt.y));
+      const overlapsOther = bilBalls.some(
+        (b) => b.num > 0 && !b.potted && Math.hypot(candX - b.x, candY - b.y) < BIL_BALL_R * 2.15
+      );
+      if (!overlapsOther) {
+        cue.x = candX;
+        cue.y = candY;
+      }
+      drawBiliardoScene();
+      return;
+    }
+
+    const dx = pt.x - cue.x;
+    const dy = pt.y - cue.y;
+    if (Math.hypot(dx, dy) > 10) {
+      if (bilTableTouchMode === 'stick') {
+        bilAimAngle = Math.atan2(cue.y - pt.y, cue.x - pt.x);
+      } else {
+        bilAimAngle = Math.atan2(dy, dx);
+      }
+      drawBiliardoScene();
+    }
+  });
+
+  const finishTableAim = (ev) => {
+    if (!bilIsAimingTable && !bilDraggingCueBall) return;
+    bilIsAimingTable = false;
+    bilDraggingCueBall = false;
+    bilTableTouchMode = null;
+    try {
+      bilCanvas.releasePointerCapture(ev.pointerId);
+    } catch (_) {}
+    drawBiliardoScene();
+  };
+  bilCanvas.addEventListener('pointerup', finishTableAim);
+  bilCanvas.addEventListener('pointercancel', finishTableAim);
+
+  // 2) BARRA CALIBRATA DI TIRO DELLA STECCA (compatibile anche con rotazione Orizzontale 90° CSS!)
+  const powerTrack = document.getElementById('bil-power-track');
+  let pullingPowerBar = false;
+  let currentPullPct = 0;
+
+  const computePullPctFromEvent = (ev) => {
+    const uv = getElementLocalUV(powerTrack, ev);
+    const isHoriz = powerTrack.offsetWidth > powerTrack.offsetHeight * 1.4;
+    const ratio = isHoriz ? uv.u : uv.v;
+    return Math.max(0, Math.min(100, ratio * 100));
+  };
+
+  if (powerTrack) {
+    powerTrack.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      if (areBiliardoBallsMoving()) return;
+      try {
+        powerTrack.setPointerCapture(ev.pointerId);
+      } catch (_) {}
+      pullingPowerBar = true;
+      currentPullPct = Math.max(10, computePullPctFromEvent(ev));
+      bilPresetPowerPct = Math.round(currentPullPct);
+      bilCuePull = (currentPullPct / 100) * 62;
+      syncBiliardoPowerUI(currentPullPct, currentPullPct);
+      drawBiliardoScene();
+    });
+
+    powerTrack.addEventListener('pointermove', (ev) => {
+      if (!pullingPowerBar) return;
+      ev.preventDefault();
+      currentPullPct = computePullPctFromEvent(ev);
+      if (currentPullPct >= 6) bilPresetPowerPct = Math.round(currentPullPct);
+      bilCuePull = (currentPullPct / 100) * 62;
+      syncBiliardoPowerUI(currentPullPct, Math.max(6, currentPullPct));
+      drawBiliardoScene();
+    });
+
+    const releasePowerBar = (ev) => {
+      if (!pullingPowerBar) return;
+      pullingPowerBar = false;
+      try {
+        powerTrack.releasePointerCapture(ev.pointerId);
+      } catch (_) {}
+      if (currentPullPct >= 6) {
+        shootCueBallWithPct(currentPullPct);
+      } else {
+        // Annulla il tiro dolcemente se riporti la stecca fino a zero!
+        bilCuePull = 0;
+        syncBiliardoPowerUI(0, bilPresetPowerPct);
+        drawBiliardoScene();
+      }
+      currentPullPct = 0;
+    };
+    powerTrack.addEventListener('pointerup', releasePowerBar);
+    powerTrack.addEventListener('pointercancel', () => {
+      pullingPowerBar = false;
+      bilCuePull = 0;
+      syncBiliardoPowerUI(0, bilPresetPowerPct);
+      drawBiliardoScene();
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    syncBiliardoPowerUI(0, bilPresetPowerPct);
+  });
+
+  resetBowlingPins();
+  resetBiliardoTable();
+}
+
+/* ==========================================================================
+   MODALITÀ SCHERMO INTERO UNIVERSALE (SOLO CAMPO + ESSENZIALI + ROTAZIONE ORIZZONTALE!)
+   ========================================================================== */
+
+let activeUniversalFsPanel = null;
+let ufsWantLandscape = true;
+
+function syncUniversalFullscreenOrientation() {
+  const btnRotate = document.getElementById('btn-ufs-rotate');
+  if (!activeUniversalFsPanel) {
+    document.body.classList.remove('ufs-landscape-layout');
+    return;
+  }
+
+  const vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 390;
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 844;
+
+  if (ufsWantLandscape) {
+    document.body.classList.add('ufs-landscape-layout');
+    // Se il browser è ancora in verticale (es. iPhone Safari o Blocco Rotazione attivo),
+    // ruota automaticamente il palco di 90° in orizzontale!
+    const needCss90 = vh > vw;
+    activeUniversalFsPanel.classList.toggle('is-css-landscape-90', needCss90);
+    if (btnRotate) btnRotate.textContent = '🔄 Verticale';
+  } else {
+    activeUniversalFsPanel.classList.remove('is-css-landscape-90');
+    document.body.classList.toggle('ufs-landscape-layout', vw > vh);
+    if (btnRotate) btnRotate.textContent = '🔄 Orizzontale';
+  }
+
+  setTimeout(() => {
+    syncBiliardoPowerUI(0, bilPresetPowerPct);
+    drawBiliardoScene();
+    drawBowlingScene();
+    drawRigoriScene();
+    drawRunnerSceneFrame();
+    if (typeof drawPuzzleScene === 'function') drawPuzzleScene();
+    if (typeof drawCanzoniStage === 'function') drawCanzoniStage();
+  }, 40);
+}
+
+function openActiveGameFullscreen(specificPanelEl = null) {
+  const panel =
+    specificPanelEl || document.querySelector('.activity-panel.is-visible');
+  if (!panel) return;
+
+  // Mano Libera usa la sua tela immersiva dedicata senza bordi (con rotazione orizzontale!)
+  if (panel.id === 'panel-libera') {
+    enterFreehandFullscreen();
+    return;
+  }
+
+  if (activeUniversalFsPanel && activeUniversalFsPanel !== panel) {
+    exitUniversalGameFullscreen(false);
+  }
+
+  activeUniversalFsPanel = panel;
+  ufsWantLandscape = true; // Ruota subito in Orizzontale per massimizzare il campo di gioco!
+  document.body.classList.add('game-panel-fs-active');
+  panel.classList.add('is-game-fullscreen');
+
+  // Sposta #universal-fs-hud DENTRO il pannello così resta visibile sia col Fullscreen nativo sia ruotato a 90°!
+  const hud = document.getElementById('universal-fs-hud');
+  if (hud) {
+    panel.prepend(hud);
+    hud.hidden = false;
+  }
+
+  const reqFs = panel.requestFullscreen || panel.webkitRequestFullscreen;
+  if (reqFs) {
+    try {
+      const p = reqFs.call(panel, { navigationUI: 'hide' });
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          syncUniversalFullscreenOrientation();
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  } else if (screen.orientation && typeof screen.orientation.lock === 'function') {
+    try {
+      screen.orientation.lock('landscape').catch(() => {});
+    } catch (_) {}
+  }
+
+  syncUniversalFullscreenOrientation();
+  setTimeout(syncUniversalFullscreenOrientation, 160);
+}
+
+function exitUniversalGameFullscreen(exitNative = true) {
+  const hud = document.getElementById('universal-fs-hud');
+  if (hud) {
+    hud.hidden = true;
+    document.body.appendChild(hud);
+  }
+
+  document.body.classList.remove('game-panel-fs-active');
+  document.body.classList.remove('ufs-landscape-layout');
+  document.querySelectorAll('.activity-panel.is-game-fullscreen').forEach((p) => {
+    p.classList.remove('is-game-fullscreen');
+    p.classList.remove('is-css-landscape-90');
+  });
+  activeUniversalFsPanel = null;
+
+  if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+    try {
+      screen.orientation.unlock();
+    } catch (_) {}
+  }
+
+  if (exitNative) {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFn) {
+        try {
+          const p = exitFn.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+    }
+  }
+
+  setTimeout(() => {
+    syncBiliardoPowerUI(0, bilPresetPowerPct);
+    drawBiliardoScene();
+    drawBowlingScene();
+  }, 80);
+}
+
+function initUniversalGameFullscreen() {
+  // Aggiunge il pulsante "⛶ Schermo Intero" in cima a OGNI singolo pannello di gioco!
+  document.querySelectorAll('.activity-panel').forEach((panel) => {
+    if (panel.id === 'panel-libera') return;
+    const shell = panel.querySelector('.storybook-shell');
+    if (!shell || shell.querySelector('.panel-fs-top-row')) return;
+
+    const topRow = document.createElement('div');
+    topRow.className = 'panel-fs-top-row';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'panel-fs-launch-btn';
+    btn.innerHTML = '<span aria-hidden="true">⛶</span><span>Schermo Intero</span>';
+    btn.addEventListener('click', () => openActiveGameFullscreen(panel));
+    topRow.appendChild(btn);
+    shell.prepend(topRow);
+  });
+
+  const btnExit = document.getElementById('btn-ufs-exit');
+  const btnSfx = document.getElementById('btn-ufs-toggle-sfx');
+  const btnRotate = document.getElementById('btn-ufs-rotate');
+
+  if (btnExit) {
+    btnExit.addEventListener('click', () => exitUniversalGameFullscreen(true));
+  }
+  if (btnSfx) {
+    btnSfx.addEventListener('click', () => toggleSfxAudioChannel());
+  }
+  if (btnRotate) {
+    btnRotate.addEventListener('click', () => {
+      ufsWantLandscape = !ufsWantLandscape;
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock(ufsWantLandscape ? 'landscape' : 'portrait').catch(() => {});
+      }
+      playSfxTone(659.25, 0, 0.12);
+      syncUniversalFullscreenOrientation();
+    });
+  }
+
+  const onViewportChange = () => {
+    if (activeUniversalFsPanel) {
+      syncUniversalFullscreenOrientation();
+    }
+  };
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', onViewportChange);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onViewportChange);
+  }
+
+  const onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl && activeUniversalFsPanel) {
+      exitUniversalGameFullscreen(false);
+    } else if (activeUniversalFsPanel) {
+      syncUniversalFullscreenOrientation();
+    }
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && activeUniversalFsPanel) {
+      exitUniversalGameFullscreen(true);
+    }
+  });
+}
+
+/* ==========================================================================
+   GIOCO 10: CALCIO DI RIGORE CON VERI SUONI STADIO + GRANDE EFFETTO OLA!
+   ========================================================================== */
+
+const RIG_W = 760;
+const RIG_H = 520;
+const GOAL_LEFT = 190;
+const GOAL_RIGHT = 570;
+const GOAL_TOP = 156;
+const GOAL_BOTTOM = 318;
+const BALL_START_X = RIG_W / 2;
+const BALL_START_Y = 462;
+
+const FAN_SHIRT_COLORS = [
+  '#E85349', '#F9C74F', '#43AA65', '#3298DC',
+  '#F68B2C', '#9B5DE5', '#F472B6', '#00BBF9'
+];
+
+let rigCanvas = null;
+let rigCtx = null;
+let rigFans = [];
+let rigGoalsCount = 0;
+let rigOlaCount = 0;
+let rigOlaWaveActive = false;
+let rigOlaPhase = 0; // scorre da 0 a 1 durante i 2 giri di Ola sugli spalti!
+let rigNetRipple = { active: false, x: RIG_W / 2, y: 230, t: 0 };
+let rigBanner = { text: '', timer: 0, color: '#FFE66D' };
+let rigConfetti = [];
+let rigRafId = null;
+
+let rigBall = {
+  inFlight: false,
+  t: 0,
+  startX: BALL_START_X,
+  startY: BALL_START_Y,
+  targetX: RIG_W / 2,
+  targetY: 220,
+  x: BALL_START_X,
+  y: BALL_START_Y,
+  spin: 0,
+  willScore: true
+};
+
+let rigGoalie = {
+  x: RIG_W / 2,
+  targetX: RIG_W / 2,
+  diveYOffset: 0,
+  tilt: 0
+};
+
+function buildStadiumFans() {
+  rigFans = [];
+  const rowYs = [62, 96, 130];
+  rowYs.forEach((ry, rIdx) => {
+    const count = 15;
+    for (let i = 0; i < count; i++) {
+      const fx = 34 + (i / (count - 1)) * (RIG_W - 68) + (rIdx % 2 === 1 ? 12 : -6);
+      rigFans.push({
+        x: fx,
+        baseY: ry,
+        xNorm: fx / RIG_W,
+        shirt: FAN_SHIRT_COLORS[(i + rIdx * 3) % FAN_SHIRT_COLORS.length],
+        scarf: FAN_SHIRT_COLORS[(i + rIdx * 5 + 2) % FAN_SHIRT_COLORS.length]
+      });
+    }
+  });
+}
+
+function triggerStadiumOlaWave(playRoar = true, customBanner = '🌊 OLA DELLO STADIO! EVVIVA!') {
+  rigOlaWaveActive = true;
+  rigOlaPhase = 0;
+  rigOlaCount += 1;
+  const olaEl = document.getElementById('rigori-ola-count');
+  if (olaEl) olaEl.textContent = String(rigOlaCount);
+
+  if (customBanner) {
+    rigBanner = { text: customBanner, timer: 1.0, color: '#FFE66D' };
+  }
+
+  // Coriandoli festosi dagli spalti!
+  for (let i = 0; i < 28; i++) {
+    rigConfetti.push({
+      x: 40 + Math.random() * (RIG_W - 80),
+      y: 45 + Math.random() * 75,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 1.5 + Math.random() * 3.2,
+      color: FAN_SHIRT_COLORS[i % FAN_SHIRT_COLORS.length],
+      size: 6 + Math.random() * 5,
+      life: 1.0
+    });
+  }
+
+  if (playRoar) {
+    playSportSound('calcio_goal_ola', 0.94, 1.0);
+  }
+  ensureRigoriLoop();
+}
+
+function shootPenaltyKickTo(targetX, targetY) {
+  if (rigBall.inFlight) return;
+
+  const clampedX = Math.max(GOAL_LEFT + 26, Math.min(GOAL_RIGHT - 26, targetX));
+  const clampedY = Math.max(GOAL_TOP + 24, Math.min(GOAL_BOTTOM - 18, targetY));
+
+  rigBall.inFlight = true;
+  rigBall.t = 0;
+  rigBall.startX = BALL_START_X;
+  rigBall.startY = BALL_START_Y;
+  rigBall.targetX = clampedX;
+  rigBall.targetY = clampedY;
+
+  // Il bimbo segna circa l'82% dei tiri (divertente, gratificante e mai frustrante!)
+  const willScore = Math.random() < 0.82;
+  rigBall.willScore = willScore;
+
+  if (willScore) {
+    // Dino-Portiere si tuffa con entusiasmo dall'altro lato!
+    const side = clampedX >= RIG_W / 2 ? -1 : 1;
+    rigGoalie.targetX = RIG_W / 2 + side * (95 + Math.random() * 45);
+  } else {
+    // Parata buffa e simpatica di Dino-Portiere!
+    rigGoalie.targetX = clampedX;
+  }
+
+  playSportSound('calcio_kick', 0.95, 0.96 + Math.random() * 0.08);
+  ensureRigoriLoop();
+}
+
+function resolvePenaltyKickOutcome() {
+  rigBall.inFlight = false;
+
+  if (rigBall.willScore) {
+    rigGoalsCount += 1;
+    const gEl = document.getElementById('rigori-goals-count');
+    if (gEl) gEl.textContent = String(rigGoalsCount);
+    if (rigGoalsCount % 3 === 0) addStar(1);
+
+    rigNetRipple = { active: true, x: rigBall.targetX, y: rigBall.targetY, t: 1.0 };
+    triggerStadiumOlaWave(true, '⚽ GOOOOL! 🌊 PARTE LA OLA!');
+    speakItalian('Gooool! Guarda la Ola dei tifosi sugli spalti!');
+  } else {
+    playSportSound('calcio_save', 0.9, 1.0);
+    rigBanner = {
+      text: '🧤 Parata simpatica di Dino! Ritenta subito!',
+      timer: 0.95,
+      color: '#90E0EF'
+    };
+    speakItalian('Che parata simpatica di Dino! Tira ancora!');
+  }
+
+  // Riporta dolcemente pallone sul dischetto e portiere al centro
+  setTimeout(() => {
+    if (!rigBall.inFlight) {
+      rigBall.x = BALL_START_X;
+      rigBall.y = BALL_START_Y;
+      rigGoalie.targetX = RIG_W / 2;
+      ensureRigoriLoop();
+    }
+  }, 950);
+}
+
+function drawDinoGoalkeeper(ctx, gx, gy, tilt) {
+  ctx.save();
+  ctx.translate(gx, gy);
+  ctx.rotate(tilt);
+
+  // Ombra sulla linea di porta
+  ctx.fillStyle = 'rgba(15, 40, 20, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 38, 38, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Maglietta arancione brillante da portiere
+  ctx.fillStyle = '#F68B2C';
+  ctx.strokeStyle = '#2D231E';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(-24, -8, 48, 42, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  // Numero 1 sul petto
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 18px Fredoka, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('1', 0, 20);
+
+  // Testa verde sorridente di Dino-Portiere
+  ctx.fillStyle = '#43AA65';
+  ctx.beginPath();
+  ctx.arc(0, -26, 23, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Occhietti allegri e sorriso
+  ctx.fillStyle = '#2D231E';
+  ctx.beginPath();
+  ctx.arc(-8, -30, 3.5, 0, Math.PI * 2);
+  ctx.arc(8, -30, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -22, 9, 0.15, Math.PI - 0.15);
+  ctx.stroke();
+
+  // Grandi guantoni imbottiti gialli!
+  ctx.fillStyle = '#FFE66D';
+  [[-38, -6], [38, -6]].forEach(([hx, hy]) => {
+    ctx.beginPath();
+    ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
+function drawSoccerBall(ctx, bx, by, radius, spinAngle) {
+  ctx.save();
+  ctx.translate(bx, by);
+
+  // Ombra sull'erba
+  ctx.fillStyle = 'rgba(10, 35, 15, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, radius * 0.92, radius * 0.9, radius * 0.32, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(spinAngle);
+
+  // Sfera bianca
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#1E293B';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Pentagoni classici neri/blu scuro
+  ctx.fillStyle = '#1E293B';
+  drawStarShapeFh(ctx, 0, 0, 5, radius * 0.38, radius * 0.32, '#1E293B', 0);
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(ang) * radius * 0.78, Math.sin(ang) * radius * 0.78, radius * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawRigoriScene() {
+  if (!rigCtx) return;
+  const ctx = rigCtx;
+  ctx.clearRect(0, 0, RIG_W, RIG_H);
+
+  // Cielo da grande stadio illuminato + riflettori
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 150);
+  skyGrad.addColorStop(0, '#1D3557');
+  skyGrad.addColorStop(1, '#2A4D7F');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, RIG_W, 155);
+
+  // Fasci di luce morbidi dei riflettori dello stadio
+  [90, RIG_W - 90].forEach((lx) => {
+    const beam = ctx.createRadialGradient(lx, 12, 4, lx, 12, 160);
+    beam.addColorStop(0, 'rgba(255, 250, 200, 0.65)');
+    beam.addColorStop(1, 'rgba(255, 250, 200, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.arc(lx, 12, 160, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Gradinate dello Stadio (3 anelli pieni di tifosi colorati che fanno la OLA!)
+  ctx.fillStyle = '#33415C';
+  ctx.fillRect(0, 38, RIG_W, 118);
+
+  rigFans.forEach((fan) => {
+    // Calcolo onda Messicana (2 onde consecutive che attraversano gli spalti da sinistra a destra!)
+    let olaLift = 0;
+    let armsUp = false;
+    if (rigOlaWaveActive) {
+      const waveCenter1 = rigOlaPhase * 1.45 - 0.15;
+      const waveCenter2 = rigOlaPhase * 1.45 - 0.75;
+      const d1 = Math.abs(fan.xNorm - waveCenter1);
+      const d2 = Math.abs(fan.xNorm - waveCenter2);
+      const bestD = Math.min(d1, d2);
+      if (bestD < 0.19) {
+        const crest = Math.cos((bestD / 0.19) * (Math.PI / 2));
+        olaLift = crest * 24;
+        armsUp = crest > 0.32;
+      }
+    }
+
+    const fy = fan.baseY - olaLift;
+    ctx.save();
+    ctx.translate(fan.x, fy);
+
+    // Busto maglietta tifoso
+    ctx.fillStyle = fan.shirt;
+    ctx.beginPath();
+    ctx.roundRect(-11, 0, 22, 18, 6);
+    ctx.fill();
+
+    // Testa sorridente
+    ctx.fillStyle = '#FFE5D9';
+    ctx.beginPath();
+    ctx.arc(0, -7, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Braccia alzate al cielo + sciarpa colorata durante il passaggio della OLA!
+    if (armsUp) {
+      ctx.strokeStyle = fan.shirt;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-9, 3);
+      ctx.lineTo(-16, -15);
+      ctx.moveTo(9, 3);
+      ctx.lineTo(16, -15);
+      ctx.stroke();
+
+      // Sciarpa/striscione arcobaleno tra le mani durante l'onda!
+      ctx.strokeStyle = fan.scarf;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(-15, -16);
+      ctx.quadraticCurveTo(0, -22, 15, -16);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // Cartellone bordo campo colorato
+  ctx.fillStyle = '#E85349';
+  ctx.fillRect(0, 148, RIG_W, 14);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 11px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('⚽ STADIO DINOCOLORI  •  EVVIVA LO SPORT AMICO!  •  🌊 OLA SUGLI SPALTI ⚽', RIG_W / 2, 159);
+
+  // Prato verde a fasce da calcio
+  for (let strip = 0; strip < 7; strip++) {
+    const sy = 162 + strip * 52;
+    ctx.fillStyle = strip % 2 === 0 ? '#40916C' : '#52B788';
+    ctx.fillRect(0, sy, RIG_W, 54);
+  }
+
+  // Linee bianche dell'area di rigore in prospettiva
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(GOAL_LEFT - 70, GOAL_BOTTOM);
+  ctx.lineTo(GOAL_RIGHT + 70, GOAL_BOTTOM);
+  ctx.lineTo(RIG_W - 35, RIG_H);
+  ctx.lineTo(35, RIG_H);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Dischetto bianco del rigore
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.ellipse(BALL_START_X, BALL_START_Y + 22, 12, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rete della porta (con rigonfiamento elastico quando entra il pallone!)
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.fillRect(GOAL_LEFT, GOAL_TOP, GOAL_RIGHT - GOAL_LEFT, GOAL_BOTTOM - GOAL_TOP);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 1.6;
+
+  for (let gx = GOAL_LEFT; gx <= GOAL_RIGHT; gx += 22) {
+    ctx.beginPath();
+    for (let gy = GOAL_TOP; gy <= GOAL_BOTTOM; gy += 16) {
+      let ox = 0;
+      let oy = 0;
+      if (rigNetRipple.active) {
+        const d = Math.hypot(gx - rigNetRipple.x, gy - rigNetRipple.y);
+        if (d < 90) {
+          const push = (1 - d / 90) * Math.sin(rigNetRipple.t * Math.PI * 5) * 14 * rigNetRipple.t;
+          ox = push * 0.4;
+          oy = -Math.abs(push);
+        }
+      }
+      if (gy === GOAL_TOP) ctx.moveTo(gx + ox, gy + oy);
+      else ctx.lineTo(gx + ox, gy + oy);
+    }
+    ctx.stroke();
+  }
+  for (let gy = GOAL_TOP; gy <= GOAL_BOTTOM; gy += 20) {
+    ctx.beginPath();
+    ctx.moveTo(GOAL_LEFT, gy);
+    ctx.lineTo(GOAL_RIGHT, gy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Pali e traversa bianchi lucidi della porta
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 11;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(GOAL_LEFT, GOAL_BOTTOM);
+  ctx.lineTo(GOAL_LEFT, GOAL_TOP);
+  ctx.lineTo(GOAL_RIGHT, GOAL_TOP);
+  ctx.lineTo(GOAL_RIGHT, GOAL_BOTTOM);
+  ctx.stroke();
+
+  // Mirini amichevoli negli angoli della porta quando il pallone è pronto sul dischetto
+  if (!rigBall.inFlight) {
+    const targets = [
+      [GOAL_LEFT + 48, GOAL_TOP + 42],
+      [GOAL_RIGHT - 48, GOAL_TOP + 42],
+      [GOAL_LEFT + 48, GOAL_BOTTOM - 34],
+      [GOAL_RIGHT - 48, GOAL_BOTTOM - 34]
+    ];
+    targets.forEach(([tx, ty]) => {
+      ctx.strokeStyle = 'rgba(255, 230, 109, 0.78)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+  }
+
+  // Dino-Portiere sulla linea di porta
+  drawDinoGoalkeeper(ctx, rigGoalie.x, GOAL_BOTTOM - 34 + rigGoalie.diveYOffset, rigGoalie.tilt);
+
+  // Pallone da calcio (scala prospettica da r=30 sul dischetto a r=17 in porta)
+  const scaleT = rigBall.inFlight ? rigBall.t : 0;
+  const ballR = 30 - 13 * scaleT;
+  drawSoccerBall(ctx, rigBall.x, rigBall.y, ballR, rigBall.spin);
+
+  // Coriandoli festa/Ola
+  rigConfetti.forEach((c) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, c.life);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(c.x, c.y, c.size, c.size * 0.65);
+    ctx.restore();
+  });
+
+  // Grande striscione "GOOOOL! PARTE LA OLA!"
+  if (rigBanner.timer > 0 && rigBanner.text) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, rigBanner.timer * 1.8);
+    ctx.fillStyle = 'rgba(22, 33, 62, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(RIG_W / 2 - 235, 344, 470, 52, 24);
+    ctx.fill();
+    ctx.fillStyle = rigBanner.color;
+    ctx.font = '700 22px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(rigBanner.text, RIG_W / 2, 377);
+    ctx.restore();
+  }
+}
+
+function stepRigoriLoop() {
+  let active = false;
+
+  if (rigBall.inFlight) {
+    active = true;
+    rigBall.t = Math.min(1, rigBall.t + 0.042);
+    const t = rigBall.t;
+    // Parabola morbida in 3D verso l'incrocio dei pali!
+    const arcLift = Math.sin(t * Math.PI) * 58;
+    rigBall.x = rigBall.startX + (rigBall.targetX - rigBall.startX) * t;
+    rigBall.y = rigBall.startY + (rigBall.targetY - rigBall.startY) * t - arcLift;
+    rigBall.spin += 0.36;
+
+    if (rigBall.t >= 1) {
+      resolvePenaltyKickOutcome();
+    }
+  }
+
+  // Movimento morbido di Dino-Portiere
+  if (Math.abs(rigGoalie.targetX - rigGoalie.x) > 0.6) {
+    active = true;
+    const delta = rigGoalie.targetX - rigGoalie.x;
+    rigGoalie.x += delta * 0.18;
+    rigGoalie.tilt = Math.max(-0.55, Math.min(0.55, delta * 0.008));
+    rigGoalie.diveYOffset = -Math.min(16, Math.abs(delta) * 0.15);
+  } else {
+    rigGoalie.tilt *= 0.82;
+    rigGoalie.diveYOffset *= 0.82;
+  }
+
+  // Avanzamento della Grande OLA sugli spalti!
+  if (rigOlaWaveActive) {
+    active = true;
+    rigOlaPhase += 0.011;
+    if (rigOlaPhase >= 1.35) {
+      rigOlaWaveActive = false;
+      rigOlaPhase = 0;
+    }
+  }
+
+  if (rigNetRipple.active) {
+    active = true;
+    rigNetRipple.t -= 0.03;
+    if (rigNetRipple.t <= 0) rigNetRipple.active = false;
+  }
+
+  for (let i = rigConfetti.length - 1; i >= 0; i--) {
+    active = true;
+    const c = rigConfetti[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.life -= 0.018;
+    if (c.life <= 0) rigConfetti.splice(i, 1);
+  }
+
+  if (rigBanner.timer > 0) {
+    active = true;
+    rigBanner.timer = Math.max(0, rigBanner.timer - 0.013);
+  }
+
+  drawRigoriScene();
+
+  if (active) {
+    rigRafId = requestAnimationFrame(stepRigoriLoop);
+  } else {
+    rigRafId = null;
+  }
+}
+
+function ensureRigoriLoop() {
+  if (!rigRafId) {
+    rigRafId = requestAnimationFrame(stepRigoriLoop);
+  }
+}
+
+function initPenaltyKickGame() {
+  rigCanvas = document.getElementById('rigori-canvas');
+  if (!rigCanvas) return;
+  rigCtx = rigCanvas.getContext('2d');
+
+  buildStadiumFans();
+
+  // Fischio dell'arbitro + Pulsante dedicato OLA!
+  document.getElementById('btn-rigori-whistle').addEventListener('click', () => {
+    playSportSound('calcio_whistle', 0.92, 1.0);
+    rigBanner = { text: '🏁 Fischio dell’Arbitro! Puoi tirare!', timer: 0.75, color: '#FFFFFF' };
+    ensureRigoriLoop();
+  });
+
+  document.getElementById('btn-rigori-ola').addEventListener('click', () => {
+    triggerStadiumOlaWave(true, '🌊 GRANDE OLA DELLO STADIO! 🙌');
+  });
+
+  // Tre grandi pulsanti tattili per i bimbi più piccoli
+  document.getElementById('btn-kick-left').addEventListener('click', () => {
+    shootPenaltyKickTo(GOAL_LEFT + 52, GOAL_TOP + 48 + Math.random() * 75);
+  });
+  document.getElementById('btn-kick-center').addEventListener('click', () => {
+    shootPenaltyKickTo(RIG_W / 2 + (Math.random() - 0.5) * 60, GOAL_TOP + 46 + Math.random() * 60);
+  });
+  document.getElementById('btn-kick-right').addEventListener('click', () => {
+    shootPenaltyKickTo(GOAL_RIGHT - 52, GOAL_TOP + 48 + Math.random() * 75);
+  });
+
+  // Tocco diretto sulla porta OPPURE swipe dal pallone verso la porta (compatibile anche con rotazione Orizzontale 90°!)
+  let kickStartPt = null;
+  const toRigCoords = (ev) => {
+    const uv = getElementLocalUV(rigCanvas, ev);
+    return {
+      x: uv.u * RIG_W,
+      y: uv.v * RIG_H
+    };
+  };
+
+  rigCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    kickStartPt = toRigCoords(ev);
+  });
+
+  rigCanvas.addEventListener('pointerup', (ev) => {
+    if (!kickStartPt) return;
+    const endPt = toRigCoords(ev);
+    const dragDist = Math.hypot(endPt.x - kickStartPt.x, endPt.y - kickStartPt.y);
+
+    if (dragDist > 36 && endPt.y < kickStartPt.y) {
+      // Swipe dal basso verso la porta!
+      const projX = RIG_W / 2 + (endPt.x - kickStartPt.x) * 1.35;
+      const projY = Math.max(GOAL_TOP + 28, Math.min(GOAL_BOTTOM - 24, endPt.y));
+      shootPenaltyKickTo(projX, projY);
+    } else if (kickStartPt.y < 145) {
+      // Se il bimbo tocca direttamente gli spalti dei tifosi -> parte la OLA!
+      triggerStadiumOlaWave(true, '🌊 EVVIVA! LA OLA DEI TIFOSI! 🙌');
+    } else {
+      // Tocco diretto nel punto della porta dove vuole calciare!
+      shootPenaltyKickTo(endPt.x, endPt.y > GOAL_BOTTOM ? GOAL_TOP + 62 : endPt.y);
+    }
+    kickStartPt = null;
+  });
+
+  drawRigoriScene();
+}
+
+/* ==========================================================================
+   GIOCO 11: PUZZLE MAGICO A MANO (6 • 12 • 24 • 36 Pezzi)
+   Tagli: Incastro Classico (Jigsaw), Rettangolari/Quadrati, Triangolari, Poligoni
+   Sagome: Forme Geometriche, Sagome Animali e Forme Varie per Bambini
+   Spostamento diretto a mano con veri effetti sonori (.mp3) su canale sfxEnabled!
+   ========================================================================== */
+
+const PUZ_W = 920;
+const PUZ_H = 540;
+const PUZ_BOARD_CX = 278;
+const PUZ_BOARD_CY = 270;
+const PUZ_TRAY_X0 = 562;
+const PUZ_TRAY_Y0 = 24;
+const PUZ_TRAY_W = 336;
+const PUZ_TRAY_H = 492;
+
+const PUZZLE_SHAPES = [
+  // 1. FORME GEOMETRICHE
+  { id: 'rect_dino', cat: 'geom', icon: '🟦', label: 'Rettangolo Dino', isBox: true, bw: 456, bh: 342 },
+  { id: 'square_space', cat: 'geom', icon: '🟩', label: 'Quadrato Spazio', isBox: true, bw: 404, bh: 404 },
+  { id: 'tri_mountain', cat: 'geom', icon: '🔺', label: 'Triangolo Monti', isBox: false, bw: 444, bh: 408 },
+  { id: 'hex_garden', cat: 'geom', icon: '⬢', label: 'Esagono Fiori', isBox: false, bw: 428, bh: 408 },
+
+  // 2. SAGOME ANIMALI
+  { id: 'anim_dino', cat: 'animali', icon: '🦕', label: 'Brontosauro', isBox: false, bw: 446, bh: 416 },
+  { id: 'anim_lion', cat: 'animali', icon: '🦁', label: 'Re Leone', isBox: false, bw: 432, bh: 420 },
+  { id: 'anim_butterfly', cat: 'animali', icon: '🦋', label: 'Farfalla', isBox: false, bw: 452, bh: 404 },
+  { id: 'anim_whale', cat: 'animali', icon: '🐳', label: 'Balena Felice', isBox: false, bw: 456, bh: 392 },
+
+  // 3. FORME VARIE PER BAMBINI
+  { id: 'kid_heart', cat: 'bimbi', icon: '❤️', label: 'Grande Cuore', isBox: false, bw: 432, bh: 404 },
+  { id: 'kid_star', cat: 'bimbi', icon: '⭐', label: 'Stella Magica', isBox: false, bw: 438, bh: 420 },
+  { id: 'kid_rocket', cat: 'bimbi', icon: '🚀', label: 'Razzo Spazio', isBox: false, bw: 416, bh: 432 },
+  { id: 'kid_car', cat: 'bimbi', icon: '🚗', label: 'Macchinina', isBox: false, bw: 460, bh: 368 }
+];
+
+const PUZ_PIECE_COUNTS = [6, 12, 24, 36];
+
+let puzCanvas = null;
+let puzCtx = null;
+let puzArtCanvas = null;
+let puzBoardBgCanvas = null;
+
+let puzCategoryFilter = 'tutti'; // 'tutti' | 'geom' | 'animali' | 'bimbi'
+let puzShapeId = 'rect_dino';
+let puzPieceCount = 6;
+let puzCutStyle = 'jigsaw'; // 'jigsaw' | 'rect' | 'tri' | 'poly'
+let puzShowGuide = true;
+
+let puzPieces = [];
+let puzTopZ = 10;
+let puzActiveDrag = null; // { piece, grabDx, grabDy, slideAcc, lastSlideMs, lastX, lastY }
+let puzConfetti = [];
+let puzSparks = [];
+let puzWinBannerTimer = 0;
+let puzRafId = null;
+let puzCompletedOnce = false;
+
+function getActivePuzzleShapeDef() {
+  return PUZZLE_SHAPES.find((s) => s.id === puzShapeId) || PUZZLE_SHAPES[0];
+}
+
+// Traccia il contorno vettoriale morbido di ciascuna delle 12 Sagome (Geometriche, Animali, Forme Bimbi)
+function tracePuzzleSilhouettePath(ctx, shapeDef) {
+  const { id, bw, bh } = shapeDef;
+  const x0 = PUZ_BOARD_CX - bw / 2;
+  const y0 = PUZ_BOARD_CY - bh / 2;
+  const cx = PUZ_BOARD_CX;
+  const cy = PUZ_BOARD_CY;
+
+  ctx.beginPath();
+
+  if (id === 'rect_dino' || id === 'square_space') {
+    ctx.roundRect(x0, y0, bw, bh, 18);
+    return;
+  }
+
+  if (id === 'tri_mountain') {
+    // Grande triangolo con angoli dolcemente smussati adatto ai bimbi
+    const topX = cx;
+    const topY = y0 + 10;
+    const brX = x0 + bw - 10;
+    const brY = y0 + bh - 12;
+    const blX = x0 + 10;
+    const blY = y0 + bh - 12;
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(brX, brY);
+    ctx.lineTo(blX, blY);
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'hex_garden') {
+    const rx = bw * 0.48;
+    const ry = bh * 0.48;
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI) / 3 - Math.PI / 6;
+      const px = cx + Math.cos(ang) * rx;
+      const py = cy + Math.sin(ang) * ry;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'kid_heart') {
+    const w = bw * 0.48;
+    const h = bh * 0.46;
+    ctx.moveTo(cx, cy + h * 0.95);
+    ctx.bezierCurveTo(cx - w * 1.12, cy + h * 0.28, cx - w * 1.08, cy - h * 0.85, cx - w * 0.48, cy - h * 0.88);
+    ctx.bezierCurveTo(cx - w * 0.14, cy - h * 0.90, cx, cy - h * 0.52, cx, cy - h * 0.42);
+    ctx.bezierCurveTo(cx, cy - h * 0.52, cx + w * 0.14, cy - h * 0.90, cx + w * 0.48, cy - h * 0.88);
+    ctx.bezierCurveTo(cx + w * 1.08, cy - h * 0.85, cx + w * 1.12, cy + h * 0.28, cx, cy + h * 0.95);
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'kid_star') {
+    const outerR = Math.min(bw, bh) * 0.49;
+    const innerR = outerR * 0.52; // Stella cicciotta a misura di bimbo!
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const ang = (i * Math.PI) / 5 - Math.PI / 2;
+      const px = cx + Math.cos(ang) * r;
+      const py = cy + Math.sin(ang) * r + 8;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'anim_butterfly') {
+    const w = bw * 0.48;
+    const h = bh * 0.47;
+    ctx.moveTo(cx, cy - h * 0.52);
+    // Ala superiore e inferiore destra
+    ctx.bezierCurveTo(cx + w * 0.35, cy - h * 1.05, cx + w * 1.08, cy - h * 0.92, cx + w * 0.98, cy - h * 0.12);
+    ctx.bezierCurveTo(cx + w * 0.92, cy + h * 0.06, cx + w * 0.68, cy + h * 0.08, cx + w * 0.78, cy + h * 0.24);
+    ctx.bezierCurveTo(cx + w * 0.96, cy + h * 0.68, cx + w * 0.48, cy + h * 1.04, cx + w * 0.12, cy + h * 0.66);
+    // Coda corpo centrale
+    ctx.quadraticCurveTo(cx, cy + h * 0.82, cx - w * 0.12, cy + h * 0.66);
+    // Ala inferiore e superiore sinistra
+    ctx.bezierCurveTo(cx - w * 0.48, cy + h * 1.04, cx - w * 0.96, cy + h * 0.68, cx - w * 0.78, cy + h * 0.24);
+    ctx.bezierCurveTo(cx - w * 0.68, cy + h * 0.08, cx - w * 0.92, cy + h * 0.06, cx - w * 0.98, cy - h * 0.12);
+    ctx.bezierCurveTo(cx - w * 1.08, cy - h * 0.92, cx - w * 0.35, cy - h * 1.05, cx, cy - h * 0.52);
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'anim_lion') {
+    // Grande sagoma di Re Leone con criniera a petali morbidi tutto intorno!
+    const lobes = 14;
+    const baseR = Math.min(bw, bh) * 0.43;
+    for (let i = 0; i < lobes; i++) {
+      const a0 = (i / lobes) * Math.PI * 2;
+      const aMid = ((i + 0.5) / lobes) * Math.PI * 2;
+      const a1 = ((i + 1) / lobes) * Math.PI * 2;
+      const rIn = baseR * 0.88;
+      const rOut = baseR * 1.12;
+      const p0x = cx + Math.cos(a0) * rIn;
+      const p0y = cy + Math.sin(a0) * rIn;
+      const pmx = cx + Math.cos(aMid) * rOut;
+      const pmy = cy + Math.sin(aMid) * rOut;
+      const p1x = cx + Math.cos(a1) * rIn;
+      const p1y = cy + Math.sin(a1) * rIn;
+      if (i === 0) ctx.moveTo(p0x, p0y);
+      ctx.quadraticCurveTo(pmx, pmy, p1x, p1y);
+    }
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'anim_whale') {
+    const w = bw * 0.48;
+    const h = bh * 0.46;
+    // Sagoma paffuta di Balena con grande coda sollevata a destra!
+    ctx.moveTo(cx - w * 0.95, cy + h * 0.22);
+    ctx.bezierCurveTo(cx - w * 1.02, cy - h * 0.72, cx - w * 0.15, cy - h * 0.92, cx + w * 0.35, cy - h * 0.38);
+    ctx.quadraticCurveTo(cx + w * 0.58, cy - h * 0.16, cx + w * 0.68, cy - h * 0.55);
+    ctx.quadraticCurveTo(cx + w * 0.85, cy - h * 0.88, cx + w * 0.98, cy - h * 0.62);
+    ctx.quadraticCurveTo(cx + w * 0.88, cy - h * 0.22, cx + w * 0.98, cy + h * 0.08);
+    ctx.quadraticCurveTo(cx + w * 0.80, cy + h * 0.22, cx + w * 0.62, cy + h * 0.14);
+    ctx.bezierCurveTo(cx + w * 0.35, cy + h * 0.78, cx - w * 0.78, cy + h * 0.85, cx - w * 0.95, cy + h * 0.22);
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'anim_dino') {
+    const w = bw * 0.47;
+    const h = bh * 0.47;
+    // Sagoma morbida di cucciolo Brontosauro (testa in alto a sinistra, schiena tonda, coda a destra, zampe)
+    ctx.moveTo(cx - w * 0.86, cy - h * 0.48);
+    ctx.bezierCurveTo(cx - w * 0.92, cy - h * 0.92, cx - w * 0.32, cy - h * 0.96, cx - w * 0.26, cy - h * 0.56);
+    ctx.quadraticCurveTo(cx - w * 0.22, cy - h * 0.18, cx + w * 0.08, cy - h * 0.24);
+    ctx.bezierCurveTo(cx + w * 0.52, cy - h * 0.32, cx + w * 0.85, cy - h * 0.02, cx + w * 0.96, cy + h * 0.32);
+    ctx.quadraticCurveTo(cx + w * 0.98, cy + h * 0.62, cx + w * 0.58, cy + h * 0.78);
+    ctx.lineTo(cx - w * 0.56, cy + h * 0.78);
+    ctx.quadraticCurveTo(cx - w * 0.76, cy + h * 0.78, cx - w * 0.68, cy + h * 0.20);
+    ctx.quadraticCurveTo(cx - w * 0.84, cy - h * 0.16, cx - w * 0.86, cy - h * 0.48);
+    ctx.closePath();
+    return;
+  }
+
+  if (id === 'kid_rocket') {
+    const w = bw * 0.46;
+    const h = bh * 0.48;
+    // Razzo spaziale paffuto con alette laterali e fiamma inferiore!
+    ctx.moveTo(cx, cy - h * 0.96);
+    ctx.bezierCurveTo(cx + w * 0.62, cy - h * 0.52, cx + w * 0.62, cy + h * 0.08, cx + w * 0.56, cy + h * 0.25);
+    ctx.lineTo(cx + w * 0.92, cy + h * 0.62);
+    ctx.quadraticCurveTo(cx + w * 0.85, cy + h * 0.84, cx + w * 0.42, cy + h * 0.72);
+    ctx.quadraticCurveTo(cx, cy + h * 1.02, cx - w * 0.42, cy + h * 0.72);
+    ctx.quadraticCurveTo(cx - w * 0.85, cy + h * 0.84, cx - w * 0.92, cy + h * 0.62);
+    ctx.lineTo(cx - w * 0.56, cy + h * 0.25);
+    ctx.bezierCurveTo(cx - w * 0.62, cy + h * 0.08, cx - w * 0.62, cy - h * 0.52, cx, cy - h * 0.96);
+    ctx.closePath();
+    return;
+  }
+
+  // Default: kid_car (Macchinina allegra con ruote tonde sporgenti!)
+  const w = bw * 0.48;
+  const h = bh * 0.46;
+  ctx.moveTo(cx - w * 0.94, cy + h * 0.18);
+  ctx.quadraticCurveTo(cx - w * 0.96, cy - h * 0.22, cx - w * 0.58, cy - h * 0.26);
+  ctx.bezierCurveTo(cx - w * 0.42, cy - h * 0.88, cx + w * 0.34, cy - h * 0.88, cx + w * 0.54, cy - h * 0.24);
+  ctx.quadraticCurveTo(cx + w * 0.96, cy - h * 0.18, cx + w * 0.94, cy + h * 0.28);
+  ctx.quadraticCurveTo(cx + w * 0.94, cy + h * 0.66, cx + w * 0.68, cy + h * 0.72);
+  ctx.quadraticCurveTo(cx + w * 0.45, cy + h * 0.96, cx + w * 0.22, cy + h * 0.72);
+  ctx.lineTo(cx - w * 0.22, cy + h * 0.72);
+  ctx.quadraticCurveTo(cx - w * 0.45, cy + h * 0.96, cx - w * 0.68, cy + h * 0.72);
+  ctx.quadraticCurveTo(cx - w * 0.94, cy + h * 0.66, cx - w * 0.94, cy + h * 0.18);
+  ctx.closePath();
+}
+
+// Disegna l'illustrazione colorata ad alta riconoscibilità dentro la sagoma attiva!
+function renderPuzzleArtworkToCanvas(shapeDef) {
+  if (!puzArtCanvas) {
+    puzArtCanvas = document.createElement('canvas');
+    puzArtCanvas.width = PUZ_W;
+    puzArtCanvas.height = PUZ_H;
+  }
+  const ctx = puzArtCanvas.getContext('2d');
+  ctx.clearRect(0, 0, PUZ_W, PUZ_H);
+
+  const { id, bw, bh } = shapeDef;
+  const x0 = PUZ_BOARD_CX - bw / 2;
+  const y0 = PUZ_BOARD_CY - bh / 2;
+  const cx = PUZ_BOARD_CX;
+  const cy = PUZ_BOARD_CY;
+
+  ctx.save();
+  tracePuzzleSilhouettePath(ctx, shapeDef);
+  ctx.clip();
+
+  if (id === 'rect_dino' || id === 'anim_dino') {
+    // Cielo soleggiato + Arcobaleno + Colline verdi + Brontosauro sorridente!
+    const sky = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    sky.addColorStop(0, '#38BDF8');
+    sky.addColorStop(0.62, '#BAE6FD');
+    sky.addColorStop(1, '#4ADE80');
+    ctx.fillStyle = sky;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+
+    // Arcobaleno allegro
+    ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#A855F7'].forEach((col, idx) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(cx + 30, y0 + bh * 0.72, 165 - idx * 11, Math.PI, 0);
+      ctx.stroke();
+    });
+
+    // Sole sorridente in alto a destra
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(x0 + bw * 0.80, y0 + bh * 0.22, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Colline morbide
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.ellipse(cx - 80, y0 + bh * 0.88, 220, 95, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 120, y0 + bh * 0.92, 210, 88, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Grande Dinosauro Verde Amico con pois gialli/arancioni!
+    ctx.fillStyle = '#16A34A';
+    ctx.strokeStyle = '#14532D';
+    ctx.lineWidth = 5;
+    // Corpo e coda
+    ctx.beginPath();
+    ctx.ellipse(cx + 18, cy + 52, 118, 72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Collo e testa
+    ctx.beginPath();
+    ctx.roundRect(cx - 115, cy - 115, 58, 155, 28);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx - 96, cy - 118, 56, 42, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pois colorati sulla schiena (ottimi riferimenti visivi per i bimbi mentre incastrano i pezzi!)
+    [
+      [cx - 10, cy + 28, 18, '#FACC15'],
+      [cx + 38, cy + 22, 22, '#FB923C'],
+      [cx + 78, cy + 46, 16, '#F472B6'],
+      [cx - 42, cy + 62, 15, '#38BDF8']
+    ].forEach(([px, py, pr, pcol]) => {
+      ctx.fillStyle = pcol;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Zampe
+    ctx.fillStyle = '#15803D';
+    [-55, -5, 48, 92].forEach((lx) => {
+      ctx.beginPath();
+      ctx.roundRect(cx + lx, cy + 98, 32, 58, 12);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Occhietto e sorriso del Dino
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx - 112, cy - 126, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(cx - 115, cy - 126, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#14532D';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx - 116, cy - 106, 18, 0.15, Math.PI * 0.78);
+    ctx.stroke();
+  } else if (id === 'square_space' || id === 'kid_rocket' || id === 'kid_star') {
+    // Cosmo colorato: Sole, Pianeta Saturno con anelli, Terra, Luna e Razzo/Stelle!
+    const spaceGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 280);
+    spaceGrad.addColorStop(0, '#312E81');
+    spaceGrad.addColorStop(0.6, '#1E1B4B');
+    spaceGrad.addColorStop(1, '#0F172A');
+    ctx.fillStyle = spaceGrad;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+
+    // Stelle brillanti sparse
+    for (let i = 0; i < 28; i++) {
+      const sx = x0 + ((i * 73) % bw);
+      const sy = y0 + ((i * 59) % bh);
+      ctx.fillStyle = i % 2 === 0 ? '#FEF08A' : '#BAE6FD';
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 3) + 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (id === 'kid_star') {
+      const stGrad = ctx.createRadialGradient(cx - 25, cy - 25, 15, cx, cy, 210);
+      stGrad.addColorStop(0, '#FEF08A');
+      stGrad.addColorStop(0.55, '#FACC15');
+      stGrad.addColorStop(1, '#F97316');
+      ctx.fillStyle = stGrad;
+      ctx.fillRect(x0, y0, bw, bh);
+
+      // Faccina super felice al centro della Stella + Pianetini colorati sulle punte!
+      [
+        [cx, cy - 125, 22, '#38BDF8'],
+        [cx + 125, cy - 30, 22, '#A855F7'],
+        [cx - 125, cy - 30, 22, '#4ADE80'],
+        [cx + 80, cy + 115, 22, '#FB7185'],
+        [cx - 80, cy + 115, 22, '#60A5FA']
+      ].forEach(([px, py, pr, c]) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.arc(cx - 34, cy - 12, 12, 0, Math.PI * 2);
+      ctx.arc(cx + 34, cy - 12, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.arc(cx - 56, cy + 12, 14, 0, Math.PI * 2);
+      ctx.arc(cx + 56, cy + 12, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 6, 32, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+    } else if (id === 'kid_rocket') {
+      // Corpo Razzo Bianco/Rosso + Oblò Azzurro + Fiamma Gialla/Arancione!
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(cx - 115, y0, 230, bh * 0.76);
+      // Punta rossa
+      ctx.fillStyle = '#EF4444';
+      ctx.fillRect(cx - 130, y0, 260, bh * 0.26);
+      // Alette rosse e blu
+      ctx.fillStyle = '#EF4444';
+      ctx.fillRect(x0, cy + 10, bw, bh * 0.34);
+      // Fiamma inferiore
+      ctx.fillStyle = '#F97316';
+      ctx.beginPath();
+      ctx.ellipse(cx, y0 + bh * 0.85, 90, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FDE047';
+      ctx.beginPath();
+      ctx.ellipse(cx, y0 + bh * 0.82, 52, 40, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Grande oblò azzurro con Dino-Astronauta!
+      ctx.fillStyle = '#38BDF8';
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 28, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 18, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(cx - 10, cy - 24, 4.5, 0, Math.PI * 2);
+      ctx.arc(cx + 10, cy - 24, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Quadrato Sistema Solare: Sole, Saturno, Terra, Luna e Razzo!
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(x0 + 92, y0 + 92, 56, 0, Math.PI * 2);
+      ctx.fill();
+      // Saturno con anello
+      ctx.strokeStyle = '#FDBA74';
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.ellipse(x0 + bw - 108, y0 + 112, 76, 22, -0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#FB923C';
+      ctx.beginPath();
+      ctx.arc(x0 + bw - 108, y0 + 112, 40, 0, Math.PI * 2);
+      ctx.fill();
+      // Pianeta Terra verde/azzurro
+      ctx.fillStyle = '#0EA5E9';
+      ctx.beginPath();
+      ctx.arc(x0 + 110, y0 + bh - 102, 50, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.arc(x0 + 98, y0 + bh - 112, 22, 0, Math.PI * 2);
+      ctx.arc(x0 + 128, y0 + bh - 88, 18, 0, Math.PI * 2);
+      ctx.fill();
+      // Luna e Cometa
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(x0 + bw - 95, y0 + bh - 95, 38, 0, Math.PI * 2);
+      ctx.fill();
+      // Razzo centrale allegro
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 38, 72, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#BAE6FD';
+      ctx.beginPath();
+      ctx.arc(cx + 8, cy - 14, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (id === 'anim_lion') {
+    // Re Leone: Criniera arancione calda + Muso dorato + Corona reale!
+    ctx.fillStyle = '#EA580C';
+    ctx.fillRect(x0 - 10, y0 - 10, bw + 20, bh + 20);
+    // Raggi bicolori nella criniera per facilitare l'orientamento dei pezzi!
+    for (let k = 0; k < 14; k++) {
+      ctx.fillStyle = k % 2 === 0 ? '#D97706' : '#C2410C';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, 240, (k * Math.PI * 2) / 14, ((k + 1) * Math.PI * 2) / 14);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Orecchie tonde
+    ctx.fillStyle = '#FBBF24';
+    ctx.strokeStyle = '#7C2D12';
+    ctx.lineWidth = 5;
+    [-82, 82].forEach((ex) => {
+      ctx.beginPath();
+      ctx.arc(cx + ex, cy - 82, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.arc(cx + ex, cy - 82, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FBBF24';
+    });
+    // Faccia tonda dorata del Leone
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 6, 112, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Corona azzurra/oro in testa!
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.moveTo(cx - 42, cy - 96);
+    ctx.lineTo(cx - 32, cy - 142);
+    ctx.lineTo(cx, cy - 116);
+    ctx.lineTo(cx + 32, cy - 142);
+    ctx.lineTo(cx + 42, cy - 96);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Occhi, nasino a cuore marrone e baffi!
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 38, cy - 14, 11, 0, Math.PI * 2);
+    ctx.arc(cx + 38, cy - 14, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#9A3412';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 28);
+    ctx.lineTo(cx - 22, cy + 6);
+    ctx.lineTo(cx + 22, cy + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#7C2D12';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx - 18, cy + 34, 18, 0, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 18, cy + 34, 18, Math.PI * 0.15, Math.PI);
+    ctx.stroke();
+  } else if (id === 'anim_butterfly') {
+    // Farfalla Arcobaleno simmetrica vivacissima!
+    const bfGrad = ctx.createLinearGradient(x0, y0, x0 + bw, y0 + bh);
+    bfGrad.addColorStop(0, '#EC4899');
+    bfGrad.addColorStop(0.35, '#A855F7');
+    bfGrad.addColorStop(0.68, '#38BDF8');
+    bfGrad.addColorStop(1, '#FACC15');
+    ctx.fillStyle = bfGrad;
+    ctx.fillRect(x0, y0, bw, bh);
+
+    // Grandi cerchi decorativi sulle 4 ali
+    [-1, 1].forEach((side) => {
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(cx + side * 118, cy - 64, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#06B6D4';
+      ctx.beginPath();
+      ctx.arc(cx + side * 118, cy - 64, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#4ADE80';
+      ctx.beginPath();
+      ctx.arc(cx + side * 92, cy + 78, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F97316';
+      ctx.beginPath();
+      ctx.arc(cx + side * 92, cy + 78, 18, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Corpo centrale sorridente della farfalla
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.roundRect(cx - 22, cy - 95, 44, 210, 22);
+    ctx.fill();
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 92, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(cx - 9, cy - 96, 4.5, 0, Math.PI * 2);
+    ctx.arc(cx + 9, cy - 96, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'anim_whale') {
+    // Balena Azzurra con pancia a righe crema, guancia rosa e stelline marine!
+    const sea = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    sea.addColorStop(0, '#38BDF8');
+    sea.addColorStop(0.62, '#0284C7');
+    sea.addColorStop(1, '#0369A1');
+    ctx.fillStyle = sea;
+    ctx.fillRect(x0, y0, bw, bh);
+
+    // Pancia chiara a righe
+    ctx.fillStyle = '#E0F2FE';
+    ctx.beginPath();
+    ctx.ellipse(cx - 45, cy + 88, 155, 68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#7DD3FC';
+    ctx.lineWidth = 4;
+    for (let sx = -160; sx <= 60; sx += 28) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx, cy + 32);
+      ctx.lineTo(cx + sx + 12, cy + 145);
+      ctx.stroke();
+    }
+
+    // Occhio grande allegro, guancia corallo e bollicine!
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx - 115, cy - 12, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(cx - 118, cy - 12, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath();
+    ctx.arc(cx - 86, cy + 14, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stelline e bolle dorate sulla schiena
+    [
+      [cx - 20, cy - 58, 16, '#FDE047'],
+      [cx + 35, cy - 35, 13, '#FDBA74'],
+      [cx + 135, cy - 82, 18, '#F472B6']
+    ].forEach(([bx, by, br, bc]) => {
+      ctx.fillStyle = bc;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (id === 'kid_car') {
+    // Macchinina da Corsa Rossa fiammante con Numero 1, finestrini azzurri e ruote!
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(x0, y0, bw, bh);
+    // Tetto e finestrini azzurri con pilota Dino!
+    ctx.fillStyle = '#BAE6FD';
+    ctx.beginPath();
+    ctx.roundRect(cx - 110, cy - 128, 210, 96, 28);
+    ctx.fill();
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.arc(cx - 32, cy - 68, 28, 0, Math.PI * 2);
+    ctx.fill();
+    // Striscia da corsa gialla + Bollo Bianco Numero 1
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(x0, cy + 4, bw, 22);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx + 8, cy + 32, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 48px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('1', cx + 8, cy + 49);
+    // Fanali e Ruote
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(x0 + 38, cy + 16, 22, 0, Math.PI * 2);
+    ctx.fill();
+    [-102, 102].forEach((wx) => {
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.arc(cx + wx, cy + 115, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.beginPath();
+      ctx.arc(cx + wx, cy + 115, 22, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (id === 'kid_heart') {
+    // Grande Cuore Arcobaleno con Nuvoletta e Stelline!
+    const bands = ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#38BDF8', '#A855F7'];
+    bands.forEach((c, idx) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(x0, y0 + (idx * bh) / bands.length, bw, bh / bands.length + 2);
+    });
+    // Sole/Nuvoletta sorridente al centro
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 10, 56, 0, Math.PI * 2);
+    ctx.arc(cx - 46, cy + 4, 38, 0, Math.PI * 2);
+    ctx.arc(cx + 46, cy + 4, 38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 20, cy - 12, 7, 0, Math.PI * 2);
+    ctx.arc(cx + 20, cy - 12, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#EC4899';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 2, 22, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  } else if (id === 'hex_garden') {
+    // Esagono Giardino: Prato verde + Grande Fiore a 6 petali multicolori + Coccinella!
+    ctx.fillStyle = '#86EFAC';
+    ctx.fillRect(x0, y0, bw, bh);
+    const petalCols = ['#FB7185', '#FDBA74', '#FEF08A', '#60A5FA', '#C084FC', '#F472B6'];
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      ctx.fillStyle = petalCols[i];
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92, 58, 42, a, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#14532D';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 16, cy - 8, 6.5, 0, Math.PI * 2);
+    ctx.arc(cx + 16, cy - 8, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, 20, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  } else {
+    // tri_mountain: Montagna innevata + Sole + Pini verdi + Fiume azzurro!
+    const mGrad = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    mGrad.addColorStop(0, '#38BDF8');
+    mGrad.addColorStop(0.55, '#BAE6FD');
+    mGrad.addColorStop(1, '#22C55E');
+    ctx.fillStyle = mGrad;
+    ctx.fillRect(x0, y0, bw, bh);
+    // Vetta rocciosa e neve bianca
+    ctx.fillStyle = '#64748B';
+    ctx.beginPath();
+    ctx.moveTo(cx, y0 + 24);
+    ctx.lineTo(x0 + bw - 35, y0 + bh - 65);
+    ctx.lineTo(x0 + 35, y0 + bh - 65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(cx, y0 + 24);
+    ctx.lineTo(cx + 72, y0 + 168);
+    ctx.lineTo(cx, y0 + 148);
+    ctx.lineTo(cx - 72, y0 + 168);
+    ctx.closePath();
+    ctx.fill();
+    // Fiume azzurro e pini verdi alla base
+    ctx.fillStyle = '#0EA5E9';
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, y0 + 165);
+    ctx.quadraticCurveTo(cx + 45, y0 + 280, cx - 25, y0 + bh);
+    ctx.lineTo(cx + 45, y0 + bh);
+    ctx.quadraticCurveTo(cx + 95, y0 + 280, cx + 14, y0 + 165);
+    ctx.closePath();
+    ctx.fill();
+    [-125, -75, 95, 140].forEach((tx) => {
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath();
+      ctx.moveTo(cx + tx, y0 + bh - 115);
+      ctx.lineTo(cx + tx + 32, y0 + bh - 24);
+      ctx.lineTo(cx + tx - 32, y0 + bh - 24);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+
+  ctx.restore();
+}
+
+// Traccia un lato tra (x1,y1) e (x2,y2) con linguetta/incastro classico Jigsaw (tabSign = +1, -1 o 0)
+function traceJigsawEdge(ctx, x1, y1, x2, y2, tabSign) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (!tabSign || len < 26) {
+    ctx.lineTo(x2, y2);
+    return;
+  }
+  // Normale orientata in modo univoco
+  const nx = (-dy / len) * tabSign;
+  const ny = (dx / len) * tabSign;
+  const tabH = Math.min(20, len * 0.23);
+
+  const pt = (along, perp) => ({
+    x: x1 + dx * along + nx * perp,
+    y: y1 + dy * along + ny * perp
+  });
+
+  const p1 = pt(0.35, 0);
+  const c1 = pt(0.38, -tabH * 0.16);
+  const c2 = pt(0.30, tabH * 0.85);
+  const top = pt(0.50, tabH);
+  const c3 = pt(0.70, tabH * 0.85);
+  const c4 = pt(0.62, -tabH * 0.16);
+  const p2 = pt(0.65, 0);
+
+  ctx.lineTo(p1.x, p1.y);
+  ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, top.x, top.y);
+  ctx.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, p2.x, p2.y);
+  ctx.lineTo(x2, y2);
+}
+
+// Clipping di Sutherland-Hodgman di un poligono rispetto al semipiano dei punti più vicini a seed A che a seed B
+function clipPolygonBisector(verts, ax, ay, bx, by, neighborIdx) {
+  if (verts.length === 0) return verts;
+  const mx = (ax + bx) * 0.5;
+  const my = (ay + by) * 0.5;
+  const nx = bx - ax;
+  const ny = by - ay;
+  const inside = (p) => (p.x - mx) * nx + (p.y - my) * ny <= 0.0001;
+  const intersect = (p1, p2) => {
+    const d1 = (p1.x - mx) * nx + (p1.y - my) * ny;
+    const d2 = (p2.x - mx) * nx + (p2.y - my) * ny;
+    const t = d1 / (d1 - d2 || 1e-9);
+    return {
+      x: p1.x + (p2.x - p1.x) * t,
+      y: p1.y + (p2.y - p1.y) * t,
+      nb: neighborIdx
+    };
+  };
+
+  const out = [];
+  for (let i = 0; i < verts.length; i++) {
+    const cur = verts[i];
+    const prev = verts[(i + verts.length - 1) % verts.length];
+    const curIn = inside(cur);
+    const prevIn = inside(prev);
+    if (curIn) {
+      if (!prevIn) {
+        out.push(intersect(prev, cur));
+      }
+      out.push({ x: cur.x, y: cur.y, nb: prevIn ? cur.nb : neighborIdx });
+    } else if (prevIn) {
+      const ip = intersect(prev, cur);
+      ip.nb = cur.nb;
+      out.push(ip);
+    }
+  }
+  return out;
+}
+
+function getGridDimsForCount(count) {
+  if (count === 6) return { cols: 3, rows: 2 };
+  if (count === 12) return { cols: 4, rows: 3 };
+  if (count === 24) return { cols: 6, rows: 4 };
+  return { cols: 6, rows: 6 };
+}
+
+// Campiona una maschera veloce dei punti interni della sagoma attiva (garantisce pezzi mai vuoti!)
+function sampleSilhouetteInteriorPoints(shapeDef) {
+  const { bw, bh } = shapeDef;
+  const x0 = PUZ_BOARD_CX - bw / 2;
+  const y0 = PUZ_BOARD_CY - bh / 2;
+  const tmp = document.createElement('canvas');
+  tmp.width = PUZ_W;
+  tmp.height = PUZ_H;
+  const tctx = tmp.getContext('2d');
+  tracePuzzleSilhouettePath(tctx, shapeDef);
+
+  const pts = [];
+  const step = 4;
+  for (let y = y0 + 2; y <= y0 + bh - 2; y += step) {
+    for (let x = x0 + 2; x <= x0 + bw - 2; x += step) {
+      if (tctx.isPointInPath(x, y)) {
+        pts.push({ x, y });
+      }
+    }
+  }
+  return pts;
+}
+
+// Costruisce ESATTAMENTE N celle (6, 12, 24 o 36) secondo Sagoma + Stile di Taglio!
+function buildPuzzleCellDefinitions(shapeDef, count, cutStyle) {
+  const { bw, bh, isBox } = shapeDef;
+  const x0 = PUZ_BOARD_CX - bw / 2;
+  const y0 = PUZ_BOARD_CY - bh / 2;
+  const x1 = x0 + bw;
+  const y1 = y0 + bh;
+
+  // 1) MODALITÀ RETTANGOLARE / QUADRATA O JIGSAW A GRIGLIA SU BOX
+  if (isBox && (cutStyle === 'rect' || cutStyle === 'jigsaw')) {
+    const { cols, rows } = getGridDimsForCount(count);
+    const cw = bw / cols;
+    const ch = bh / rows;
+
+    // Segni deterministici per le linguette interne orizzontali e verticali
+    const hTabs = Array.from({ length: rows + 1 }, (_, r) =>
+      Array.from({ length: cols }, (__, c) => ((r * 11 + c * 7) % 2 === 0 ? 1 : -1))
+    );
+    const vTabs = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols + 1 }, (__, c) => ((r * 5 + c * 13) % 2 === 0 ? 1 : -1))
+    );
+
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx0 = x0 + c * cw;
+        const cy0 = y0 + r * ch;
+        const cx1 = cx0 + cw;
+        const cy1 = cy0 + ch;
+        const useTab = cutStyle === 'jigsaw';
+        const topSign = useTab && r > 0 ? hTabs[r][c] : 0;
+        const rightSign = useTab && c < cols - 1 ? vTabs[r][c + 1] : 0;
+        const botSign = useTab && r < rows - 1 ? -hTabs[r + 1][c] : 0;
+        const leftSign = useTab && c > 0 ? -vTabs[r][c] : 0;
+
+        cells.push({
+          trace(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(cx0, cy0);
+            traceJigsawEdge(ctx, cx0, cy0, cx1, cy0, topSign);
+            traceJigsawEdge(ctx, cx1, cy0, cx1, cy1, rightSign);
+            traceJigsawEdge(ctx, cx1, cy1, cx0, cy1, botSign);
+            traceJigsawEdge(ctx, cx0, cy1, cx0, cy0, leftSign);
+            ctx.closePath();
+          },
+          padBBox: {
+            x: cx0 - 24,
+            y: cy0 - 24,
+            w: cw + 48,
+            h: ch + 48
+          }
+        });
+      }
+    }
+    return cells;
+  }
+
+  // 2) MODALITÀ TRIANGOLI SU BOX RETTANGOLARE/QUADRATO
+  if (isBox && cutStyle === 'tri') {
+    const tris = [];
+    if (count === 6) {
+      const mx = (x0 + x1) * 0.5;
+      const my = (y0 + y1) * 0.5;
+      const ring = [
+        { x: x0, y: y0 },
+        { x: mx, y: y0 },
+        { x: x1, y: y0 },
+        { x: x1, y: y1 },
+        { x: mx, y: y1 },
+        { x: x0, y: y1 }
+      ];
+      for (let i = 0; i < 6; i++) {
+        const a = ring[i];
+        const b = ring[(i + 1) % 6];
+        tris.push([a, b, { x: mx, y: my }]);
+      }
+    } else {
+      const dims = count === 12 ? { cols: 3, rows: 2 } : count === 24 ? { cols: 4, rows: 3 } : { cols: 6, rows: 3 };
+      const cw = bw / dims.cols;
+      const ch = bh / dims.rows;
+      for (let r = 0; r < dims.rows; r++) {
+        for (let c = 0; c < dims.cols; c++) {
+          const ax = x0 + c * cw;
+          const ay = y0 + r * ch;
+          const bx = ax + cw;
+          const by = ay + ch;
+          if ((r + c) % 2 === 0) {
+            tris.push([{ x: ax, y: ay }, { x: bx, y: ay }, { x: bx, y: by }]);
+            tris.push([{ x: ax, y: ay }, { x: bx, y: by }, { x: ax, y: by }]);
+          } else {
+            tris.push([{ x: ax, y: ay }, { x: bx, y: ay }, { x: ax, y: by }]);
+            tris.push([{ x: bx, y: ay }, { x: bx, y: by }, { x: ax, y: by }]);
+          }
+        }
+      }
+    }
+    return tris.map((pts) => {
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      const minX = Math.min(...xs);
+      const minY = Math.min(...ys);
+      return {
+        trace(ctx) {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          ctx.lineTo(pts[1].x, pts[1].y);
+          ctx.lineTo(pts[2].x, pts[2].y);
+          ctx.closePath();
+        },
+        padBBox: {
+          x: minX - 6,
+          y: minY - 6,
+          w: Math.max(...xs) - minX + 12,
+          h: Math.max(...ys) - minY + 12
+        }
+      };
+    });
+  }
+
+  // Campionamento punti interni per tutte le sagome sagomate (Animali, Stelle, Cuori, Triangoli, Esagoni) e Poligoni!
+  const insidePts = sampleSilhouetteInteriorPoints(shapeDef);
+
+  // 3) RETTANGOLI / QUADRATI AD AREA EQUA SU SAGOMA SAGOMATA
+  if (!isBox && cutStyle === 'rect') {
+    const { cols, rows } = getGridDimsForCount(count);
+    const byY = [...insidePts].sort((a, b) => a.y - b.y);
+    const cells = [];
+    let prevY = y0 - 8;
+
+    for (let r = 0; r < rows; r++) {
+      const iStart = Math.floor((r * byY.length) / rows);
+      const iEnd = Math.floor(((r + 1) * byY.length) / rows);
+      const rowSlice = byY.slice(iStart, iEnd).sort((a, b) => a.x - b.x);
+      const nextY = r === rows - 1 ? y1 + 8 : (byY[iEnd - 1].y + byY[iEnd].y) * 0.5;
+
+      let prevX = x0 - 8;
+      for (let c = 0; c < cols; c++) {
+        const jEnd = Math.floor(((c + 1) * rowSlice.length) / cols);
+        const nextX =
+          c === cols - 1 ? x1 + 8 : (rowSlice[jEnd - 1].x + rowSlice[jEnd].x) * 0.5;
+        const rx0 = prevX;
+        const ry0 = prevY;
+        const rw = nextX - prevX;
+        const rh = nextY - prevY;
+        cells.push({
+          trace(ctx) {
+            ctx.beginPath();
+            ctx.rect(rx0, ry0, rw, rh);
+            ctx.closePath();
+          },
+          padBBox: { x: rx0 - 4, y: ry0 - 4, w: rw + 8, h: rh + 8 }
+        });
+        prevX = nextX;
+      }
+      prevY = nextY;
+    }
+    return cells;
+  }
+
+  // 4) TRIANGOLI AD AREA EQUA SU SAGOMA SAGOMATA
+  if (!isBox && cutStyle === 'tri') {
+    if (count === 6) {
+      let mcx = 0;
+      let mcy = 0;
+      insidePts.forEach((p) => {
+        mcx += p.x;
+        mcy += p.y;
+      });
+      mcx /= insidePts.length || 1;
+      mcy /= insidePts.length || 1;
+
+      const withAng = insidePts
+        .map((p) => ({ ...p, ang: Math.atan2(p.y - mcy, p.x - mcx) }))
+        .sort((a, b) => a.ang - b.ang);
+      const angles = [];
+      for (let k = 0; k < 6; k++) {
+        const idx = Math.floor((k * withAng.length) / 6);
+        angles.push(withAng[idx].ang);
+      }
+      const R = Math.hypot(bw, bh) * 0.85;
+      return angles.map((a0, k) => {
+        let a1 = angles[(k + 1) % 6];
+        if (a1 <= a0) a1 += Math.PI * 2;
+        const aMid = (a0 + a1) * 0.5;
+        const p1 = { x: mcx + Math.cos(a0) * R, y: mcy + Math.sin(a0) * R };
+        const pm = { x: mcx + Math.cos(aMid) * R, y: mcy + Math.sin(aMid) * R };
+        const p2 = { x: mcx + Math.cos(a1) * R, y: mcy + Math.sin(a1) * R };
+        return {
+          trace(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(mcx, mcy);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(pm.x, pm.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.closePath();
+          },
+          padBBox: { x: x0 - 6, y: y0 - 6, w: bw + 12, h: bh + 12 }
+        };
+      });
+    }
+
+    // Per 12, 24, 36 su sagoma: celle ad area equa divise lungo la mediana angolare da un vertice!
+    const dims = count === 12 ? { cols: 3, rows: 2 } : count === 24 ? { cols: 4, rows: 3 } : { cols: 6, rows: 3 };
+    const byY = [...insidePts].sort((a, b) => a.y - b.y);
+    const triCells = [];
+    let prevY = y0 - 8;
+
+    for (let r = 0; r < dims.rows; r++) {
+      const iStart = Math.floor((r * byY.length) / dims.rows);
+      const iEnd = Math.floor(((r + 1) * byY.length) / dims.rows);
+      const rowSlice = byY.slice(iStart, iEnd).sort((a, b) => a.x - b.x);
+      const nextY = r === dims.rows - 1 ? y1 + 8 : (byY[iEnd - 1].y + byY[iEnd].y) * 0.5;
+
+      let prevX = x0 - 8;
+      for (let c = 0; c < dims.cols; c++) {
+        const jStart = Math.floor((c * rowSlice.length) / dims.cols);
+        const jEnd = Math.floor(((c + 1) * rowSlice.length) / dims.cols);
+        const cellPts = rowSlice.slice(jStart, jEnd);
+        const nextX =
+          c === dims.cols - 1 ? x1 + 8 : (rowSlice[jEnd - 1].x + rowSlice[jEnd].x) * 0.5;
+
+        const cx0 = prevX;
+        const cy0 = prevY;
+        const cx1 = nextX;
+        const cy1 = nextY;
+
+        // Scegli l'angolo pivot e dividi esattamente a metà i punti interni della cella!
+        const pivot = { x: cx0, y: cy0 };
+        const sortedAng = cellPts
+          .map((p) => Math.atan2(p.y - pivot.y, p.x - pivot.x))
+          .sort((a, b) => a - b);
+        const medAng = sortedAng[Math.floor(sortedAng.length / 2)] ?? Math.atan2(cy1 - cy0, cx1 - cx0);
+        const rayLen = Math.hypot(cx1 - cx0, cy1 - cy0) * 2.2;
+        const splitFar = {
+          x: pivot.x + Math.cos(medAng) * rayLen,
+          y: pivot.y + Math.sin(medAng) * rayLen
+        };
+
+        // Semipiano superiore-destro e inferiore-sinistro dentro il rettangolo [cx0..cx1, cy0..cy1]
+        const rectPoly = [
+          { x: cx0, y: cy0, nb: -1 },
+          { x: cx1, y: cy0, nb: -1 },
+          { x: cx1, y: cy1, nb: -1 },
+          { x: cx0, y: cy1, nb: -1 }
+        ];
+        const nrmX = -(splitFar.y - pivot.y);
+        const nrmY = splitFar.x - pivot.x;
+        const halfA = clipPolygonBisector(
+          rectPoly,
+          pivot.x - nrmX * 0.01,
+          pivot.y - nrmY * 0.01,
+          pivot.x + nrmX * 0.01,
+          pivot.y + nrmY * 0.01,
+          -1
+        );
+        const halfB = clipPolygonBisector(
+          rectPoly,
+          pivot.x + nrmX * 0.01,
+          pivot.y + nrmY * 0.01,
+          pivot.x - nrmX * 0.01,
+          pivot.y - nrmY * 0.01,
+          -1
+        );
+
+        [halfA, halfB].forEach((poly) => {
+          triCells.push({
+            trace(ctx) {
+              ctx.beginPath();
+              poly.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+              ctx.closePath();
+            },
+            padBBox: { x: cx0 - 6, y: cy0 - 6, w: cx1 - cx0 + 12, h: cy1 - cy0 + 12 }
+          });
+        });
+
+        prevX = nextX;
+      }
+      prevY = nextY;
+    }
+    return triCells;
+  }
+
+  // 5) POLIGONI GEOMETRICI (Voronoi / Nido d'Ape) & JIGSAW SU SAGOME SAGOMATE!
+  // Seleziona esattamente N semi stratificati dentro la sagoma + 6 passate di rilassamento di Lloyd!
+  const { cols } = getGridDimsForCount(count);
+  const rows = count / cols;
+  const sortedByY = [...insidePts].sort((a, b) => a.y - b.y);
+  const seeds = [];
+  for (let r = 0; r < rows; r++) {
+    const s0 = Math.floor((r * sortedByY.length) / rows);
+    const s1 = Math.floor(((r + 1) * sortedByY.length) / rows);
+    const band = sortedByY.slice(s0, s1).sort((a, b) => a.x - b.x);
+    for (let c = 0; c < cols; c++) {
+      const idx = Math.min(
+        band.length - 1,
+        Math.floor(((c + 0.5) * band.length) / cols)
+      );
+      seeds.push({ x: band[idx].x, y: band[idx].y });
+    }
+  }
+
+  for (let iter = 0; iter < 6; iter++) {
+    const sumX = new Float64Array(count);
+    const sumY = new Float64Array(count);
+    const cnt = new Int32Array(count);
+    for (let p = 0; p < insidePts.length; p++) {
+      const pt = insidePts[p];
+      let bestI = 0;
+      let bestD = Infinity;
+      for (let i = 0; i < count; i++) {
+        const dx = pt.x - seeds[i].x;
+        const dy = pt.y - seeds[i].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD) {
+          bestD = d2;
+          bestI = i;
+        }
+      }
+      sumX[bestI] += pt.x;
+      sumY[bestI] += pt.y;
+      cnt[bestI] += 1;
+    }
+    for (let i = 0; i < count; i++) {
+      if (cnt[i] > 0) {
+        seeds[i].x = sumX[i] / cnt[i];
+        seeds[i].y = sumY[i] / cnt[i];
+      }
+    }
+  }
+
+  const baseBox = [
+    { x: x0 - 14, y: y0 - 14, nb: -1 },
+    { x: x1 + 14, y: y0 - 14, nb: -1 },
+    { x: x1 + 14, y: y1 + 14, nb: -1 },
+    { x: x0 - 14, y: y1 + 14, nb: -1 }
+  ];
+
+  const useJigsawTabs = cutStyle === 'jigsaw';
+
+  return seeds.map((sd, i) => {
+    let poly = baseBox.map((v) => ({ ...v }));
+    for (let j = 0; j < count; j++) {
+      if (i === j) continue;
+      poly = clipPolygonBisector(poly, sd.x, sd.y, seeds[j].x, seeds[j].y, j);
+    }
+
+    // Identifica con precisione geometrica il vicino esatto di ogni lato tramite equidistanza dal punto medio!
+    const edgePartners = poly.map((vA, k) => {
+      const vB = poly[(k + 1) % poly.length];
+      const midX = (vA.x + vB.x) * 0.5;
+      const midY = (vA.y + vB.y) * 0.5;
+      const distI = Math.hypot(midX - sd.x, midY - sd.y);
+      let partner = -1;
+      for (let j = 0; j < count; j++) {
+        if (j === i) continue;
+        if (Math.abs(Math.hypot(midX - seeds[j].x, midY - seeds[j].y) - distI) < 0.08) {
+          partner = j;
+          break;
+        }
+      }
+      return partner;
+    });
+
+    const xs = poly.map((v) => v.x);
+    const ys = poly.map((v) => v.y);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const margin = useJigsawTabs ? 24 : 8;
+
+    return {
+      trace(ctx) {
+        if (poly.length === 0) return;
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x, poly[0].y);
+        for (let k = 0; k < poly.length; k++) {
+          const vA = poly[k];
+          const vB = poly[(k + 1) % poly.length];
+          const sharedNb = edgePartners[k];
+          if (useJigsawTabs && sharedNb >= 0) {
+            const lo = Math.min(i, sharedNb);
+            const hi = Math.max(i, sharedNb);
+            const baseSign = (lo * 13 + hi * 7) % 2 === 0 ? 1 : -1;
+            const tabSign = i < sharedNb ? baseSign : -baseSign;
+            traceJigsawEdge(ctx, vA.x, vA.y, vB.x, vB.y, tabSign);
+          } else {
+            ctx.lineTo(vB.x, vB.y);
+          }
+        }
+        ctx.closePath();
+      },
+      padBBox: {
+        x: minX - margin,
+        y: minY - margin,
+        w: Math.max(...xs) - minX + margin * 2,
+        h: Math.max(...ys) - minY + margin * 2
+      }
+    };
+  });
+}
+
+// Genera gli sprite ritagliati dei singoli pezzi e li distribuisce ordinatamente nel vassoio a destra!
+function rebuildActivePuzzle() {
+  if (!puzCanvas) return;
+  const shapeDef = getActivePuzzleShapeDef();
+  renderPuzzleArtworkToCanvas(shapeDef);
+
+  const cellDefs = buildPuzzleCellDefinitions(shapeDef, puzPieceCount, puzCutStyle);
+
+  // Costruisci anche il canvas statico della tavola in legno incassata (per rendering a 60fps!)
+  if (!puzBoardBgCanvas) {
+    puzBoardBgCanvas = document.createElement('canvas');
+    puzBoardBgCanvas.width = PUZ_W;
+    puzBoardBgCanvas.height = PUZ_H;
+  }
+  rebuildBoardBackgroundCache(shapeDef, cellDefs);
+
+  puzPieces = [];
+  puzTopZ = 10;
+  puzCompletedOnce = false;
+  puzWinBannerTimer = 0;
+
+  cellDefs.forEach((cell, idx) => {
+    const bx = Math.max(0, Math.floor(cell.padBBox.x));
+    const by = Math.max(0, Math.floor(cell.padBBox.y));
+    const bw = Math.min(PUZ_W - bx, Math.ceil(cell.padBBox.w));
+    const bh = Math.min(PUZ_H - by, Math.ceil(cell.padBBox.h));
+
+    const sp = document.createElement('canvas');
+    sp.width = Math.max(8, bw);
+    sp.height = Math.max(8, bh);
+    const sctx = sp.getContext('2d');
+
+    sctx.save();
+    sctx.translate(-bx, -by);
+
+    // Intersezione esatta tra la Sagoma Esterna e la Cella del Tassello!
+    tracePuzzleSilhouettePath(sctx, shapeDef);
+    sctx.clip();
+    cell.trace(sctx);
+    sctx.clip();
+
+    sctx.drawImage(puzArtCanvas, 0, 0);
+
+    // Effetto smusso 3D in legno sul bordo del singolo pezzo
+    sctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+    sctx.lineWidth = 3.2;
+    cell.trace(sctx);
+    sctx.stroke();
+
+    sctx.strokeStyle = 'rgba(30, 20, 12, 0.78)';
+    sctx.lineWidth = 2.0;
+    cell.trace(sctx);
+    sctx.stroke();
+    tracePuzzleSilhouettePath(sctx, shapeDef);
+    sctx.stroke();
+
+    sctx.restore();
+
+    // Calcola il bounding box effettivo dei pixel non trasparenti per un centraggio perfetto nel vassoio!
+    const imgData = sctx.getImageData(0, 0, sp.width, sp.height).data;
+    let minPxX = sp.width;
+    let minPxY = sp.height;
+    let maxPxX = 0;
+    let maxPxY = 0;
+    let foundOpaque = false;
+
+    for (let py = 0; py < sp.height; py += 2) {
+      for (let px = 0; px < sp.width; px += 2) {
+        if (imgData[(py * sp.width + px) * 4 + 3] > 24) {
+          foundOpaque = true;
+          if (px < minPxX) minPxX = px;
+          if (px > maxPxX) maxPxX = px;
+          if (py < minPxY) minPxY = py;
+          if (py > maxPxY) maxPxY = py;
+        }
+      }
+    }
+
+    const trimX = foundOpaque ? Math.max(0, minPxX - 3) : 0;
+    const trimY = foundOpaque ? Math.max(0, minPxY - 3) : 0;
+    const trimW = foundOpaque ? Math.min(sp.width - trimX, maxPxX - minPxX + 7) : sp.width;
+    const trimH = foundOpaque ? Math.min(sp.height - trimY, maxPxY - minPxY + 7) : sp.height;
+
+    const tightSprite = document.createElement('canvas');
+    tightSprite.width = Math.max(8, trimW);
+    tightSprite.height = Math.max(8, trimH);
+    const tctx = tightSprite.getContext('2d');
+    tctx.drawImage(sp, trimX, trimY, trimW, trimH, 0, 0, trimW, trimH);
+
+    const homeLeft = bx + trimX;
+    const homeTop = by + trimY;
+
+    puzPieces.push({
+      id: idx,
+      sprite: tightSprite,
+      spriteCtx: tctx,
+      sw: tightSprite.width,
+      sh: tightSprite.height,
+      homeCx: homeLeft + tightSprite.width * 0.5,
+      homeCy: homeTop + tightSprite.height * 0.5,
+      cx: 720,
+      cy: 270,
+      tilt: 0,
+      placed: false,
+      zOrder: idx + 1,
+      flashAnim: 0
+    });
+  });
+
+  scatterUnplacedPuzzlePieces(false);
+  updatePuzzleHUD();
+  drawPuzzleScene();
+}
+
+function rebuildBoardBackgroundCache(shapeDef, cellDefs) {
+  const ctx = puzBoardBgCanvas.getContext('2d');
+  ctx.clearRect(0, 0, PUZ_W, PUZ_H);
+
+  // 1. Piano del tavolo in legno caldo levigato
+  const woodGrad = ctx.createLinearGradient(0, 0, PUZ_W, PUZ_H);
+  woodGrad.addColorStop(0, '#8B5A2B');
+  woodGrad.addColorStop(0.5, '#A06B3B');
+  woodGrad.addColorStop(1, '#754922');
+  ctx.fillStyle = woodGrad;
+  ctx.fillRect(0, 0, PUZ_W, PUZ_H);
+
+  // Venature leggere del tavolo
+  ctx.strokeStyle = 'rgba(60, 32, 12, 0.14)';
+  ctx.lineWidth = 2;
+  for (let y = 18; y < PUZ_H; y += 28) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(PUZ_W * 0.33, y + 6, PUZ_W * 0.66, y - 6, PUZ_W, y + 3);
+    ctx.stroke();
+  }
+
+  // 2. Cornice Tavola d'Incastro a sinistra
+  ctx.fillStyle = '#EBD5B3';
+  ctx.strokeStyle = '#5C3A21';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(18, 18, 520, PUZ_H - 36, 22);
+  ctx.fill();
+  ctx.stroke();
+
+  // 3. Incavo scuro della Sagoma + Immagine Guida opzionale + Traccia dei tasselli!
+  ctx.save();
+  tracePuzzleSilhouettePath(ctx, shapeDef);
+  ctx.fillStyle = '#C8AE85';
+  ctx.fill();
+  ctx.clip();
+
+  if (puzShowGuide && puzArtCanvas) {
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(puzArtCanvas, 0, 0);
+    ctx.globalAlpha = 1.0;
+  }
+
+  // Linee guida leggere delle fessure interne dei pezzi
+  ctx.strokeStyle = 'rgba(92, 58, 33, 0.34)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  cellDefs.forEach((c) => {
+    c.trace(ctx);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Bordo incassato della sagoma
+  ctx.save();
+  tracePuzzleSilhouettePath(ctx, shapeDef);
+  ctx.strokeStyle = '#5C3A21';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Vassoio in velluto verde/blu scuro a destra per raccogliere i pezzi da spostare a mano!
+  const trayGrad = ctx.createLinearGradient(PUZ_TRAY_X0, 0, PUZ_TRAY_X0 + PUZ_TRAY_W, 0);
+  trayGrad.addColorStop(0, '#1E293B');
+  trayGrad.addColorStop(1, '#0F172A');
+  ctx.fillStyle = trayGrad;
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(PUZ_TRAY_X0, PUZ_TRAY_Y0, PUZ_TRAY_W, PUZ_TRAY_H, 20);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
+  ctx.font = '700 13px Fredoka, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✋ PRENDI E TRASCINA I PEZZI', PUZ_TRAY_X0 + PUZ_TRAY_W / 2, PUZ_TRAY_Y0 + 22);
+}
+
+function scatterUnplacedPuzzlePieces(playSound = true) {
+  const unplaced = puzPieces.filter((p) => !p.placed);
+  // Mescola l'ordine con Fisher-Yates
+  for (let i = unplaced.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unplaced[i], unplaced[j]] = [unplaced[j], unplaced[i]];
+  }
+
+  const n = unplaced.length;
+  const cols = n <= 6 ? 2 : n <= 12 ? 3 : 4;
+  const rows = Math.max(1, Math.ceil(n / cols));
+  const padX = 38;
+  const padTop = 52;
+  const padBot = 36;
+  const usableW = PUZ_TRAY_W - padX * 2;
+  const usableH = PUZ_TRAY_H - padTop - padBot;
+
+  unplaced.forEach((p, k) => {
+    const c = k % cols;
+    const r = Math.floor(k / cols);
+    const slotX = PUZ_TRAY_X0 + padX + (cols === 1 ? usableW / 2 : (c / (cols - 1)) * usableW);
+    const slotY = PUZ_TRAY_Y0 + padTop + (rows === 1 ? usableH / 2 : (r / (rows - 1)) * usableH);
+    const jitterX = (Math.random() - 0.5) * 14;
+    const jitterY = (Math.random() - 0.5) * 12;
+
+    p.cx = Math.max(PUZ_TRAY_X0 + 36, Math.min(PUZ_TRAY_X0 + PUZ_TRAY_W - 36, slotX + jitterX));
+    p.cy = Math.max(PUZ_TRAY_Y0 + 44, Math.min(PUZ_TRAY_Y0 + PUZ_TRAY_H - 34, slotY + jitterY));
+    p.tilt = (Math.random() - 0.5) * 0.14;
+    p.zOrder = ++puzTopZ;
+  });
+
+  if (playSound) {
+    playSportSound('puzzle_pickup', 0.78, 0.92);
+    setTimeout(() => playSportSound('puzzle_drop', 0.72, 1.06), 75);
+  }
+}
+
+function updatePuzzleHUD() {
+  const placedCount = puzPieces.filter((p) => p.placed).length;
+  const scoreEl = document.getElementById('puzzle-placed-score');
+  if (scoreEl) {
+    scoreEl.textContent = `${placedCount} / ${puzPieces.length}`;
+  }
+  const countFsLabel = document.getElementById('puzzle-count-fs-label');
+  if (countFsLabel) {
+    countFsLabel.textContent = `${puzPieceCount} pz`;
+  }
+}
+
+function spawnPuzzleSnapSparks(x, y, count = 14) {
+  const cols = ['#FDE047', '#4ADE80', '#38BDF8', '#FB7185', '#FFFFFF'];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.3;
+    const spd = 1.8 + Math.random() * 3.8;
+    puzSparks.push({
+      x,
+      y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd - 0.8,
+      color: cols[i % cols.length],
+      r: 3.5 + Math.random() * 3,
+      life: 1.0
+    });
+  }
+  ensurePuzzleLoop();
+}
+
+function celebrateCompletedPuzzle() {
+  if (puzCompletedOnce) return;
+  puzCompletedOnce = true;
+  puzWinBannerTimer = 1.65;
+
+  const starReward = puzPieceCount >= 36 ? 4 : puzPieceCount >= 24 ? 3 : puzPieceCount >= 12 ? 2 : 1;
+  addStar(starReward);
+  playSportSound('puzzle_win', 0.92, 1.0);
+
+  const shapeDef = getActivePuzzleShapeDef();
+  speakItalian(`Bravissimo! Hai completato il puzzle ${shapeDef.label} da ${puzPieceCount} pezzi!`);
+
+  const confCols = ['#EF4444', '#FACC15', '#22C55E', '#38BDF8', '#A855F7', '#F472B6'];
+  for (let i = 0; i < 65; i++) {
+    puzConfetti.push({
+      x: 60 + Math.random() * 450,
+      y: -10 - Math.random() * 120,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 2.2 + Math.random() * 3.8,
+      color: confCols[i % confCols.length],
+      w: 8 + Math.random() * 6,
+      h: 5 + Math.random() * 5,
+      rot: Math.random() * Math.PI,
+      vRot: (Math.random() - 0.5) * 0.2,
+      life: 1.35
+    });
+  }
+  ensurePuzzleLoop();
+}
+
+function getPuzzleMagnetMetrics(p) {
+  const diag = Math.hypot(p.sw, p.sh);
+  // Zona di aggancio ampia (circa 2.6x il raggio precedente = >6x di area!), ideale per le mani dei bambini
+  const snapRadius = Math.max(84, Math.min(146, diag * 0.66));
+  // Campo di attrazione semi-magnetica progressiva intorno alla casella giusta
+  const magnetFieldRadius = Math.min(212, snapRadius * 1.45);
+  return { snapRadius, magnetFieldRadius };
+}
+
+function drawPuzzleScene() {
+  if (!puzCtx || !puzBoardBgCanvas) return;
+  const ctx = puzCtx;
+  ctx.clearRect(0, 0, PUZ_W, PUZ_H);
+
+  // 1. Disegna il tavolo in legno + incavo sagoma + vassoio statico
+  ctx.drawImage(puzBoardBgCanvas, 0, 0);
+
+  // 2. Disegna tutti i pezzi incastrati (incluso lo scivolamento magnetico morbido negli ultimi millisecondi!)
+  for (let i = 0; i < puzPieces.length; i++) {
+    const p = puzPieces[i];
+    if (!p.placed) continue;
+
+    let drawCx = p.homeCx;
+    let drawCy = p.homeCy;
+    if (p.snapSlide && p.snapSlide > 0) {
+      // Ease-out cubico: il pezzo scivola calamitato esattamente al suo posto!
+      const k = p.snapSlide * p.snapSlide * p.snapSlide;
+      drawCx = p.homeCx + ((p.snapStartX ?? p.homeCx) - p.homeCx) * k;
+      drawCy = p.homeCy + ((p.snapStartY ?? p.homeCy) - p.homeCy) * k;
+    }
+
+    ctx.save();
+    ctx.drawImage(p.sprite, drawCx - p.sw * 0.5, drawCy - p.sh * 0.5);
+    if (p.flashAnim > 0) {
+      ctx.globalAlpha = p.flashAnim * 0.6;
+      ctx.strokeStyle = '#4ADE80';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(p.homeCx, p.homeCy, Math.max(22, Math.min(p.sw, p.sh) * 0.42), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 3. Feedback visivo del Campo Semi-Magnetico quando il pezzo si avvicina alla sua sede!
+  if (puzActiveDrag && puzActiveDrag.piece) {
+    const dp = puzActiveDrag.piece;
+    const { snapRadius, magnetFieldRadius } = getPuzzleMagnetMetrics(dp);
+    const rawX = puzActiveDrag.rawX ?? dp.cx;
+    const rawY = puzActiveDrag.rawY ?? dp.cy;
+    const rawDist = Math.hypot(rawX - dp.homeCx, rawY - dp.homeCy);
+
+    if (rawX < PUZ_TRAY_X0 - 8 && rawDist <= magnetFieldRadius) {
+      const prox = Math.max(0, Math.min(1, 1 - rawDist / magnetFieldRadius));
+      const inSnap = rawDist <= snapRadius || Math.hypot(dp.cx - dp.homeCx, dp.cy - dp.homeCy) <= snapRadius;
+
+      ctx.save();
+      // Alone luminoso della zona magnetica di attacco
+      const haloGrad = ctx.createRadialGradient(
+        dp.homeCx, dp.homeCy, 6,
+        dp.homeCx, dp.homeCy, Math.max(38, Math.min(dp.sw, dp.sh) * 0.68)
+      );
+      if (inSnap) {
+        haloGrad.addColorStop(0, 'rgba(74, 222, 128, 0.52)');
+        haloGrad.addColorStop(0.65, 'rgba(250, 204, 21, 0.30)');
+        haloGrad.addColorStop(1, 'rgba(74, 222, 128, 0)');
+      } else {
+        haloGrad.addColorStop(0, `rgba(250, 204, 21, ${(0.22 + prox * 0.25).toFixed(2)})`);
+        haloGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      }
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(dp.homeCx, dp.homeCy, Math.max(42, Math.min(dp.sw, dp.sh) * 0.72), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sagoma fantasma illuminata nella casella bersaglio
+      ctx.globalAlpha = inSnap ? 0.58 : 0.22 + prox * 0.28;
+      ctx.shadowColor = inSnap ? '#4ADE80' : '#FACC15';
+      ctx.shadowBlur = inSnap ? 18 : 10;
+      ctx.drawImage(dp.sprite, dp.homeCx - dp.sw * 0.5, dp.homeCy - dp.sh * 0.5);
+      ctx.restore();
+    }
+  }
+
+  // 4. Disegna i pezzi liberi ordinati per zOrder (il pezzo impugnato a mano sta in cima con ombra 3D!)
+  const loosePieces = puzPieces
+    .filter((p) => !p.placed)
+    .sort((a, b) => a.zOrder - b.zOrder);
+
+  loosePieces.forEach((p) => {
+    const isGrabbed = Boolean(puzActiveDrag && puzActiveDrag.piece === p);
+    const inTray = !isGrabbed && p.cx > PUZ_TRAY_X0 - 10;
+    const maxTrayDim = puzPieceCount <= 6 ? 128 : puzPieceCount <= 12 ? 96 : 74;
+    const bigDim = Math.max(p.sw, p.sh);
+    const trayScale = inTray && bigDim > maxTrayDim ? maxTrayDim / bigDim : 1.0;
+    const magPull = isGrabbed ? (puzActiveDrag.magnetPull || 0) : 0;
+    const drawScale = isGrabbed ? 1.05 - magPull * 0.05 : trayScale;
+
+    ctx.save();
+    ctx.translate(p.cx, p.cy);
+    ctx.rotate(isGrabbed ? 0 : p.tilt);
+    ctx.scale(drawScale, drawScale);
+
+    const shadowLift = isGrabbed ? 1 - magPull * 0.65 : 1;
+    ctx.shadowColor = isGrabbed
+      ? magPull > 0.35
+        ? 'rgba(34, 197, 94, 0.55)'
+        : 'rgba(0, 0, 0, 0.48)'
+      : 'rgba(0, 0, 0, 0.30)';
+    ctx.shadowBlur = isGrabbed ? 8 + 10 * shadowLift : 7;
+    ctx.shadowOffsetX = isGrabbed ? 6 * shadowLift : 2;
+    ctx.shadowOffsetY = isGrabbed ? 10 * shadowLift : 4;
+
+    ctx.drawImage(p.sprite, -p.sw * 0.5, -p.sh * 0.5);
+    ctx.restore();
+  });
+
+  // 5. Scintille di incastro e Coriandoli di vittoria!
+  puzSparks.forEach((s) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, s.life);
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  puzConfetti.forEach((c) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, c.life));
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+    ctx.restore();
+  });
+
+  if (puzWinBannerTimer > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, puzWinBannerTimer * 1.5);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(PUZ_BOARD_CX - 210, PUZ_H - 76, 420, 52, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FDE047';
+    ctx.font = '700 21px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`🎉 PUZZLE ${puzPieceCount} PEZZI COMPLETATO! ⭐`, PUZ_BOARD_CX, PUZ_H - 43);
+    ctx.restore();
+  }
+}
+
+function stepPuzzleAnimLoop() {
+  let active = false;
+
+  puzPieces.forEach((p) => {
+    if (p.snapSlide && p.snapSlide > 0) {
+      active = true;
+      p.snapSlide = Math.max(0, p.snapSlide - 0.14);
+    }
+    if (p.flashAnim > 0) {
+      active = true;
+      p.flashAnim = Math.max(0, p.flashAnim - 0.045);
+    }
+  });
+
+  for (let i = puzSparks.length - 1; i >= 0; i--) {
+    active = true;
+    const s = puzSparks[i];
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vy += 0.12;
+    s.life -= 0.045;
+    if (s.life <= 0) puzSparks.splice(i, 1);
+  }
+
+  for (let i = puzConfetti.length - 1; i >= 0; i--) {
+    active = true;
+    const c = puzConfetti[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.rot += c.vRot;
+    c.life -= 0.014;
+    if (c.life <= 0 || c.y > PUZ_H + 20) puzConfetti.splice(i, 1);
+  }
+
+  if (puzWinBannerTimer > 0) {
+    active = true;
+    puzWinBannerTimer = Math.max(0, puzWinBannerTimer - 0.012);
+  }
+
+  drawPuzzleScene();
+
+  if (active) {
+    puzRafId = requestAnimationFrame(stepPuzzleAnimLoop);
+  } else {
+    puzRafId = null;
+  }
+}
+
+function ensurePuzzleLoop() {
+  if (!puzRafId) {
+    puzRafId = requestAnimationFrame(stepPuzzleAnimLoop);
+  }
+}
+
+function renderPuzzleShapesStripDOM() {
+  const strip = document.getElementById('puzzle-shapes-strip');
+  if (!strip) return;
+
+  const visibleShapes =
+    puzCategoryFilter === 'tutti'
+      ? PUZZLE_SHAPES
+      : PUZZLE_SHAPES.filter((s) => s.cat === puzCategoryFilter);
+
+  strip.innerHTML = '';
+  visibleShapes.forEach((sh) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `puzzle-shape-chip${sh.id === puzShapeId ? ' is-active' : ''}`;
+    btn.innerHTML = `<span>${sh.icon}</span><span>${sh.label}</span>`;
+    btn.addEventListener('click', () => {
+      puzShapeId = sh.id;
+      playSportSound('puzzle_pickup', 0.75, 1.05);
+      renderPuzzleShapesStripDOM();
+      rebuildActivePuzzle();
+    });
+    strip.appendChild(btn);
+  });
+}
+
+function applyPuzzleCategoryFromSubmenu(catKey, announce = true) {
+  puzCategoryFilter = catKey || 'tutti';
+  const matching =
+    puzCategoryFilter === 'tutti'
+      ? PUZZLE_SHAPES
+      : PUZZLE_SHAPES.filter((s) => s.cat === puzCategoryFilter);
+
+  if (matching.length > 0 && !matching.some((s) => s.id === puzShapeId)) {
+    puzShapeId = matching[0].id;
+  }
+
+  renderPuzzleShapesStripDOM();
+  rebuildActivePuzzle();
+
+  if (announce) {
+    const names = {
+      tutti: 'Puzzle Magico! Scegli 6, 12, 24 o 36 pezzi e spostali a mano nella sagoma!',
+      geom: 'Puzzle delle Forme Geometriche: rettangoli, quadrati, triangoli ed esagoni!',
+      animali: 'Puzzle con le Sagome degli Animali: dinosauro, leone, farfalla e balena!',
+      bimbi: 'Puzzle con le Forme per Bambini: cuore, stella, razzo e macchinina!'
+    };
+    speakItalian(names[puzCategoryFilter] || names.tutti);
+  }
+}
+
+function setPuzzlePieceCount(count, playSnd = true) {
+  if (!PUZ_PIECE_COUNTS.includes(count)) return;
+  puzPieceCount = count;
+  document.querySelectorAll('[data-puz-count]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.puzCount) === count);
+  });
+  if (playSnd) playSportSound('puzzle_pickup', 0.8, 1.0);
+  rebuildActivePuzzle();
+}
+
+function setPuzzleCutStyle(cutKey, playSnd = true) {
+  puzCutStyle = cutKey;
+  document.querySelectorAll('[data-puz-cut]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.puzCut === cutKey);
+  });
+  if (playSnd) playSportSound('puzzle_pickup', 0.8, 1.08);
+  rebuildActivePuzzle();
+}
+
+function findTopLoosePieceAt(px, py) {
+  const loose = puzPieces
+    .filter((p) => !p.placed)
+    .sort((a, b) => b.zOrder - a.zOrder);
+
+  // Prima passata precisa sul pixel opaco dello sprite (tenendo conto della scala vassoio!)
+  for (const p of loose) {
+    const inTray = p.cx > PUZ_TRAY_X0 - 10;
+    const maxTrayDim = puzPieceCount <= 6 ? 128 : puzPieceCount <= 12 ? 96 : 74;
+    const bigDim = Math.max(p.sw, p.sh);
+    const scale = inTray && bigDim > maxTrayDim ? maxTrayDim / bigDim : 1.0;
+
+    const dx = (px - p.cx) / scale;
+    const dy = (py - p.cy) / scale;
+    const cos = Math.cos(-p.tilt);
+    const sin = Math.sin(-p.tilt);
+    const lx = dx * cos - dy * sin + p.sw * 0.5;
+    const ly = dx * sin + dy * cos + p.sh * 0.5;
+
+    if (lx >= -8 && lx <= p.sw + 8 && ly >= -8 && ly <= p.sh + 8) {
+      const ix = Math.max(0, Math.min(p.sw - 1, Math.round(lx)));
+      const iy = Math.max(0, Math.min(p.sh - 1, Math.round(ly)));
+      const alpha = p.spriteCtx.getImageData(ix, iy, 1, 1).data[3];
+      if (alpha > 15) return p;
+    }
+  }
+
+  // Seconda passata morbida di tolleranza tattile ampia per le dita dei bimbi
+  let bestPiece = null;
+  let bestDist = 44;
+  for (const p of loose) {
+    const d = Math.hypot(px - p.cx, py - p.cy);
+    if (d <= bestDist) {
+      bestDist = d;
+      bestPiece = p;
+    }
+  }
+  return bestPiece;
+}
+
+function initMagicPuzzleGame() {
+  puzCanvas = document.getElementById('puzzle-canvas');
+  if (!puzCanvas) return;
+  puzCtx = puzCanvas.getContext('2d');
+
+  // Pulsanti numero pezzi: 6, 12, 24, 36
+  document.querySelectorAll('[data-puz-count]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPuzzlePieceCount(Number(btn.dataset.puzCount), true);
+    });
+  });
+
+  // Pulsanti forma di taglio: Incastro, Rettangoli/Quadrati, Triangoli, Poligoni Geometrici
+  document.querySelectorAll('[data-puz-cut]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPuzzleCutStyle(btn.dataset.puzCut, true);
+    });
+  });
+
+  // Pulsanti essenziali: Guida, Aiutino, Mescola + controlli rapidi Schermo Intero!
+  const btnGuide = document.getElementById('btn-puzzle-guide');
+  const guideLabel = document.getElementById('puzzle-guide-label');
+  if (btnGuide) {
+    btnGuide.addEventListener('click', () => {
+      puzShowGuide = !puzShowGuide;
+      btnGuide.setAttribute('aria-pressed', String(puzShowGuide));
+      if (guideLabel) guideLabel.textContent = puzShowGuide ? 'Guida ON' : 'Guida OFF';
+      playSportSound('puzzle_pickup', 0.72, 1.1);
+      const shapeDef = getActivePuzzleShapeDef();
+      const cellDefs = buildPuzzleCellDefinitions(shapeDef, puzPieceCount, puzCutStyle);
+      rebuildBoardBackgroundCache(shapeDef, cellDefs);
+      drawPuzzleScene();
+    });
+  }
+
+  const btnHint = document.getElementById('btn-puzzle-hint');
+  if (btnHint) {
+    btnHint.addEventListener('click', () => {
+      const remaining = puzPieces.filter((p) => !p.placed);
+      if (remaining.length === 0) return;
+      const target = remaining[Math.floor(Math.random() * remaining.length)];
+      target.snapStartX = target.cx;
+      target.snapStartY = target.cy;
+      target.snapSlide = 1.0;
+      target.cx = target.homeCx;
+      target.cy = target.homeCy;
+      target.tilt = 0;
+      target.placed = true;
+      target.flashAnim = 1.0;
+      playSportSound('puzzle_snap', 0.94, 1.04);
+      spawnPuzzleSnapSparks(target.homeCx, target.homeCy, 14);
+      updatePuzzleHUD();
+      if (puzPieces.every((p) => p.placed)) {
+        celebrateCompletedPuzzle();
+      } else {
+        ensurePuzzleLoop();
+      }
+    });
+  }
+
+  const btnShuffle = document.getElementById('btn-puzzle-shuffle');
+  if (btnShuffle) {
+    btnShuffle.addEventListener('click', () => {
+      if (puzPieces.every((p) => p.placed)) {
+        rebuildActivePuzzle();
+        playSportSound('puzzle_pickup', 0.85, 0.95);
+      } else {
+        scatterUnplacedPuzzlePieces(true);
+        drawPuzzleScene();
+      }
+    });
+  }
+
+  const btnCountFs = document.getElementById('btn-puzzle-count-fs');
+  if (btnCountFs) {
+    btnCountFs.addEventListener('click', () => {
+      const nextIdx = (PUZ_PIECE_COUNTS.indexOf(puzPieceCount) + 1) % PUZ_PIECE_COUNTS.length;
+      setPuzzlePieceCount(PUZ_PIECE_COUNTS[nextIdx], true);
+    });
+  }
+
+  const btnNextFs = document.getElementById('btn-puzzle-next-fs');
+  if (btnNextFs) {
+    btnNextFs.addEventListener('click', () => {
+      const curIdx = PUZZLE_SHAPES.findIndex((s) => s.id === puzShapeId);
+      puzShapeId = PUZZLE_SHAPES[(curIdx + 1) % PUZZLE_SHAPES.length].id;
+      playSportSound('puzzle_pickup', 0.82, 1.06);
+      renderPuzzleShapesStripDOM();
+      rebuildActivePuzzle();
+    });
+  }
+
+  // SPOSTAMENTO A MANO + EFFETTO SEMI-MAGNETICO CALIBRATO (compatibile anche a 90° Orizzontale!)
+  const getPuzCoords = (ev) => {
+    const uv = getElementLocalUV(puzCanvas, ev);
+    return {
+      x: uv.u * PUZ_W,
+      y: uv.v * PUZ_H
+    };
+  };
+
+  puzCanvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    const pt = getPuzCoords(ev);
+    const picked = findTopLoosePieceAt(pt.x, pt.y);
+    if (!picked) return;
+
+    try {
+      puzCanvas.setPointerCapture(ev.pointerId);
+    } catch (_) {}
+
+    // Se preso dal vassoio laterale, centra dolcemente il pezzo sotto il dito quando si ingrandisce a scala 1x!
+    const wasInTray = picked.cx > PUZ_TRAY_X0 - 10;
+    const grabFactor = wasInTray ? 0.52 : 0.85;
+    const grabDx = (picked.cx - pt.x) * grabFactor;
+    const grabDy = (picked.cy - pt.y) * grabFactor;
+    picked.cx = Math.max(28, Math.min(PUZ_W - 28, pt.x + grabDx));
+    picked.cy = Math.max(28, Math.min(PUZ_H - 28, pt.y + grabDy));
+
+    picked.zOrder = ++puzTopZ;
+    puzActiveDrag = {
+      pointerId: ev.pointerId,
+      piece: picked,
+      grabDx,
+      grabDy,
+      rawX: picked.cx,
+      rawY: picked.cy,
+      magnetPull: 0,
+      wasInSnapZone: false,
+      lastX: pt.x,
+      lastY: pt.y,
+      slideAcc: 0,
+      lastSlideMs: performance.now()
+    };
+
+    // Suono reale tattile di presa in mano del tassello!
+    playSportSound('puzzle_pickup', 0.88, 0.95 + Math.random() * 0.12);
+    drawPuzzleScene();
+  });
+
+  puzCanvas.addEventListener('pointermove', (ev) => {
+    if (!puzActiveDrag || ev.pointerId !== puzActiveDrag.pointerId) return;
+    ev.preventDefault();
+    const pt = getPuzCoords(ev);
+    const p = puzActiveDrag.piece;
+
+    const stepDist = Math.hypot(pt.x - puzActiveDrag.lastX, pt.y - puzActiveDrag.lastY);
+    puzActiveDrag.slideAcc += stepDist;
+    puzActiveDrag.lastX = pt.x;
+    puzActiveDrag.lastY = pt.y;
+
+    // Posizione naturale della mano
+    const rawX = Math.max(28, Math.min(PUZ_W - 28, pt.x + puzActiveDrag.grabDx));
+    const rawY = Math.max(28, Math.min(PUZ_H - 28, pt.y + puzActiveDrag.grabDy));
+    puzActiveDrag.rawX = rawX;
+    puzActiveDrag.rawY = rawY;
+
+    // ATTRAZIONE SEMI-MAGNETICA: attira dolcemente il pezzo verso la sua casella quando ci passa vicino,
+    // ma lascia sempre libertà alla mano di allontanarlo se vuole continuare a muoverlo!
+    const { snapRadius, magnetFieldRadius } = getPuzzleMagnetMetrics(p);
+    const rawDist = Math.hypot(rawX - p.homeCx, rawY - p.homeCy);
+
+    if (rawX < PUZ_TRAY_X0 - 10 && rawDist < magnetFieldRadius) {
+      const t = 1 - rawDist / magnetFieldRadius; // 0 al bordo esterno -> 1 al centro esatto
+      const pull =
+        rawDist < snapRadius * 0.45
+          ? 0.90
+          : Math.min(0.86, 0.26 * t + 0.64 * t * t);
+
+      p.cx = rawX + (p.homeCx - rawX) * pull;
+      p.cy = rawY + (p.homeCy - rawY) * pull;
+      puzActiveDrag.magnetPull = pull;
+
+      const nowInSnap = rawDist <= snapRadius;
+      if (nowInSnap && !puzActiveDrag.wasInSnapZone) {
+        // Leggero tic magnetico appena entra nella zona di aggancio!
+        playSfxTone(783.99, 0, 0.055);
+      }
+      puzActiveDrag.wasInSnapZone = nowInSnap;
+    } else {
+      p.cx = rawX;
+      p.cy = rawY;
+      puzActiveDrag.magnetPull = 0;
+      puzActiveDrag.wasInSnapZone = false;
+    }
+
+    // Suono vellutato di scorrimento a mano sul legno durante il trascinamento!
+    const now = performance.now();
+    if (puzActiveDrag.slideAcc >= 92 && now - puzActiveDrag.lastSlideMs >= 135) {
+      puzActiveDrag.slideAcc = 0;
+      puzActiveDrag.lastSlideMs = now;
+      playSportSound('puzzle_slide', 0.68, 0.90 + Math.random() * 0.18);
+    }
+
+    drawPuzzleScene();
+  });
+
+  const endPuzzleDrag = (ev) => {
+    if (!puzActiveDrag || ev.pointerId !== puzActiveDrag.pointerId) return;
+    try {
+      puzCanvas.releasePointerCapture(ev.pointerId);
+    } catch (_) {}
+
+    const dragState = puzActiveDrag;
+    const p = dragState.piece;
+    puzActiveDrag = null;
+
+    const { snapRadius } = getPuzzleMagnetMetrics(p);
+    const rawX = dragState.rawX ?? p.cx;
+    const rawY = dragState.rawY ?? p.cy;
+    const rawDist = Math.hypot(rawX - p.homeCx, rawY - p.homeCy);
+    const distToHome = Math.hypot(p.cx - p.homeCx, p.cy - p.homeCy);
+
+    if (rawX < PUZ_TRAY_X0 - 6 && (rawDist <= snapRadius || distToHome <= snapRadius)) {
+      // INCASTRO SEMI-MAGNETICO! Scivola dolcemente fino al millimetro esatto con "Clack-Snap!"
+      p.snapStartX = p.cx;
+      p.snapStartY = p.cy;
+      p.snapSlide = distToHome > 2 ? 1.0 : 0;
+      p.cx = p.homeCx;
+      p.cy = p.homeCy;
+      p.tilt = 0;
+      p.placed = true;
+      p.flashAnim = 1.0;
+
+      playSportSound('puzzle_snap', 0.96, 0.96 + Math.random() * 0.10);
+      spawnPuzzleSnapSparks(p.homeCx, p.homeCy, 15);
+      updatePuzzleHUD();
+
+      if (puzPieces.every((item) => item.placed)) {
+        celebrateCompletedPuzzle();
+      } else {
+        ensurePuzzleLoop();
+        drawPuzzleScene();
+      }
+    } else {
+      // Appoggiato sul tavolo o rimesso nel vassoio: suono morbido di appoggio sul legno!
+      p.tilt = (Math.random() - 0.5) * 0.10;
+      playSportSound('puzzle_drop', 0.78, 0.94 + Math.random() * 0.12);
+      drawPuzzleScene();
+    }
+  };
+
+  puzCanvas.addEventListener('pointerup', endPuzzleDrag);
+  puzCanvas.addEventListener('pointercancel', endPuzzleDrag);
+
+  renderPuzzleShapesStripDOM();
+  rebuildActivePuzzle();
+}
+
+/* ==========================================================================
+   ATTIVITÀ 12: CANZONI DEI BAMBINI — JUKEBOX "CLIC & PLAY" + KARAOKE ANIMATO
+   12 Canzoncine Classiche Italiane (.mp3 multi-strumento + effetti reali)
+   Funziona subito al primo tocco ("Clic & Play") anche con App Muta all'avvio!
+   ========================================================================== */
+
+const SONG_STAGE_W = 860;
+const SONG_STAGE_H = 270;
+
+const KIDS_SONGS_DATA = [
+  {
+    id: 'fattoria',
+    cat: 'fattoria',
+    emoji: '🏡',
+    bg: 'linear-gradient(135deg, #DCFCE7, #BBF7D0)',
+    stageSky: ['#38BDF8', '#86EFAC'],
+    dancers: ['🐄', '🐑', '🐶', '🦆'],
+    title: 'Nella Vecchia Fattoria',
+    subtitle: 'Ia-ia-oh! Con la mucca e la pecora!',
+    src: 'sounds/song_fattoria.mp3',
+    durationEst: 32,
+    lyrics: [
+      [0.0, '🏡 Nella vecchia fattoria, ia-ia-oh!'],
+      [7.6, '👨‍🌾 Quante bestie ha zio Tobia, ia-ia-oh!'],
+      [15.2, '🐄 C’è la mucca... MUUU! Muu-muu qui, muu-muu là!'],
+      [20.5, '🐑 C’è la pecora... BEEE! Tutti insieme a cantar!'],
+      [24.4, '🎶 Nella vecchia fattoria, ia-ia-oh!']
+    ]
+  },
+  {
+    id: 'cocomero',
+    cat: 'allegre',
+    emoji: '🍉',
+    bg: 'linear-gradient(135deg, #FFE4E6, #BBF7D0)',
+    stageSky: ['#FDE047', '#4ADE80'],
+    dancers: ['🍉', '🎤', '🍕', '⛷️'],
+    title: 'Un Cocomero Tondo Tondo',
+    subtitle: 'Si mise a cantare, mangiare, nuotare, sciare...!',
+    src: 'sounds/song_cocomero.mp3?v=3',
+    durationEst: 138,
+    lyrics: [
+      // Intro Ragtime Walkdown (Sol-Fa-Mi-Re!)
+      [0.0, '🎹 Pa-pa, pa-pa, pa-pa, PAM! 🍉'],
+      // Strofa 1: CANTARE
+      [1.85, '🍉 Un cocomero tondo, tondo...'],
+      [5.80, '💪 Che voleva essere il più forte del mondo!'],
+      [9.80, '🏆 Che voleva tutti quanti superare...'],
+      [13.80, '🎤 Un bel giorno si mise a... CANTARE!'],
+      [20.00, '🎶 LA LA, si mise a cantare!'],
+      // Strofa 2: MANGIARE + CANTARE
+      [23.85, '🍉 Un cocomero tondo, tondo...'],
+      [27.80, '💪 Che voleva essere il più forte del mondo!'],
+      [31.80, '🏆 Che voleva tutti quanti superare...'],
+      [35.80, '😋 Un bel giorno si mise a... MANGIARE!'],
+      [42.00, '🍕 GNAM GNAM, si mise a mangiare!'],
+      [46.00, '🎶 LA LA, si mise a cantare!'],
+      // Strofa 3: NUOTARE + MANGIARE + CANTARE
+      [49.85, '🍉 Un cocomero tondo, tondo...'],
+      [53.80, '💪 Che voleva essere il più forte del mondo!'],
+      [57.80, '🏆 Che voleva tutti quanti superare...'],
+      [61.80, '🏊 Un bel giorno si mise a... NUOTARE!'],
+      [68.00, '💦 SPLASH SPLASH, si mise a nuotare!'],
+      [72.00, '🍕 GNAM GNAM, si mise a mangiare!'],
+      [76.00, '🎶 LA LA, si mise a cantare!'],
+      // Strofa 4: SCIARE + NUOTARE + MANGIARE + CANTARE
+      [79.85, '🍉 Un cocomero tondo, tondo...'],
+      [83.80, '💪 Che voleva essere il più forte del mondo!'],
+      [87.80, '🏆 Che voleva tutti quanti superare...'],
+      [91.80, '⛷️ Un bel giorno si mise a... SCIARE!'],
+      [98.00, '❄️ SCII SCII, si mise a sciare!'],
+      [102.00, '💦 SPLASH SPLASH, si mise a nuotare!'],
+      [106.00, '🍕 GNAM GNAM, si mise a mangiare!'],
+      [110.00, '🎶 LA LA, si mise a cantare!'],
+      // Strofa 5: GRAN FINALE AD APPLAUDIRE!
+      [113.85, '🍉 Un cocomero tondo, tondo...'],
+      [117.80, '💪 Che voleva essere il più forte del mondo!'],
+      [121.80, '🏆 Che voleva tutti quanti superare...'],
+      [125.80, '👏 Un bel giorno si mise ad... APPLAUDIRE!'],
+      [132.00, '🎉 CLAP CLAP, tutti insieme ad applaudire! 👏']
+    ]
+  },
+  {
+    id: 'framartino',
+    cat: 'dolci',
+    emoji: '🔔',
+    bg: 'linear-gradient(135deg, #FEF9C3, #FDE68A)',
+    stageSky: ['#60A5FA', '#FDE68A'],
+    dancers: ['🔔', '⛪', '🎵', '🔔'],
+    title: 'Fra Martino Campanaro',
+    subtitle: 'Dormi tu? Suona le campane: Din Don Dan!',
+    src: 'sounds/song_framartino.mp3',
+    durationEst: 18,
+    lyrics: [
+      [0.0, '🔔 Fra Martino campanaro, Fra Martino campanaro...'],
+      [4.1, '😴 Dormi tu? Dormi tu?'],
+      [8.2, '🎶 Suona le campane! Suona le campane!'],
+      [12.4, '🔔 Din don dan! Din don dan!']
+    ]
+  },
+  {
+    id: 'stellina',
+    cat: 'dolci',
+    emoji: '⭐',
+    bg: 'linear-gradient(135deg, #E0E7FF, #FEF08A)',
+    stageSky: ['#1E1B4B', '#312E81'],
+    dancers: ['⭐', '🌙', '✨', '🪐'],
+    title: 'Brilla Brilla la Stellina',
+    subtitle: 'Lassù in mezzo al ciel blu!',
+    src: 'sounds/song_stellina.mp3',
+    durationEst: 28,
+    lyrics: [
+      [0.0, '⭐ Brilla, brilla la stellina...'],
+      [4.5, '🌌 Lassù in alto nel ciel blu!'],
+      [9.0, '💎 Come un piccolo diamante...'],
+      [13.6, '✨ Fai la luce a chi va giù!'],
+      [18.2, '⭐ Brilla, brilla la stellina, tutta la notte insieme a te!']
+    ]
+  },
+  {
+    id: 'ruotebus',
+    cat: 'allegre',
+    emoji: '🚌',
+    bg: 'linear-gradient(135deg, #FEF08A, #BAE6FD)',
+    stageSky: ['#38BDF8', '#93C5FD'],
+    dancers: ['🚌', '🛞', '📯', '🚦'],
+    title: 'Le Ruote del Bus',
+    subtitle: 'Che girano, girano + vero clacson!',
+    src: 'sounds/song_ruotebus.mp3',
+    durationEst: 16,
+    lyrics: [
+      [0.0, '🚌 Le ruote del bus che girano, girano, girano!'],
+      [4.4, '🛣️ Per tutta la città!'],
+      [7.4, '📯 Il clacson del bus fa BIP BIP BIP!'],
+      [11.5, '😄 Tutti in gita per la città!']
+    ]
+  },
+  {
+    id: 'ragnetto',
+    cat: 'fattoria',
+    emoji: '🕷️',
+    bg: 'linear-gradient(135deg, #E0F2FE, #DDD6FE)',
+    stageSky: ['#60A5FA', '#C4B5FD'],
+    dancers: ['🕷️', '🕸️', '🌧️', '☀️'],
+    title: 'Un Piccolo Ragnetto',
+    subtitle: 'Salì sulla grondaia... e tornò il sole!',
+    src: 'sounds/song_ragnetto.mp3',
+    durationEst: 20,
+    lyrics: [
+      [0.0, '🕷️ Un piccolo ragnetto salì sulla grondaia...'],
+      [5.0, '🌧️ Venne giù la pioggia e lo portò via!'],
+      [9.8, '☀️ Poi spuntò il bel sole e asciugò tutta l’acqua...'],
+      [14.8, '🕸️ E il piccolo ragnetto felice risalì!']
+    ]
+  },
+  {
+    id: 'squalo',
+    cat: 'fattoria',
+    emoji: '🦈',
+    bg: 'linear-gradient(135deg, #CFFAFE, #BAE6FD)',
+    stageSky: ['#0284C7', '#06B6D4'],
+    dancers: ['🦈', '🐠', '🐙', '🫧'],
+    title: 'Squalo Bebè',
+    subtitle: 'Du du du du du du in fondo al mar!',
+    src: 'sounds/song_squalo.mp3',
+    durationEst: 14,
+    lyrics: [
+      [0.0, '🦈 Squalo bebè, du du du du du du!'],
+      [3.6, '🌊 Nuota allegro tra le bolle blu!'],
+      [7.2, '🐠 Mamma squalo e papà squalo, du du du!'],
+      [10.8, '🎉 Festa allegra in fondo al mar!']
+    ]
+  },
+  {
+    id: 'elefante',
+    cat: 'fattoria',
+    emoji: '🐘',
+    bg: 'linear-gradient(135deg, #F3E8FF, #E0F2FE)',
+    stageSky: ['#7DD3FC', '#DDD6FE'],
+    dancers: ['🐘', '🕸️', '🐘', '🎈'],
+    title: 'Un Elefante si Dondolava',
+    subtitle: 'Sopra il filo di una ragnatela!',
+    src: 'sounds/song_elefante.mp3',
+    durationEst: 18,
+    lyrics: [
+      [0.0, '🐘 Un elefante si dondolava...'],
+      [4.2, '🕸️ Sopra il filo di una ragnatela!'],
+      [8.6, '🤩 E ritenendo la cosa interessante...'],
+      [13.0, '🐘🐘 Andò a chiamare un altro elefante!']
+    ]
+  },
+  {
+    id: 'felice',
+    cat: 'allegre',
+    emoji: '👏',
+    bg: 'linear-gradient(135deg, #FEF3C7, #FBCFE8)',
+    stageSky: ['#FB923C', '#FDE047'],
+    dancers: ['👏', '😄', '🎉', '👏'],
+    title: 'Se Sei Felice Batti le Mani',
+    subtitle: 'Batti le mani a tempo: CLAP CLAP!',
+    src: 'sounds/song_felice.mp3',
+    durationEst: 16,
+    lyrics: [
+      [0.0, '😄 Se sei felice tu lo sai batti le mani! 👏👏'],
+      [4.2, '🎶 Se sei felice tu lo sai batti le mani! 👏👏'],
+      [8.4, '🌟 Se sei felice tu lo sai e mostrarlo tu vorrai...'],
+      [12.2, '👏 Se sei felice tu lo sai batti le mani! 👏👏']
+    ]
+  },
+  {
+    id: 'paperelle',
+    cat: 'fattoria',
+    emoji: '🦆',
+    bg: 'linear-gradient(135deg, #FEF9C3, #BAE6FD)',
+    stageSky: ['#38BDF8', '#A7F3D0'],
+    dancers: ['🦆', '🐤', '🐤', '🌊'],
+    title: 'Cinque Paperelle',
+    subtitle: 'Se ne vanno a passeggiar: Qua Qua Qua!',
+    src: 'sounds/song_paperelle.mp3',
+    durationEst: 17,
+    lyrics: [
+      [0.0, '🐤 Cinque paperelle se ne vanno a passeggiar...'],
+      [4.2, '⛰️ Oltre la collina e lontano fino al mar!'],
+      [8.4, '🦆 Mamma papera fa: QUA QUA QUA!'],
+      [12.6, '💛 E tutte le paperelle tornano da mammà!']
+    ]
+  },
+  {
+    id: 'girotondo',
+    cat: 'allegre',
+    emoji: '🕺',
+    bg: 'linear-gradient(135deg, #DCFCE7, #FEF08A)',
+    stageSky: ['#60A5FA', '#86EFAC'],
+    dancers: ['🧒', '👧', '🦕', '🎈'],
+    title: 'Giro Giro Tondo',
+    subtitle: 'Casca il mondo, tutti giù per terra!',
+    src: 'sounds/song_girotondo.mp3',
+    durationEst: 16,
+    lyrics: [
+      [0.0, '🕺 Giro giro tondo, casca il mondo!'],
+      [4.0, '🌍 Casca la terra...'],
+      [8.0, '🙌 Tutti per mano in allegria...'],
+      [11.8, '😄 Tutti giù per terra! Ops! 🎉']
+    ]
+  },
+  {
+    id: 'ninnananna',
+    cat: 'dolci',
+    emoji: '🌙',
+    bg: 'linear-gradient(135deg, #E0E7FF, #F3E8FF)',
+    stageSky: ['#0F172A', '#312E81'],
+    dancers: ['🌙', '💤', '🧸', '⭐'],
+    title: 'Ninna Nanna Ninna Oh',
+    subtitle: 'Dolce carillon della buonanotte!',
+    src: 'sounds/song_ninnananna.mp3',
+    durationEst: 26,
+    lyrics: [
+      [0.0, '🌙 Ninna nanna, ninna oh...'],
+      [6.2, '🧸 Questo bimbo a chi lo do?'],
+      [12.5, '💖 Lo darò alla sua mammina...'],
+      [18.8, '⭐ Sogni d’oro fino a domattina! 💤']
+    ]
+  }
+];
+
+let songAudioEl = null;
+let songCanvas = null;
+let songCtx = null;
+let songActiveCategory = 'tutte';
+let songCurrentId = 'fattoria';
+let songIsPlaying = false;
+let songLoopEnabled = true;
+let songRafId = null;
+let songFloatingNotes = [];
+
+function getKidsSongById(id) {
+  return KIDS_SONGS_DATA.find((s) => s.id === id) || KIDS_SONGS_DATA[0];
+}
+
+function formatSongSeconds(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const s = Math.floor(sec);
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+}
+
+function syncKidsSongUICardsAndTransport() {
+  const curSong = getKidsSongById(songCurrentId);
+  const titleEl = document.getElementById('canzoni-now-title');
+  const playIcon = document.getElementById('song-play-icon');
+  const playLabel = document.getElementById('song-play-label');
+  const timeCur = document.getElementById('canzoni-time-cur');
+  const timeTot = document.getElementById('canzoni-time-tot');
+  const fillEl = document.getElementById('canzoni-progress-fill');
+  const trackEl = document.getElementById('canzoni-progress-track');
+
+  if (titleEl) titleEl.textContent = `${curSong.emoji} ${curSong.title}`;
+  if (playIcon) playIcon.textContent = songIsPlaying ? '⏸️' : '▶️';
+  if (playLabel) playLabel.textContent = songIsPlaying ? 'Pausa' : 'Play';
+
+  const curTime = songAudioEl ? songAudioEl.currentTime || 0 : 0;
+  const dur =
+    songAudioEl && Number.isFinite(songAudioEl.duration) && songAudioEl.duration > 0
+      ? songAudioEl.duration
+      : curSong.durationEst;
+  const pct = dur > 0 ? Math.min(100, (curTime / dur) * 100) : 0;
+
+  if (timeCur) timeCur.textContent = formatSongSeconds(curTime);
+  if (timeTot) timeTot.textContent = formatSongSeconds(dur);
+  if (fillEl) fillEl.style.width = `${pct}%`;
+  if (trackEl) trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+
+  // Aggiorna testo Karaoke sincronizzato al secondo corrente!
+  const lyrCur = document.getElementById('canzoni-lyric-current');
+  const lyrNext = document.getElementById('canzoni-lyric-next');
+  if (lyrCur && lyrNext) {
+    let activeIdx = 0;
+    for (let i = 0; i < curSong.lyrics.length; i++) {
+      if (curTime >= curSong.lyrics[i][0]) activeIdx = i;
+    }
+    lyrCur.textContent = curSong.lyrics[activeIdx][1];
+    lyrNext.textContent =
+      curSong.lyrics[activeIdx + 1]?.[1] || '🎶 Canta e batti le mani a tempo!';
+  }
+
+  // Aggiorna badge "Clic & Play" sulle schede
+  document.querySelectorAll('.song-card-btn').forEach((card) => {
+    const isThis = card.dataset.songId === songCurrentId;
+    const isThisPlaying = isThis && songIsPlaying;
+    card.classList.toggle('is-playing', isThis);
+    const pill = card.querySelector('.song-card-play-pill');
+    if (pill) {
+      pill.textContent = isThisPlaying ? '⏸️ Suona!' : isThis ? '▶️ Riprendi' : '▶️ Play';
+    }
+  });
+}
+
+// Vera azione "Clic & Play": 1 clic avvia immediatamente il brano (o mette in pausa se era già in corso!)
+function clickAndPlayKidsSong(songId, forceRestart = false) {
+  if (!songAudioEl) return;
+  const song = getKidsSongById(songId);
+
+  // Se l'utente clicca intenzionalmente una canzone, riattiva sfxEnabled se era spento per far sentire subito il brano!
+  if (!sfxEnabled) {
+    sfxEnabled = true;
+    syncAudioControlsUI();
+  }
+
+  if (songCurrentId === song.id && !forceRestart) {
+    if (songIsPlaying) {
+      pauseKidsSongPlayback();
+      return;
+    }
+  } else {
+    songCurrentId = song.id;
+    songAudioEl.src = song.src;
+    songAudioEl.currentTime = 0;
+  }
+
+  songAudioEl.loop = songLoopEnabled;
+  const p = songAudioEl.play();
+  songIsPlaying = true;
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      songIsPlaying = false;
+      syncKidsSongUICardsAndTransport();
+    });
+  }
+
+  syncKidsSongUICardsAndTransport();
+  ensureCanzoniStageLoop();
+}
+
+function pauseKidsSongPlayback() {
+  if (songAudioEl && !songAudioEl.paused) {
+    try {
+      songAudioEl.pause();
+    } catch (_) {}
+  }
+  songIsPlaying = false;
+  syncKidsSongUICardsAndTransport();
+  drawCanzoniStage();
+}
+
+function stopKidsSongPlayback() {
+  if (songAudioEl) {
+    try {
+      songAudioEl.pause();
+      songAudioEl.currentTime = 0;
+    } catch (_) {}
+  }
+  songIsPlaying = false;
+  syncKidsSongUICardsAndTransport();
+  drawCanzoniStage();
+}
+
+function stepAdjacentKidsSong(dir = 1) {
+  const visible =
+    songActiveCategory === 'tutte'
+      ? KIDS_SONGS_DATA
+      : KIDS_SONGS_DATA.filter((s) => s.cat === songActiveCategory);
+  if (visible.length === 0) return;
+  const curIdx = Math.max(0, visible.findIndex((s) => s.id === songCurrentId));
+  const nextSong = visible[(curIdx + dir + visible.length) % visible.length];
+  clickAndPlayKidsSong(nextSong.id, true);
+}
+
+function renderKidsSongsGridDOM() {
+  const grid = document.getElementById('canzoni-cards-grid');
+  if (!grid) return;
+
+  const list =
+    songActiveCategory === 'tutte'
+      ? KIDS_SONGS_DATA
+      : KIDS_SONGS_DATA.filter((s) => s.cat === songActiveCategory);
+
+  grid.innerHTML = '';
+  list.forEach((song) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `song-card-btn${song.id === songCurrentId ? ' is-playing' : ''}`;
+    btn.dataset.songId = song.id;
+    btn.innerHTML = `
+      <div class="song-card-emoji" style="background:${song.bg};" aria-hidden="true">${song.emoji}</div>
+      <div class="song-card-info">
+        <span class="song-card-title">${song.title}</span>
+        <span class="song-card-sub">${song.subtitle}</span>
+      </div>
+      <span class="song-card-play-pill">${song.id === songCurrentId && songIsPlaying ? '⏸️ Suona!' : '▶️ Play'}</span>
+    `;
+    btn.addEventListener('click', () => clickAndPlayKidsSong(song.id, false));
+    grid.appendChild(btn);
+  });
+}
+
+function applyKidsSongsCategory(catKey, announce = true) {
+  songActiveCategory = catKey || 'tutte';
+  renderKidsSongsGridDOM();
+  syncKidsSongUICardsAndTransport();
+  drawCanzoniStage();
+
+  if (announce) {
+    speakItalian('Canzoncine dei bambini! Tocca una scheda per ascoltare subito la musica!');
+  }
+}
+
+function drawCanzoniStage() {
+  if (!songCtx) return;
+  const ctx = songCtx;
+  const song = getKidsSongById(songCurrentId);
+  const t = performance.now() * 0.001;
+  const beatPhase = songIsPlaying ? t * 4.2 : 0;
+
+  ctx.clearRect(0, 0, SONG_STAGE_W, SONG_STAGE_H);
+
+  // 1. Sfondo tematico della canzone attiva
+  const bg = ctx.createLinearGradient(0, 0, 0, SONG_STAGE_H);
+  bg.addColorStop(0, song.stageSky[0]);
+  bg.addColorStop(1, song.stageSky[1]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, SONG_STAGE_W, SONG_STAGE_H);
+
+  // Palcoscenico morbido inferiore
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(SONG_STAGE_W / 2, SONG_STAGE_H + 10, SONG_STAGE_W * 0.58, 72, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Barre Equalizzatore Arcobaleno che ballano a tempo quando la canzone suona!
+  const barCols = ['#EC4899', '#F97316', '#FACC15', '#22C55E', '#38BDF8', '#A855F7'];
+  const numBars = 24;
+  const barW = 18;
+  const gap = 10;
+  const startX = (SONG_STAGE_W - (numBars * (barW + gap) - gap)) / 2;
+
+  for (let i = 0; i < numBars; i++) {
+    const wave = songIsPlaying
+      ? 0.35 + 0.65 * Math.abs(Math.sin(beatPhase + i * 0.48) * Math.cos(beatPhase * 0.6 - i * 0.22))
+      : 0.14;
+    const bh = 16 + wave * 68;
+    ctx.fillStyle = barCols[i % barCols.length];
+    ctx.globalAlpha = 0.52;
+    ctx.beginPath();
+    ctx.roundRect(startX + i * (barW + gap), SONG_STAGE_H - bh - 12, barW, bh, 8);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1.0;
+
+  // 3. I 4 Personaggi della canzone che saltellano e dondolano a tempo di musica!
+  let activeDancers = song.dancers;
+  if (song.id === 'cocomero' && songAudioEl && Array.isArray(song.lyrics)) {
+    const ct = songAudioEl.currentTime || 0;
+    let curLine = '';
+    for (let li = 0; li < song.lyrics.length; li++) {
+      if (ct >= song.lyrics[li][0]) curLine = song.lyrics[li][1];
+      else break;
+    }
+    const low = curLine.toLowerCase();
+    if (low.includes('cantare')) {
+      activeDancers = ['🍉', '🎤', '🎶', '🍉'];
+    } else if (low.includes('mangiare')) {
+      activeDancers = ['🍉', '😋', '🍕', '🍉'];
+    } else if (low.includes('nuotare')) {
+      activeDancers = ['🍉', '🏊', '💦', '🍉'];
+    } else if (low.includes('sciare')) {
+      activeDancers = ['🍉', '⛷️', '❄️', '🍉'];
+    } else if (low.includes('applaudire')) {
+      activeDancers = ['🍉', '👏', '🎉', '🍉'];
+    }
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  activeDancers.forEach((em, idx) => {
+    const dx = SONG_STAGE_W * (0.20 + idx * 0.20);
+    const bounce = songIsPlaying ? Math.abs(Math.sin(beatPhase + idx * 0.85)) * 26 : 0;
+    const sway = songIsPlaying ? Math.sin(beatPhase * 0.5 + idx) * 0.16 : 0;
+
+    ctx.save();
+    ctx.translate(dx, 146 - bounce);
+    ctx.rotate(sway);
+    ctx.font = idx === 0 || idx === 3 ? '64px sans-serif' : '74px sans-serif';
+    ctx.fillText(em, 0, 0);
+    ctx.restore();
+  });
+
+  // 4. Note musicali colorate fluttuanti
+  songFloatingNotes.forEach((n) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, n.life);
+    ctx.fillStyle = n.color;
+    ctx.font = `700 ${n.size}px Fredoka, sans-serif`;
+    ctx.fillText(n.sym, n.x, n.y);
+    ctx.restore();
+  });
+
+  // 5. Titolo e indicatore "TOCCA PER PLAY / PAUSA" in alto sul palco
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+  ctx.beginPath();
+  ctx.roundRect(SONG_STAGE_W / 2 - 205, 14, 410, 38, 19);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 17px Fredoka, sans-serif';
+  ctx.fillText(
+    songIsPlaying ? `🎶 ${song.title} • IN ONDA!` : `▶️ Tocca una canzone per ascoltarla!`,
+    SONG_STAGE_W / 2,
+    34
+  );
+}
+
+function stepCanzoniStageLoop() {
+  if (songIsPlaying) {
+    if (Math.random() < 0.22) {
+      const syms = ['♪', '♫', '♬', '✨'];
+      const cols = ['#FEF08A', '#F472B6', '#60A5FA', '#4ADE80', '#FFFFFF'];
+      songFloatingNotes.push({
+        x: 90 + Math.random() * (SONG_STAGE_W - 180),
+        y: 175,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -1.4 - Math.random() * 1.6,
+        sym: syms[Math.floor(Math.random() * syms.length)],
+        color: cols[Math.floor(Math.random() * cols.length)],
+        size: 22 + Math.floor(Math.random() * 12),
+        life: 1.0
+      });
+    }
+  }
+
+  for (let i = songFloatingNotes.length - 1; i >= 0; i--) {
+    const n = songFloatingNotes[i];
+    n.x += n.vx;
+    n.y += n.vy;
+    n.life -= 0.018;
+    if (n.life <= 0) songFloatingNotes.splice(i, 1);
+  }
+
+  syncKidsSongUICardsAndTransport();
+  drawCanzoniStage();
+
+  if (songIsPlaying || songFloatingNotes.length > 0) {
+    songRafId = requestAnimationFrame(stepCanzoniStageLoop);
+  } else {
+    songRafId = null;
+  }
+}
+
+function ensureCanzoniStageLoop() {
+  if (!songRafId) {
+    songRafId = requestAnimationFrame(stepCanzoniStageLoop);
+  }
+}
+
+function initKidsSongsJukebox() {
+  songCanvas = document.getElementById('canzoni-canvas');
+  if (!songCanvas) return;
+  songCtx = songCanvas.getContext('2d');
+
+  songAudioEl = new Audio();
+  songAudioEl.preload = 'auto';
+  songAudioEl.src = KIDS_SONGS_DATA[0].src;
+  songAudioEl.loop = songLoopEnabled;
+
+  songAudioEl.addEventListener('ended', () => {
+    if (!songLoopEnabled) {
+      // Modalità Playlist continua: passa automaticamente alla canzoncina successiva!
+      stepAdjacentKidsSong(1);
+    }
+  });
+
+  songAudioEl.addEventListener('pause', () => {
+    if (songAudioEl.ended) return;
+    songIsPlaying = false;
+    syncKidsSongUICardsAndTransport();
+  });
+
+  songAudioEl.addEventListener('play', () => {
+    songIsPlaying = true;
+    syncKidsSongUICardsAndTransport();
+    ensureCanzoniStageLoop();
+  });
+
+  // Tocco sul palco animato = Play / Pausa immediato!
+  songCanvas.addEventListener('click', () => {
+    clickAndPlayKidsSong(songCurrentId, false);
+  });
+
+  // Controlli trasporto
+  document.getElementById('btn-song-play-pause').addEventListener('click', () => {
+    clickAndPlayKidsSong(songCurrentId, false);
+  });
+  document.getElementById('btn-song-stop').addEventListener('click', () => {
+    stopKidsSongPlayback();
+  });
+  document.getElementById('btn-song-prev').addEventListener('click', () => {
+    stepAdjacentKidsSong(-1);
+  });
+  document.getElementById('btn-song-next').addEventListener('click', () => {
+    stepAdjacentKidsSong(1);
+  });
+
+  const btnLoop = document.getElementById('btn-song-loop');
+  if (btnLoop) {
+    btnLoop.addEventListener('click', () => {
+      songLoopEnabled = !songLoopEnabled;
+      songAudioEl.loop = songLoopEnabled;
+      btnLoop.classList.toggle('is-active', songLoopEnabled);
+      btnLoop.setAttribute('aria-pressed', String(songLoopEnabled));
+      btnLoop.textContent = songLoopEnabled ? '🔁 Ripeti' : '➡️ Playlist';
+      playSfxTone(659.25, 0, 0.12);
+    });
+  }
+
+  // Barra di avanzamento cliccabile (compatibile anche con rotazione Orizzontale 90°!)
+  const progTrack = document.getElementById('canzoni-progress-track');
+  if (progTrack) {
+    progTrack.addEventListener('pointerdown', (ev) => {
+      if (!songAudioEl) return;
+      const uv = getElementLocalUV(progTrack, ev);
+      const curSong = getKidsSongById(songCurrentId);
+      const dur =
+        Number.isFinite(songAudioEl.duration) && songAudioEl.duration > 0
+          ? songAudioEl.duration
+          : curSong.durationEst;
+      songAudioEl.currentTime = Math.max(0, Math.min(dur - 0.1, uv.u * dur));
+      if (!songIsPlaying) {
+        clickAndPlayKidsSong(songCurrentId, false);
+      } else {
+        syncKidsSongUICardsAndTransport();
+      }
+    });
+  }
+
+  renderKidsSongsGridDOM();
+  syncKidsSongUICardsAndTransport();
+  drawCanzoniStage();
+}

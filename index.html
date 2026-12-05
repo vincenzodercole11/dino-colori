@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFBF2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DinoColori" />
+  <link rel="manifest" href="manifest.json" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>"
+  />
+  <title>DinoColori — Impara i Colori con gli Amici Dinosauri</title>
+  <meta
+    name="description"
+    content="Gioco educativo, dolce e colorato per bambini piccoli: scopri i colori, riconosci 40 animali coi loro veri versi, gioca con Spidey, dinosauri, motori e sport!"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="index.css?v=3" />
+</head>
+<body>
+  <!-- Intestazione Principale -->
+  <header class="site-header">
+    <div class="brand-group">
+      <div class="brand-mascot" aria-hidden="true" id="mascot-badge">🦕</div>
+      <div class="brand-titles">
+        <h1>DinoColori</h1>
+        <p class="brand-subtitle">Colori, Dinosauri, Animali, Spidey e Motori!</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="star-badge" id="star-counter-badge" aria-live="polite" title="Stelline conquistate">
+        <span>⭐</span>
+        <span id="star-count">0</span>
+      </div>
+      <button
+        type="button"
+        class="tactile-btn sound-muted"
+        id="btn-toggle-audio"
+        aria-pressed="false"
+        title="Attiva o muta la voce narrante e l'audio generale dell'app"
+        aria-label="Attiva o muta l'audio generale dell'app"
+      >
+        <span id="audio-icon">🔇</span>
+        <span id="audio-label">App Muta</span>
+      </button>
+      <button
+        type="button"
+        class="tactile-btn primary-green"
+        id="btn-toggle-sfx"
+        aria-pressed="true"
+        title="Effetti sonori di Animali, Mano Libera, Veicoli e Sport (attivi di default)"
+        aria-label="Attiva o muta gli effetti sonori di Animali, Mano Libera, Veicoli e Sport"
+      >
+        <span id="sfx-icon">🔊</span>
+        <span id="sfx-label">Effetti ON</span>
+      </button>
+      <button type="button" class="tactile-btn primary-blue" id="btn-open-menu-map" aria-expanded="false" aria-controls="menu-map-overlay">
+        <span>☰</span>
+        <span id="menu-btn-label">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MENU PRINCIPALE: 7 Grandi Mondi Tematici (Barra superiore su PC, Dock a 7 schede su Cellulare) -->
+  <nav class="activity-nav" aria-label="Menu principale categorie">
+    <button type="button" class="nav-card-btn is-active" id="world-btn-dinosauri" data-world="dinosauri">
+      <span class="nav-emoji" aria-hidden="true">🦕</span>
+      <span class="nav-label"><span class="nav-label-full">Mondo Dinosauri</span><span class="nav-label-short">Dino</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-arte" data-world="arte">
+      <span class="nav-emoji" aria-hidden="true">🎨</span>
+      <span class="nav-label"><span class="nav-label-full">Colori e Pittura</span><span class="nav-label-short">Pittura</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-puzzle" data-world="puzzle">
+      <span class="nav-emoji" aria-hidden="true">🧩</span>
+      <span class="nav-label"><span class="nav-label-full">Puzzle e Forme</span><span class="nav-label-short">Puzzle</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-canzoni" data-world="canzoni">
+      <span class="nav-emoji" aria-hidden="true">🎵</span>
+      <span class="nav-label"><span class="nav-label-full">Canzoni Bimbi</span><span class="nav-label-short">Canzoni</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-animali" data-world="animali">
+      <span class="nav-emoji" aria-hidden="true">🐾</span>
+      <span class="nav-label"><span class="nav-label-full">Mondo Animali</span><span class="nav-label-short">Animali</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-avventure" data-world="avventure">
+      <span class="nav-emoji" aria-hidden="true">🚀</span>
+      <span class="nav-label"><span class="nav-label-full">Spidey e Motori</span><span class="nav-label-short">Motori</span></span>
+    </button>
+    <button type="button" class="nav-card-btn" id="world-btn-sport" data-world="sport">
+      <span class="nav-emoji" aria-hidden="true">🏆</span>
+      <span class="nav-label"><span class="nav-label-full">Bowling, Biliardo e Calcio</span><span class="nav-label-short">Sport</span></span>
+    </button>
+  </nav>
+
+  <!-- SOTTOMENU CONTESTUALE: Mostra le attività della categoria selezionata -->
+  <nav class="submenu-bar-wrap" aria-label="Sottomenu attività della sezione">
+    <div class="submenu-pills-row" id="contextual-submenu">
+      <!-- Generato dinamicamente da app.js in base al Mondo attivo -->
+    </div>
+  </nav>
+
+  <!-- FINESTRA MENU COMPLETO (Mappa di tutte le Categorie e Sottomenu) -->
+  <div class="menu-map-overlay" id="menu-map-overlay" hidden>
+    <div class="menu-map-dialog" role="dialog" aria-modal="true" aria-labelledby="menu-map-title">
+      <div class="menu-map-header">
+        <h2 id="menu-map-title">🧭 Mappa di Tutti i Giochi</h2>
+        <button type="button" class="tactile-btn primary-orange" id="btn-close-menu-map">✖️ Chiudi</button>
+      </div>
+      <div class="menu-audio-settings" role="group" aria-label="Impostazioni indipendenti Audio App ed Effetti">
+        <button type="button" class="tactile-btn sound-muted" id="btn-map-toggle-audio" aria-pressed="false">
+          <span id="map-audio-icon">🔇</span>
+          <span id="map-audio-label">Audio App (Voce e Menu): MUTO</span>
+        </button>
+        <button type="button" class="tactile-btn primary-green" id="btn-map-toggle-sfx" aria-pressed="true">
+          <span id="map-sfx-icon">🔊</span>
+          <span id="map-sfx-label">Effetti (Animali • Mano Libera • Veicoli • Sport): ATTIVI</span>
+        </button>
+      </div>
+      <div class="menu-map-grid" id="menu-map-grid">
+        <!-- Albero completo Menu + Sottomenu generato da app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Controlli Flottanti Minimali Angolari per Schermo Intero (Solo Campo + Essenziali + Ruota!) -->
+  <div class="universal-fs-hud" id="universal-fs-hud" hidden>
+    <span class="ufs-game-badge" id="ufs-game-badge" hidden>🎮 Schermo Intero</span>
+    <div class="ufs-actions">
+      <button type="button" class="fs-hud-btn fs-hud-accent" id="btn-ufs-rotate" title="Ruota tra Orizzontale e Verticale">
+        🔄 Orizzontale
+      </button>
+      <button type="button" class="fs-hud-btn" id="btn-ufs-toggle-sfx" title="Attiva o muta gli effetti sonori">
+        🔊
+      </button>
+      <button type="button" class="fs-hud-btn fs-hud-close" id="btn-ufs-exit" aria-label="Esci da schermo intero">
+        ✖️ Esci
+      </button>
+    </div>
+  </div>
+
+  <!-- Area di Gioco Principale -->
+  <main class="main-stage">
+    <!-- ATTIVITÀ 1: Scopri i Colori con i Dinosauri -->
+    <section class="activity-panel is-visible" id="panel-esplora" aria-labelledby="heading-esplora">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-esplora">Tocca un colore per incontrare un dinosauro!</h2>
+          <p>Ogni piccolo dinosauro ama un colore della natura e ha una curiosità da raccontarti.</p>
+        </div>
+
+        <div class="color-pebbles-row" role="group" aria-label="Scegli un colore">
+          <button type="button" class="color-pebble is-selected" id="pebble-verde" data-color="verde">
+            <span class="pebble-icon" aria-hidden="true">🌿</span>
+            <span>Verde</span>
+          </button>
+          <button type="button" class="color-pebble" id="pebble-rosso" data-color="rosso">
+            <span class="pebble-icon" aria-hidden="true">🍓</span>
+            <span>Rosso</span>
+          </button>
+          <button type="button" class="color-pebble" id="pebble-giallo" data-color="giallo">
+            <span class="pebble-icon" aria-hidden="true">🌻</span>
+            <span>Giallo</span>
+          </button>
+          <button type="button" class="color-pebble" id="pebble-blu" data-color="blu">
+            <span class="pebble-icon" aria-hidden="true">💧</span>
+            <span>Blu</span>
+          </button>
+          <button type="button" class="color-pebble" id="pebble-arancione" data-color="arancione">
+            <span class="pebble-icon" aria-hidden="true">🍊</span>
+            <span>Arancione</span>
+          </button>
+          <button type="button" class="color-pebble" id="pebble-viola" data-color="viola">
+            <span class="pebble-icon" aria-hidden="true">🍇</span>
+            <span>Viola</span>
+          </button>
+        </div>
+
+        <div class="dino-showcase" id="dino-showcase-card">
+          <div class="dino-art-frame" id="dino-illustration-box" role="button" tabindex="0" aria-label="Tocca il dinosauro per farlo salutare">
+            <img
+              id="dino-main-image"
+              src="images/verde.jpg"
+              alt="Bruno il piccolo Brontosauro verde che mangia le foglie di un albero"
+            />
+            <span class="tap-hint-pill">✨ Toccami per un saluto!</span>
+          </div>
+
+          <div class="dino-story-content">
+            <div class="color-title-chip" id="dino-color-badge">
+              <span class="color-swatch-dot" id="dino-color-dot" style="background-color: #2d9cdb;"></span>
+              <span id="dino-color-title">Colore VERDE</span>
+            </div>
+
+            <h3 class="dino-name-heading" id="dino-name-heading">Bruno il Brontosauro</h3>
+
+            <p class="dino-fact-text" id="dino-fact-text">
+              Bruno ha un collo lunghissimo per raggiungere le foglie verdi più tenere in cima agli alberi. È un gigante gentile e pacifico!
+            </p>
+
+            <div class="nature-friends-row" id="dino-nature-items">
+              <span class="nature-chip">🌿 Foglie</span>
+              <span class="nature-chip">🐸 Ranocchia</span>
+              <span class="nature-chip">🍏 Mela verde</span>
+            </div>
+
+            <div class="dino-actions-row">
+              <button type="button" class="tactile-btn primary-green" id="btn-speak-dino">
+                <span>🗣️</span>
+                <span>Ascolta la storia</span>
+              </button>
+              <button type="button" class="tactile-btn" id="btn-wave-dino">
+                <span>🎵</span>
+                <span>Saluto musicale</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 2: Magia dei Colori (Mescola i Colori Primari) -->
+    <section class="activity-panel" id="panel-mescola" aria-labelledby="heading-mescola">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-mescola">La Magia dei Colori Primari!</h2>
+          <p>Scegli due vasetti di tempera (Rosso, Giallo o Blu) e scopri quale nuovo colore nasce!</p>
+        </div>
+
+        <div class="mixer-layout">
+          <div class="primary-pickers" role="group" aria-label="Colori primari da mescolare">
+            <button type="button" class="paint-pot-btn" id="mix-pick-rosso" data-mix-color="rosso">
+              <span>🔴</span>
+              <span>Rosso</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-giallo" data-mix-color="giallo">
+              <span>🟡</span>
+              <span>Giallo</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-blu" data-mix-color="blu">
+              <span>🔵</span>
+              <span>Blu</span>
+            </button>
+          </div>
+
+          <div class="cauldron-equation">
+            <div class="mix-inputs-pair">
+              <button type="button" class="mix-drop-slot" id="mix-slot-1" aria-label="Primo colore scelto">
+                <span id="mix-slot-1-label">1° Colore</span>
+              </button>
+
+              <span class="equation-symbol" aria-hidden="true">+</span>
+
+              <button type="button" class="mix-drop-slot" id="mix-slot-2" aria-label="Secondo colore scelto">
+                <span id="mix-slot-2-label">2° Colore</span>
+              </button>
+            </div>
+
+            <span class="equation-symbol equation-equals" aria-hidden="true">=</span>
+
+            <div class="mix-result-card" id="mix-result-card" aria-live="polite">
+              <div class="mix-result-preview" id="mix-result-preview">🌈</div>
+              <h3 class="mix-result-title" id="mix-result-title">Pronto per la magia!</h3>
+              <p class="mix-result-desc" id="mix-result-desc">Tocca due colori qui sopra per mescolarli insieme.</p>
+            </div>
+          </div>
+
+          <button type="button" class="tactile-btn" id="btn-reset-mixer">
+            <span>🔄</span>
+            <span>Pulisci i pennelli</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 3: Colora il Tuo Dinosauro -->
+    <section class="activity-panel" id="panel-colora" aria-labelledby="heading-colora">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-colora">Atelier del Piccolo Pittore</h2>
+          <p>Scegli un pastello colorato e tocca il disegno per dipingere il tuo dinosauro!</p>
+        </div>
+
+        <div class="atelier-grid">
+          <aside class="palette-tray" aria-label="Tavolozza dei pastelli">
+            <h3 class="palette-tray-title">Scegli il Pastello</h3>
+            <div class="crayon-swatches" id="crayon-palette">
+              <button type="button" class="crayon-btn is-active" id="crayon-verde" data-hex="#43AA65" data-name="Verde" style="background:#43AA65;">Verde</button>
+              <button type="button" class="crayon-btn" id="crayon-rosso" data-hex="#E85349" data-name="Rosso" style="background:#E85349;">Rosso</button>
+              <button type="button" class="crayon-btn" id="crayon-giallo" data-hex="#F9C74F" data-name="Giallo" style="background:#F9C74F;">Giallo</button>
+              <button type="button" class="crayon-btn" id="crayon-blu" data-hex="#3298DC" data-name="Blu" style="background:#3298DC;">Blu</button>
+              <button type="button" class="crayon-btn" id="crayon-arancione" data-hex="#F68B2C" data-name="Arancione" style="background:#F68B2C;">Arancione</button>
+              <button type="button" class="crayon-btn" id="crayon-viola" data-hex="#9B5DE5" data-name="Viola" style="background:#9B5DE5;">Viola</button>
+              <button type="button" class="crayon-btn" id="crayon-rosa" data-hex="#F472B6" data-name="Rosa" style="background:#F472B6;">Rosa</button>
+              <button type="button" class="crayon-btn" id="crayon-azzurro" data-hex="#72EFDD" data-name="Turchese" style="background:#4CC9F0;">Azzurro</button>
+            </div>
+
+            <div class="palette-actions-row">
+              <button type="button" class="tactile-btn primary-blue" id="btn-magic-rainbow">
+                <span>✨</span>
+                <span>Arcobaleno</span>
+              </button>
+              <button type="button" class="tactile-btn" id="btn-clear-canvas">
+                <span>🧼</span>
+                <span>Pulisci</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="canvas-stage">
+            <div class="template-Consolidated-bar">
+              <div class="template-tabs" role="group" aria-label="Scegli quale dinosauro colorare">
+                <button type="button" class="template-pill is-active" id="tpl-btn-bronto" data-template="bronto">🦕 Brontosauro</button>
+                <button type="button" class="template-pill" id="tpl-btn-stego" data-template="stego">☀️ Stegosauro</button>
+                <button type="button" class="template-pill" id="tpl-btn-tricera" data-template="tricera">🌺 Triceratopo</button>
+              </div>
+            </div>
+
+            <div class="svg-coloring-board" id="svg-board-container">
+              <!-- Il disegno SVG interattivo viene inserito qui da app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 4: Gioco Dolce — Trova l'Uovo Colorato -->
+    <section class="activity-panel" id="panel-uova" aria-labelledby="heading-uova">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-uova">Aiuta Mamma Dino a trovare l'uovo!</h2>
+          <p>Ascolta il colore richiesto e tocca l'ovetto giusto per veder nascere un cucciolo felice.</p>
+        </div>
+
+        <div class="egg-game-stage">
+          <div class="prompt-banner">
+            <p class="prompt-banner-text" id="egg-question-text">
+              Dov'è l'uovo di colore <span class="target-color-pill" id="egg-target-pill" style="background:#43AA65;">VERDE</span>?
+            </p>
+            <button type="button" class="tactile-btn" id="btn-repeat-egg-voice">
+              <span>🔊</span>
+              <span>Ripeti</span>
+            </button>
+          </div>
+
+          <div class="eggs-grid" id="eggs-choices-grid" role="group" aria-label="Uova colorate">
+            <!-- Generato dinamicamente da app.js -->
+          </div>
+
+          <div class="egg-feedback-box" id="egg-feedback-text" aria-live="polite">
+            Tocca uno degli ovetti a pois qui sopra!
+          </div>
+
+          <button type="button" class="tactile-btn primary-green" id="btn-next-egg-round">
+            <span>🥚</span>
+            <span>Nuovo Ovetto!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 5: Indovina e Scopri i 40 Animali Amici -->
+    <section class="activity-panel" id="panel-animali" aria-labelledby="heading-animali">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-animali">Indovina i 40 Amici Animali!</h2>
+          <p>Ascolta il vero verso registrato e l'indizio per riconoscere tutti i 40 animali del mondo!</p>
+        </div>
+
+        <div class="animal-toolbar">
+          <div class="animal-submode-tabs" role="group" aria-label="Modalità gioco animali">
+            <button type="button" class="template-pill is-active" id="btn-animal-mode-quiz">
+              🎯 Gioca a Indovinare
+            </button>
+            <button type="button" class="template-pill" id="btn-animal-mode-atlas">
+              📖 Tutti i 40 Animali
+            </button>
+          </div>
+
+          <div class="animal-toolbar-right">
+            <button type="button" class="template-pill" id="btn-toggle-riddle-only" aria-pressed="false" title="Nasconde i nomi sulle carte per una sfida da grandi">
+              🧩 Sfida Indovinello: OFF
+            </button>
+            <div class="animal-progress-pill" id="animal-progress-badge" aria-live="polite">
+              <span>🐾 Scoperti:</span>
+              <strong id="animal-discovered-count">0 / 40</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista 1: Quiz Riconosci l'Animale -->
+        <div class="animal-quiz-stage" id="animal-quiz-view">
+          <div class="animal-clue-banner" id="animal-clue-banner">
+            <div class="animal-clue-top">
+              <span class="animal-call-badge" id="animal-clue-sound">🔊 Vero Verso Registrato</span>
+              <span class="animal-habitat-chip" id="animal-clue-habitat">🏡 Fattoria</span>
+            </div>
+            <p class="animal-clue-question" id="animal-clue-text">
+              Ascolta il suo verso vero! Vive nella fattoria e mangia l'erba verde: tocca <strong>LA MUCCA</strong>!
+            </p>
+            <div class="animal-clue-actions">
+              <button type="button" class="tactile-btn primary-orange" id="btn-play-real-call">
+                <span>🔊</span>
+                <span>Verso Vero</span>
+              </button>
+              <button type="button" class="tactile-btn primary-blue" id="btn-repeat-animal-clue">
+                <span>🗣️</span>
+                <span>Indizio Vocale</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="animal-choices-grid" id="animal-choices-grid" role="group" aria-label="Scegli l'animale giusto">
+            <!-- 4 schede grandi generate da app.js -->
+          </div>
+
+          <div class="egg-feedback-box" id="animal-feedback-text" aria-live="polite">
+            Tocca "Verso Vero" per riascoltare l'animale e scegli la figurina giusta!
+          </div>
+
+          <button type="button" class="tactile-btn primary-green" id="btn-next-animal-round">
+            <span>🐾</span>
+            <span>Prossimo Animale!</span>
+          </button>
+        </div>
+
+        <!-- Vista 2: Atlante Parlante di Tutti i 40 Animali con Sottomenu Ambienti -->
+        <div class="animal-atlas-stage" id="animal-atlas-view" hidden>
+          <p class="atlas-helper-note">
+            Filtra per ambiente e tocca uno dei <strong>40 animali</strong> per sentire il suo <strong>vero verso registrato</strong>!
+          </p>
+          <div class="local-submenu-bar" id="atlas-habitat-submenu" role="group" aria-label="Sottomenu ambienti animali">
+            <button type="button" class="template-pill is-active" data-habitat-filter="tutti">🌍 Tutti (40)</button>
+            <button type="button" class="template-pill" data-habitat-filter="fattoria">🏡 Fattoria (13)</button>
+            <button type="button" class="template-pill" data-habitat-filter="bosco">🌲 Bosco e Monti (10)</button>
+            <button type="button" class="template-pill" data-habitat-filter="stagno">🌿 Prato e Stagno (5)</button>
+            <button type="button" class="template-pill" data-habitat-filter="mondo">🦁 Savana, Giungla e Mare (12)</button>
+          </div>
+          <div class="animal-atlas-grid" id="animal-atlas-grid">
+            <!-- Schede generate da app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 6: Spidey e i Suoi Fantastici Amici (24 Personaggi: Eroi & Birbanti!) -->
+    <section class="activity-panel" id="panel-spidey" aria-labelledby="heading-spidey">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-spidey">Spidey e Tutti i Suoi Fantastici Personaggi!</h2>
+          <p>Scopri tutti i 24 eroi e birbanti buffi: Spidey, Iron Man, Capitan America, La Cosa, Groot, Goblin, Venom e tanti altri!</p>
+        </div>
+
+        <div class="animal-toolbar">
+          <div class="animal-submode-tabs" role="group" aria-label="Modalità Squadra Spidey">
+            <button type="button" class="template-pill is-active" id="btn-spidey-mode-team">
+              🕷️ Tutti i Personaggi (24)
+            </button>
+            <button type="button" class="template-pill" id="btn-spidey-mode-missions">
+              🕸️ Missioni WEB-STER
+            </button>
+          </div>
+
+          <div class="animal-progress-pill" id="spidey-missions-badge" aria-live="polite">
+            <span>🕸️ Missioni Compiute:</span>
+            <strong id="spidey-missions-count">0</strong>
+          </div>
+        </div>
+
+        <!-- Vista 1: Galleria Interattiva dei 24 Personaggi di Spidey -->
+        <div id="spidey-team-view">
+          <div class="spidey-filter-bar" id="spidey-group-filter" role="group" aria-label="Filtra personaggi di Spidey">
+            <button type="button" class="template-pill is-active" id="btn-spidey-filter-tutti" data-spidey-filter="tutti">
+              🌟 Tutti (24)
+            </button>
+            <button type="button" class="template-pill" id="btn-spidey-filter-eroe" data-spidey-filter="eroe">
+              🦸 Super Eroi Amici (16)
+            </button>
+            <button type="button" class="template-pill" id="btn-spidey-filter-birbante" data-spidey-filter="birbante">
+              🎭 Birbanti Buffi (8)
+            </button>
+          </div>
+
+          <div class="spidey-heroes-bar" id="spidey-heroes-bar" role="group" aria-label="Scegli un personaggio di Spidey">
+            <!-- 24 pulsanti personaggio generati dinamicamente da app.js -->
+          </div>
+
+          <div class="spidey-showcase-card" id="spidey-showcase-card">
+            <div class="spidey-portrait-stage" id="spidey-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
+              <div id="spidey-svg-holder" class="spidey-svg-holder">
+                <!-- Ritratto SVG amichevole generato da app.js -->
+              </div>
+              <span class="tap-hint-pill" id="spidey-tap-hint">🕸️ Toccami per la ragnatela!</span>
+            </div>
+
+            <div class="dino-story-content">
+              <div class="spidey-badges-top">
+                <div class="color-title-chip" id="spidey-colors-chip">
+                  <span class="color-swatch-dot" id="spidey-dot-1" style="background:#E85349;"></span>
+                  <span class="color-swatch-dot" id="spidey-dot-2" style="background:#3298DC;"></span>
+                  <span id="spidey-colors-label">Colori: ROSSO e BLU</span>
+                </div>
+                <span class="spidey-role-badge is-eroe" id="spidey-role-badge">🦸 Super Eroe</span>
+              </div>
+
+              <h3 class="dino-name-heading" id="spidey-hero-title">Spidey (Peter Parker)</h3>
+
+              <p class="dino-fact-text" id="spidey-hero-desc">
+                Spidey è sempre pronto ad aiutare tutti! Con il suo costume rosso e blu e il simpatico robottino rosso TRACE-E, lancia morbide ragnatele per salvare i gattini sugli alberi!
+              </p>
+
+              <div class="nature-friends-row" id="spidey-hero-gadgets">
+                <span class="nature-chip">🤖 Amico TRACE-E</span>
+                <span class="nature-chip">🕸️ Ragnatela morbida</span>
+                <span class="nature-chip">🤝 Lavoro di squadra</span>
+              </div>
+
+              <div class="dino-actions-row">
+                <button type="button" class="tactile-btn primary-blue" id="btn-speak-spidey">
+                  <span>🗣️</span>
+                  <span>Ascolta la voce</span>
+                </button>
+                <button type="button" class="tactile-btn primary-green" id="btn-shoot-web">
+                  <span id="spidey-action-icon">🕸️</span>
+                  <span id="spidey-action-label">Ragnatela Amica!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista 2: Gioco "Missioni e Indovinelli di WEB-STER" (tutti i 24 personaggi!) -->
+        <div class="animal-quiz-stage" id="spidey-missions-view" hidden>
+          <div class="spidey-filter-bar spidey-mission-filter-bar" id="spidey-mission-group-filter" role="group" aria-label="Scegli con chi giocare nelle missioni">
+            <button type="button" class="template-pill is-active" id="btn-spidey-mfilter-tutti" data-spidey-mfilter="tutti">
+              🌟 Tutti (24)
+            </button>
+            <button type="button" class="template-pill" id="btn-spidey-mfilter-eroe" data-spidey-mfilter="eroe">
+              🦸 Solo Eroi (16)
+            </button>
+            <button type="button" class="template-pill" id="btn-spidey-mfilter-birbante" data-spidey-mfilter="birbante">
+              🎭 Scova il Birbante (8)
+            </button>
+          </div>
+
+          <div class="animal-clue-banner" id="spidey-mission-banner">
+            <div class="animal-clue-top">
+              <span class="animal-call-badge" id="spidey-mission-caller-badge" style="background:var(--col-blu);box-shadow:0 3px 0 var(--col-blu-dark);">💻 WEB-STER chiama!</span>
+              <span class="animal-habitat-chip" id="spidey-mission-colors-hint">🎨 Rosso e Blu</span>
+            </div>
+            <p class="animal-clue-question" id="spidey-mission-text">
+              Un gattino arancione è rimasto su un ramo alto! Chi usa una morbida amaca di ragnatela ROSSA e BLU per aiutarlo a scendere?
+            </p>
+            <button type="button" class="tactile-btn primary-blue" id="btn-repeat-spidey-mission">
+              <span>🔊</span>
+              <span>Ascolta WEB-STER</span>
+            </button>
+          </div>
+
+          <div class="spidey-mission-choices" id="spidey-mission-choices" role="group" aria-label="Scegli quale personaggio di Spidey corrisponde">
+            <!-- 3 grandi carte personaggio generate da app.js -->
+          </div>
+
+          <div class="egg-feedback-box" id="spidey-mission-feedback" aria-live="polite">
+            Scegli il personaggio dai colori giusti per completare la missione!
+          </div>
+
+          <button type="button" class="tactile-btn primary-green" id="btn-next-spidey-mission">
+            <span>🕸️</span>
+            <span>Nuova Missione!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 7: Mano Libera Magica (10 Effetti Bomba Colore + 20 Sfondi) -->
+    <section class="activity-panel" id="panel-libera" aria-labelledby="heading-libera">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-libera">Mano Libera: Bombe di Colore!</h2>
+          <p>Tocca o trascina il dito sul quadro: ogni tocco scatena un'esplosione magica diversa!</p>
+        </div>
+
+        <div class="freehand-topbar">
+          <div class="animal-progress-pill" id="freehand-last-effect" aria-live="polite">
+            💥 Tocca il quadro per scoprire i 10 effetti!
+          </div>
+
+          <div class="freehand-quick-actions">
+            <button type="button" class="template-pill" id="btn-prev-bg" aria-label="Sfondo precedente">⬅️</button>
+            <span class="freehand-bg-indicator" id="freehand-bg-counter">Sfondo 1 / 20</span>
+            <button type="button" class="template-pill" id="btn-next-bg" aria-label="Sfondo successivo">➡️</button>
+            <button type="button" class="tactile-btn primary-orange" id="btn-clear-freehand">
+              <span>🧼</span>
+              <span>Pulisci</span>
+            </button>
+            <button type="button" class="tactile-btn primary-blue" id="btn-enter-fullscreen">
+              <span>⛶</span>
+              <span>Schermo Intero</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grande Tela Interattiva Multi-Touch (Supporta Tutto Schermo + Rotazione Verticale/Orizzontale) -->
+        <div class="freehand-canvas-wrap" id="freehand-canvas-wrap">
+          <canvas
+            id="freehand-canvas"
+            width="960"
+            height="560"
+            aria-label="Tela magica a mano libera: tocca per lanciare bombe di colore ed effetti luminosi"
+          ></canvas>
+
+          <!-- Pulsante rapido angolare visibile fuori dal Tutto Schermo -->
+          <button type="button" class="freehand-corner-fs-btn" id="btn-corner-fullscreen" aria-label="Apri a schermo intero">
+            ⛶ Tutto Schermo
+          </button>
+
+          <!-- Controlli Flottanti Leggeri Visibili SOLO a Schermo Intero (Verticale e Orizzontale) -->
+          <div class="freehand-fs-hud" id="freehand-fs-hud">
+            <div class="fs-hud-group">
+              <button type="button" class="fs-hud-btn fs-hud-accent" id="btn-fs-toggle-drawer" aria-expanded="false">
+                🎨 Sfondi / Effetti
+              </button>
+              <span class="fs-hud-pill" id="fs-live-badge">🎲 Sorpresa</span>
+            </div>
+
+            <div class="fs-hud-group">
+              <button type="button" class="fs-hud-btn" id="btn-fs-next-bg" title="Cambia sfondo (20 sfondi)">
+                🖼️ ➡️
+              </button>
+              <button type="button" class="fs-hud-btn" id="btn-fs-clear" title="Pulisci schizzi">
+                🧼
+              </button>
+              <button type="button" class="fs-hud-btn fs-hud-accent" id="btn-fs-rotate" title="Ruota tra Orizzontale e Verticale">
+                🔄
+              </button>
+              <button type="button" class="fs-hud-btn fs-hud-close" id="btn-exit-fullscreen" aria-label="Esci da schermo intero">
+                ✖️ Esci
+              </button>
+            </div>
+          </div>
+
+          <!-- Cassetto Scomparsa per Scegliere tutti i 20 Sfondi e 10 Effetti anche a Tutto Schermo -->
+          <div class="freehand-fs-drawer" id="freehand-fs-drawer" hidden>
+            <div class="fs-drawer-row">
+              <span class="fs-drawer-label">✨ Effetti:</span>
+              <div class="fs-strip-scroll" id="fs-effects-strip"></div>
+            </div>
+            <div class="fs-drawer-row">
+              <span class="fs-drawer-label">🖼️ 20 Sfondi:</span>
+              <div class="fs-strip-scroll" id="fs-bg-strip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sottomenu Locale Mano Libera: commuta ordinatamente tra i 10 Effetti e i 20 Sfondi -->
+        <div class="local-submenu-bar" id="freehand-local-submenu" role="group" aria-label="Sottomenu opzioni Mano Libera">
+          <button type="button" class="template-pill is-active" id="btn-fh-sub-effects" data-fh-sub="effects">
+            ✨ 10 Effetti al Tocco
+          </button>
+          <button type="button" class="template-pill" id="btn-fh-sub-bgs" data-fh-sub="bgs">
+            🖼️ 20 Sfondi Illustrati
+          </button>
+        </div>
+
+        <!-- Sottopannello 1: Scelta Modalità Effetto -->
+        <div class="freehand-section-block" id="fh-subpanel-effects">
+          <div class="freehand-effects-strip" id="freehand-effects-strip" role="group" aria-label="Scegli l'effetto visivo">
+            <!-- Generato da app.js: pulsante Sorpresa + 10 effetti -->
+          </div>
+        </div>
+
+        <!-- Sottopannello 2: Scelta tra i 20 Sfondi Illustrati -->
+        <div class="freehand-section-block" id="fh-subpanel-bgs" hidden>
+          <div class="freehand-bg-grid" id="freehand-bg-grid" role="group" aria-label="Scegli uno dei 20 sfondi">
+            <!-- 20 schede sfondo generate da app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 8: Corsa a 3 Corsie (Moto, Auto, Bus, Aereo) con Veri Suoni Motore -->
+    <section class="activity-panel" id="panel-corsa" aria-labelledby="heading-corsa">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-corsa">Avventura a 3 Corsie!</h2>
+          <p>Scegli Moto, Auto, Bus o Aereo e spostati tra le 3 corsie per raccogliere stelline e palloncini!</p>
+        </div>
+
+        <!-- Scelta Mezzo di Trasporto (4 Mezzi con Veri Suoni Registrati) -->
+        <div class="runner-vehicles-bar" role="group" aria-label="Scegli il mezzo di trasporto">
+          <button type="button" class="runner-veh-btn is-selected" id="veh-btn-moto" data-vehicle="moto">
+            <span class="veh-emoji" aria-hidden="true">🏍️</span>
+            <span class="veh-name">Moto</span>
+          </button>
+          <button type="button" class="runner-veh-btn" id="veh-btn-auto" data-vehicle="auto">
+            <span class="veh-emoji" aria-hidden="true">🚗</span>
+            <span class="veh-name">Auto</span>
+          </button>
+          <button type="button" class="runner-veh-btn" id="veh-btn-bus" data-vehicle="bus">
+            <span class="veh-emoji" aria-hidden="true">🚌</span>
+            <span class="veh-name">Bus</span>
+          </button>
+          <button type="button" class="runner-veh-btn" id="veh-btn-aereo" data-vehicle="aereo">
+            <span class="veh-emoji" aria-hidden="true">✈️</span>
+            <span class="veh-name">Aereo</span>
+          </button>
+        </div>
+
+        <!-- Barra Punteggio + Avvia/Pausa + Suono Motore Continuo -->
+        <div class="runner-hud-bar">
+          <div class="animal-progress-pill" id="runner-score-pill" aria-live="polite">
+            <span>⭐ Raccolti:</span>
+            <strong id="runner-score-count">0</strong>
+          </div>
+
+          <div class="runner-hud-actions">
+            <button type="button" class="tactile-btn primary-green" id="btn-runner-toggle-play">
+              <span id="runner-play-icon">▶️</span>
+              <span id="runner-play-label">Parti!</span>
+            </button>
+            <button type="button" class="tactile-btn primary-orange" id="btn-runner-rev">
+              <span>🔊</span>
+              <span>Rombo Vero</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pista 3D in Prospettiva a 3 Corsie (Swipe col dito o Tocca la corsia!) -->
+        <div class="runner-stage-wrap" id="runner-stage-wrap">
+          <canvas
+            id="runner-canvas"
+            width="720"
+            height="540"
+            aria-label="Pista in prospettiva a 3 corsie: scorri col dito a sinistra o destra per cambiare corsia"
+          ></canvas>
+        </div>
+
+        <!-- Grandi Comandi Tattili per Bambini (Sinistra / Clacson Reale / Destra) -->
+        <div class="runner-controls-pad" role="group" aria-label="Comandi guida a 3 corsie">
+          <button type="button" class="runner-steer-btn" id="btn-runner-left" aria-label="Spostati nella corsia a sinistra">
+            ⬅️ Sinistra
+          </button>
+          <button type="button" class="runner-horn-btn" id="btn-runner-horn" aria-label="Suona il vero clacson">
+            📯 Clacson!
+          </button>
+          <button type="button" class="runner-steer-btn" id="btn-runner-right" aria-label="Spostati nella corsia a destra">
+            Destra ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 9A: Bowling Realistico 10 Birilli (Pannello Indipendente) -->
+    <section class="activity-panel" id="panel-bowling" aria-labelledby="heading-bowling">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-bowling">🎳 Sala Bowling 10 Birilli!</h2>
+          <p>Abbatti tutti i 10 birilli sulla pista oliata a 39 listelli: scegli l’effetto giro (Hook), mira sulle frecce e fai Strike!</p>
+        </div>
+
+        <div id="bowling-stage-view">
+          <!-- Tabellone Elettronico Ufficiale a 10 Frame -->
+          <div class="bowling-scoreboard-wrap" aria-label="Tabellone punteggio Bowling 10 Frame">
+            <div class="bowling-scoreboard-grid" id="bowling-scoreboard-grid"></div>
+            <div class="bowling-live-telemetry" aria-live="polite">
+              <span class="bowl-tel-badge" id="bowling-frame-status">Frame 1/10 • 1° Tiro</span>
+              <span class="bowl-tel-badge">🎳 Giù: <strong id="bowling-pins-score">0 / 10</strong></span>
+              <span class="bowl-tel-badge">⚡ <strong id="bowling-speed-kmh">27 km/h</strong></span>
+              <span class="bowl-tel-badge">⭐ Strike: <strong id="bowling-strikes-count">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Opzioni Palla Reattiva, Effetto Giro (Hook) e Nuova Partita -->
+          <div class="runner-hud-bar bowling-options-hud">
+            <div class="sport-ball-swatches" role="group" aria-label="Scegli la palla da bowling in resina reattiva">
+              <button type="button" class="sport-color-dot is-selected" data-bowl-col="#D93829" data-bowl-core="#FF7A59" style="background:radial-gradient(circle at 32% 30%, #FF7A59, #D93829 65%, #6E140E);" aria-label="Palla Rossa Reattiva"></button>
+              <button type="button" class="sport-color-dot" data-bowl-col="#1D6FD8" data-bowl-core="#60A5FA" style="background:radial-gradient(circle at 32% 30%, #60A5FA, #1D6FD8 65%, #0D326E);" aria-label="Palla Blu Cobalto"></button>
+              <button type="button" class="sport-color-dot" data-bowl-col="#1E8E5A" data-bowl-core="#4ADE80" style="background:radial-gradient(circle at 32% 30%, #4ADE80, #1E8E5A 65%, #0B462B);" aria-label="Palla Verde Smeraldo"></button>
+              <button type="button" class="sport-color-dot" data-bowl-col="#7E3AF2" data-bowl-core="#C084FC" style="background:radial-gradient(circle at 32% 30%, #C084FC, #7E3AF2 65%, #3B147A);" aria-label="Palla Viola Tempesta"></button>
+              <button type="button" class="sport-color-dot" data-bowl-col="#D97706" data-bowl-core="#FDE047" style="background:radial-gradient(circle at 32% 30%, #FDE047, #D97706 65%, #6B3404);" aria-label="Palla Oro Pro"></button>
+            </div>
+
+            <div class="biliardo-options-row bowling-top-options-row" role="group" aria-label="Effetto giro e partita">
+              <button type="button" class="template-pill" id="btn-bowl-spin" title="Cambia l'effetto giro: di default tira dritto senza hook!">
+                ⬆️ Giro: Dritto
+              </button>
+              <button type="button" class="template-pill" id="btn-bowl-power-cycle" title="Regola la velocità di lancio con il pulsante">
+                ⚡ Forza: Media (27 km/h)
+              </button>
+              <button type="button" class="tactile-btn primary-blue" id="btn-bowl-reset">
+                <span>🔄</span>
+                <span>Nuova Partita</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="runner-stage-wrap bowling-lane-frame" id="bowling-canvas-wrap">
+            <canvas
+              id="bowling-canvas"
+              width="840"
+              height="540"
+              aria-label="Pista da bowling regolamentare a 39 listelli con canalette, olio, 10 birilli e spazzatrice: trascina la palla sulla pedana, tocca le frecce per mirare o scorri verso l'alto per lanciare!"
+            ></canvas>
+          </div>
+
+          <div class="runner-controls-pad bowling-controls-pad" role="group" aria-label="Comandi di mira e lancio Bowling">
+            <button type="button" class="runner-steer-btn" id="btn-bowl-pos-left" title="Sposta la palla a sinistra sulla pedana">
+              👣 SX
+            </button>
+            <button type="button" class="runner-steer-btn" id="btn-bowl-aim-left" title="Ruota la mira leggermente a sinistra">
+              ⬅️ Mira
+            </button>
+            <button type="button" class="runner-horn-btn bowling-roll-main-btn" id="btn-bowl-roll">
+              🎳 Lancia!
+            </button>
+            <button type="button" class="runner-steer-btn" id="btn-bowl-aim-right" title="Ruota la mira leggermente a destra">
+              Mira ➡️
+            </button>
+            <button type="button" class="runner-steer-btn" id="btn-bowl-pos-right" title="Sposta la palla a destra sulla pedana">
+              DX 👣
+            </button>
+            <button type="button" class="runner-steer-btn ufs-only-control" id="btn-bowl-spin-fs" title="Cambia effetto Giro (Dritto / Hook)">
+              ⬆️ Dritto
+            </button>
+            <button type="button" class="runner-steer-btn ufs-only-control" id="btn-bowl-reset-fs" title="Nuova partita">
+              🔄 Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 9B: Biliardo Realistico a 15 Bilie (Pannello Indipendente) -->
+    <section class="activity-panel" id="panel-biliardo" aria-labelledby="heading-biliardo">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-biliardo">🎱 Sala Biliardo Realistico!</h2>
+          <p>Gioca su un vero tavolo da biliardo 2:1 a 15 o 9 bilie con mirino Ghost Ball, effetti sul pallino e stecca calibrata!</p>
+        </div>
+
+        <div id="biliardo-stage-view">
+          <div class="runner-hud-bar biliardo-top-hud">
+            <div class="animal-progress-pill" aria-live="polite">
+              <span>🎱 Imbucate:</span>
+              <strong id="biliardo-potted-score">0 / 15</strong>
+              <span>• Tiri:</span>
+              <strong id="biliardo-shots-count">0</strong>
+            </div>
+
+            <div class="biliardo-options-row" role="group" aria-label="Opzioni tavolo e colpo">
+              <button type="button" class="template-pill is-active" id="btn-bil-rack-15" data-bil-rack="15">
+                🎱 15 Bilie
+              </button>
+              <button type="button" class="template-pill" id="btn-bil-rack-9" data-bil-rack="9">
+                ⚡ 9 Bilie
+              </button>
+              <button type="button" class="template-pill" id="btn-bil-spin-cycle" title="Cambia effetto sul pallino bianco (Piatto, Seguito, Retrocesso)">
+                ⚪ Effetto: Piatto
+              </button>
+              <button type="button" class="tactile-btn primary-blue" id="btn-biliardo-reset">
+                <span>🔄</span>
+                <span>Spacca / Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Arena Tavolo 2:1 + Barra Calibrata di Tiro della Stecca -->
+          <div class="biliardo-arena-layout">
+            <div class="runner-stage-wrap biliardo-table-frame" id="biliardo-canvas-wrap">
+              <canvas
+                id="biliardo-canvas"
+                width="880"
+                height="480"
+                aria-label="Tavolo da biliardo regolamentare 2:1: trascina sul panno per mirare con precisione, poi tira indietro la barra della stecca per colpire"
+              ></canvas>
+            </div>
+
+            <!-- Barra Tattile Potenza Stecca (stile 8 Ball Pool: tira giù/indietro e rilascia!) -->
+            <div class="biliardo-cue-power-panel" aria-label="Controllo potenza stecca">
+              <div class="cue-power-header">
+                <span class="cue-power-title">Stecca</span>
+                <strong class="cue-power-pct" id="bil-power-pct">65%</strong>
+              </div>
+
+              <div class="cue-power-track" id="bil-power-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" title="Trascina giù per caricare la stecca e rilascia per tirare!">
+                <div class="cue-power-fill" id="bil-power-fill"></div>
+                <div class="cue-power-stick-knob" id="bil-power-knob">
+                  <span class="cue-knob-tip"></span>
+                  <span class="cue-knob-grip">⬇️ TIRA</span>
+                </div>
+              </div>
+
+              <button type="button" class="tactile-btn primary-green biliardo-fire-btn" id="btn-biliardo-shoot">
+                <span>🎱</span>
+                <span>Colpisci!</span>
+              </button>
+
+              <div class="ufs-only-control bil-ufs-mini-row">
+                <button type="button" class="fs-mini-action-btn" id="btn-bil-spin-fs" title="Effetto sul pallino">⚪</button>
+                <button type="button" class="fs-mini-action-btn" id="btn-bil-reset-fs" title="Spacca / Reset">🔄</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Raccogli-bilie visivo: mostra in miniatura tutte le bilie piene e rigate già imbucate -->
+          <div class="biliardo-tray-bar">
+            <span class="biliardo-tray-label">📥 Raccogli-bilie:</span>
+            <div class="biliardo-potted-tray" id="biliardo-potted-tray" aria-live="polite">
+              <span class="biliardo-tray-empty">Nessuna bilia ancora in buca</span>
+            </div>
+          </div>
+
+          <div class="egg-feedback-box" id="biliardo-feedback-text" aria-live="polite" style="margin-top:10px;">
+            Trascina sul tavolo per orientare il mirino Ghost Ball, poi tira giù la barra <strong>Stecca</strong> (o premi <strong>Colpisci!</strong>) per tirare!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 10: Calcio di Rigore con Veri Suoni Stadio ed Effetto OLA! -->
+    <section class="activity-panel" id="panel-rigori" aria-labelledby="heading-rigori">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-rigori">Calcio di Rigore e OLA dello Stadio!</h2>
+          <p>Tocca un angolo della porta (o scorri il pallone) per segnare e far partire la grande OLA sugli spalti!</p>
+        </div>
+
+        <div class="runner-hud-bar">
+          <div class="animal-progress-pill" aria-live="polite">
+            <span>⚽ Gol Segnati:</span>
+            <strong id="rigori-goals-count">0</strong>
+            <span>• 🌊 Ola:</span>
+            <strong id="rigori-ola-count">0</strong>
+          </div>
+
+          <div class="runner-hud-actions">
+            <button type="button" class="tactile-btn primary-blue" id="btn-rigori-whistle">
+              <span>🏁</span>
+              <span>Fischio Arbitro</span>
+            </button>
+            <button type="button" class="tactile-btn primary-orange" id="btn-rigori-ola">
+              <span>🌊</span>
+              <span>Fai la OLA!</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="runner-stage-wrap" id="rigori-canvas-wrap">
+          <canvas
+            id="rigori-canvas"
+            width="760"
+            height="520"
+            aria-label="Stadio di calcio con porta, Dino-Portiere e tifosi sugli spalti pronti a fare la Ola"
+          ></canvas>
+        </div>
+
+        <div class="runner-controls-pad" role="group" aria-label="Scegli dove calciare il rigore">
+          <button type="button" class="runner-steer-btn" id="btn-kick-left">
+            ↖️ Tira a Sinistra
+          </button>
+          <button type="button" class="runner-horn-btn" id="btn-kick-center">
+            ⚽ Tira Centrale!
+          </button>
+          <button type="button" class="runner-steer-btn" id="btn-kick-right">
+            Tira a Destra ↗️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 11: Puzzle Magico a Mano (6, 12, 24, 36 Pezzi • Incastri, Rettangoli, Triangoli, Poligoni • Animali e Forme Bimbi) -->
+    <section class="activity-panel" id="panel-puzzle" aria-labelledby="heading-puzzle">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-puzzle">Puzzle Magico delle Forme e degli Animali!</h2>
+          <p>Scegli il numero di pezzi (6, 12, 24 o 36), il taglio dei tasselli e la sagoma, poi trascina i pezzi a mano per completare il puzzle!</p>
+        </div>
+
+        <!-- Barra Configurazione: Numero Pezzi (6 / 12 / 24 / 36) + Forma dei Tasselli -->
+        <div class="puzzle-config-toolbar">
+          <div class="puzzle-opt-group" role="group" aria-label="Numero di pezzi del puzzle">
+            <span class="puzzle-opt-label">🔢 Pezzi:</span>
+            <button type="button" class="template-pill is-active" data-puz-count="6">6</button>
+            <button type="button" class="template-pill" data-puz-count="12">12</button>
+            <button type="button" class="template-pill" data-puz-count="24">24</button>
+            <button type="button" class="template-pill" data-puz-count="36">36</button>
+          </div>
+
+          <div class="puzzle-opt-group" role="group" aria-label="Forma di taglio dei pezzi">
+            <span class="puzzle-opt-label">✂️ Tasselli:</span>
+            <button type="button" class="template-pill is-active" data-puz-cut="jigsaw">🧩 Incastro</button>
+            <button type="button" class="template-pill" data-puz-cut="rect">🟦 Rettangoli/Quadrati</button>
+            <button type="button" class="template-pill" data-puz-cut="tri">🔺 Triangoli</button>
+            <button type="button" class="template-pill" data-puz-cut="poly">⬢ Geometrici</button>
+          </div>
+        </div>
+
+        <!-- Barra Scelta tra le 12 Sagome / Forme (Geometriche, Animali, Forme per Bambini) -->
+        <div class="puzzle-shapes-strip" id="puzzle-shapes-strip" role="group" aria-label="Scegli la sagoma del puzzle">
+          <!-- Generato dinamicamente da app.js -->
+        </div>
+
+        <!-- Tavolo in Legno del Puzzle: Sagoma a sinistra + Vassoio pezzi sparsi da spostare a mano a destra -->
+        <div class="runner-stage-wrap puzzle-table-wrap" id="puzzle-stage-wrap">
+          <canvas
+            id="puzzle-canvas"
+            width="920"
+            height="540"
+            aria-label="Tavolo del puzzle in legno: tocca e trascina i pezzi a mano dal vassoio fino alla posizione giusta nella sagoma"
+          ></canvas>
+        </div>
+
+        <!-- Comandi Essenziali del Puzzle (visibili anche compatti a lato in Schermo Intero Orizzontale!) -->
+        <div class="puzzle-essential-bar" role="group" aria-label="Azioni essenziali puzzle">
+          <div class="animal-progress-pill puzzle-progress-pill" aria-live="polite">
+            <span>🧩 Pezzi:</span>
+            <strong id="puzzle-placed-score">0 / 6</strong>
+          </div>
+
+          <div class="puzzle-essential-btns">
+            <button type="button" class="tactile-btn primary-blue" id="btn-puzzle-guide" aria-pressed="true" title="Mostra o nascondi il disegno guida sotto la sagoma">
+              <span>👁️</span>
+              <span id="puzzle-guide-label">Guida ON</span>
+            </button>
+            <button type="button" class="tactile-btn primary-green" id="btn-puzzle-hint" title="Posiziona un pezzo di aiuto">
+              <span>💡</span>
+              <span>Aiutino</span>
+            </button>
+            <button type="button" class="tactile-btn primary-orange" id="btn-puzzle-shuffle" title="Rimescola i pezzi sul tavolo">
+              <span>🔀</span>
+              <span>Mescola</span>
+            </button>
+            <button type="button" class="tactile-btn ufs-only-control" id="btn-puzzle-count-fs" title="Cambia numero di pezzi (6/12/24/36)">
+              <span>🔢</span>
+              <span id="puzzle-count-fs-label">6 pz</span>
+            </button>
+            <button type="button" class="tactile-btn ufs-only-control" id="btn-puzzle-next-fs" title="Prossima sagoma puzzle">
+              <span>➡️</span>
+              <span>Forma</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 12: Canzoni per Bambini — Jukebox "Clic & Play" (Fattoria, Cocomero Tondo, Fra Martino, Stellina e altre!) -->
+    <section class="activity-panel" id="panel-canzoni" aria-labelledby="heading-canzoni">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-canzoni">Canzoni dei Bambini — Tocca e Ascolta!</h2>
+          <p>Tocca una canzoncina per far partire subito la musica (Clic &amp; Play) e canta seguendo il testo animato!</p>
+        </div>
+
+        <div class="canzoni-jukebox-layout">
+          <!-- Palco Musicale Animato + Testo Karaoke Sincronizzato + Controlli Riproduzione -->
+          <div class="canzoni-stage-card">
+            <div class="runner-stage-wrap canzoni-canvas-frame" id="canzoni-stage-wrap">
+              <canvas
+                id="canzoni-canvas"
+                width="860"
+                height="270"
+                aria-label="Palco musicale animato della canzone in riproduzione: tocca per avviare o mettere in pausa"
+              ></canvas>
+            </div>
+
+            <!-- Testo Karaoke Sincronizzato -->
+            <div class="canzoni-karaoke-box" aria-live="polite">
+              <div class="canzoni-now-title" id="canzoni-now-title">🏡 Nella Vecchia Fattoria</div>
+              <p class="canzoni-lyric-current" id="canzoni-lyric-current">
+                🎵 Tocca una scheda qui sotto per far partire subito la canzone!
+              </p>
+              <p class="canzoni-lyric-next" id="canzoni-lyric-next">
+                Nella vecchia fattoria, ia-ia-oh!
+              </p>
+            </div>
+
+            <!-- Barra di Avanzamento Cliccabile + Controlli Jukebox -->
+            <div class="canzoni-transport-wrap">
+              <div class="canzoni-timeline-row">
+                <span class="canzoni-time-txt" id="canzoni-time-cur">0:00</span>
+                <div class="canzoni-progress-track" id="canzoni-progress-track" role="slider" aria-label="Avanzamento canzone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="canzoni-progress-fill" id="canzoni-progress-fill"></div>
+                </div>
+                <span class="canzoni-time-txt" id="canzoni-time-tot">0:24</span>
+              </div>
+
+              <div class="canzoni-controls-row" role="group" aria-label="Comandi riproduzione canzoni">
+                <button type="button" class="tactile-btn" id="btn-song-prev" title="Canzone precedente">
+                  <span>⏮️</span>
+                </button>
+                <button type="button" class="tactile-btn primary-green canzoni-main-play-btn" id="btn-song-play-pause">
+                  <span id="song-play-icon">▶️</span>
+                  <span id="song-play-label">Play</span>
+                </button>
+                <button type="button" class="tactile-btn primary-orange" id="btn-song-stop" title="Ferma musica">
+                  <span>⏹️</span>
+                </button>
+                <button type="button" class="tactile-btn" id="btn-song-next" title="Canzone successiva">
+                  <span>⏭️</span>
+                </button>
+                <button type="button" class="template-pill is-active" id="btn-song-loop" aria-pressed="true" title="Ripeti la canzone automaticamente">
+                  🔁 Ripeti
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Griglia "Clic & Play" delle 12 Canzoni Classiche per Bambini -->
+          <div class="canzoni-cards-grid" id="canzoni-cards-grid" role="group" aria-label="Scegli una canzone da ascoltare subito">
+            <!-- 12 grandi schede Clic & Play generate da app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Puzzle, Canzoni, Animali, Spidey, Motori, Bowling, Biliardo e Calcio!</p>
+  </footer>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
