@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=4" />
+  <link rel="stylesheet" href="index.css?v=5" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -102,10 +102,17 @@
     </button>
   </nav>
 
-  <!-- SOTTOMENU CONTESTUALE: Mostra le attività della categoria selezionata -->
+  <!-- SOTTOMENU CONTESTUALE: Mostra le attività della categoria selezionata + Schermo Intero sempre visibile -->
   <nav class="submenu-bar-wrap" aria-label="Sottomenu attività della sezione">
-    <div class="submenu-pills-row" id="contextual-submenu">
-      <!-- Generato dinamicamente da app.js in base al Mondo attivo -->
+    <div class="submenu-bar-shell">
+      <div class="submenu-pills-row" id="contextual-submenu">
+        <!-- Generato dinamicamente da app.js in base al Mondo attivo -->
+      </div>
+      <button type="button" class="submenu-pill-btn submenu-fs-pill" id="btn-submenu-open-fullscreen" title="Apri questo gioco a tutto schermo" aria-label="Apri a schermo intero">
+        <span aria-hidden="true">⛶</span>
+        <span class="fs-label-full">Schermo Intero</span>
+        <span class="fs-label-short">Intero</span>
+      </button>
     </div>
   </nav>
 
@@ -1185,6 +1192,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

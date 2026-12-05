@@ -493,16 +493,15 @@ body {
   box-shadow: var(--shine-top), 0 5px 0 var(--col-sport-dark);
 }
 
-/* Barra Sottomenu Contestuale (1° livello sotto le 7 Categorie) */
+/* Barra Sottomenu Contestuale (1° livello sotto le 7 Categorie) + Schermo Intero sempre fisso */
 .submenu-bar-wrap {
   max-width: 1140px;
   margin: 0 auto 14px;
   padding: 0 20px;
 }
 
-.submenu-pills-row {
+.submenu-bar-shell {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   background: hsla(40, 75%, 97%, 0.88);
@@ -512,6 +511,15 @@ body {
   border-radius: var(--radius-pill);
   padding: 6px 10px;
   box-shadow: var(--shine-top), 0 4px 12px hsla(28, 35%, 30%, 0.06);
+}
+
+.submenu-pills-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .submenu-pill-btn {
@@ -546,7 +554,11 @@ body {
 }
 
 .submenu-pill-btn.submenu-fs-pill {
-  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.fs-label-short {
+  display: none;
 }
 
 /* ==========================================================================
@@ -2032,10 +2044,16 @@ button {
     line-height: 1.05;
   }
 
-  /* Sottomenu contestuale compatto in alto su smartphone */
+  /* Sottomenu contestuale compatto in alto su smartphone + Schermo Intero sempre fisso a destra */
   .submenu-bar-wrap {
     padding: 0 10px;
     margin: 6px auto 10px;
+  }
+
+  .submenu-bar-shell {
+    border-radius: 20px;
+    padding: 5px 6px;
+    gap: 6px;
   }
 
   .submenu-pills-row {
@@ -2044,9 +2062,8 @@ button {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    border-radius: 20px;
-    padding: 5px 7px;
     gap: 6px;
+    padding: 2px 0;
   }
 
   .submenu-pills-row::-webkit-scrollbar {
@@ -2056,12 +2073,22 @@ button {
   .submenu-pill-btn {
     flex: 0 0 auto;
     justify-content: center;
-    padding: 7px 13px;
-    font-size: 0.86rem;
+    padding: 7px 12px;
+    font-size: 0.84rem;
   }
 
   .submenu-pill-btn.submenu-fs-pill {
-    margin-left: 0;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+
+  .fs-label-full {
+    display: none;
+  }
+
+  .fs-label-short {
+    display: inline;
   }
 
   /* Area principale compatta senza sprechi verticali */
@@ -4017,16 +4044,17 @@ body.fh-immersive-active .activity-nav {
 }
 
 .submenu-pill-btn.submenu-fs-pill {
-  background: var(--surface-card);
-  color: var(--col-blu-dark);
-  border-color: hsla(204, 86%, 52%, 0.45);
-  box-shadow: var(--shine-top), 0 2px 0 hsla(206, 78%, 39%, 0.25);
-}
-
-.submenu-pill-btn.submenu-fs-pill:hover {
   background: var(--col-blu);
   color: #ffffff;
   border-color: var(--col-blu-dark);
+  box-shadow: inset 0 2px 0 hsla(0, 0%, 100%, 0.25), 0 3px 0 var(--col-blu-dark);
+}
+
+.submenu-pill-btn.submenu-fs-pill:hover {
+  background: hsl(204, 88%, 46%);
+  color: #ffffff;
+  border-color: var(--col-blu-dark);
+  transform: translateY(-1px);
 }
 
 body.game-panel-fs-active {

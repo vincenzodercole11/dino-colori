@@ -716,16 +716,6 @@ function renderContextualSubmenu() {
     if (isActive) activeBtnEl = btn;
   });
 
-  // Pulsante rapido universale "Schermo Intero" sempre disponibile per il gioco attivo!
-  const fsBtn = document.createElement('button');
-  fsBtn.type = 'button';
-  fsBtn.className = 'submenu-pill-btn submenu-fs-pill';
-  fsBtn.id = 'btn-submenu-open-fullscreen';
-  fsBtn.title = 'Apri questo gioco a tutto schermo';
-  fsBtn.innerHTML = '<span aria-hidden="true">⛶</span><span>Schermo Intero</span>';
-  fsBtn.addEventListener('click', () => openActiveGameFullscreen());
-  row.appendChild(fsBtn);
-
   if (activeBtnEl && window.innerWidth <= 680 && typeof activeBtnEl.scrollIntoView === 'function') {
     activeBtnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }
@@ -9697,6 +9687,11 @@ function initUniversalGameFullscreen() {
     topRow.appendChild(btn);
     shell.prepend(topRow);
   });
+
+  const submenuFsBtn = document.getElementById('btn-submenu-open-fullscreen');
+  if (submenuFsBtn) {
+    submenuFsBtn.addEventListener('click', () => openActiveGameFullscreen());
+  }
 
   const btnExit = document.getElementById('btn-ufs-exit');
   const btnSfx = document.getElementById('btn-ufs-toggle-sfx');
