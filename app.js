@@ -97,15 +97,135 @@ let activeCrayonHex = '#43AA65';
 let activeCrayonName = 'Verde';
 let activeTemplateId = 'bronto';
 let paintStrokeCount = 0;
+let coloringHistory = [];
 
 // Stato Gioco Uova
 let targetEggColorKey = 'verde';
 let eggRoundSolved = false;
 
+// Persistenza Progressi & Notifiche Celebrative
+const DINOCOLORI_STORAGE_KEY = 'dinocolori_progress_v2';
+let dinoToastTimer = null;
+let resetProgressArmed = false;
+let resetProgressTimer = null;
+
+function showDinoToast(message, durationMs = 2800) {
+  const toastEl = document.getElementById('dino-toast');
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  if (dinoToastTimer) clearTimeout(dinoToastTimer);
+  dinoToastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, durationMs);
+}
+
+function syncProgressStatsUI() {
+  const starCountEl = document.getElementById('star-count');
+  if (starCountEl) starCountEl.textContent = String(starsEarned);
+
+  const mapStarsEl = document.getElementById('map-stars-count');
+  if (mapStarsEl) mapStarsEl.textContent = String(starsEarned);
+
+  const mapAnimalsEl = document.getElementById('map-animals-count');
+  if (mapAnimalsEl && typeof discoveredAnimalIds !== 'undefined' && typeof ANIMALS_DATA !== 'undefined') {
+    mapAnimalsEl.textContent = `${discoveredAnimalIds.size} / ${ANIMALS_DATA.length}`;
+  }
+
+  const mapSpideyEl = document.getElementById('map-spidey-count');
+  if (mapSpideyEl && typeof spideyMissionsCompleted !== 'undefined') {
+    mapSpideyEl.textContent = String(spideyMissionsCompleted);
+  }
+}
+
+function saveAppProgress() {
+  try {
+    const payload = {
+      starsEarned,
+      audioEnabled,
+      sfxEnabled,
+      discoveredAnimals: typeof discoveredAnimalIds !== 'undefined' ? Array.from(discoveredAnimalIds) : [],
+      spideyMissionsCompleted: typeof spideyMissionsCompleted !== 'undefined' ? spideyMissionsCompleted : 0
+    };
+    window.localStorage.setItem(DINOCOLORI_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {
+    // Fallback silenzioso in modalità privata senza storage
+  }
+  syncProgressStatsUI();
+}
+
+function loadAppProgress() {
+  try {
+    const raw = window.localStorage.getItem(DINOCOLORI_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.starsEarned === 'number' && parsed.starsEarned >= 0) {
+      starsEarned = parsed.starsEarned;
+    }
+    if (typeof parsed.audioEnabled === 'boolean') {
+      audioEnabled = parsed.audioEnabled;
+    }
+    if (typeof parsed.sfxEnabled === 'boolean') {
+      sfxEnabled = parsed.sfxEnabled;
+    }
+    if (Array.isArray(parsed.discoveredAnimals) && typeof discoveredAnimalIds !== 'undefined') {
+      const validIds = new Set(ANIMALS_DATA.map((a) => a.id));
+      parsed.discoveredAnimals.forEach((id) => {
+        if (validIds.has(id)) discoveredAnimalIds.add(id);
+      });
+    }
+    if (typeof parsed.spideyMissionsCompleted === 'number' && parsed.spideyMissionsCompleted >= 0) {
+      spideyMissionsCompleted = parsed.spideyMissionsCompleted;
+    }
+  } catch (_) {
+    // Ignora dati corrotti
+  }
+}
+
+function handleResetProgressClick() {
+  const btn = document.getElementById('btn-reset-progress');
+  if (!resetProgressArmed) {
+    resetProgressArmed = true;
+    if (btn) {
+      btn.classList.add('is-confirming');
+      btn.textContent = '⚠️ Conferma?';
+    }
+    if (resetProgressTimer) clearTimeout(resetProgressTimer);
+    resetProgressTimer = setTimeout(() => {
+      resetProgressArmed = false;
+      if (btn) {
+        btn.classList.remove('is-confirming');
+        btn.textContent = '🔄 Azzera';
+      }
+    }, 3500);
+    return;
+  }
+
+  resetProgressArmed = false;
+  if (resetProgressTimer) clearTimeout(resetProgressTimer);
+  if (btn) {
+    btn.classList.remove('is-confirming');
+    btn.textContent = '🔄 Azzera';
+  }
+
+  starsEarned = 0;
+  if (typeof discoveredAnimalIds !== 'undefined') discoveredAnimalIds.clear();
+  if (typeof spideyMissionsCompleted !== 'undefined') {
+    spideyMissionsCompleted = 0;
+    const spCount = document.getElementById('spidey-missions-count');
+    if (spCount) spCount.textContent = '0';
+  }
+  if (typeof updateAnimalProgressUI === 'function') updateAnimalProgressUI();
+  if (typeof renderAnimalAtlas === 'function') renderAnimalAtlas();
+  saveAppProgress();
+  playSfxTone(523.25, 0, 0.2);
+  showDinoToast('✨ Progressi azzerati! Pronti per una nuova avventura!');
+}
+
 /* ==========================================================================
    Sistema Sonoro a Doppio Canale Indipendente:
    1) audioEnabled -> Voce narrante + Xilofono UI/Menu dell'app
-   2) sfxEnabled   -> Effetti di Animali, Mano Libera e Veicoli
+   2) sfxEnabled   -> Effetti di Animali, Mano Libera, Canzoni, Veicoli e Sport
    ========================================================================== */
 
 function ensureAudioContext() {
@@ -177,17 +297,19 @@ function syncAudioControlsUI() {
   if (audioBtn) {
     audioBtn.setAttribute('aria-pressed', String(audioEnabled));
     audioBtn.classList.toggle('sound-muted', !audioEnabled);
+    audioBtn.classList.toggle('is-voice-active', audioEnabled);
     document.getElementById('audio-icon').textContent = audioEnabled ? '🗣️' : '🔇';
-    document.getElementById('audio-label').textContent = audioEnabled ? 'Audio App' : 'App Muta';
+    document.getElementById('audio-label').textContent = audioEnabled ? 'Voce ON' : 'Voce OFF';
   }
 
   if (mapAudioBtn) {
     mapAudioBtn.setAttribute('aria-pressed', String(audioEnabled));
     mapAudioBtn.classList.toggle('sound-muted', !audioEnabled);
+    mapAudioBtn.classList.toggle('is-voice-active', audioEnabled);
     document.getElementById('map-audio-icon').textContent = audioEnabled ? '🗣️' : '🔇';
     document.getElementById('map-audio-label').textContent = audioEnabled
-      ? 'Audio App (Voce e Menu): ATTIVO'
-      : 'Audio App (Voce e Menu): MUTO';
+      ? 'Voce Narrante e Menu: ATTIVA'
+      : 'Voce Narrante e Menu: OFF';
   }
 
   if (sfxBtn) {
@@ -195,7 +317,7 @@ function syncAudioControlsUI() {
     sfxBtn.classList.toggle('primary-green', sfxEnabled);
     sfxBtn.classList.toggle('sound-muted', !sfxEnabled);
     document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔕';
-    document.getElementById('sfx-label').textContent = sfxEnabled ? 'Effetti ON' : 'Effetti OFF';
+    document.getElementById('sfx-label').textContent = sfxEnabled ? 'Suoni ON' : 'Suoni OFF';
   }
 
   if (mapSfxBtn) {
@@ -204,8 +326,8 @@ function syncAudioControlsUI() {
     mapSfxBtn.classList.toggle('sound-muted', !sfxEnabled);
     document.getElementById('map-sfx-icon').textContent = sfxEnabled ? '🔊' : '🔕';
     document.getElementById('map-sfx-label').textContent = sfxEnabled
-      ? 'Effetti (Animali • Mano Libera • Veicoli • Sport): ATTIVI'
-      : 'Effetti (Animali • Mano Libera • Veicoli • Sport): MUTI';
+      ? 'Suoni (Animali • Canzoni • Giochi): ATTIVI'
+      : 'Suoni (Animali • Canzoni • Giochi): OFF';
   }
 
   const ufsSfxBtn = document.getElementById('btn-ufs-toggle-sfx');
@@ -217,28 +339,33 @@ function syncAudioControlsUI() {
 function toggleAppAudioChannel() {
   audioEnabled = !audioEnabled;
   syncAudioControlsUI();
+  saveAppProgress();
   if (!audioEnabled) {
-    // Silenzia SOLO la voce narrante e l'audio generale dell'app:
-    // gli effetti di Animali, Mano Libera, Veicoli e Sport restano governati da sfxEnabled!
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    showDinoToast('🔇 Voce narrante disattivata');
   } else {
     playMarimbaNote(659.25);
+    speakItalian('Voce attiva! Giochiamo insieme!');
+    showDinoToast('🗣️ Voce narrante attivata!');
   }
 }
 
 function toggleSfxAudioChannel() {
   sfxEnabled = !sfxEnabled;
   syncAudioControlsUI();
+  saveAppProgress();
   if (!sfxEnabled) {
     stopRealAnimalSound();
     if (typeof stopRunnerAudioAll === 'function') stopRunnerAudioAll();
     if (typeof stopSportsAudioAll === 'function') stopSportsAudioAll();
     if (typeof pauseKidsSongPlayback === 'function') pauseKidsSongPlayback();
+    showDinoToast('🔕 Effetti sonori e musica in pausa');
   } else {
     playSfxTone(783.99, 0, 0.22);
     if (typeof syncRunnerLoopAudio === 'function') syncRunnerLoopAudio();
+    showDinoToast('🔊 Effetti sonori attivi!');
   }
 }
 
@@ -267,18 +394,36 @@ function speakItalian(text) {
    ========================================================================== */
 
 function addStar(amount = 1) {
+  const prevMilestone = Math.floor(starsEarned / 5);
   starsEarned += amount;
+  const newMilestone = Math.floor(starsEarned / 5);
+
   const counterEl = document.getElementById('star-count');
   const badgeEl = document.getElementById('star-counter-badge');
-  counterEl.textContent = String(starsEarned);
-  badgeEl.animate(
-    [
-      { transform: 'scale(1)' },
-      { transform: 'scale(1.24) rotate(-5deg)' },
-      { transform: 'scale(1)' }
-    ],
-    { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
-  );
+  if (counterEl) counterEl.textContent = String(starsEarned);
+  saveAppProgress();
+
+  if (badgeEl && typeof badgeEl.animate === 'function') {
+    badgeEl.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.24) rotate(-5deg)' },
+        { transform: 'scale(1)' }
+      ],
+      { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+    );
+  }
+
+  if (newMilestone > prevMilestone) {
+    showDinoToast(`🌟 Evviva! Hai collezionato ${starsEarned} stelline!`);
+    const cx = window.innerWidth / 2;
+    const cy = Math.min(180, window.innerHeight * 0.25);
+    ['⭐', '🌟', '🎉', '✨', '🦕'].forEach((sym, idx) => {
+      setTimeout(() => {
+        spawnSparkle(cx + (idx - 2) * 48, cy + (idx % 2) * 20, sym);
+      }, idx * 75);
+    });
+  }
 }
 
 function spawnSparkle(x, y, symbol = '✨') {
@@ -626,6 +771,7 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   currentWorldKey = worldKey;
   currentSubItemKey = item.key;
   lastSubItemByWorld[worldKey] = item.key;
+  document.body.dataset.activeWorld = worldKey;
 
   document.querySelectorAll('.nav-card-btn').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.world === worldKey);
@@ -674,6 +820,7 @@ function switchActivityTab(tabId) {
 }
 
 function renderMenuMapOverlay() {
+  syncProgressStatsUI();
   const grid = document.getElementById('menu-map-grid');
   if (!grid) return;
   grid.innerHTML = '';
@@ -681,6 +828,7 @@ function renderMenuMapOverlay() {
   Object.values(MENU_WORLDS).forEach((world) => {
     const catBox = document.createElement('section');
     catBox.className = 'menu-map-category';
+    catBox.dataset.mapWorld = world.key;
 
     const titleEl = document.createElement('h3');
     titleEl.className = 'menu-map-cat-title';
@@ -748,6 +896,29 @@ function closeMenuMap(withSound = true) {
   if (withSound) playMarimbaNote(523.25, 0, 0.18);
 }
 
+function renderInteractiveChips(containerEl, itemsList) {
+  if (!containerEl) return;
+  containerEl.innerHTML = '';
+  const notes = [587.33, 659.25, 783.99, 880.0];
+  itemsList.forEach((rawText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nature-chip';
+    btn.textContent = rawText;
+    btn.addEventListener('click', (ev) => {
+      const parts = rawText.trim().split(/\s+/);
+      const firstToken = parts[0] || '✨';
+      const spokenText = parts.length > 1 ? parts.slice(1).join(' ') : rawText;
+      playSfxTone(notes[idx % notes.length], 0, 0.22);
+      playMarimbaNote(notes[idx % notes.length], 0, 0.24);
+      speakItalian(spokenText);
+      const rect = btn.getBoundingClientRect();
+      spawnSparkle(ev.clientX || rect.left + rect.width / 2, ev.clientY || rect.top, firstToken);
+    });
+    containerEl.appendChild(btn);
+  });
+}
+
 /* ==========================================================================
    ATTIVITÀ 1: Esplora i Colori con i Dinosauri
    ========================================================================== */
@@ -774,9 +945,7 @@ function selectExplorerColor(colorKey, announce = true) {
   document.getElementById('dino-fact-text').textContent = data.fact;
 
   const itemsContainer = document.getElementById('dino-nature-items');
-  itemsContainer.innerHTML = data.items
-    .map((item) => `<span class="nature-chip">${item}</span>`)
-    .join('');
+  renderInteractiveChips(itemsContainer, data.items);
 
   triggerDinoWave(false);
   playMelody(data.melody);
@@ -867,6 +1036,8 @@ function renderMixerState() {
 
   applySlotStyle(slot1El, label1El, mixSlot1, '1° Colore');
   applySlotStyle(slot2El, label2El, mixSlot2, '2° Colore');
+  slot1El.classList.toggle('is-waiting-next', !mixSlot1);
+  slot2El.classList.toggle('is-waiting-next', Boolean(mixSlot1 && !mixSlot2));
 
   const cardEl = document.getElementById('mix-result-card');
   const previewEl = document.getElementById('mix-result-preview');
@@ -1028,9 +1199,68 @@ const SVG_TEMPLATES = {
 
 const SCALE_NOTES = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
 
+function syncUndoColoringButtonUI() {
+  const undoBtn = document.getElementById('btn-undo-canvas');
+  if (undoBtn) {
+    undoBtn.disabled = coloringHistory.length === 0;
+  }
+}
+
+function undoColoringStroke() {
+  if (coloringHistory.length === 0) return;
+  const step = coloringHistory.pop();
+  if (Array.isArray(step)) {
+    step.forEach(({ zone, prevFill }) => {
+      if (zone) zone.setAttribute('fill', prevFill);
+    });
+  } else if (step && step.zone) {
+    step.zone.setAttribute('fill', step.prevFill);
+  }
+  syncUndoColoringButtonUI();
+  playSfxTone(440, 0, 0.16);
+  playMarimbaNote(440, 0, 0.18);
+}
+
+function saveColoringAsPng() {
+  const svgEl = document.querySelector('#svg-board-container svg');
+  if (!svgEl) return;
+  try {
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svgEl);
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 1360;
+      outCanvas.height = 880;
+      const ctx = outCanvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      ctx.drawImage(img, 0, 0, outCanvas.width, outCanvas.height);
+      URL.revokeObjectURL(url);
+
+      const link = document.createElement('a');
+      link.download = `dinocolori-${activeTemplateId}.png`;
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+
+      playSfxTone(783.99, 0, 0.22);
+      playMelody([523.25, 659.25, 783.99]);
+      showDinoToast('📸 Disegno salvato sul tuo dispositivo!');
+    };
+    img.src = url;
+  } catch (_) {
+    showDinoToast('😊 Tocca e tieni premuto sul disegno per salvarlo!');
+  }
+}
+
 function loadColoringTemplate(templateId) {
   activeTemplateId = templateId;
-  document.querySelectorAll('.template-pill').forEach((btn) => {
+  coloringHistory = [];
+  syncUndoColoringButtonUI();
+
+  document.querySelectorAll('.template-pill[data-template]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.template === templateId);
   });
 
@@ -1039,9 +1269,16 @@ function loadColoringTemplate(templateId) {
 
   board.querySelectorAll('.colorable-zone').forEach((zone) => {
     zone.addEventListener('click', (ev) => {
+      const prevFill = zone.getAttribute('fill') || '#FFFDF7';
+      if (prevFill !== activeCrayonHex) {
+        coloringHistory.push({ zone, prevFill });
+        if (coloringHistory.length > 40) coloringHistory.shift();
+        syncUndoColoringButtonUI();
+      }
       zone.setAttribute('fill', activeCrayonHex);
       const note = SCALE_NOTES[paintStrokeCount % SCALE_NOTES.length];
       paintStrokeCount += 1;
+      playSfxTone(note, 0, 0.18);
       playMarimbaNote(note, 0, 0.28);
       spawnSparkle(ev.clientX, ev.clientY, '🎨');
 
@@ -1055,7 +1292,9 @@ function loadColoringTemplate(templateId) {
 function applyMagicRainbow() {
   const paletteHexes = ['#43AA65', '#E85349', '#F9C74F', '#3298DC', '#F68B2C', '#9B5DE5', '#F472B6', '#72EFDD'];
   const zones = document.querySelectorAll('#svg-board-container .colorable-zone');
+  const snapshot = [];
   zones.forEach((zone, i) => {
+    snapshot.push({ zone, prevFill: zone.getAttribute('fill') || '#FFFDF7' });
     const part = zone.dataset.part || '';
     if (part === 'Cielo') {
       zone.setAttribute('fill', '#E0F4FF');
@@ -1067,6 +1306,10 @@ function applyMagicRainbow() {
       zone.setAttribute('fill', paletteHexes[i % paletteHexes.length]);
     }
   });
+  if (snapshot.length > 0) {
+    coloringHistory.push(snapshot);
+    syncUndoColoringButtonUI();
+  }
   playMelody([523.25, 659.25, 783.99, 1046.5]);
   speakItalian('Che meraviglia! Un dinosauro tutto colorato come un arcobaleno!');
   addStar(1);
@@ -1116,7 +1359,12 @@ function startNewEggRound(announce = false) {
   pillEl.style.color = targetEggColorKey === 'giallo' ? '#2c2219' : '#ffffff';
   pillEl.style.textShadow = targetEggColorKey === 'giallo' ? 'none' : '0 1px 2px rgba(0,0,0,0.22)';
 
-  document.getElementById('egg-feedback-text').textContent = 'Tocca l’ovetto del colore giusto!';
+  const feedbackEl = document.getElementById('egg-feedback-text');
+  feedbackEl.textContent = 'Tocca l’ovetto del colore giusto!';
+  feedbackEl.classList.remove('is-success', 'is-hint');
+
+  const nextBtn = document.getElementById('btn-next-egg-round');
+  if (nextBtn) nextBtn.classList.remove('cta-next-pulse');
 
   const gridEl = document.getElementById('eggs-choices-grid');
   gridEl.innerHTML = '';
@@ -1146,12 +1394,17 @@ function handleEggChoice(chosenKey, btnEl, ev) {
   const chosenData = DINO_DATA[chosenKey];
   const targetData = DINO_DATA[targetEggColorKey];
   const feedbackEl = document.getElementById('egg-feedback-text');
+  const nextBtn = document.getElementById('btn-next-egg-round');
 
   if (chosenKey === targetEggColorKey) {
     btnEl.classList.add('hatched-celebrate');
     btnEl.querySelector('.egg-art-holder').innerHTML = createEggSvg(chosenData.hex, true);
     feedbackEl.textContent = `🎉 Bravissimo! Hai trovato l’uovo ${chosenData.colorLabel}: è nato ${chosenData.dinoName}!`;
+    feedbackEl.classList.remove('is-hint');
+    feedbackEl.classList.add('is-success');
+    if (nextBtn) nextBtn.classList.add('cta-next-pulse');
 
+    playSfxTone(783.99, 0, 0.22);
     playMelody([523.25, 659.25, 783.99, 1046.5]);
     speakItalian(`Evviva! Quello è proprio il colore ${chosenData.colorLabel.toLowerCase()}! Ciao piccolo dinosauro!`);
     spawnSparkle(ev.clientX, ev.clientY, '🐣');
@@ -1165,8 +1418,11 @@ function handleEggChoice(chosenKey, btnEl, ev) {
     void btnEl.offsetWidth;
     btnEl.classList.add('gentle-wiggle');
 
+    playSfxTone(392.0, 0, 0.18);
     playMarimbaNote(440, 0, 0.24);
     feedbackEl.textContent = `😊 Quello è un bell’uovo ${chosenData.colorLabel}! Prova a cercare quello ${targetData.colorLabel}!`;
+    feedbackEl.classList.remove('is-success');
+    feedbackEl.classList.add('is-hint');
     speakItalian(`Quello è ${chosenData.colorLabel.toLowerCase()}! Cerchiamo insieme l'uovo ${targetData.colorLabel.toLowerCase()}.`);
   }
 }
@@ -1746,7 +2002,8 @@ function refillAnimalDeck() {
 
 function updateAnimalProgressUI() {
   const countEl = document.getElementById('animal-discovered-count');
-  countEl.textContent = `${discoveredAnimalIds.size} / ${ANIMALS_DATA.length}`;
+  if (countEl) countEl.textContent = `${discoveredAnimalIds.size} / ${ANIMALS_DATA.length}`;
+  syncProgressStatsUI();
 }
 
 function announceCurrentAnimalClue() {
@@ -1814,8 +2071,12 @@ function startNewAnimalRound(announce = false) {
 
   renderAnimalClueBanner();
   renderAnimalChoiceCards();
-  document.getElementById('animal-feedback-text').textContent =
-    'Ascolta il verso vero e tocca l’animale giusto!';
+  const feedbackEl = document.getElementById('animal-feedback-text');
+  feedbackEl.textContent = 'Ascolta il verso vero e tocca l’animale giusto!';
+  feedbackEl.classList.remove('is-success', 'is-hint');
+
+  const nextBtn = document.getElementById('btn-next-animal-round');
+  if (nextBtn) nextBtn.classList.remove('cta-next-pulse');
 
   if (announce) {
     announceCurrentAnimalClue();
@@ -1824,6 +2085,7 @@ function startNewAnimalRound(announce = false) {
 
 function handleAnimalChoice(chosenAnimal, btnEl, ev) {
   const feedbackEl = document.getElementById('animal-feedback-text');
+  const nextBtn = document.getElementById('btn-next-animal-round');
 
   if (chosenAnimal.id === currentTargetAnimal.id) {
     const wasAlreadySolved = animalRoundSolved;
@@ -1839,12 +2101,16 @@ function handleAnimalChoice(chosenAnimal, btnEl, ev) {
     btnEl.classList.add('animal-correct');
     discoveredAnimalIds.add(chosenAnimal.id);
     updateAnimalProgressUI();
+    saveAppProgress();
     renderAnimalAtlas();
 
     const allDone = discoveredAnimalIds.size === ANIMALS_DATA.length && !wasAlreadySolved;
     feedbackEl.textContent = allDone
       ? `🏆 Evviva! Hai conosciuto tutti i ${ANIMALS_DATA.length} amici animali! ${chosenAnimal.fact}`
       : `🎉 Sì, è proprio ${chosenAnimal.articleName}! ${chosenAnimal.fact}`;
+    feedbackEl.classList.remove('is-hint');
+    feedbackEl.classList.add('is-success');
+    if (nextBtn) nextBtn.classList.add('cta-next-pulse');
 
     spawnSparkle(ev.clientX, ev.clientY, chosenAnimal.emoji);
     if (!wasAlreadySolved) {
@@ -1864,6 +2130,8 @@ function handleAnimalChoice(chosenAnimal, btnEl, ev) {
     btnEl.classList.add('gentle-wiggle');
 
     feedbackEl.textContent = `😊 Hai toccato ${chosenAnimal.articleName} (ascolta il suo verso!). Poi premi "Verso Vero" per cercare l'altro animale!`;
+    feedbackEl.classList.remove('is-success');
+    feedbackEl.classList.add('is-hint');
     playRealAnimalSound(chosenAnimal, btnEl, () => {
       speakItalian(
         `Quello era il verso che fa ${chosenAnimal.articleName}! Cerchiamo insieme ${
@@ -1932,8 +2200,10 @@ function renderAnimalAtlas() {
     `;
 
     card.addEventListener('click', (ev) => {
+      const wasNew = !discoveredAnimalIds.has(animal.id);
       discoveredAnimalIds.add(animal.id);
       updateAnimalProgressUI();
+      if (wasNew) saveAppProgress();
       card.classList.add('is-discovered');
       if (!card.querySelector('.atlas-star-corner')) {
         card.insertAdjacentHTML('afterbegin', '<span class="atlas-star-corner" title="Scoperto!">⭐</span>');
@@ -3350,9 +3620,16 @@ function selectSpideyHero(heroId, announce = true, withSfx = false) {
   if (!hero) return;
   currentSpideyHeroId = heroId;
 
+  let activePillBtn = null;
   document.querySelectorAll('.spidey-hero-pill').forEach((btn) => {
-    btn.classList.toggle('is-selected', btn.dataset.hero === heroId);
+    const isSel = btn.dataset.hero === heroId;
+    btn.classList.toggle('is-selected', isSel);
+    if (isSel) activePillBtn = btn;
   });
+
+  if (activePillBtn && (announce || withSfx) && typeof activePillBtn.scrollIntoView === 'function') {
+    activePillBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
 
   document.getElementById('spidey-showcase-card').style.backgroundColor = hero.cardTint;
   document.getElementById('spidey-svg-holder').innerHTML = hero.svg;
@@ -3377,9 +3654,7 @@ function selectSpideyHero(heroId, announce = true, withSfx = false) {
   if (actIcon) actIcon.textContent = hero.actionIcon;
   if (actLabel) actLabel.textContent = hero.actionLabel;
 
-  document.getElementById('spidey-hero-gadgets').innerHTML = hero.gadgets
-    .map((g) => `<span class="nature-chip">${g}</span>`)
-    .join('');
+  renderInteractiveChips(document.getElementById('spidey-hero-gadgets'), hero.gadgets);
 
   shootFriendlyWeb(false);
   playMelody([523.25, 659.25, 783.99]);
@@ -3432,9 +3707,14 @@ function startNewSpideyMission(announce = false) {
 
   document.getElementById('spidey-mission-colors-hint').textContent = `🎨 ${currentMissionHero.colorsShort}`;
   document.getElementById('spidey-mission-text').textContent = currentMissionHero.missionPrompt;
-  document.getElementById('spidey-mission-feedback').textContent = isVillain
+  const feedbackEl = document.getElementById('spidey-mission-feedback');
+  feedbackEl.textContent = isVillain
     ? 'Tocca il birbante buffo con i colori giusti per risolvere il pasticcio!'
     : 'Tocca il super eroe amico con i colori giusti per completare la missione!';
+  feedbackEl.classList.remove('is-success', 'is-hint');
+
+  const nextBtn = document.getElementById('btn-next-spidey-mission');
+  if (nextBtn) nextBtn.classList.remove('cta-next-pulse');
 
   const distractors = allHeroObjs
     .filter((h) => h.id !== currentMissionHero.id)
@@ -3466,6 +3746,7 @@ function startNewSpideyMission(announce = false) {
 
 function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
   const feedbackEl = document.getElementById('spidey-mission-feedback');
+  const nextBtn = document.getElementById('btn-next-spidey-mission');
 
   if (chosenHero.id === currentMissionHero.id) {
     btnEl.classList.add('animal-correct');
@@ -3473,6 +3754,9 @@ function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
     feedbackEl.textContent = isVillain
       ? `🎉 Trovato! Era proprio ${chosenHero.shortName} (${chosenHero.colorsShort})! La Squadra Spidey rimette tutto in ordine!`
       : `🎉 Missione compiuta con ${chosenHero.shortName} (${chosenHero.colorsShort})! Fantastico lavoro di squadra!`;
+    feedbackEl.classList.remove('is-hint');
+    feedbackEl.classList.add('is-success');
+    if (nextBtn) nextBtn.classList.add('cta-next-pulse');
 
     playMelody([523.25, 659.25, 783.99, 1046.5]);
     playSpideyCharacterSfx(chosenHero, true);
@@ -3487,6 +3771,7 @@ function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
       spideyMissionSolved = true;
       spideyMissionsCompleted += 1;
       document.getElementById('spidey-missions-count').textContent = String(spideyMissionsCompleted);
+      saveAppProgress();
       addStar(1);
     }
   } else {
@@ -3496,6 +3781,8 @@ function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
     playMarimbaNote(440, 0, 0.24);
     playSfxTone(330, 0, 0.18);
     feedbackEl.textContent = `😊 Quello è ${chosenHero.shortName} (${chosenHero.colorsShort})! Cerchiamo chi ha i colori ${currentMissionHero.colorsShort}!`;
+    feedbackEl.classList.remove('is-success');
+    feedbackEl.classList.add('is-hint');
     speakItalian(
       `Quello è ${chosenHero.shortName}, con i colori ${chosenHero.colorsShort}! Cerchiamo chi ha i colori ${currentMissionHero.colorsShort}!`
     );
@@ -3540,10 +3827,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.speechSynthesis.getVoices();
   }
 
+  // Ripristina stelline, animali scoperti, missioni e preferenze audio salvate
+  loadAppProgress();
+  const spideyCountEl = document.getElementById('spidey-missions-count');
+  if (spideyCountEl) spideyCountEl.textContent = String(spideyMissionsCompleted);
+
   // Sblocca subito il motore audio al primo tocco su iPhone / Android
   document.addEventListener('touchstart', () => ensureAudioContext(), { passive: true, once: true });
 
-  // Doppio controllo audio indipendente: 1) Audio App (Voce/Menu)  2) Effetti (Animali, Mano Libera, Veicoli)
+  // Doppio controllo audio indipendente: 1) Voce Narrante  2) Suoni & Musica
   const audioBtn = document.getElementById('btn-toggle-audio');
   const mapAudioBtn = document.getElementById('btn-map-toggle-audio');
   const sfxBtn = document.getElementById('btn-toggle-sfx');
@@ -3555,7 +3847,39 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mapSfxBtn) mapSfxBtn.addEventListener('click', toggleSfxAudioChannel);
   syncAudioControlsUI();
 
-  // Menu Principale a 4 Categorie + Finestra Mappa Completa (Menu + Sottomenu)
+  // Mascotte & Scrigno Stelline nell'header
+  const brandTrigger = document.getElementById('brand-home-trigger');
+  if (brandTrigger) {
+    brandTrigger.addEventListener('click', (ev) => {
+      const rect = brandTrigger.getBoundingClientRect();
+      spawnSparkle(ev.clientX || rect.left + 30, ev.clientY || rect.top + 25, '🦕');
+      playSfxTone(659.25, 0, 0.18);
+      openMenuMap();
+    });
+    brandTrigger.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openMenuMap();
+      }
+    });
+  }
+
+  const starBadgeBtn = document.getElementById('star-counter-badge');
+  if (starBadgeBtn) {
+    starBadgeBtn.addEventListener('click', (ev) => {
+      const rect = starBadgeBtn.getBoundingClientRect();
+      spawnSparkle(ev.clientX || rect.left + rect.width / 2, ev.clientY || rect.top, '⭐');
+      playSfxTone(783.99, 0, 0.22);
+      openMenuMap();
+    });
+  }
+
+  const resetProgressBtn = document.getElementById('btn-reset-progress');
+  if (resetProgressBtn) {
+    resetProgressBtn.addEventListener('click', handleResetProgressClick);
+  }
+
+  // Menu Principale a 7 Categorie + Finestra Mappa Completa (Menu + Sottomenu)
   document.querySelectorAll('.nav-card-btn').forEach((btn) => {
     btn.addEventListener('click', () => selectWorld(btn.dataset.world));
   });
@@ -3597,6 +3921,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-reset-mixer').addEventListener('click', resetMixer);
   document.getElementById('mix-slot-1').addEventListener('click', resetMixer);
   document.getElementById('mix-slot-2').addEventListener('click', resetMixer);
+  renderMixerState();
 
   // Attività 3: Colora il Dino
   document.querySelectorAll('.crayon-btn').forEach((btn) => {
@@ -3605,6 +3930,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('is-active');
       activeCrayonHex = btn.dataset.hex;
       activeCrayonName = btn.dataset.name;
+      const dotEl = document.getElementById('active-crayon-dot');
+      const lblEl = document.getElementById('active-crayon-label');
+      if (dotEl) dotEl.style.backgroundColor = activeCrayonHex;
+      if (lblEl) lblEl.textContent = `Pastello: ${activeCrayonName}`;
+      playSfxTone(698.46, 0, 0.16);
       playMarimbaNote(698.46, 0, 0.22);
       speakItalian(activeCrayonName);
     });
@@ -3618,6 +3948,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btn-magic-rainbow').addEventListener('click', applyMagicRainbow);
+  const undoCanvasBtn = document.getElementById('btn-undo-canvas');
+  if (undoCanvasBtn) undoCanvasBtn.addEventListener('click', undoColoringStroke);
+  const saveColoringBtn = document.getElementById('btn-save-coloring');
+  if (saveColoringBtn) saveColoringBtn.addEventListener('click', saveColoringAsPng);
+
   document.getElementById('btn-clear-canvas').addEventListener('click', () => {
     playMarimbaNote(493.88, 0, 0.22);
     loadColoringTemplate(activeTemplateId);
@@ -3635,7 +3970,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startNewEggRound(true);
   });
 
-  // Attività 5: Gioco 18 Animali & Atlante (+ Sottomenu Ambienti)
+  // Attività 5: Gioco 40 Animali & Atlante (+ Sottomenu Ambienti)
   document.getElementById('btn-animal-mode-quiz').addEventListener('click', () => setAnimalSubmode('quiz'));
   document.getElementById('btn-animal-mode-atlas').addEventListener('click', () => setAnimalSubmode('atlas'));
 
@@ -3674,6 +4009,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // Attività 6: Spidey e Tutti i Suoi Fantastici Personaggi (24 Eroi e Birbanti!)
   document.getElementById('btn-spidey-mode-team').addEventListener('click', () => setSpideySubmode('team'));
   document.getElementById('btn-spidey-mode-missions').addEventListener('click', () => setSpideySubmode('missions'));
+
+  const spideyBarEl = document.getElementById('spidey-heroes-bar');
+  const btnSpideyPrev = document.getElementById('btn-spidey-scroll-prev');
+  const btnSpideyNext = document.getElementById('btn-spidey-scroll-next');
+  if (btnSpideyPrev && spideyBarEl) {
+    btnSpideyPrev.addEventListener('click', () => {
+      spideyBarEl.scrollBy({ left: -340, behavior: 'smooth' });
+    });
+  }
+  if (btnSpideyNext && spideyBarEl) {
+    btnSpideyNext.addEventListener('click', () => {
+      spideyBarEl.scrollBy({ left: 340, behavior: 'smooth' });
+    });
+  }
 
   document.querySelectorAll('#spidey-group-filter [data-spidey-filter]').forEach((btn) => {
     btn.addEventListener('click', () => setSpideyGroupFilter(btn.dataset.spideyFilter, true));
@@ -3718,6 +4067,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initUniversalGameFullscreen();
 
   // Stato Iniziale + Sottomenu Contestuale e Mappa Completa
+  syncProgressStatsUI();
   renderContextualSubmenu();
   renderMenuMapOverlay();
   selectExplorerColor('verde', false);
@@ -3730,6 +4080,14 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSpideyHeroesBar();
   selectSpideyHero('spidey', false, false);
   startNewSpideyMission(false);
+
+  // Precarica dolcemente in background le 6 illustrazioni dei dinosauri per cambi colore istantanei
+  setTimeout(() => {
+    Object.values(DINO_DATA).forEach((d) => {
+      const preloadImg = new Image();
+      preloadImg.src = d.image;
+    });
+  }, 600);
 });
 
 /* ==========================================================================
@@ -5021,6 +5379,25 @@ function initFreehandMagicStage() {
   });
   document.getElementById('btn-clear-freehand').addEventListener('click', clearFreehandPaint);
   document.getElementById('btn-fs-clear').addEventListener('click', clearFreehandPaint);
+
+  const btnSaveFh = document.getElementById('btn-save-freehand');
+  if (btnSaveFh) {
+    btnSaveFh.addEventListener('click', () => {
+      if (!fhMainCanvas) return;
+      renderFreehandFrame();
+      try {
+        const link = document.createElement('a');
+        link.download = `dinocolori-quadro-${fhCurrentBgIndex + 1}.png`;
+        link.href = fhMainCanvas.toDataURL('image/png');
+        link.click();
+        playSfxTone(783.99, 0, 0.22);
+        playMelody([523.25, 659.25, 783.99]);
+        showDinoToast('📸 Quadro magico salvato sul dispositivo!');
+      } catch (_) {
+        showDinoToast('😊 Tieni premuto sul quadro per salvarlo!');
+      }
+    });
+  }
 
   document.getElementById('btn-enter-fullscreen').addEventListener('click', enterFreehandFullscreen);
   document.getElementById('btn-corner-fullscreen').addEventListener('click', enterFreehandFullscreen);

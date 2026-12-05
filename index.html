@@ -23,49 +23,49 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=3" />
+  <link rel="stylesheet" href="index.css?v=4" />
 </head>
-<body>
+<body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
   <header class="site-header">
-    <div class="brand-group">
+    <div class="brand-group" id="brand-home-trigger" role="button" tabindex="0" title="Tocca Bruno per la Mappa di Tutti i Giochi!">
       <div class="brand-mascot" aria-hidden="true" id="mascot-badge">🦕</div>
       <div class="brand-titles">
         <h1>DinoColori</h1>
-        <p class="brand-subtitle">Colori, Dinosauri, Animali, Spidey e Motori!</p>
+        <p class="brand-subtitle">Impara e gioca con Colori, Animali, Musica e Sport</p>
       </div>
     </div>
 
     <div class="header-controls">
-      <div class="star-badge" id="star-counter-badge" aria-live="polite" title="Stelline conquistate">
-        <span>⭐</span>
+      <button type="button" class="star-badge" id="star-counter-badge" aria-live="polite" title="Il tuo Scrigno delle Stelline! Tocca per vedere i progressi">
+        <span class="star-badge-icon" aria-hidden="true">⭐</span>
         <span id="star-count">0</span>
-      </div>
+      </button>
       <button
         type="button"
-        class="tactile-btn sound-muted"
+        class="tactile-btn sound-muted header-ctrl-btn"
         id="btn-toggle-audio"
         aria-pressed="false"
-        title="Attiva o muta la voce narrante e l'audio generale dell'app"
-        aria-label="Attiva o muta l'audio generale dell'app"
+        title="Attiva o disattiva la voce narrante in italiano e i suoni del menu"
+        aria-label="Attiva o disattiva la voce narrante"
       >
         <span id="audio-icon">🔇</span>
-        <span id="audio-label">App Muta</span>
+        <span id="audio-label">Voce OFF</span>
       </button>
       <button
         type="button"
-        class="tactile-btn primary-green"
+        class="tactile-btn primary-green header-ctrl-btn"
         id="btn-toggle-sfx"
         aria-pressed="true"
-        title="Effetti sonori di Animali, Mano Libera, Veicoli e Sport (attivi di default)"
-        aria-label="Attiva o muta gli effetti sonori di Animali, Mano Libera, Veicoli e Sport"
+        title="Attiva o disattiva versi degli animali, canzoni ed effetti di gioco"
+        aria-label="Attiva o disattiva effetti sonori e musica"
       >
         <span id="sfx-icon">🔊</span>
-        <span id="sfx-label">Effetti ON</span>
+        <span id="sfx-label">Suoni ON</span>
       </button>
-      <button type="button" class="tactile-btn primary-blue" id="btn-open-menu-map" aria-expanded="false" aria-controls="menu-map-overlay">
-        <span>☰</span>
-        <span id="menu-btn-label">Menu</span>
+      <button type="button" class="tactile-btn primary-blue header-ctrl-btn" id="btn-open-menu-map" aria-expanded="false" aria-controls="menu-map-overlay" title="Apri la mappa completa di tutti i giochi">
+        <span aria-hidden="true">🧭</span>
+        <span id="menu-btn-label">Tutti i Giochi</span>
       </button>
     </div>
   </header>
@@ -74,31 +74,31 @@
   <nav class="activity-nav" aria-label="Menu principale categorie">
     <button type="button" class="nav-card-btn is-active" id="world-btn-dinosauri" data-world="dinosauri">
       <span class="nav-emoji" aria-hidden="true">🦕</span>
-      <span class="nav-label"><span class="nav-label-full">Mondo Dinosauri</span><span class="nav-label-short">Dino</span></span>
+      <span class="nav-label"><span class="nav-label-full">Dinosauri</span><span class="nav-label-short">Dino</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-arte" data-world="arte">
       <span class="nav-emoji" aria-hidden="true">🎨</span>
-      <span class="nav-label"><span class="nav-label-full">Colori e Pittura</span><span class="nav-label-short">Pittura</span></span>
+      <span class="nav-label"><span class="nav-label-full">Colori &amp; Arte</span><span class="nav-label-short">Arte</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-puzzle" data-world="puzzle">
       <span class="nav-emoji" aria-hidden="true">🧩</span>
-      <span class="nav-label"><span class="nav-label-full">Puzzle e Forme</span><span class="nav-label-short">Puzzle</span></span>
+      <span class="nav-label"><span class="nav-label-full">Puzzle</span><span class="nav-label-short">Puzzle</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-canzoni" data-world="canzoni">
       <span class="nav-emoji" aria-hidden="true">🎵</span>
-      <span class="nav-label"><span class="nav-label-full">Canzoni Bimbi</span><span class="nav-label-short">Canzoni</span></span>
+      <span class="nav-label"><span class="nav-label-full">Canzoni</span><span class="nav-label-short">Canzoni</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-animali" data-world="animali">
       <span class="nav-emoji" aria-hidden="true">🐾</span>
-      <span class="nav-label"><span class="nav-label-full">Mondo Animali</span><span class="nav-label-short">Animali</span></span>
+      <span class="nav-label"><span class="nav-label-full">40 Animali</span><span class="nav-label-short">Animali</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-avventure" data-world="avventure">
       <span class="nav-emoji" aria-hidden="true">🚀</span>
-      <span class="nav-label"><span class="nav-label-full">Spidey e Motori</span><span class="nav-label-short">Motori</span></span>
+      <span class="nav-label"><span class="nav-label-full">Spidey &amp; Motori</span><span class="nav-label-short">Motori</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-sport" data-world="sport">
       <span class="nav-emoji" aria-hidden="true">🏆</span>
-      <span class="nav-label"><span class="nav-label-full">Bowling, Biliardo e Calcio</span><span class="nav-label-short">Sport</span></span>
+      <span class="nav-label"><span class="nav-label-full">Sala Sport</span><span class="nav-label-short">Sport</span></span>
     </button>
   </nav>
 
@@ -109,21 +109,52 @@
     </div>
   </nav>
 
-  <!-- FINESTRA MENU COMPLETO (Mappa di tutte le Categorie e Sottomenu) -->
+  <!-- FINESTRA MENU COMPLETO (Mappa di tutte le Categorie, Progressi e Sottomenu) -->
   <div class="menu-map-overlay" id="menu-map-overlay" hidden>
     <div class="menu-map-dialog" role="dialog" aria-modal="true" aria-labelledby="menu-map-title">
       <div class="menu-map-header">
-        <h2 id="menu-map-title">🧭 Mappa di Tutti i Giochi</h2>
+        <div class="menu-map-title-group">
+          <h2 id="menu-map-title">🧭 Mappa di Tutti i Giochi</h2>
+          <p class="menu-map-subtitle">Scegli un mondo, ascolta una canzone o controlla i tuoi traguardi!</p>
+        </div>
         <button type="button" class="tactile-btn primary-orange" id="btn-close-menu-map">✖️ Chiudi</button>
       </div>
-      <div class="menu-audio-settings" role="group" aria-label="Impostazioni indipendenti Audio App ed Effetti">
+
+      <div class="menu-progress-banner" aria-label="I tuoi traguardi salvati">
+        <div class="menu-stat-chip">
+          <span class="menu-stat-emoji" aria-hidden="true">⭐</span>
+          <div>
+            <span class="menu-stat-label">Stelline Vinte</span>
+            <strong class="menu-stat-val" id="map-stars-count">0</strong>
+          </div>
+        </div>
+        <div class="menu-stat-chip">
+          <span class="menu-stat-emoji" aria-hidden="true">🐾</span>
+          <div>
+            <span class="menu-stat-label">Animali Scoperti</span>
+            <strong class="menu-stat-val" id="map-animals-count">0 / 40</strong>
+          </div>
+        </div>
+        <div class="menu-stat-chip">
+          <span class="menu-stat-emoji" aria-hidden="true">🕸️</span>
+          <div>
+            <span class="menu-stat-label">Missioni Spidey</span>
+            <strong class="menu-stat-val" id="map-spidey-count">0</strong>
+          </div>
+        </div>
+        <button type="button" class="menu-reset-btn" id="btn-reset-progress" title="Azzera le stelline e i progressi salvati">
+          🔄 Azzera
+        </button>
+      </div>
+
+      <div class="menu-audio-settings" role="group" aria-label="Impostazioni indipendenti Voce ed Effetti">
         <button type="button" class="tactile-btn sound-muted" id="btn-map-toggle-audio" aria-pressed="false">
           <span id="map-audio-icon">🔇</span>
-          <span id="map-audio-label">Audio App (Voce e Menu): MUTO</span>
+          <span id="map-audio-label">Voce Narrante e Menu: OFF</span>
         </button>
         <button type="button" class="tactile-btn primary-green" id="btn-map-toggle-sfx" aria-pressed="true">
           <span id="map-sfx-icon">🔊</span>
-          <span id="map-sfx-label">Effetti (Animali • Mano Libera • Veicoli • Sport): ATTIVI</span>
+          <span id="map-sfx-label">Suoni (Animali • Canzoni • Giochi): ATTIVI</span>
         </button>
       </div>
       <div class="menu-map-grid" id="menu-map-grid">
@@ -305,13 +336,23 @@
             </div>
 
             <div class="palette-actions-row">
-              <button type="button" class="tactile-btn primary-blue" id="btn-magic-rainbow">
+              <button type="button" class="tactile-btn primary-blue" id="btn-magic-rainbow" title="Colora tutto il disegno con un tocco magico">
                 <span>✨</span>
                 <span>Arcobaleno</span>
               </button>
-              <button type="button" class="tactile-btn" id="btn-clear-canvas">
-                <span>🧼</span>
-                <span>Pulisci</span>
+              <div class="palette-subactions-grid">
+                <button type="button" class="tactile-btn" id="btn-undo-canvas" title="Annulla l'ultimo colore messo" disabled>
+                  <span>↩️</span>
+                  <span>Indietro</span>
+                </button>
+                <button type="button" class="tactile-btn" id="btn-clear-canvas" title="Ricomincia il disegno in bianco">
+                  <span>🧼</span>
+                  <span>Pulisci</span>
+                </button>
+              </div>
+              <button type="button" class="tactile-btn primary-green" id="btn-save-coloring" title="Salva il tuo disegno sul dispositivo">
+                <span>📸</span>
+                <span>Salva Disegno</span>
               </button>
             </div>
           </aside>
@@ -322,6 +363,10 @@
                 <button type="button" class="template-pill is-active" id="tpl-btn-bronto" data-template="bronto">🦕 Brontosauro</button>
                 <button type="button" class="template-pill" id="tpl-btn-stego" data-template="stego">☀️ Stegosauro</button>
                 <button type="button" class="template-pill" id="tpl-btn-tricera" data-template="tricera">🌺 Triceratopo</button>
+              </div>
+              <div class="active-crayon-chip" id="active-crayon-indicator" aria-live="polite">
+                <span class="active-crayon-dot" id="active-crayon-dot" style="background:#43AA65;"></span>
+                <span id="active-crayon-label">Pastello: Verde</span>
               </div>
             </div>
 
@@ -490,8 +535,12 @@
             </button>
           </div>
 
-          <div class="spidey-heroes-bar" id="spidey-heroes-bar" role="group" aria-label="Scegli un personaggio di Spidey">
-            <!-- 24 pulsanti personaggio generati dinamicamente da app.js -->
+          <div class="spidey-carousel-shell">
+            <button type="button" class="carousel-nav-arrow" id="btn-spidey-scroll-prev" aria-label="Scorri personaggi a sinistra" title="Precedenti">◀</button>
+            <div class="spidey-heroes-bar" id="spidey-heroes-bar" role="group" aria-label="Scegli un personaggio di Spidey">
+              <!-- 24 pulsanti personaggio generati dinamicamente da app.js -->
+            </div>
+            <button type="button" class="carousel-nav-arrow" id="btn-spidey-scroll-next" aria-label="Scorri personaggi a destra" title="Successivi">▶</button>
           </div>
 
           <div class="spidey-showcase-card" id="spidey-showcase-card">
@@ -596,9 +645,15 @@
           </div>
 
           <div class="freehand-quick-actions">
-            <button type="button" class="template-pill" id="btn-prev-bg" aria-label="Sfondo precedente">⬅️</button>
-            <span class="freehand-bg-indicator" id="freehand-bg-counter">Sfondo 1 / 20</span>
-            <button type="button" class="template-pill" id="btn-next-bg" aria-label="Sfondo successivo">➡️</button>
+            <div class="fh-bg-stepper" role="group" aria-label="Cambia sfondo">
+              <button type="button" class="template-pill" id="btn-prev-bg" aria-label="Sfondo precedente">⬅️</button>
+              <span class="freehand-bg-indicator" id="freehand-bg-counter">Sfondo 1 / 20</span>
+              <button type="button" class="template-pill" id="btn-next-bg" aria-label="Sfondo successivo">➡️</button>
+            </div>
+            <button type="button" class="tactile-btn primary-green" id="btn-save-freehand" title="Salva il quadro magico come immagine">
+              <span>📸</span>
+              <span>Salva</span>
+            </button>
             <button type="button" class="tactile-btn primary-orange" id="btn-clear-freehand">
               <span>🧼</span>
               <span>Pulisci</span>
@@ -1128,6 +1183,8 @@
     <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Puzzle, Canzoni, Animali, Spidey, Motori, Bowling, Biliardo e Calcio!</p>
   </footer>
 
-  <script src="app.js?v=3"></script>
+  <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js?v=4"></script>
 </body>
 </html>
