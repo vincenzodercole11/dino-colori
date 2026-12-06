@@ -466,9 +466,10 @@ const MENU_WORLDS = {
   dinosauri: {
     key: 'dinosauri',
     icon: '🦕',
-    title: 'Scopri: Corpo Umano, Dinosauri e 40 Animali',
+    title: 'Scopri: Mappamondo, Corpo Umano, Dinosauri e 40 Animali',
     items: [
       { key: 'esplora', icon: '🦕', label: 'Amici Dinosauri', badge: '6 Colori', panel: 'esplora' },
+      { key: 'mappamondo', icon: '🌍', label: 'Mappamondo', badge: 'Continenti & Nazioni', panel: 'mappamondo' },
       { key: 'corpo', icon: '🧍', label: 'Corpo Umano', badge: '14 Parti + Organi', panel: 'corpo' },
       { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Colori', panel: 'uova' },
       {
@@ -489,8 +490,8 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🌍 Mappamondo Quiz', run: () => { selectSubmenuItem('dinosauri', 'mappamondo', true); } },
       { label: '🧍 Il Corpo Umano', run: () => { selectSubmenuItem('dinosauri', 'corpo', true); } },
-      { label: '🌿 Bruno Verde', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('verde', true); } },
       { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
       { label: '🦁 Savana & Mare (12)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
     ]
@@ -816,6 +817,8 @@ function announcePanelIntro(panelId) {
     speakItalian('Il Corpo Umano! Tocca le parti del corpo o accendi i raggi X per vedere gli organi dentro di noi!');
   } else if (panelId === 'memory') {
     speakItalian('Memory Magico! Gira due carte alla volta e trova tutte le coppie uguali!');
+  } else if (panelId === 'mappamondo') {
+    speakItalian('Mappamondo Magico! Tocca i sei continenti e le diciotto nazioni o gioca ai quiz!');
   }
 }
 
@@ -6193,6 +6196,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSoloPianoGame();
   initCorpoUmanoGame();
   initMemoryGame();
+  initMappamondoGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -11777,6 +11781,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-magneti',
     'panel-corpo',
     'panel-memory',
+    'panel-mappamondo',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -19782,3 +19787,370 @@ function initMemoryGame() {
 
   startMemoryRound();
 }
+
+/* ==========================================================================
+   ATTIVITÀ 19: 🌍 Mappamondo Magico — 6 Continenti & 18 Nazioni Quiz!
+   ========================================================================== */
+
+const WORLD_CONTINENTS = [
+  {
+    id: 'europa', name: 'Europa', emoji: '🇪🇺', color: '#3B82F6', labelX: 432, labelY: 138,
+    desc: 'L’Europa è il continente dove si trova l’Italia! È piena di castelli, musei, montagne innevate e città storiche.',
+    path: 'M370 104 C382 82 418 70 452 78 C476 84 494 102 486 126 C478 144 454 156 430 156 C410 156 396 150 382 142 C368 134 362 118 370 104 Z'
+  },
+  {
+    id: 'africa', name: 'Africa', emoji: '🦁', color: '#F59E0B', labelX: 438, labelY: 256,
+    desc: 'L’Africa è il continente del sole, delle grandi piramidi d’Egitto e della savana dove vivono leoni, giraffe ed elefanti!',
+    path: 'M382 178 C410 164 460 166 486 190 C506 210 506 254 486 294 C470 326 448 352 428 346 C408 340 400 302 390 272 C376 238 364 194 382 178 Z'
+  },
+  {
+    id: 'asia', name: 'Asia', emoji: '🐼', color: '#EF4444', labelX: 616, labelY: 162,
+    desc: 'L’Asia è il continente più grande del mondo! Qui vivono i panda giganti, si trova la Grande Muraglia e il Monte Everest!',
+    path: 'M494 86 C540 62 630 62 696 92 C734 110 742 152 718 190 C694 226 640 244 584 234 C544 226 512 206 498 178 C484 148 480 102 494 86 Z'
+  },
+  {
+    id: 'nordamerica', name: 'America del Nord', emoji: '🗽', color: '#22C55E', labelX: 168, labelY: 146,
+    desc: 'L’America del Nord ha foreste immense con gli orsi, grattacieli altissimi, la Statua della Libertà e il Messico colorato!',
+    path: 'M72 88 C110 62 194 62 246 88 C274 104 268 144 242 174 C218 202 198 224 180 228 C162 232 146 210 124 190 C90 164 52 114 72 88 Z'
+  },
+  {
+    id: 'sudamerica', name: 'America del Sud', emoji: '🦜', color: '#10B981', labelX: 248, labelY: 314,
+    desc: 'L’America del Sud ospita la foresta Amazzonica piena di pappagalli, le montagne Ande con i lama e i pinguini a sud!',
+    path: 'M202 242 C226 232 272 246 292 278 C306 302 292 350 264 384 C244 408 224 410 218 386 C210 356 206 318 196 286 C188 264 188 248 202 242 Z'
+  },
+  {
+    id: 'oceania', name: 'Oceania', emoji: '🦘', color: '#A855F7', labelX: 688, labelY: 326,
+    desc: 'L’Oceania è circondata dall’oceano blu: in Australia saltano i canguri e i koala sugli alberi, e ci sono isole meravigliose!',
+    path: 'M624 294 C652 274 712 278 738 302 C756 320 748 358 716 372 C682 386 636 374 620 350 C608 332 610 306 624 294 Z'
+  }
+];
+
+const WORLD_COUNTRIES = [
+  // Europa (4)
+  { id: 'italia',      continent: 'europa',      name: 'Italia',        flag: '🇮🇹', capital: 'Roma',       x: 432, y: 138, desc: 'L’Italia ha la forma di uno stivale! È famosa nel mondo per la pizza, il gelato, il Colosseo e il mare bellissimo!' },
+  { id: 'francia',     continent: 'europa',      name: 'Francia',       flag: '🇫🇷', capital: 'Parigi',     x: 400, y: 122, desc: 'In Francia c’è la altissima Torre Eiffel a Parigi, tanti castelli da fiaba e buonissimi croissant!' },
+  { id: 'spagna',      continent: 'europa',      name: 'Spagna',        flag: '🇪🇸', capital: 'Madrid',     x: 382, y: 144, desc: 'La Spagna è piena di sole, spiagge calde, musica di chitarra e balli allegri come il flamenco!' },
+  { id: 'regnounito',  continent: 'europa',      name: 'Regno Unito',   flag: '🇬🇧', capital: 'Londra',     x: 392, y: 98,  desc: 'Nel Regno Unito girano gli autobus rossi a due piani e suona il grande orologio Big Ben!' },
+  // Africa (3)
+  { id: 'egitto',      continent: 'africa',      name: 'Egitto',        flag: '🇪🇬', capital: 'Il Cairo',   x: 468, y: 196, desc: 'In Egitto ci sono le enormi Piramidi antiche, la Sfinge nel deserto e il lunghissimo fiume Nilo!' },
+  { id: 'kenya',       continent: 'africa',      name: 'Kenya',         flag: '🇰🇪', capital: 'Nairobi',    x: 472, y: 266, desc: 'In Kenya si fanno i safari nella savana per salutare leoni, giraffe, zebre ed elefanti liberi!' },
+  { id: 'marocco',     continent: 'africa',      name: 'Marocco',       flag: '🇲🇦', capital: 'Rabat',      x: 398, y: 192, desc: 'In Marocco ci sono mercati coloratissimi, dune dorate nel deserto e dolci cammelli!' },
+  // Asia (3)
+  { id: 'giappone',    continent: 'asia',        name: 'Giappone',      flag: '🇯🇵', capital: 'Tokyo',      x: 714, y: 142, desc: 'Il Giappone è la terra dei fiori di ciliegio rosa, dei treni super veloci, del Monte Fuji e del sushi!' },
+  { id: 'cina',        continent: 'asia',        name: 'Cina',          flag: '🇨🇳', capital: 'Pechino',    x: 646, y: 156, desc: 'In Cina vivono i tenerissimi panda bianchi e neri che mangiano bambù vicino alla Grande Muraglia!' },
+  { id: 'india',       continent: 'asia',        name: 'India',         flag: '🇮🇳', capital: 'Nuova Delhi',x: 580, y: 198, desc: 'L’India è famosa per i colori delle feste, gli elefanti decorati e lo splendido palazzo Taj Mahal!' },
+  // America del Nord (3)
+  { id: 'usa',         continent: 'nordamerica', name: 'Stati Uniti',   flag: '🇺🇸', capital: 'Washington', x: 172, y: 146, desc: 'Negli Stati Uniti ci sono la Statua della Libertà, grandi parchi naturali e i razzi spaziali della NASA!' },
+  { id: 'canada',      continent: 'nordamerica', name: 'Canada',        flag: '🇨🇦', capital: 'Ottawa',     x: 162, y: 98,  desc: 'Il Canada ha la foglia d’acero rossa sulla bandiera, laghi azzurri, cascate enormi e tanti castori!' },
+  { id: 'messico',     continent: 'nordamerica', name: 'Messico',       flag: '🇲🇽', capital: 'Città del Messico', x: 166, y: 196, desc: 'Il Messico è famoso per la musica allegra dei mariachi, i sombrero colorati e le antiche piramidi!' },
+  // America del Sud (3)
+  { id: 'brasile',     continent: 'sudamerica',  name: 'Brasile',       flag: '🇧🇷', capital: 'Brasilia',   x: 266, y: 294, desc: 'Il Brasile ha la grande foresta Amazzonica, pappagalli variopinti e tantissimi campi da calcio!' },
+  { id: 'argentina',   continent: 'sudamerica',  name: 'Argentina',     flag: '🇦🇷', capital: 'Buenos Aires',x: 242, y: 364, desc: 'In Argentina si balla il tango, si ammirano ghiacciai azzurri e vivono simpatici pinguini!' },
+  { id: 'peru',        continent: 'sudamerica',  name: 'Perù',          flag: '🇵🇪', capital: 'Lima',       x: 214, y: 304, desc: 'In Perù sulle montagne Ande passeggiano i lama soffici e c’è la città antica di Machu Picchu!' },
+  // Oceania (2)
+  { id: 'australia',   continent: 'oceania',     name: 'Australia',     flag: '🇦🇺', capital: 'Canberra',   x: 682, y: 326, desc: 'In Australia saltano i canguri col marsupio, dormono i koala sugli alberi e brilla la barriera corallina!' },
+  { id: 'nuovazelanda',continent: 'oceania',     name: 'Nuova Zelanda', flag: '🇳🇿', capital: 'Wellington', x: 746, y: 368, desc: 'La Nuova Zelanda ha montagne verdi da favola, pecorelle soffici e il buffo uccellino Kiwi!' }
+];
+
+const worldMapState = {
+  mode: 'explore', // 'explore' | 'continents' | 'countries'
+  selectedContinentId: null,
+  selectedCountryId: null,
+  discovered: new Set(),
+  quizTargetContinent: null,
+  quizTargetCountry: null,
+  quizChoices: []
+};
+
+function renderMappamondoSvg() {
+  const wrap = document.getElementById('mappamondo-svg-wrap');
+  if (!wrap) return;
+
+  const continentsSvg = WORLD_CONTINENTS.map((c) => {
+    const isSel = worldMapState.selectedContinentId === c.id;
+    return `
+      <g class="world-continent${isSel ? ' is-selected' : ''}" data-world-continent="${c.id}">
+        <path d="${c.path}" fill="${c.color}" stroke="#FFFFFF" stroke-width="${isSel ? 5 : 3}" stroke-linejoin="round" opacity="0.94" />
+        <text x="${c.labelX}" y="${c.labelY - 22}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" paint-order="stroke">${c.name}</text>
+      </g>
+    `;
+  }).join('');
+
+  const pinsSvg = WORLD_COUNTRIES.map((country) => {
+    const isSel = worldMapState.selectedCountryId === country.id;
+    const isDisc = worldMapState.discovered.has(country.id);
+    return `
+      <g class="world-pin${isSel ? ' is-selected' : ''}" data-world-country="${country.id}">
+        <circle cx="${country.x}" cy="${country.y}" r="${isSel ? 17 : 14}" fill="${isSel ? '#FDE047' : isDisc ? '#DCFCE7' : '#FFFFFF'}" stroke="#0F172A" stroke-width="2.5" />
+        <text x="${country.x}" y="${country.y + 6}" text-anchor="middle" font-size="16">${country.flag}</text>
+      </g>
+    `;
+  }).join('');
+
+  wrap.innerHTML = `
+    <svg class="world-map-svg" viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappamondo interattivo con 6 continenti e 18 nazioni">
+      <!-- Linee morbide paralleli e meridiani -->
+      <g stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" stroke-dasharray="6 6">
+        <line x1="20" y1="220" x2="800" y2="220" />
+        <line x1="20" y1="115" x2="800" y2="115" />
+        <line x1="20" y1="325" x2="800" y2="325" />
+        <line x1="410" y1="20" x2="410" y2="420" />
+      </g>
+      <!-- Rosa dei venti -->
+      <g transform="translate(56, 378)">
+        <circle cx="0" cy="0" r="24" fill="rgba(15, 23, 42, 0.35)" stroke="#BAE6FD" stroke-width="2" />
+        <text x="0" y="-10" text-anchor="middle" font-size="10" font-weight="800" fill="#FDE047">N</text>
+        <text x="0" y="18" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">S</text>
+        <text x="14" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">E</text>
+        <text x="-14" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">O</text>
+        <text x="0" y="4" text-anchor="middle" font-size="13">🧭</text>
+      </g>
+      ${continentsSvg}
+      ${worldMapState.mode === 'continents' ? '' : pinsSvg}
+    </svg>
+  `;
+
+  wrap.querySelectorAll('[data-world-continent]').forEach((el) => {
+    el.addEventListener('click', () => handleWorldContinentClick(el.dataset.worldContinent));
+  });
+  wrap.querySelectorAll('[data-world-country]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleWorldCountryClick(el.dataset.worldCountry);
+    });
+  });
+}
+
+function updateWorldInfoCard(flag, title, sub, desc) {
+  const fEl = document.getElementById('world-info-flag');
+  const tEl = document.getElementById('world-info-title');
+  const sEl = document.getElementById('world-info-sub');
+  const dEl = document.getElementById('world-info-desc');
+  if (fEl) fEl.textContent = flag;
+  if (tEl) tEl.textContent = title;
+  if (sEl) sEl.textContent = sub;
+  if (dEl) dEl.textContent = desc;
+}
+
+function renderWorldChoices() {
+  const grid = document.getElementById('world-choices-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const countEl = document.getElementById('world-discovered-count');
+  if (countEl) countEl.textContent = String(worldMapState.discovered.size);
+
+  if (worldMapState.mode === 'continents') {
+    WORLD_CONTINENTS.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-choice-btn';
+      btn.id = `btn-world-cont-${c.id}`;
+      btn.innerHTML = `<span class="world-choice-flag" aria-hidden="true">${c.emoji}</span><span>${c.name}</span>`;
+      btn.addEventListener('click', () => handleWorldContinentClick(c.id));
+      grid.appendChild(btn);
+    });
+    return;
+  }
+
+  if (worldMapState.mode === 'countries' && worldMapState.quizChoices.length > 0) {
+    worldMapState.quizChoices.forEach((country) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-choice-btn';
+      btn.id = `btn-world-quiz-${country.id}`;
+      btn.innerHTML = `<span class="world-choice-flag" aria-hidden="true">${country.flag}</span><span>${country.name}</span>`;
+      btn.addEventListener('click', () => handleWorldCountryClick(country.id));
+      grid.appendChild(btn);
+    });
+    return;
+  }
+
+  // Explore mode: mostra le 18 nazioni (filtrate per continente se uno è selezionato, oppure tutte)
+  const list = worldMapState.selectedContinentId
+    ? WORLD_COUNTRIES.filter((n) => n.continent === worldMapState.selectedContinentId)
+    : WORLD_COUNTRIES;
+
+  list.forEach((country) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'world-choice-btn';
+    btn.id = `btn-world-country-${country.id}`;
+    btn.classList.toggle('is-discovered', worldMapState.discovered.has(country.id));
+    btn.classList.toggle('is-selected', worldMapState.selectedCountryId === country.id);
+    btn.innerHTML = `<span class="world-choice-flag" aria-hidden="true">${country.flag}</span><span>${country.name}</span>`;
+    btn.addEventListener('click', () => handleWorldCountryClick(country.id));
+    grid.appendChild(btn);
+  });
+}
+
+function pickNextContinentQuiz() {
+  const pool = WORLD_CONTINENTS.filter((c) => !worldMapState.quizTargetContinent || c.id !== worldMapState.quizTargetContinent.id);
+  const next = pool[Math.floor(Math.random() * pool.length)] || WORLD_CONTINENTS[0];
+  worldMapState.quizTargetContinent = next;
+  worldMapState.selectedContinentId = null;
+
+  const promptEl = document.getElementById('world-quiz-prompt');
+  if (promptEl) promptEl.innerHTML = `🗺️ Tocca sul mappamondo: <strong>${next.emoji} ${next.name}</strong>!`;
+  speakItalian(`Dove si trova ${next.name}? Tocca il continente sul mappamondo!`);
+  renderMappamondoSvg();
+  renderWorldChoices();
+}
+
+function pickNextCountryQuiz() {
+  const pool = WORLD_COUNTRIES.filter((n) => !worldMapState.quizTargetCountry || n.id !== worldMapState.quizTargetCountry.id);
+  const target = pool[Math.floor(Math.random() * pool.length)] || WORLD_COUNTRIES[0];
+  worldMapState.quizTargetCountry = target;
+  worldMapState.selectedCountryId = null;
+  worldMapState.selectedContinentId = target.continent;
+
+  const others = WORLD_COUNTRIES.filter((n) => n.id !== target.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  worldMapState.quizChoices = [target, ...others].sort(() => Math.random() - 0.5);
+
+  const cont = WORLD_CONTINENTS.find((c) => c.id === target.continent);
+  const promptEl = document.getElementById('world-quiz-prompt');
+  if (promptEl) {
+    promptEl.innerHTML = `🏳️ Trova <strong>${target.flag} ${target.name}</strong> (in ${cont ? cont.name : 'questo continente'})!`;
+  }
+  speakItalian(`Trova ${target.name}, in ${cont ? cont.name : 'questo continente'}!`);
+  renderMappamondoSvg();
+  renderWorldChoices();
+}
+
+function handleWorldContinentClick(continentId) {
+  const cont = WORLD_CONTINENTS.find((c) => c.id === continentId);
+  if (!cont) return;
+
+  if (worldMapState.mode === 'continents' && worldMapState.quizTargetContinent) {
+    worldMapState.selectedContinentId = cont.id;
+    if (cont.id === worldMapState.quizTargetContinent.id) {
+      addStar(1);
+      playMelody([523.25, 659.25, 783.99, 1046.5]);
+      updateWorldInfoCard(cont.emoji, `Bravissimo! È ${cont.name}!`, 'Continente trovato! ⭐', cont.desc);
+      speakItalian(`Bravissimo! Hai trovato ${cont.name}! ${cont.desc}`);
+      renderMappamondoSvg();
+      scheduleContinuousAdvance('mappamondo', 2300, () => {
+        if (worldMapState.mode === 'continents') pickNextContinentQuiz();
+      });
+    } else {
+      playMarimbaNote(293.66, 0, 0.22);
+      updateWorldInfoCard(cont.emoji, `Questo è ${cont.name}`, `Prova a cercare ${worldMapState.quizTargetContinent.name}!`, cont.desc);
+      speakItalian(`Questo è ${cont.name}! Prova a trovare ${worldMapState.quizTargetContinent.name}!`);
+      renderMappamondoSvg();
+    }
+    return;
+  }
+
+  worldMapState.selectedContinentId = worldMapState.selectedContinentId === cont.id ? null : cont.id;
+  worldMapState.selectedCountryId = null;
+  playMarimbaNote(587.33, 0, 0.18);
+  const countriesInCont = WORLD_COUNTRIES.filter((n) => n.continent === cont.id).length;
+  updateWorldInfoCard(cont.emoji, cont.name, `${countriesInCont} nazioni da esplorare sul mappamondo`, cont.desc);
+  speakItalian(`${cont.name}! ${cont.desc}`);
+  renderMappamondoSvg();
+  renderWorldChoices();
+}
+
+function handleWorldCountryClick(countryId) {
+  const country = WORLD_COUNTRIES.find((n) => n.id === countryId);
+  if (!country) return;
+  const cont = WORLD_CONTINENTS.find((c) => c.id === country.continent);
+
+  worldMapState.selectedCountryId = country.id;
+  worldMapState.selectedContinentId = country.continent;
+  worldMapState.discovered.add(country.id);
+
+  if (worldMapState.mode === 'countries' && worldMapState.quizTargetCountry) {
+    if (country.id === worldMapState.quizTargetCountry.id) {
+      addStar(1);
+      playMelody([523.25, 659.25, 783.99, 1046.5]);
+      updateWorldInfoCard(country.flag, `Bravissimo! ${country.name}!`, `Capitale: ${country.capital} • ${cont ? cont.name : ''}`, country.desc);
+      speakItalian(`Fantastico! È proprio ${country.name}, capitale ${country.capital}! ${country.desc}`);
+      renderMappamondoSvg();
+      renderWorldChoices();
+      scheduleContinuousAdvance('mappamondo', 2400, () => {
+        if (worldMapState.mode === 'countries') pickNextCountryQuiz();
+      });
+    } else {
+      playMarimbaNote(293.66, 0, 0.22);
+      updateWorldInfoCard(country.flag, `Questa è ${country.name}`, `Cerca ${worldMapState.quizTargetCountry.flag} ${worldMapState.quizTargetCountry.name}!`, country.desc);
+      speakItalian(`Questa è ${country.name}! Prova a trovare ${worldMapState.quizTargetCountry.name}!`);
+      renderMappamondoSvg();
+    }
+    return;
+  }
+
+  playMarimbaNote(659.25, 0, 0.18);
+  updateWorldInfoCard(country.flag, country.name, `Capitale: ${country.capital} • Continente: ${cont ? cont.name : ''}`, country.desc);
+  speakItalian(`${country.name}, capitale ${country.capital}! ${country.desc}`);
+  renderMappamondoSvg();
+  renderWorldChoices();
+}
+
+function setWorldMode(mode) {
+  worldMapState.mode = mode;
+  clearContinuousGameTimer();
+
+  const expBtn = document.getElementById('btn-world-mode-explore');
+  const contBtn = document.getElementById('btn-world-mode-continents');
+  const counBtn = document.getElementById('btn-world-mode-countries');
+  const banner = document.getElementById('world-quiz-banner');
+
+  if (expBtn) expBtn.classList.toggle('is-active', mode === 'explore');
+  if (contBtn) contBtn.classList.toggle('is-active', mode === 'continents');
+  if (counBtn) counBtn.classList.toggle('is-active', mode === 'countries');
+  if (banner) banner.hidden = mode === 'explore';
+
+  if (mode === 'continents') {
+    pickNextContinentQuiz();
+  } else if (mode === 'countries') {
+    pickNextCountryQuiz();
+  } else {
+    worldMapState.selectedContinentId = null;
+    worldMapState.selectedCountryId = null;
+    renderMappamondoSvg();
+    renderWorldChoices();
+  }
+}
+
+function initMappamondoGame() {
+  if (!document.getElementById('mappamondo-svg-wrap')) return;
+
+  renderMappamondoSvg();
+  renderWorldChoices();
+
+  const expBtn = document.getElementById('btn-world-mode-explore');
+  const contBtn = document.getElementById('btn-world-mode-continents');
+  const counBtn = document.getElementById('btn-world-mode-countries');
+  const repeatBtn = document.getElementById('btn-world-quiz-repeat');
+  const speakBtn = document.getElementById('btn-world-speak');
+
+  if (expBtn) expBtn.addEventListener('click', () => setWorldMode('explore'));
+  if (contBtn) contBtn.addEventListener('click', () => setWorldMode('continents'));
+  if (counBtn) counBtn.addEventListener('click', () => setWorldMode('countries'));
+  if (repeatBtn) {
+    repeatBtn.addEventListener('click', () => {
+      if (worldMapState.mode === 'continents' && worldMapState.quizTargetContinent) {
+        speakItalian(`Tocca ${worldMapState.quizTargetContinent.name}!`);
+      } else if (worldMapState.mode === 'countries' && worldMapState.quizTargetCountry) {
+        speakItalian(`Trova ${worldMapState.quizTargetCountry.name}!`);
+      }
+    });
+  }
+  if (speakBtn) {
+    speakBtn.addEventListener('click', () => {
+      const country = WORLD_COUNTRIES.find((n) => n.id === worldMapState.selectedCountryId);
+      const cont = WORLD_CONTINENTS.find((c) => c.id === worldMapState.selectedContinentId);
+      if (country) {
+        speakItalian(`${country.name}, capitale ${country.capital}! ${country.desc}`);
+      } else if (cont) {
+        speakItalian(`${cont.name}! ${cont.desc}`);
+      } else {
+        speakItalian('Tocca un continente o una bandiera sul mappamondo per iniziare il viaggio!');
+      }
+    });
+  }
+}
+

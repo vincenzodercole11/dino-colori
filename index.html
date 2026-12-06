@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=23" />
+  <link rel="stylesheet" href="index.css?v=24" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1835,14 +1835,66 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 19: 🌍 Mappamondo — Continenti & Nazioni Quiz!
+         ================================================================ -->
+    <section class="activity-panel" id="panel-mappamondo" aria-labelledby="heading-mappamondo">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-mappamondo">🌍 Mappamondo Magico — Continenti &amp; Nazioni!</h2>
+          <p>Viaggia intorno al mondo: tocca i 6 continenti e le 18 bandiere, poi sfida te stesso col Quiz Continenti o Nazioni!</p>
+        </div>
+
+        <div class="world-toolbar">
+          <div class="world-mode-pills" role="group" aria-label="Modalità Mappamondo">
+            <button type="button" class="template-pill is-active" id="btn-world-mode-explore">🔍 Esplora</button>
+            <button type="button" class="template-pill" id="btn-world-mode-continents">🗺️ Quiz Continenti</button>
+            <button type="button" class="template-pill" id="btn-world-mode-countries">🏳️ Quiz Nazioni</button>
+          </div>
+          <span class="animal-progress-pill" id="world-progress-pill">
+            <span>Scoperte:</span> <strong id="world-discovered-count">0</strong><span>/18</span>
+          </span>
+        </div>
+
+        <div class="world-quiz-banner" id="world-quiz-banner" hidden aria-live="polite">
+          <span id="world-quiz-prompt">🎯 Trova: <strong>🇪🇺 Europa</strong>!</span>
+          <button type="button" class="tactile-btn primary-blue corpo-repeat-btn" id="btn-world-quiz-repeat">🔊 Ripeti</button>
+        </div>
+
+        <div class="world-map-card" id="world-map-card">
+          <div class="world-svg-wrap" id="mappamondo-svg-wrap" role="group" aria-label="Mappamondo interattivo con 6 continenti e 18 nazioni">
+            <!-- Mappamondo SVG generato da app.js -->
+          </div>
+        </div>
+
+        <div class="world-info-card" id="world-info-card" aria-live="polite">
+          <div class="world-info-head">
+            <span class="world-info-flag" id="world-info-flag">🌍</span>
+            <div>
+              <h3 class="world-info-title" id="world-info-title">Tocca un continente o una bandiera!</h3>
+              <p class="world-info-sub" id="world-info-sub">6 Continenti • 18 Nazioni da scoprire</p>
+            </div>
+            <button type="button" class="tactile-btn primary-green world-speak-btn" id="btn-world-speak">🔊 Ascolta</button>
+          </div>
+          <p class="world-info-desc" id="world-info-desc">
+            Scegli un continente sul mappamondo per conoscere i suoi animali, monumenti famosi e le sue bandiere!
+          </p>
+        </div>
+
+        <div class="world-choices-grid" id="world-choices-grid" role="group" aria-label="Scelte nazioni e continenti">
+          <!-- Pillole continenti / nazioni o 4 risposte quiz generate da app.js -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
+    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Mappamondo, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
   </footer>
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
