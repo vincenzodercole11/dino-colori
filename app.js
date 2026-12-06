@@ -13784,7 +13784,29 @@ const PUZZLE_SHAPES = [
   { id: 'kid_heart', cat: 'bimbi', icon: '❤️', label: 'Grande Cuore', isBox: false, bw: 432, bh: 404 },
   { id: 'kid_star', cat: 'bimbi', icon: '⭐', label: 'Stella Magica', isBox: false, bw: 438, bh: 420 },
   { id: 'kid_rocket', cat: 'bimbi', icon: '🚀', label: 'Razzo Spazio', isBox: false, bw: 416, bh: 432 },
-  { id: 'kid_car', cat: 'bimbi', icon: '🚗', label: 'Macchinina', isBox: false, bw: 460, bh: 368 }
+  { id: 'kid_car', cat: 'bimbi', icon: '🚗', label: 'Macchinina', isBox: false, bw: 460, bh: 368 },
+
+  // 6. QUADRI FAMOSI — 20 CAPOLAVORI DELLA STORIA DELL'ARTE
+  { id: 'art_notte_stellata', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🌌', label: 'Notte Stellata', artist: 'Van Gogh', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/notte_stellata.webp', accent: '#1D4ED8' },
+  { id: 'art_gioconda', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🖼️', label: 'La Gioconda', artist: 'Leonardo da Vinci', isBox: true, bw: 344, bh: 436, imgSrc: 'assets/art/gioconda.webp', accent: '#B45309' },
+  { id: 'art_ultima_cena', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🍽️', label: 'Ultima Cena', artist: 'Leonardo da Vinci', isBox: true, bw: 464, bh: 310, imgSrc: 'assets/art/ultima_cena.webp', accent: '#92400E' },
+  { id: 'art_de_chirico', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🏛️', label: 'Le Muse Inquietanti', artist: 'De Chirico', isBox: true, bw: 346, bh: 436, imgSrc: 'assets/art/de_chirico.webp', accent: '#D97706' },
+  { id: 'art_girasoli', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🌻', label: 'I Girasoli', artist: 'Van Gogh', isBox: true, bw: 364, bh: 432, imgSrc: 'assets/art/girasoli.webp', accent: '#CA8A04' },
+  { id: 'art_nascita_venere', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🐚', label: 'Nascita di Venere', artist: 'Botticelli', isBox: true, bw: 460, bh: 332, imgSrc: 'assets/art/nascita_venere.webp', accent: '#0284C7' },
+  { id: 'art_primavera', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🌸', label: 'La Primavera', artist: 'Botticelli', isBox: true, bw: 460, bh: 338, imgSrc: 'assets/art/primavera.webp', accent: '#15803D' },
+  { id: 'art_creazione_adamo', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '✨', label: 'Creazione di Adamo', artist: 'Michelangelo', isBox: true, bw: 464, bh: 300, imgSrc: 'assets/art/creazione_adamo.webp', accent: '#B45309' },
+  { id: 'art_scuola_atene', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '📜', label: 'Scuola di Atene', artist: 'Raffaello', isBox: true, bw: 456, bh: 360, imgSrc: 'assets/art/scuola_atene.webp', accent: '#9A3412' },
+  { id: 'art_ragazza_perla', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '💎', label: 'Ragazza con Perla', artist: 'Vermeer', isBox: true, bw: 366, bh: 432, imgSrc: 'assets/art/ragazza_perla.webp', accent: '#1E40AF' },
+  { id: 'art_grande_onda', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🌊', label: 'La Grande Onda', artist: 'Hokusai', isBox: true, bw: 460, bh: 344, imgSrc: 'assets/art/grande_onda.webp', accent: '#0369A1' },
+  { id: 'art_urlo', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '😱', label: "L'Urlo", artist: 'Edvard Munch', isBox: true, bw: 362, bh: 432, imgSrc: 'assets/art/urlo.webp', accent: '#EA580C' },
+  { id: 'art_bacio_klimt', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '💛', label: 'Il Bacio', artist: 'Gustav Klimt', isBox: true, bw: 412, bh: 412, imgSrc: 'assets/art/bacio_klimt.webp', accent: '#CA8A04' },
+  { id: 'art_ninfee_monet', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🪷', label: 'Le Ninfee', artist: 'Claude Monet', isBox: true, bw: 460, bh: 326, imgSrc: 'assets/art/ninfee_monet.webp', accent: '#0D9488' },
+  { id: 'art_impressione_sole', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🌅', label: 'Impressione Sole', artist: 'Claude Monet', isBox: true, bw: 456, bh: 360, imgSrc: 'assets/art/impressione_sole.webp', accent: '#C2410C' },
+  { id: 'art_viandante_nebbia', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '⛰️', label: 'Viandante Nebbia', artist: 'Friedrich', isBox: true, bw: 356, bh: 432, imgSrc: 'assets/art/viandante_nebbia.webp', accent: '#334155' },
+  { id: 'art_quarto_stato', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '👥', label: 'Il Quarto Stato', artist: 'Pellizza da Volpedo', isBox: true, bw: 462, bh: 318, imgSrc: 'assets/art/quarto_stato.webp', accent: '#78350F' },
+  { id: 'art_canestra_frutta', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🍇', label: 'Canestra di Frutta', artist: 'Caravaggio', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/canestra_frutta.webp', accent: '#65A30D' },
+  { id: 'art_grande_jatte', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '⛱️', label: 'La Grande Jatte', artist: 'Georges Seurat', isBox: true, bw: 460, bh: 342, imgSrc: 'assets/art/grande_jatte.webp', accent: '#16A34A' },
+  { id: 'art_camera_arles', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🛏️', label: 'Camera ad Arles', artist: 'Van Gogh', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/camera_arles.webp', accent: '#2563EB' }
 ];
 
 const puzImgCache = {};
@@ -14198,15 +14220,21 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
     }
     ctx.globalAlpha = 1;
 
-    // Carica e disegna l'immagine locale del personaggio
+    // Carica e disegna l'immagine locale (quadro famoso o personaggio)
     let cached = puzImgCache[shapeDef.imgSrc];
     if (!cached) {
       cached = new Image();
-      cached.decoding = 'async';
       puzImgCache[shapeDef.imgSrc] = cached;
-      cached.onload = () => {
+      const triggerRedraw = () => {
         if (puzShapeId === shapeDef.id && puzCanvas) {
           rebuildActivePuzzle();
+        }
+      };
+      cached.onload = () => {
+        if (typeof cached.decode === 'function') {
+          cached.decode().then(triggerRedraw).catch(triggerRedraw);
+        } else {
+          triggerRedraw();
         }
       };
       cached.onerror = () => {
@@ -14216,19 +14244,31 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
     }
 
     if (cached.complete && cached.naturalWidth > 0) {
-      const padX = bw * 0.12;
-      const padY = bh * 0.10;
-      const maxW = bw - padX * 2;
-      const maxH = bh - padY * 2 - 22;
-      const scale = Math.min(maxW / cached.naturalWidth, maxH / cached.naturalHeight);
-      const drawW = cached.naturalWidth * scale;
-      const drawH = cached.naturalHeight * scale;
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 6;
-      ctx.drawImage(cached, cx - drawW / 2, cy - drawH / 2 - 10, drawW, drawH);
-      ctx.restore();
+      if (shapeDef.fullBleed) {
+        // Quadro famoso a piena tela dentro la cornice museale dorata!
+        const scale = Math.max(bw / cached.naturalWidth, bh / cached.naturalHeight);
+        const drawW = cached.naturalWidth * scale;
+        const drawH = cached.naturalHeight * scale;
+        ctx.drawImage(cached, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+        // Sottile bordo dorato interno da museo
+        ctx.strokeStyle = 'rgba(217, 167, 74, 0.85)';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(x0 + 4, y0 + 4, bw - 8, bh - 8);
+      } else {
+        const padX = bw * 0.12;
+        const padY = bh * 0.10;
+        const maxW = bw - padX * 2;
+        const maxH = bh - padY * 2 - 22;
+        const scale = Math.min(maxW / cached.naturalWidth, maxH / cached.naturalHeight);
+        const drawW = cached.naturalWidth * scale;
+        const drawH = cached.naturalHeight * scale;
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(cached, cx - drawW / 2, cy - drawH / 2 - 10, drawW, drawH);
+        ctx.restore();
+      }
     } else {
       ctx.font = 'bold 92px sans-serif';
       ctx.textAlign = 'center';
@@ -14236,19 +14276,21 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
       ctx.fillText(shapeDef.icon || '✨', cx, cy - 10);
     }
 
-    // Cartiglio nome personaggio in basso
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    // Cartiglio nome personaggio / titolo opera in basso
+    const labelText = shapeDef.artist ? `${shapeDef.label} • ${shapeDef.artist}` : shapeDef.label;
+    const pillW = shapeDef.artist ? Math.min(bw - 28, 276) : 212;
+    ctx.fillStyle = shapeDef.fullBleed ? 'rgba(15, 23, 42, 0.84)' : 'rgba(255, 255, 255, 0.88)';
     ctx.beginPath();
-    ctx.roundRect(cx - 106, y0 + bh - 56, 212, 34, 17);
+    ctx.roundRect(cx - pillW / 2, y0 + bh - 46, pillW, 30, 15);
     ctx.fill();
-    ctx.strokeStyle = shapeDef.accent || '#3B82F6';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = shapeDef.fullBleed ? '#F59E0B' : (shapeDef.accent || '#3B82F6');
+    ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#1E293B';
-    ctx.font = '700 18px Fredoka, Nunito, sans-serif';
+    ctx.fillStyle = shapeDef.fullBleed ? '#FEF3C7' : '#1E293B';
+    ctx.font = shapeDef.fullBleed ? '700 14px Fredoka, Nunito, sans-serif' : '700 18px Fredoka, Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${shapeDef.icon} ${shapeDef.label}`, cx, y0 + bh - 39);
+    ctx.fillText(labelText, cx, y0 + bh - 31);
   } else if (id === 'shape_circle_sun') {
     const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, bw * 0.55);
     g.addColorStop(0, '#FEF08A');
@@ -16038,7 +16080,8 @@ function applyPuzzleCategoryFromSubmenu(catKey, announce = true) {
 
   if (announce) {
     const names = {
-      tutti: 'Puzzle Magico! 42 forme, animali, Disney e Marvel da completare!',
+      tutti: 'Puzzle Magico! 62 forme, quadri famosi, animali, Disney e Marvel da completare!',
+      arte: 'Puzzle dei 20 Quadri Famosi! Notte Stellata, La Gioconda, Ultima Cena, De Chirico, Botticelli e tanti capolavori!',
       disney: 'Puzzle dei Personaggi Disney: Topolino, Elsa, Simba, Aladdin, Ariel e Mirabel!',
       marvel: 'Puzzle dei Super Eroi Marvel: Spidey, Iron Man, Capitan America, Hulk e Groot!',
       geom: 'Puzzle delle Forme Creative e Geometriche: sole, castello, corona, fiore e casetta!',
