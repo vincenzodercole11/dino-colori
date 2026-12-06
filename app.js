@@ -20630,12 +20630,121 @@ function renderMagnetiTray() {
     btn.dataset.magnetId = piece.id;
     btn.style.background = `linear-gradient(145deg, ${piece.color}, ${piece.border})`;
     btn.style.borderColor = '#FFFFFF';
-    btn.title = `Aggiungi magnete ${piece.name}`;
-    btn.setAttribute('aria-label', `Magnete ${piece.name}`);
+    btn.title = `Trascina o tocca il magnete ${piece.name} (riserva infinita)`;
+    btn.setAttribute('aria-label', `Magnete ${piece.name} — trascina sulla lavagna`);
     btn.innerHTML = `<span class="magnet-piece-icon" aria-hidden="true">${piece.emoji}</span><span class="magnet-piece-label">${piece.name}</span>`;
-    btn.addEventListener('click', () => {
-      addMagnetPieceToBoard(piece.id);
+
+    // Trascinamento diretto dalla lista come riserva infinita + supporto tocco rapido!
+    let trayDrag = null;
+
+    const cleanupTrayDrag = () => {
+      if (!trayDrag) return;
+      if (trayDrag.ghostEl && trayDrag.ghostEl.parentNode) {
+        trayDrag.ghostEl.parentNode.removeChild(trayDrag.ghostEl);
+      }
+      window.removeEventListener('pointermove', onTrayMove);
+      window.removeEventListener('pointerup', onTrayUp);
+      window.removeEventListener('pointercancel', onTrayUp);
+      trayDrag = null;
+    };
+
+    const isPointerOverBoard = (canvas, ev) => {
+      const rect = canvas.getBoundingClientRect();
+      return ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+    };
+
+    const onTrayMove = (ev) => {
+      if (!trayDrag) return;
+      const dist = Math.hypot(ev.clientX - trayDrag.startX, ev.clientY - trayDrag.startY);
+      if (!trayDrag.dragging && dist > 6) {
+        trayDrag.dragging = true;
+        playMagnetClickSfx('pick');
+        const ghost = document.createElement('div');
+        ghost.className = 'magnet-drag-ghost';
+        ghost.style.background = `linear-gradient(145deg, ${piece.color}, ${piece.border})`;
+        ghost.innerHTML = `<span class="magnet-piece-icon" aria-hidden="true">${piece.emoji}</span><span class="magnet-piece-label">${piece.name}</span>`;
+        document.body.appendChild(ghost);
+        trayDrag.ghostEl = ghost;
+      }
+      if (!trayDrag.dragging) return;
+
+      const canvas = document.getElementById('magneti-canvas');
+      if (canvas && isPointerOverBoard(canvas, ev)) {
+        const pt = getMagnetiCanvasPoint(ev, canvas);
+        const rawX = Math.max(42, Math.min(canvas.width - 42, pt.x));
+        const rawY = Math.max(42, Math.min(canvas.height - 42, pt.y));
+
+        if (!trayDrag.placed) {
+          // Appena entra sulla lavagna nasce il magnete reale sotto il dito (la lista resta intatta!)
+          trayDrag.placed = addMagnetPieceToBoard(piece.id, rawX, rawY, true);
+          magnetiState.draggingUid = trayDrag.placed ? trayDrag.placed.uid : null;
+          magnetiState.lastSnapKey = '';
+        }
+        if (trayDrag.ghostEl) trayDrag.ghostEl.style.display = 'none';
+
+        if (trayDrag.placed) {
+          const snap = applyMagneticSnap(trayDrag.placed, rawX, rawY);
+          trayDrag.placed.x = snap.x;
+          trayDrag.placed.y = snap.y;
+          if (snap.snapped && snap.snapKey !== magnetiState.lastSnapKey) {
+            magnetiState.lastSnapKey = snap.snapKey;
+            playMagnetClickSfx('snap');
+            addMagnetSpark(trayDrag.placed.x, trayDrag.placed.y, '#FBBF24');
+          } else if (!snap.snapped) {
+            magnetiState.lastSnapKey = '';
+          }
+          drawMagnetiBoard();
+        }
+      } else if (trayDrag.placed && canvas) {
+        // Se già entrato sulla lavagna, continua a seguire il bordo della lavagna in modo fluido
+        const pt = getMagnetiCanvasPoint(ev, canvas);
+        trayDrag.placed.x = Math.max(42, Math.min(canvas.width - 42, pt.x));
+        trayDrag.placed.y = Math.max(42, Math.min(canvas.height - 42, pt.y));
+        drawMagnetiBoard();
+      } else if (trayDrag.ghostEl) {
+        trayDrag.ghostEl.style.display = 'flex';
+        trayDrag.ghostEl.style.left = `${ev.clientX}px`;
+        trayDrag.ghostEl.style.top = `${ev.clientY}px`;
+      }
+    };
+
+    const onTrayUp = () => {
+      if (!trayDrag) return;
+      const wasDragging = trayDrag.dragging;
+      const spawned = trayDrag.placed;
+      cleanupTrayDrag();
+
+      if (wasDragging) {
+        magnetiState.draggingUid = null;
+        if (spawned) {
+          if (!magnetiState.lastSnapKey) {
+            playMagnetClickSfx('drop');
+            addMagnetSpark(spawned.x, spawned.y, piece.color);
+          }
+          magnetiState.lastSnapKey = '';
+          drawMagnetiBoard();
+        }
+      } else {
+        // Tocco/clic rapido senza trascinamento: aggiunge comunque una copia sulla lavagna
+        addMagnetPieceToBoard(piece.id);
+      }
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      trayDrag = {
+        startX: e.clientX,
+        startY: e.clientY,
+        dragging: false,
+        ghostEl: null,
+        placed: null
+      };
+      window.addEventListener('pointermove', onTrayMove);
+      window.addEventListener('pointerup', onTrayUp);
+      window.addEventListener('pointercancel', onTrayUp);
     });
+
     grid.appendChild(btn);
   });
 }

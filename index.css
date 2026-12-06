@@ -6480,7 +6480,7 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
 
 .magnet-piece-btn {
   appearance: none;
-  cursor: pointer;
+  cursor: grab;
   border: 2.5px solid rgba(255, 255, 255, 0.72);
   border-radius: 16px;
   padding: 7px 4px 6px;
@@ -6497,7 +6497,9 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   text-align: center;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), 0 4px 0 rgba(15, 23, 42, 0.28);
   transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
-  touch-action: manipulation;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .magnet-piece-btn:hover {
@@ -6506,7 +6508,29 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
 }
 
 .magnet-piece-btn:active {
+  cursor: grabbing;
   transform: translateY(2px) scale(0.95);
+}
+
+.magnet-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  min-width: 74px;
+  min-height: 66px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 3px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.42), 0 0 0 4px rgba(251, 191, 36, 0.65);
 }
 
 .magnet-piece-icon {
