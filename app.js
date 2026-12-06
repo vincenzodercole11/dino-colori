@@ -21135,6 +21135,96 @@ const CITY_MONUMENTS_MAP = {
 
 const cittaDetailPhotoCache = {};
 let currentDetailCityId = null;
+const cittaLightboxState = { cityId: null, index: 0, isOpen: false };
+
+function closeCittaMonumentLightbox() {
+  const lb = document.getElementById('citta-monument-lightbox');
+  if (lb) lb.hidden = true;
+  cittaLightboxState.isOpen = false;
+}
+
+function openCittaMonumentLightbox(cityId, monIndex) {
+  const city = WORLD_CITIES_30.find((c) => c.id === cityId);
+  const list = CITY_MONUMENTS_MAP[cityId] || [];
+  if (!city || !list.length) return;
+
+  const safeIdx = ((monIndex % list.length) + list.length) % list.length;
+  const mon = list[safeIdx];
+  cittaLightboxState.cityId = cityId;
+  cittaLightboxState.index = safeIdx;
+  cittaLightboxState.isOpen = true;
+
+  const lb = document.getElementById('citta-monument-lightbox');
+  const img = document.getElementById('citta-lb-img');
+  const fb = document.getElementById('citta-lb-fallback');
+  const fbEmoji = document.getElementById('citta-lb-fb-emoji');
+  const cityPill = document.getElementById('citta-lb-city');
+  const counterEl = document.getElementById('citta-lb-counter');
+  const titleEl = document.getElementById('citta-lb-title');
+  const descEl = document.getElementById('citta-lb-desc');
+
+  if (cityPill) cityPill.textContent = `${city.flag} ${city.name} • ${city.country}`;
+  if (counterEl) counterEl.textContent = `${safeIdx + 1} / ${list.length}`;
+  if (titleEl) titleEl.textContent = `${mon.emoji} ${mon.name}`;
+  if (descEl) descEl.textContent = mon.desc;
+  if (fbEmoji) fbEmoji.textContent = mon.emoji || '🏛️';
+
+  const baseSrc = cittaDetailPhotoCache[mon.wiki] || (safeIdx === 0 ? city.photo : '') || '';
+  if (img && fb) {
+    if (baseSrc) {
+      fb.hidden = true;
+      img.style.display = 'block';
+      img.alt = `${mon.name} (${city.name})`;
+      img.onerror = () => {
+        if (img.src.includes('/960px-')) {
+          img.src = img.src.replace('/960px-', '/500px-');
+          return;
+        }
+        if (img.src.includes('/500px-')) {
+          img.src = img.src.replace('/500px-', '/330px-');
+          return;
+        }
+        img.style.display = 'none';
+        fb.hidden = false;
+      };
+      img.src = baseSrc;
+
+      // Upgrade in background to 960px Wikimedia thumbnail for sharper large view
+      if (baseSrc.includes('/500px-')) {
+        const hiResUrl = baseSrc.replace('/500px-', '/960px-');
+        const preloader = new Image();
+        preloader.referrerPolicy = 'no-referrer';
+        preloader.onload = () => {
+          if (
+            cittaLightboxState.isOpen &&
+            cittaLightboxState.cityId === cityId &&
+            cittaLightboxState.index === safeIdx &&
+            img
+          ) {
+            img.src = hiResUrl;
+          }
+        };
+        preloader.src = hiResUrl;
+      }
+    } else {
+      img.style.display = 'none';
+      img.src = '';
+      fb.hidden = false;
+    }
+  }
+
+  // Highlight active card in grid
+  const grid = document.getElementById('citta-monuments-grid');
+  if (grid) {
+    grid.querySelectorAll('.citta-monument-card').forEach((c) => c.classList.remove('is-active'));
+    const activeCard = document.getElementById(`btn-citta-mon-${cityId}-${safeIdx}`);
+    if (activeCard) activeCard.classList.add('is-active');
+  }
+
+  if (lb) lb.hidden = false;
+  playMarimbaNote(587.33 + (safeIdx % 5) * 45, 0, 0.18);
+  speakItalian(`${mon.name}! ${mon.desc}`);
+}
 
 function renderCittaDetailMonuments(cityId) {
   const grid = document.getElementById('citta-monuments-grid');
@@ -21174,10 +21264,7 @@ function renderCittaDetailMonuments(cityId) {
     }
 
     card.addEventListener('click', () => {
-      grid.querySelectorAll('.citta-monument-card').forEach((c) => c.classList.remove('is-active'));
-      card.classList.add('is-active');
-      playMarimbaNote(587.33 + (idx % 5) * 45, 0, 0.18);
-      speakItalian(`${mon.name}! ${mon.desc}`);
+      openCittaMonumentLightbox(cityId, idx);
     });
 
     grid.appendChild(card);
@@ -21223,6 +21310,7 @@ function loadCityMonumentPhotos(cityId) {
 function openCittaDetailPage(cityId) {
   const city = WORLD_CITIES_30.find((c) => c.id === cityId);
   if (!city) return;
+  closeCittaMonumentLightbox();
   currentDetailCityId = city.id;
   cittaState.mode = 'detail';
   clearContinuousGameTimer();
@@ -21274,6 +21362,7 @@ function openCittaDetailPage(cityId) {
 }
 
 function setCittaMode(mode) {
+  closeCittaMonumentLightbox();
   cittaState.mode = mode;
   clearContinuousGameTimer();
   ensureMissingCityPhotosLoaded();
@@ -21308,10 +21397,58 @@ function initCittaQuizGame() {
   const prevCityBtn = document.getElementById('btn-citta-detail-prev');
   const nextCityBtn = document.getElementById('btn-citta-detail-next');
   const speakCityBtn = document.getElementById('btn-citta-detail-speak');
+  const heroMedia = document.querySelector('.citta-detail-hero-media');
+  const lb = document.getElementById('citta-monument-lightbox');
+  const lbClose = document.getElementById('btn-citta-lb-close');
+  const lbPrev = document.getElementById('btn-citta-lb-prev');
+  const lbNext = document.getElementById('btn-citta-lb-next');
+  const lbSpeak = document.getElementById('btn-citta-lb-speak');
 
   if (quizBtn) quizBtn.addEventListener('click', () => setCittaMode('quiz'));
   if (galBtn) galBtn.addEventListener('click', () => setCittaMode('gallery'));
   if (backBtn) backBtn.addEventListener('click', () => setCittaMode('gallery'));
+  if (heroMedia) {
+    heroMedia.addEventListener('click', () => {
+      if (currentDetailCityId) openCittaMonumentLightbox(currentDetailCityId, 0);
+    });
+  }
+  if (lbClose) lbClose.addEventListener('click', closeCittaMonumentLightbox);
+  if (lb) {
+    lb.addEventListener('click', (ev) => {
+      if (ev.target === lb) closeCittaMonumentLightbox();
+    });
+  }
+  if (lbPrev) {
+    lbPrev.addEventListener('click', () => {
+      if (cittaLightboxState.cityId) {
+        openCittaMonumentLightbox(cittaLightboxState.cityId, cittaLightboxState.index - 1);
+      }
+    });
+  }
+  if (lbNext) {
+    lbNext.addEventListener('click', () => {
+      if (cittaLightboxState.cityId) {
+        openCittaMonumentLightbox(cittaLightboxState.cityId, cittaLightboxState.index + 1);
+      }
+    });
+  }
+  if (lbSpeak) {
+    lbSpeak.addEventListener('click', () => {
+      const list = CITY_MONUMENTS_MAP[cittaLightboxState.cityId] || [];
+      const mon = list[cittaLightboxState.index];
+      if (mon) speakItalian(`${mon.name}! ${mon.desc}`);
+    });
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (!cittaLightboxState.isOpen) return;
+    if (ev.key === 'Escape') {
+      closeCittaMonumentLightbox();
+    } else if (ev.key === 'ArrowLeft' && cittaLightboxState.cityId) {
+      openCittaMonumentLightbox(cittaLightboxState.cityId, cittaLightboxState.index - 1);
+    } else if (ev.key === 'ArrowRight' && cittaLightboxState.cityId) {
+      openCittaMonumentLightbox(cittaLightboxState.cityId, cittaLightboxState.index + 1);
+    }
+  });
   if (prevCityBtn) {
     prevCityBtn.addEventListener('click', () => {
       const idx = WORLD_CITIES_30.findIndex((c) => c.id === currentDetailCityId);

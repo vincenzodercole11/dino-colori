@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=28" />
+  <link rel="stylesheet" href="index.css?v=29" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1984,8 +1984,56 @@
     <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, 30 Città, Mappamondo, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
   </footer>
 
+  <!-- Lightbox Foto Grande Monumento con Descrizione -->
+  <div
+    class="citta-lightbox-backdrop"
+    id="citta-monument-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="citta-lb-title"
+    hidden
+  >
+    <div class="citta-lightbox-card" id="citta-lightbox-card">
+      <button
+        type="button"
+        class="citta-lightbox-close"
+        id="btn-citta-lb-close"
+        aria-label="Chiudi foto grande"
+        title="Chiudi"
+      >✕</button>
+
+      <div class="citta-lightbox-media" id="citta-lightbox-media">
+        <img
+          id="citta-lb-img"
+          class="citta-lb-img"
+          src=""
+          alt=""
+          referrerpolicy="no-referrer"
+        />
+        <div class="citta-lb-fallback" id="citta-lb-fallback" hidden>
+          <span class="citta-lb-fb-emoji" id="citta-lb-fb-emoji">🏛️</span>
+        </div>
+      </div>
+
+      <div class="citta-lightbox-content">
+        <div class="citta-lb-meta-row">
+          <span class="citta-lb-city-pill" id="citta-lb-city">🇮🇹 Roma</span>
+          <span class="citta-lb-counter" id="citta-lb-counter">1 / 8</span>
+        </div>
+        <h3 class="citta-lb-title" id="citta-lb-title">🏟️ Colosseo</h3>
+        <p class="citta-lb-desc" id="citta-lb-desc"></p>
+
+        <div class="citta-lb-actions">
+          <button type="button" class="tactile-btn citta-mini-btn" id="btn-citta-lb-prev" aria-label="Monumento precedente">◀ Precedente</button>
+          <button type="button" class="tactile-btn primary-green citta-mini-btn" id="btn-citta-lb-speak">🔊 Ascolta</button>
+          <button type="button" class="tactile-btn citta-mini-btn" id="btn-citta-lb-next" aria-label="Monumento successivo">Successivo ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>
