@@ -466,9 +466,10 @@ const MENU_WORLDS = {
   dinosauri: {
     key: 'dinosauri',
     icon: '🦕',
-    title: 'Scopri: Mappamondo, Corpo Umano, Dinosauri e 40 Animali',
+    title: 'Scopri: 30 Città, Mappamondo, Corpo Umano, Dinosauri e Animali',
     items: [
       { key: 'esplora', icon: '🦕', label: 'Amici Dinosauri', badge: '6 Colori', panel: 'esplora' },
+      { key: 'citta', icon: '🏙️', label: '30 Città del Mondo', badge: 'Foto Monumenti', panel: 'citta' },
       { key: 'mappamondo', icon: '🌍', label: 'Mappamondo', badge: 'Continenti & Nazioni', panel: 'mappamondo' },
       { key: 'corpo', icon: '🧍', label: 'Corpo Umano', badge: '14 Parti + Organi', panel: 'corpo' },
       { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Colori', panel: 'uova' },
@@ -490,10 +491,10 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🏙️ Riconosci 30 Città', run: () => { selectSubmenuItem('dinosauri', 'citta', true); } },
       { label: '🌍 Mappamondo Quiz', run: () => { selectSubmenuItem('dinosauri', 'mappamondo', true); } },
       { label: '🧍 Il Corpo Umano', run: () => { selectSubmenuItem('dinosauri', 'corpo', true); } },
-      { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
-      { label: '🦁 Savana & Mare (12)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
+      { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } }
     ]
   },
   arte: {
@@ -819,6 +820,9 @@ function announcePanelIntro(panelId) {
     speakItalian('Memory Magico! Gira due carte alla volta e trova tutte le coppie uguali!');
   } else if (panelId === 'mappamondo') {
     speakItalian('Mappamondo Magico! Tocca i sei continenti e le diciotto nazioni o gioca ai quiz!');
+  } else if (panelId === 'citta') {
+    if (typeof ensureMissingCityPhotosLoaded === 'function') ensureMissingCityPhotosLoaded();
+    speakItalian('Riconosci la Città! Guarda la foto del monumento e scegli una delle trenta città del mondo!');
   }
 }
 
@@ -6531,6 +6535,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCorpoUmanoGame();
   initMemoryGame();
   initMappamondoGame();
+  initCittaQuizGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -12116,6 +12121,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-corpo',
     'panel-memory',
     'panel-mappamondo',
+    'panel-citta',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -20486,5 +20492,437 @@ function initMappamondoGame() {
       }
     });
   }
+}
+
+/* ==========================================================================
+   ATTIVITÀ 20: 🏙️ Riconosci la Città — 30 Città del Mondo con Foto Monumenti
+   ========================================================================== */
+
+const WORLD_CITIES_30 = [
+  {
+    id: 'roma', name: 'Roma', country: 'Italia', flag: '🇮🇹', emoji: '🏟️',
+    monument: 'Colosseo', wiki: 'Colosseum',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/640px-Colosseo_2020.jpg',
+    clue: 'È la capitale dell’Italia ed è famosa per il gigantesco Colosseo!'
+  },
+  {
+    id: 'parigi', name: 'Parigi', country: 'Francia', flag: '🇫🇷', emoji: '🗼',
+    monument: 'Torre Eiffel', wiki: 'Paris',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/640px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg',
+    clue: 'È la capitale della Francia e brilla con la sua altissima Torre Eiffel!'
+  },
+  {
+    id: 'newyork', name: 'New York', country: 'Stati Uniti', flag: '🇺🇸', emoji: '🗽',
+    monument: 'Statua della Libertà', wiki: 'Statue_of_Liberty',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/640px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg',
+    clue: 'La grande città americana dei grattacieli e della Statua della Libertà!'
+  },
+  {
+    id: 'barcellona', name: 'Barcellona', country: 'Spagna', flag: '🇪🇸', emoji: '⛪',
+    monument: 'Sagrada Família', wiki: 'Sagrada_Família',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/640px-SF_maig_2_cropped.jpg',
+    clue: 'Città spagnola sul mare famosa per la coloratissima Sagrada Família di Gaudí!'
+  },
+  {
+    id: 'madrid', name: 'Madrid', country: 'Spagna', flag: '🇪🇸', emoji: '👑',
+    monument: 'Palazzo Reale', wiki: 'Royal_Palace_of_Madrid',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg/640px-Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg',
+    clue: 'È la capitale della Spagna, celebre per il suo grandissimo Palazzo Reale!'
+  },
+  {
+    id: 'berlino', name: 'Berlino', country: 'Germania', flag: '🇩🇪', emoji: '🏛️',
+    monument: 'Porta di Brandeburgo', wiki: 'Brandenburg_Gate',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Brandenburger_Tor_abends.jpg/640px-Brandenburger_Tor_abends.jpg',
+    clue: 'È la capitale della Germania, riconoscibile dalla maestosa Porta di Brandeburgo!'
+  },
+  {
+    id: 'sydney', name: 'Sydney', country: 'Australia', flag: '🇦🇺', emoji: '🎭',
+    monument: 'Sydney Opera House', wiki: 'Sydney_Opera_House',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/640px-Sydney_Opera_House_2026.jpg',
+    clue: 'Splendida città dell’Australia con il famoso teatro sul mare a forma di vele bianche!'
+  },
+  {
+    id: 'sharm', name: 'Sharm el-Sheikh', country: 'Egitto', flag: '🇪🇬', emoji: '🐠',
+    monument: 'Baia del Mar Rosso', wiki: 'Sharm_El_Sheikh',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sharm_El_Sheikh_-_panoramio_%2815%29.jpg/640px-Sharm_El_Sheikh_-_panoramio_%2815%29.jpg',
+    clue: 'Famosa località di mare in Egitto sul Mar Rosso, piena di pesci colorati e coralli!'
+  },
+  {
+    id: 'londra', name: 'Londra', country: 'Regno Unito', flag: '🇬🇧', emoji: '🕰️',
+    monument: 'Big Ben', wiki: 'Big_Ben',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/640px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg',
+    clue: 'Capitale del Regno Unito, celebre per la torre dell’orologio Big Ben e i bus rossi!'
+  },
+  {
+    id: 'venezia', name: 'Venezia', country: 'Italia', flag: '🇮🇹', emoji: '🚣',
+    monument: 'Canal Grande', wiki: 'Grand_Canal_(Venice)',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg/640px-View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg',
+    clue: 'Città italiana costruita sull’acqua dove si naviga in gondola sul Canal Grande!'
+  },
+  {
+    id: 'pisa', name: 'Pisa', country: 'Italia', flag: '🇮🇹', emoji: '🗼',
+    monument: 'Torre di Pisa', wiki: 'Leaning_Tower_of_Pisa',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/640px-Italy_-_Pisa_-_Leaning_Tower.jpg',
+    clue: 'Città della Toscana famosa in tutto il mondo per la sua torre bianca pendente!'
+  },
+  {
+    id: 'milano', name: 'Milano', country: 'Italia', flag: '🇮🇹', emoji: '⛪',
+    monument: 'Duomo di Milano', wiki: 'Milan_Cathedral',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/640px-Milan_Cathedral_from_Piazza_del_Duomo.jpg',
+    clue: 'Grande città del nord Italia con lo splendido Duomo bianco pieno di guglie!'
+  },
+  {
+    id: 'firenze', name: 'Firenze', country: 'Italia', flag: '🇮🇹', emoji: '🎨',
+    monument: 'Duomo di Firenze', wiki: 'Florence_Cathedral',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg/640px-Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg',
+    clue: 'Città d’arte in Toscana famosa per la grande cupola rossa del suo Duomo!'
+  },
+  {
+    id: 'atene', name: 'Atene', country: 'Grecia', flag: '🇬🇷', emoji: '🏛️',
+    monument: 'Partenone', wiki: 'Parthenon',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Parthenon_in_Athens.jpg/640px-The_Parthenon_in_Athens.jpg',
+    clue: 'Capitale della Grecia con l’antico tempio del Partenone in cima all’Acropoli!'
+  },
+  {
+    id: 'amsterdam', name: 'Amsterdam', country: 'Paesi Bassi', flag: '🇳🇱', emoji: '🚲',
+    monument: 'Canali di Amsterdam', wiki: 'Amsterdam',
+    photo: '',
+    clue: 'Città dei Paesi Bassi piena di biciclette, ponticelli, tulipani e casette sui canali!'
+  },
+  {
+    id: 'praga', name: 'Praga', country: 'Rep. Ceca', flag: '🇨🇿', emoji: '🌉',
+    monument: 'Ponte Carlo', wiki: 'Charles_Bridge',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg/640px-Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg',
+    clue: 'Città da fiaba in Repubblica Ceca con torri antiche e il bellissimo Ponte Carlo!'
+  },
+  {
+    id: 'lisbona', name: 'Lisbona', country: 'Portogallo', flag: '🇵🇹', emoji: '🏰',
+    monument: 'Torre di Belém', wiki: 'Belém_Tower',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Torre_Bel%C3%A9m_April_2009-4a.jpg/640px-Torre_Bel%C3%A9m_April_2009-4a.jpg',
+    clue: 'Capitale del Portogallo famosa per i tram gialli e la Torre di Belém sul fiume!'
+  },
+  {
+    id: 'istanbul', name: 'Istanbul', country: 'Turchia', flag: '🇹🇷', emoji: '🕌',
+    monument: 'Santa Sofia', wiki: 'Hagia_Sophia',
+    photo: '',
+    clue: 'Città della Turchia tra Europa e Asia, famosa per le grandi cupole di Santa Sofia!'
+  },
+  {
+    id: 'cairo', name: 'Il Cairo', country: 'Egitto', flag: '🇪🇬', emoji: '🔺',
+    monument: 'Piramidi di Giza', wiki: 'Great_Pyramid_of_Giza',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/640px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg',
+    clue: 'Capitale dell’Egitto vicino alle enormi Piramidi antiche nel deserto!'
+  },
+  {
+    id: 'dubai', name: 'Dubai', country: 'Emirati Arabi', flag: '🇦🇪', emoji: '🏙️',
+    monument: 'Burj Khalifa', wiki: 'Burj_Khalifa',
+    photo: '',
+    clue: 'Città futuristica nel deserto con il Burj Khalifa, il grattacielo più alto del mondo!'
+  },
+  {
+    id: 'tokyo', name: 'Tokyo', country: 'Giappone', flag: '🇯🇵', emoji: '🗼',
+    monument: 'Tokyo Tower', wiki: 'Tokyo_Tower',
+    photo: '',
+    clue: 'Capitale del Giappone, famosa per la Tokyo Tower rossa e bianca e i ciliegi in fiore!'
+  },
+  {
+    id: 'pechino', name: 'Pechino', country: 'Cina', flag: '🇨🇳', emoji: '🏯',
+    monument: 'Grande Muraglia', wiki: 'Great_Wall_of_China',
+    photo: '',
+    clue: 'Capitale della Cina, vicina alla lunghissima Grande Muraglia Cinese sulle montagne!'
+  },
+  {
+    id: 'agra', name: 'Agra', country: 'India', flag: '🇮🇳', emoji: '🕌',
+    monument: 'Taj Mahal', wiki: 'Taj_Mahal',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/640px-Taj_Mahal_%28Edited%29.jpeg',
+    clue: 'Città dell’India celebre per il meraviglioso palazzo di marmo bianco Taj Mahal!'
+  },
+  {
+    id: 'rio', name: 'Rio de Janeiro', country: 'Brasile', flag: '🇧🇷', emoji: '⛰️',
+    monument: 'Cristo Redentore', wiki: 'Christ_the_Redeemer_(statue)',
+    photo: '',
+    clue: 'Allegra città del Brasile con la grande statua sul monte Corcovado e spiagge dorate!'
+  },
+  {
+    id: 'sanfrancisco', name: 'San Francisco', country: 'Stati Uniti', flag: '🇺🇸', emoji: '🌉',
+    monument: 'Golden Gate Bridge', wiki: 'Golden_Gate_Bridge',
+    photo: '',
+    clue: 'Città della California riconoscibile dal gigantesco ponte rosso Golden Gate!'
+  },
+  {
+    id: 'toronto', name: 'Toronto', country: 'Canada', flag: '🇨🇦', emoji: '🗼',
+    monument: 'CN Tower', wiki: 'CN_Tower',
+    photo: '',
+    clue: 'Grande città del Canada famosa per la sua altissima torre panoramica CN Tower!'
+  },
+  {
+    id: 'messico', name: 'Città del Messico', country: 'Messico', flag: '🇲🇽', emoji: '🦅',
+    monument: 'Angelo dell’Indipendenza', wiki: 'Angel_of_Independence',
+    photo: '',
+    clue: 'Capitale del Messico, piena di colori, musica mariachi e il monumento d’oro dell’Angelo!'
+  },
+  {
+    id: 'cusco', name: 'Cusco', country: 'Perù', flag: '🇵🇪', emoji: '🦙',
+    monument: 'Machu Picchu', wiki: 'Machu_Picchu',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/640px-Machu_Picchu%2C_2023_%28012%29.jpg',
+    clue: 'Antica città del Perù sulle Ande, porta d’accesso alla magica Machu Picchu!'
+  },
+  {
+    id: 'mosca', name: 'Mosca', country: 'Russia', flag: '🇷🇺', emoji: '🏰',
+    monument: 'Cattedrale di San Basilio', wiki: 'Saint_Basil%27s_Cathedral',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/640px-Saint_Basil%27s_Cathedral_in_Moscow.jpg',
+    clue: 'Capitale della Russia famosa per le cupole coloratissime della Cattedrale di San Basilio!'
+  },
+  {
+    id: 'capetown', name: 'Città del Capo', country: 'Sudafrica', flag: '🇿🇦', emoji: '🏔️',
+    monument: 'Table Mountain', wiki: 'Table_Mountain',
+    photo: '',
+    clue: 'Città del Sudafrica sovrastata dalla montagna piatta chiamata Table Mountain!'
+  }
+];
+
+const cittaState = {
+  mode: 'quiz', // 'quiz' | 'gallery'
+  solved: new Set(),
+  currentTarget: null,
+  choices: [],
+  locked: false,
+  photosFetched: false
+};
+
+function ensureMissingCityPhotosLoaded() {
+  if (cittaState.photosFetched) return;
+  cittaState.photosFetched = true;
+
+  const missing = WORLD_CITIES_30.filter((c) => !c.photo && c.wiki);
+  if (!missing.length) return;
+
+  const titles = missing.map((c) => decodeURIComponent(c.wiki)).join('|');
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&pithumbsize=640&redirects=1&titles=${encodeURIComponent(titles)}`;
+
+  fetch(url)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !data.query || !data.query.pages) return;
+      const pages = Object.values(data.query.pages);
+      const normMap = {};
+      (data.query.normalized || []).forEach((n) => { normMap[n.to] = n.from; });
+      (data.query.redirects || []).forEach((rd) => { normMap[rd.to] = normMap[rd.from] || rd.from; });
+
+      pages.forEach((p) => {
+        const src = p.thumbnail && p.thumbnail.source;
+        if (!src) return;
+        const origTitle = (normMap[p.title] || p.title || '').replace(/ /g, '_').toLowerCase();
+        const match = missing.find((c) => decodeURIComponent(c.wiki).replace(/ /g, '_').toLowerCase() === origTitle);
+        if (match) match.photo = src;
+      });
+
+      if (cittaState.mode === 'quiz' && cittaState.currentTarget) {
+        renderCittaQuizPhoto(cittaState.currentTarget);
+      } else if (cittaState.mode === 'gallery') {
+        renderCittaGallery();
+      }
+    })
+    .catch(() => {});
+}
+
+function renderCittaQuizPhoto(city) {
+  const img = document.getElementById('citta-photo-img');
+  const fb = document.getElementById('citta-photo-fallback');
+  const fbEmoji = document.getElementById('citta-fb-emoji');
+  const fbMon = document.getElementById('citta-fb-monument');
+  if (!img || !fb || !city) return;
+
+  if (fbEmoji) fbEmoji.textContent = city.emoji;
+  if (fbMon) fbMon.textContent = city.monument;
+
+  if (city.photo) {
+    fb.hidden = true;
+    img.style.opacity = '1';
+    img.alt = `Foto del monumento famoso (${city.monument})`;
+    img.onerror = () => {
+      img.style.opacity = '0';
+      fb.hidden = false;
+    };
+    if (img.src !== city.photo) {
+      img.src = city.photo;
+    }
+  } else {
+    img.removeAttribute('src');
+    img.style.opacity = '0';
+    fb.hidden = false;
+  }
+}
+
+function updateCittaSolvedCount() {
+  const el = document.getElementById('citta-solved-count');
+  if (el) el.textContent = String(cittaState.solved.size);
+}
+
+function pickNextCittaRound() {
+  clearContinuousGameTimer();
+  cittaState.locked = false;
+
+  const unsolved = WORLD_CITIES_30.filter((c) => !cittaState.solved.has(c.id));
+  const pool = unsolved.length ? unsolved : WORLD_CITIES_30;
+  // Preferisci prima le città con foto già pronta, così la prima schermata ha subito una foto nitida!
+  const withPhoto = pool.filter((c) => c.photo && (!cittaState.currentTarget || c.id !== cittaState.currentTarget.id));
+  const pickPool = withPhoto.length ? withPhoto : pool.filter((c) => !cittaState.currentTarget || c.id !== cittaState.currentTarget.id);
+  const target = pickPool[Math.floor(Math.random() * pickPool.length)] || WORLD_CITIES_30[0];
+
+  cittaState.currentTarget = target;
+  const others = WORLD_CITIES_30.filter((c) => c.id !== target.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  cittaState.choices = [target, ...others].sort(() => Math.random() - 0.5);
+
+  const badgeEl = document.getElementById('citta-photo-badge');
+  const clueEl = document.getElementById('citta-clue-text');
+  if (badgeEl) badgeEl.textContent = '📸 Quale città è questa?';
+  if (clueEl) clueEl.textContent = 'Osserva bene il monumento nella foto e scegli la città giusta!';
+
+  renderCittaQuizPhoto(target);
+  renderCittaChoices();
+  updateCittaSolvedCount();
+}
+
+function renderCittaChoices() {
+  const grid = document.getElementById('citta-choices-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  cittaState.choices.forEach((city) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'citta-choice-btn';
+    btn.id = `btn-citta-choice-${city.id}`;
+    btn.dataset.cityId = city.id;
+    btn.innerHTML = `
+      <span class="citta-choice-flag" aria-hidden="true">${city.flag}</span>
+      <span class="citta-choice-text">
+        <span class="citta-choice-name">${city.name}</span>
+        <span class="citta-choice-country">${city.country}</span>
+      </span>
+    `;
+    btn.addEventListener('click', () => handleCittaChoice(city, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function handleCittaChoice(city, btn) {
+  if (cittaState.locked || !cittaState.currentTarget) return;
+  const target = cittaState.currentTarget;
+  const badgeEl = document.getElementById('citta-photo-badge');
+  const clueEl = document.getElementById('citta-clue-text');
+
+  if (city.id === target.id) {
+    cittaState.locked = true;
+    cittaState.solved.add(target.id);
+    btn.classList.add('is-correct');
+    addStar(1);
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    if (badgeEl) badgeEl.textContent = `🎉 ${target.flag} ${target.name} — ${target.monument}!`;
+    if (clueEl) clueEl.textContent = `Bravissimo! È ${target.name} (${target.country}): ${target.clue}`;
+    updateCittaSolvedCount();
+    speakItalian(`Bravissimo! È ${target.name}, famosa per ${target.monument}!`);
+    scheduleContinuousAdvance('citta', 2400, () => {
+      if (cittaState.mode === 'quiz') pickNextCittaRound();
+    });
+  } else {
+    btn.classList.add('is-wrong');
+    playMarimbaNote(293.66, 0, 0.22);
+    if (clueEl) clueEl.textContent = `Non è ${city.name}! Indizio: ${target.clue}`;
+    speakItalian(`Quasi! Non è ${city.name}. Riprova!`);
+    setTimeout(() => btn.classList.remove('is-wrong'), 650);
+  }
+}
+
+function renderCittaGallery() {
+  const grid = document.getElementById('citta-gallery-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  WORLD_CITIES_30.forEach((city) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'citta-gallery-card' + (cittaState.solved.has(city.id) ? ' is-solved' : '');
+    card.id = `btn-citta-gallery-${city.id}`;
+    card.innerHTML = `
+      ${city.photo
+        ? `<img class="citta-gallery-thumb" src="${city.photo}" alt="${city.monument} a ${city.name}" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<div class="citta-gallery-thumb" style="display:flex;align-items:center;justify-content:center;font-size:2.6rem;">${city.emoji}</div>`
+      }
+      <div class="citta-gallery-body">
+        <div class="citta-gallery-title">${city.flag} ${city.name}</div>
+        <div class="citta-gallery-sub">${city.emoji} ${city.monument} • ${city.country}</div>
+      </div>
+    `;
+    const thumbImg = card.querySelector('img.citta-gallery-thumb');
+    if (thumbImg) {
+      thumbImg.addEventListener('error', () => {
+        const fbDiv = document.createElement('div');
+        fbDiv.className = 'citta-gallery-thumb';
+        fbDiv.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:2.6rem;';
+        fbDiv.textContent = city.emoji;
+        thumbImg.replaceWith(fbDiv);
+      });
+    }
+    card.addEventListener('click', () => {
+      playMarimbaNote(659.25, 0, 0.18);
+      speakItalian(`${city.name}, in ${city.country}! ${city.clue}`);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function setCittaMode(mode) {
+  cittaState.mode = mode;
+  clearContinuousGameTimer();
+  ensureMissingCityPhotosLoaded();
+
+  const quizBtn = document.getElementById('btn-citta-mode-quiz');
+  const galBtn = document.getElementById('btn-citta-mode-gallery');
+  const quizView = document.getElementById('citta-quiz-view');
+  const galView = document.getElementById('citta-gallery-view');
+
+  if (quizBtn) quizBtn.classList.toggle('is-active', mode === 'quiz');
+  if (galBtn) galBtn.classList.toggle('is-active', mode === 'gallery');
+  if (quizView) quizView.hidden = mode !== 'quiz';
+  if (galView) galView.hidden = mode !== 'gallery';
+
+  if (mode === 'gallery') {
+    renderCittaGallery();
+  } else if (!cittaState.currentTarget) {
+    pickNextCittaRound();
+  }
+}
+
+function initCittaQuizGame() {
+  if (!document.getElementById('citta-choices-grid')) return;
+
+  const quizBtn = document.getElementById('btn-citta-mode-quiz');
+  const galBtn = document.getElementById('btn-citta-mode-gallery');
+  const hintBtn = document.getElementById('btn-citta-hint');
+  const nextBtn = document.getElementById('btn-citta-next');
+
+  if (quizBtn) quizBtn.addEventListener('click', () => setCittaMode('quiz'));
+  if (galBtn) galBtn.addEventListener('click', () => setCittaMode('gallery'));
+  if (hintBtn) {
+    hintBtn.addEventListener('click', () => {
+      if (!cittaState.currentTarget) return;
+      const clueEl = document.getElementById('citta-clue-text');
+      if (clueEl) clueEl.textContent = `💡 Indizio: ${cittaState.currentTarget.clue}`;
+      playMarimbaNote(587.33, 0, 0.16);
+      speakItalian(cittaState.currentTarget.clue);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      playMarimbaNote(523.25, 0, 0.15);
+      pickNextCittaRound();
+    });
+  }
+
+  pickNextCittaRound();
 }
 

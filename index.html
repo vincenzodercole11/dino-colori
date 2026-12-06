@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=25" />
+  <link rel="stylesheet" href="index.css?v=26" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1887,14 +1887,78 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 20: 🏙️ Riconosci la Città — 30 Città del Mondo con Foto!
+         ================================================================ -->
+    <section class="activity-panel" id="panel-citta" aria-labelledby="heading-citta">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-citta">🏙️ Riconosci la Città — 30 Città del Mondo!</h2>
+          <p>Guarda la foto del monumento famoso e indovina di quale città si tratta (Roma, Parigi, New York, Barcellona, Madrid, Berlino, Sydney, Sharm e tante altre!)</p>
+        </div>
+
+        <div class="citta-toolbar">
+          <div class="citta-mode-pills" role="group" aria-label="Modalità gioco Riconosci la Città">
+            <button type="button" class="template-pill is-active" id="btn-citta-mode-quiz">🎯 Quiz Città</button>
+            <button type="button" class="template-pill" id="btn-citta-mode-gallery">🗺️ Galleria 30 Città</button>
+          </div>
+          <span class="animal-progress-pill" id="citta-progress-pill">
+            <span>Indovinate:</span> <strong id="citta-solved-count">0</strong><span>/30</span>
+          </span>
+        </div>
+
+        <!-- Vista Quiz -->
+        <div id="citta-quiz-view">
+          <div class="citta-photo-card" id="citta-photo-card">
+            <div class="citta-photo-frame" id="citta-photo-frame">
+              <img
+                id="citta-photo-img"
+                class="citta-photo-img"
+                src=""
+                alt="Foto del monumento da riconoscere"
+                loading="eager"
+                referrerpolicy="no-referrer"
+              />
+              <div class="citta-photo-fallback" id="citta-photo-fallback" hidden>
+                <span class="citta-fb-emoji" id="citta-fb-emoji">🏛️</span>
+                <span class="citta-fb-monument" id="citta-fb-monument">Monumento famoso</span>
+              </div>
+              <span class="citta-photo-badge" id="citta-photo-badge">📸 Quale città è questa?</span>
+            </div>
+
+            <div class="citta-quiz-controls">
+              <p class="citta-clue-text" id="citta-clue-text" aria-live="polite">
+                Osserva bene il monumento e scegli la città giusta qui sotto!
+              </p>
+              <div class="citta-action-row">
+                <button type="button" class="tactile-btn primary-blue citta-mini-btn" id="btn-citta-hint">💡 Aiuto</button>
+                <button type="button" class="tactile-btn primary-orange citta-mini-btn" id="btn-citta-next">➡️ Prossima</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="citta-choices-grid" id="citta-choices-grid" role="group" aria-label="Scegli la città corrispondente al monumento">
+            <!-- 4 scelte città generate da app.js -->
+          </div>
+        </div>
+
+        <!-- Vista Galleria 30 Città -->
+        <div id="citta-gallery-view" hidden>
+          <div class="citta-gallery-grid" id="citta-gallery-grid" role="group" aria-label="Galleria delle 30 città del mondo">
+            <!-- 30 card città con foto generate da app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Mappamondo, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
+    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, 30 Città, Mappamondo, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
   </footer>
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
