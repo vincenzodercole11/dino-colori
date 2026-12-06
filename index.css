@@ -1848,6 +1848,33 @@ body {
   font-size: 0.95rem;
 }
 
+.site-disclaimer {
+  max-width: 820px;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid var(--border-warm);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #64748b;
+  text-align: center;
+}
+
+.site-disclaimer p {
+  margin: 0 0 6px;
+}
+
+.site-disclaimer p:last-child {
+  margin-bottom: 0;
+}
+
+.site-disclaimer a {
+  color: #0284c7;
+  text-decoration: underline;
+}
+
 .sparkle-burst {
   position: fixed;
   pointer-events: none;
