@@ -21205,6 +21205,7 @@ function handleCorpoPartClick(partId) {
 
   renderCorpoSvg();
   renderCorpoPartsGrid();
+  if (typeof syncCorpo3DState === 'function') syncCorpo3DState();
 }
 
 function setCorpoMode(mode) {
@@ -21223,15 +21224,457 @@ function setCorpoMode(mode) {
   }
 }
 
+// === CORPO UMANO 3D WEBGL PBR + RAGGI-X OLOGRAMMA (Three.js) ===
+let corpo3DEnabled = true;
+let c3Renderer = null;
+let c3Scene = null;
+let c3Camera = null;
+let c3Root = null;
+let c3Raf = null;
+let c3Time = 0;
+let c3RotY = 0;
+let c3Drag = false;
+let c3DragMoved = false;
+let c3DownX = 0;
+let c3DownY = 0;
+let c3LastX = 0;
+
+let c3OuterMats = [];
+let c3OrgansGroup = null;
+let c3HeartMesh = null;
+let c3LungsGroup = null;
+let c3ScanRing = null;
+let c3SelectRing = null;
+let c3LeftArm = null;
+let c3RightArm = null;
+let c3PartAnchors = []; // { id, label, organ, obj }
+
+function syncCorpo3DState() {
+  if (!c3Root) return;
+  const selPart = CORPO_PARTS.find((p) => p.id === corpoState.selectedId);
+  const showXray = Boolean(corpoState.xray || (selPart && selPart.organ));
+
+  c3OuterMats.forEach((m) => {
+    if (showXray) {
+      m.transparent = true;
+      m.opacity = 0.22;
+      m.emissive.setHex(0x0ea5e9);
+      m.emissiveIntensity = 0.45;
+      m.depthWrite = false;
+    } else {
+      m.transparent = false;
+      m.opacity = 1.0;
+      m.emissive.setHex(0x000000);
+      m.emissiveIntensity = 0.0;
+      m.depthWrite = true;
+    }
+    m.needsUpdate = true;
+  });
+
+  if (c3OrgansGroup) c3OrgansGroup.visible = showXray;
+  if (c3ScanRing) c3ScanRing.visible = showXray;
+
+  // Posiziona l'anello luminoso di selezione sulla parte attiva
+  if (c3SelectRing) {
+    const anchor = c3PartAnchors.find((a) => a.id === corpoState.selectedId);
+    if (anchor) {
+      c3SelectRing.visible = true;
+      c3SelectRing.position.copy(anchor.localPos);
+    } else {
+      c3SelectRing.visible = false;
+    }
+  }
+}
+
+function initCorpo3DScene() {
+  const canvas = document.getElementById('corpo-3d-canvas');
+  if (!canvas || typeof THREE === 'undefined' || c3Renderer) return;
+  try {
+    c3Renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    c3Renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    c3Renderer.setSize(canvas.clientWidth || 520, canvas.clientHeight || 560, false);
+    c3Renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    c3Renderer.toneMappingExposure = 1.08;
+    c3Renderer.outputEncoding = THREE.sRGBEncoding;
+    c3Renderer.shadowMap.enabled = true;
+    c3Renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    c3Scene = new THREE.Scene();
+    c3Camera = new THREE.PerspectiveCamera(36, 520 / 560, 0.1, 60);
+    c3Camera.position.set(0, 1.38, 4.45);
+    c3Camera.lookAt(0, 1.18, 0);
+
+    // Luci studio medico-scientifico 3 punti
+    c3Scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.65));
+    const key = new THREE.DirectionalLight(0xfffbeb, 1.45);
+    key.position.set(3.5, 6, 4.5);
+    key.castShadow = true;
+    c3Scene.add(key);
+    const rimL = new THREE.DirectionalLight(0x38bdf8, 1.1);
+    rimL.position.set(-4, 3, -3);
+    c3Scene.add(rimL);
+    const rimR = new THREE.DirectionalLight(0xf472b6, 0.45);
+    rimR.position.set(4, 2, -3);
+    c3Scene.add(rimR);
+
+    // Pedana scanner luminosa
+    const pedana = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.08, 0.1, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x0b1220, metalness: 0.78, roughness: 0.2, clearcoat: 0.9 })
+    );
+    pedana.position.y = -0.05;
+    pedana.receiveShadow = true;
+    c3Scene.add(pedana);
+    const pedRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.98, 0.024, 12, 56),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    pedRing.rotation.x = Math.PI / 2;
+    pedRing.position.y = 0.01;
+    c3Scene.add(pedRing);
+
+    c3Root = new THREE.Group();
+    c3Scene.add(c3Root);
+
+    // Materiali PBR esterni (diventano vetro olografico in modalità Raggi-X!)
+    const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xf6c49f, roughness: 0.46, metalness: 0.02, clearcoat: 0.18 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.65 });
+    const shirtMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.38, clearcoat: 0.25 });
+    const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    const shoeMat = new THREE.MeshPhysicalMaterial({ color: 0xef4444, roughness: 0.28, clearcoat: 0.5 });
+    c3OuterMats = [skinMat, hairMat, shirtMat, shortsMat, shoeMat];
+
+    // === CORPO ESTERNO SCOLPITO 3D ===
+    // Testa + capelli + orecchie + occhi espressivi + naso + sorriso
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 24), skinMat);
+    head.scale.set(0.96, 1.06, 0.98);
+    head.position.set(0, 2.02, 0);
+    head.castShadow = true;
+    c3Root.add(head);
+
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.295, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
+    hair.position.set(0, 2.06, -0.02);
+    c3Root.add(hair);
+
+    [-0.27, 0.27].forEach((ex) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), skinMat);
+      ear.scale.set(0.55, 1.1, 0.7);
+      ear.position.set(ex, 2.0, 0);
+      c3Root.add(ear);
+    });
+
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.15 });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
+    [-0.095, 0.095].forEach((ex) => {
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.044, 14, 12), eyeWhiteMat);
+      sclera.position.set(ex, 2.05, 0.245);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), irisMat);
+      iris.position.set(ex, 2.05, 0.272);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), pupilMat);
+      pupil.position.set(ex, 2.05, 0.286);
+      c3Root.add(sclera, iris, pupil);
+    });
+
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), skinMat);
+    nose.position.set(0, 1.98, 0.275);
+    c3Root.add(nose);
+
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.068, 0.014, 10, 20, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.35 })
+    );
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, 1.91, 0.25);
+    c3Root.add(smile);
+
+    // Collo + Spalle + Busto (maglia) + Bacino (pantaloncini)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.18, 18), skinMat);
+    neck.position.set(0, 1.71, 0);
+    c3Root.add(neck);
+
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.78, 28), shirtMat);
+    torso.scale.set(1.06, 1, 0.72);
+    torso.position.set(0, 1.28, 0);
+    torso.castShadow = true;
+    c3Root.add(torso);
+
+    [-0.35, 0.35].forEach((sx) => {
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), shirtMat);
+      shoulder.position.set(sx, 1.56, 0);
+      c3Root.add(shoulder);
+    });
+
+    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.28, 0.34, 24), shortsMat);
+    hips.scale.set(1.04, 1, 0.76);
+    hips.position.set(0, 0.78, 0);
+    c3Root.add(hips);
+
+    // Braccia articolate + Mani
+    const buildArm = (side) => {
+      const grp = new THREE.Group();
+      grp.position.set(side * 0.42, 1.54, 0);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.072, 0.38, 16), skinMat);
+      upper.position.y = -0.2;
+      upper.castShadow = true;
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.058, 0.36, 16), skinMat);
+      lower.position.y = -0.54;
+      lower.castShadow = true;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 14), skinMat);
+      hand.scale.set(0.85, 1.15, 0.65);
+      hand.position.y = -0.76;
+      grp.add(upper, lower, hand);
+      c3Root.add(grp);
+      return grp;
+    };
+    c3LeftArm = buildArm(-1);
+    c3RightArm = buildArm(1);
+
+    // Gambe + Scarpe sportive
+    [-0.15, 0.15].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.64, 18), skinMat);
+      leg.position.set(lx, 0.38, 0);
+      leg.castShadow = true;
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.29), shoeMat);
+      shoe.position.set(lx, 0.06, 0.05);
+      shoe.castShadow = true;
+      c3Root.add(leg, shoe);
+    });
+
+    // === ORGANI INTERNI 3D ANIMATI (VISIBILI IN RAGGI-X) ===
+    c3OrgansGroup = new THREE.Group();
+    c3Root.add(c3OrgansGroup);
+
+    // 1) Cervello 3D (due emisferi rosa luminosi)
+    const brainMat = new THREE.MeshPhysicalMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.7, roughness: 0.35, clearcoat: 0.4 });
+    [-0.075, 0.075].forEach((bx) => {
+      const hemi = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 16), brainMat);
+      hemi.scale.set(0.88, 0.92, 1.18);
+      hemi.position.set(bx, 2.08, -0.01);
+      c3OrgansGroup.add(hemi);
+    });
+
+    // 2) Gabbia toracica & colonna vertebrale olografiche
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.55, transparent: true, opacity: 0.45 });
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.85, 12), boneMat);
+    spine.position.set(0, 1.24, -0.1);
+    c3OrgansGroup.add(spine);
+    for (let r = 0; r < 4; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.22 - r * 0.012, 0.014, 8, 28, Math.PI * 1.4), boneMat);
+      rib.rotation.x = Math.PI / 2;
+      rib.rotation.z = -Math.PI * 0.2;
+      rib.position.set(0, 1.5 - r * 0.1, 0);
+      c3OrgansGroup.add(rib);
+    }
+
+    // 3) Polmoni 3D che respirano!
+    c3LungsGroup = new THREE.Group();
+    c3LungsGroup.position.set(0, 1.38, 0.02);
+    const lungMat = new THREE.MeshPhysicalMaterial({ color: 0xfb7185, emissive: 0xf43f5e, emissiveIntensity: 0.55, roughness: 0.3, clearcoat: 0.45 });
+    [-0.135, 0.135].forEach((lx) => {
+      const lung = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 16), lungMat);
+      lung.scale.set(0.76, 1.38, 0.82);
+      lung.position.set(lx, 0, 0);
+      c3LungsGroup.add(lung);
+    });
+    c3OrgansGroup.add(c3LungsGroup);
+
+    // 4) Cuore 3D che batte (tu-tum, tu-tum!)
+    c3HeartMesh = new THREE.Group();
+    c3HeartMesh.position.set(0.04, 1.36, 0.08);
+    const heartMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 1.1, roughness: 0.22, clearcoat: 0.8 });
+    const hLobeL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 14), heartMat);
+    hLobeL.position.set(-0.04, 0.03, 0);
+    const hLobeR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 14), heartMat);
+    hLobeR.position.set(0.04, 0.03, 0);
+    const hApex = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.15, 16), heartMat);
+    hApex.rotation.z = Math.PI;
+    hApex.position.set(0, -0.05, 0);
+    c3HeartMesh.add(hLobeL, hLobeR, hApex);
+    c3OrgansGroup.add(c3HeartMesh);
+
+    // 5) Stomaco / Pancia 3D
+    const stomMat = new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.65, roughness: 0.3, clearcoat: 0.4 });
+    const stomach = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 16), stomMat);
+    stomach.scale.set(1.2, 0.85, 0.78);
+    stomach.position.set(-0.04, 1.04, 0.05);
+    c3OrgansGroup.add(stomach);
+
+    // Anello laser scanner Raggi-X
+    c3ScanRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.68, 0.016, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+    );
+    c3ScanRing.rotation.x = Math.PI / 2;
+    c3ScanRing.position.y = 1.2;
+    c3Root.add(c3ScanRing);
+
+    // Anello luminoso di selezione parte attiva
+    c3SelectRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.24, 0.022, 12, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.92 })
+    );
+    c3SelectRing.visible = false;
+    c3Root.add(c3SelectRing);
+
+    // Mappa dei 14 hotspot anatomici 3D (esattamente corrispondenti a CORPO_PARTS)
+    const partPosMap = {
+      testa:    new THREE.Vector3(0, 2.22, 0.1),
+      cervello: new THREE.Vector3(0, 2.1, 0.05),
+      occhi:    new THREE.Vector3(0, 2.05, 0.28),
+      orecchie: new THREE.Vector3(0.28, 2.0, 0),
+      naso:     new THREE.Vector3(0, 1.98, 0.29),
+      bocca:    new THREE.Vector3(0, 1.88, 0.26),
+      spalle:   new THREE.Vector3(-0.35, 1.56, 0.08),
+      cuore:    new THREE.Vector3(0.05, 1.38, 0.15),
+      polmoni:  new THREE.Vector3(-0.16, 1.38, 0.14),
+      pancia:   new THREE.Vector3(0, 1.04, 0.18),
+      braccia:  new THREE.Vector3(0.45, 1.25, 0.05),
+      mani:     new THREE.Vector3(0.45, 0.8, 0.05),
+      gambe:    new THREE.Vector3(0.16, 0.45, 0.08),
+      piedi:    new THREE.Vector3(0.16, 0.08, 0.14)
+    };
+    c3PartAnchors = CORPO_PARTS.map((p) => ({
+      id: p.id,
+      label: `${p.emoji} ${p.name}`,
+      organ: p.organ,
+      localPos: partPosMap[p.id] || new THREE.Vector3(0, 1.2, 0.15)
+    }));
+
+    // Selezione prossimale in spazio schermo (super precisa su Desktop & Mobile!)
+    const tmpW = new THREE.Vector3();
+    const tmpP = new THREE.Vector3();
+    const findNearestCorpo3DPart = (clientX, clientY, maxDistPx = 56) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const lx = clientX - rect.left;
+      const ly = clientY - rect.top;
+      if (lx < 0 || ly < 0 || lx > rect.width || ly > rect.height) return null;
+
+      c3Root.updateMatrixWorld(true);
+      c3Camera.updateMatrixWorld(true);
+
+      const preferOrgans = Boolean(corpoState.xray);
+      let best = null;
+      let bestDist = maxDistPx;
+      for (let i = 0; i < c3PartAnchors.length; i++) {
+        const a = c3PartAnchors[i];
+        // Se i Raggi-X sono spenti, diamo priorità alle parti esterne (eccetto la pancia)
+        if (!preferOrgans && a.organ && a.id !== 'pancia') continue;
+        tmpW.copy(a.localPos).applyMatrix4(c3Root.matrixWorld);
+        tmpP.copy(tmpW).project(c3Camera);
+        const sx = (tmpP.x * 0.5 + 0.5) * rect.width;
+        const sy = (-tmpP.y * 0.5 + 0.5) * rect.height;
+        const d = Math.hypot(lx - sx, ly - sy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = a;
+        }
+      }
+      return best;
+    };
+
+    const hintEl = document.getElementById('corpo-3d-hint');
+    const defaultHint = '🧍 Trascina per ruotare 360° • Tocca una parte del corpo!';
+
+    canvas.addEventListener('pointerdown', (e) => {
+      c3Drag = true;
+      c3DragMoved = false;
+      c3DownX = e.clientX;
+      c3DownY = e.clientY;
+      c3LastX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (c3Drag) {
+        const dx = e.clientX - c3LastX;
+        if (Math.hypot(e.clientX - c3DownX, e.clientY - c3DownY) > 14) c3DragMoved = true;
+        c3RotY += dx * 0.012;
+        c3LastX = e.clientX;
+      } else {
+        const hover = findNearestCorpo3DPart(e.clientX, e.clientY, 44);
+        canvas.style.cursor = hover ? 'pointer' : 'grab';
+        if (hintEl) hintEl.textContent = hover ? `${hover.label} — Clicca per scoprire!` : defaultHint;
+      }
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (c3Drag && !c3DragMoved) {
+        const hit = findNearestCorpo3DPart(e.clientX, e.clientY, 62);
+        if (hit) handleCorpoPartClick(hit.id);
+      }
+      c3Drag = false;
+    });
+    canvas.addEventListener('pointerleave', () => {
+      if (hintEl && !c3Drag) hintEl.textContent = defaultHint;
+    });
+
+    syncCorpo3DState();
+
+    const loop = () => {
+      c3Raf = requestAnimationFrame(loop);
+      const panel = document.getElementById('panel-corpo');
+      if (!panel || !panel.classList.contains('is-visible') || !corpo3DEnabled) return;
+
+      c3Time += 0.016;
+      const cw = canvas.clientWidth || 520;
+      const ch = canvas.clientHeight || 560;
+      if (canvas.width !== Math.round(cw * c3Renderer.getPixelRatio()) || canvas.height !== Math.round(ch * c3Renderer.getPixelRatio())) {
+        c3Renderer.setSize(cw, ch, false);
+        c3Camera.aspect = cw / ch;
+        c3Camera.updateProjectionMatrix();
+      }
+
+      // Dolce oscillazione naturale + respirazione + battito cardiaco lub-dub!
+      if (!c3Drag) {
+        c3Root.rotation.y = c3RotY + Math.sin(c3Time * 0.65) * 0.14;
+      } else {
+        c3Root.rotation.y = c3RotY;
+      }
+      if (c3LeftArm && c3RightArm) {
+        const sway = Math.sin(c3Time * 1.6) * 0.045;
+        c3LeftArm.rotation.z = -0.14 - sway;
+        c3RightArm.rotation.z = 0.14 + sway;
+      }
+      if (c3HeartMesh) {
+        const beatPhase = (c3Time * 1.25) % 1;
+        const pulse = beatPhase < 0.12 ? 1.22 : (beatPhase > 0.22 && beatPhase < 0.34 ? 1.14 : 1.0);
+        c3HeartMesh.scale.setScalar(pulse);
+      }
+      if (c3LungsGroup) {
+        const br = 1 + Math.sin(c3Time * 2.1) * 0.085;
+        c3LungsGroup.scale.set(br, 1 + (br - 1) * 0.5, br);
+      }
+      if (c3ScanRing && c3ScanRing.visible) {
+        c3ScanRing.position.y = 1.15 + Math.sin(c3Time * 1.7) * 0.95;
+      }
+      if (c3SelectRing && c3SelectRing.visible) {
+        c3SelectRing.rotation.y += 0.05;
+        c3SelectRing.scale.setScalar(1 + Math.sin(c3Time * 6) * 0.1);
+      }
+
+      c3Renderer.render(c3Scene, c3Camera);
+    };
+    if (!c3Raf) loop();
+  } catch (err) {
+    console.warn('Corpo 3D fallback:', err);
+    corpo3DEnabled = false;
+    const w3 = document.getElementById('corpo-3d-wrap');
+    const w2 = document.getElementById('corpo-svg-wrap');
+    if (w3) w3.hidden = true;
+    if (w2) w2.hidden = false;
+  }
+}
+
 function initCorpoUmanoGame() {
   if (!document.getElementById('corpo-svg-wrap')) return;
 
   renderCorpoSvg();
   renderCorpoPartsGrid();
+  initCorpo3DScene();
 
   const expBtn = document.getElementById('btn-corpo-mode-explore');
   const quizBtn = document.getElementById('btn-corpo-mode-quiz');
   const xrayBtn = document.getElementById('btn-corpo-xray');
+  const toggle3dBtn = document.getElementById('btn-corpo-toggle-3d');
   const speakBtn = document.getElementById('btn-corpo-speak');
   const repeatBtn = document.getElementById('btn-corpo-quiz-repeat');
 
@@ -21244,7 +21687,21 @@ function initCorpoUmanoGame() {
       xrayBtn.setAttribute('aria-pressed', corpoState.xray ? 'true' : 'false');
       playCorpoSfx('magic');
       renderCorpoSvg();
+      syncCorpo3DState();
       speakItalian(corpoState.xray ? 'Raggi X accesi! Ora vedi il cervello, il cuore, i polmoni e lo stomaco!' : 'Vista esterna del corpo!');
+    });
+  }
+  if (toggle3dBtn) {
+    toggle3dBtn.addEventListener('click', () => {
+      corpo3DEnabled = !corpo3DEnabled;
+      const w3 = document.getElementById('corpo-3d-wrap');
+      const w2 = document.getElementById('corpo-svg-wrap');
+      if (w3) w3.hidden = !corpo3DEnabled;
+      if (w2) w2.hidden = corpo3DEnabled;
+      toggle3dBtn.classList.toggle('is-active', corpo3DEnabled);
+      toggle3dBtn.setAttribute('aria-pressed', String(corpo3DEnabled));
+      toggle3dBtn.textContent = corpo3DEnabled ? '🧍 Corpo 3D' : '🎨 Vista 2D';
+      if (corpo3DEnabled && !c3Renderer) initCorpo3DScene();
     });
   }
   if (speakBtn) {

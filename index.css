@@ -9155,6 +9155,66 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* Corpo Umano 3D WebGL PBR + Raggi-X */
+.corpo-3d-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #0f2544 0%, #071123 65%, #030712 100%);
+  border: 2.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 20px 44px -12px rgba(2, 6, 23, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+#corpo-3d-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 520 / 560;
+  max-height: 540px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#corpo-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.corpo-3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e0f2fe;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  #corpo-3d-canvas {
+    aspect-ratio: 4 / 4.3;
+    max-height: 390px;
+  }
+  .corpo-3d-hint {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
