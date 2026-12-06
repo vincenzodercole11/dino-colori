@@ -5407,8 +5407,82 @@ document.addEventListener('DOMContentLoaded', () => {
     speakItalian(SPIDEY_HEROES[currentSpideyHeroId].speech);
   });
 
+  const triggerShowcaseSlideAnim = (cardEl, dir) => {
+    if (!cardEl) return;
+    cardEl.classList.remove('slide-in-left', 'slide-in-right');
+    void cardEl.offsetWidth;
+    cardEl.classList.add(dir > 0 ? 'slide-in-right' : 'slide-in-left');
+  };
+
+  const stepSpideyHero = (delta) => {
+    const list = getFilteredSpideyHeroList(currentSpideyGroupFilter);
+    if (!list.length) return;
+    const idx = Math.max(0, list.findIndex((h) => h.id === currentSpideyHeroId));
+    const nextHero = list[(idx + delta + list.length) % list.length];
+    selectSpideyHero(nextHero.id, true, true);
+    triggerShowcaseSlideAnim(document.getElementById('spidey-showcase-card'), delta);
+  };
+
+  const stepCartoonHero = (delta) => {
+    const list = getCartoonCharactersForShow(currentCartoonShowKey);
+    if (!list.length) return;
+    const idx = Math.max(0, list.findIndex((h) => h.id === currentCartoonHeroId));
+    const nextHero = list[(idx + delta + list.length) % list.length];
+    selectCartoonHero(nextHero.id, true, true);
+    triggerShowcaseSlideAnim(document.getElementById('cartoon-showcase-card'), delta);
+  };
+
+  const attachHorizontalSwipeSlide = (cardEl, onPrev, onNext) => {
+    if (!cardEl) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    cardEl.addEventListener('pointerdown', (ev) => {
+      if (ev.target && ev.target.closest('button')) return;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      tracking = true;
+    });
+
+    cardEl.addEventListener('pointerup', (ev) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        cardEl.dataset.justSwiped = String(Date.now());
+        if (dx < 0) onNext();
+        else onPrev();
+      }
+    });
+
+    cardEl.addEventListener('pointercancel', () => {
+      tracking = false;
+    });
+  };
+
+  const wasRecentSwipe = (cardId) => {
+    const card = document.getElementById(cardId);
+    const ts = card ? Number(card.dataset.justSwiped || 0) : 0;
+    return Date.now() - ts < 320;
+  };
+
   document.getElementById('btn-shoot-web').addEventListener('click', () => shootFriendlyWeb(true));
-  document.getElementById('spidey-portrait-box').addEventListener('click', () => shootFriendlyWeb(true));
+  document.getElementById('spidey-portrait-box').addEventListener('click', () => {
+    if (wasRecentSwipe('spidey-showcase-card')) return;
+    shootFriendlyWeb(true);
+  });
+
+  const btnSpideyCardPrev = document.getElementById('btn-spidey-card-prev');
+  const btnSpideyCardNext = document.getElementById('btn-spidey-card-next');
+  if (btnSpideyCardPrev) btnSpideyCardPrev.addEventListener('click', () => stepSpideyHero(-1));
+  if (btnSpideyCardNext) btnSpideyCardNext.addEventListener('click', () => stepSpideyHero(1));
+  attachHorizontalSwipeSlide(
+    document.getElementById('spidey-showcase-card'),
+    () => stepSpideyHero(-1),
+    () => stepSpideyHero(1)
+  );
 
   document.getElementById('btn-repeat-spidey-mission').addEventListener('click', () => {
     playMarimbaNote(659.25, 0, 0.22);
@@ -5453,7 +5527,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnActionCartoon = document.getElementById('btn-action-cartoon');
   const cartoonPortraitBox = document.getElementById('cartoon-portrait-box');
   if (btnActionCartoon) btnActionCartoon.addEventListener('click', () => triggerCartoonAction(true));
-  if (cartoonPortraitBox) cartoonPortraitBox.addEventListener('click', () => triggerCartoonAction(true));
+  if (cartoonPortraitBox) {
+    cartoonPortraitBox.addEventListener('click', () => {
+      if (wasRecentSwipe('cartoon-showcase-card')) return;
+      triggerCartoonAction(true);
+    });
+  }
+
+  const btnCartoonCardPrev = document.getElementById('btn-cartoon-card-prev');
+  const btnCartoonCardNext = document.getElementById('btn-cartoon-card-next');
+  if (btnCartoonCardPrev) btnCartoonCardPrev.addEventListener('click', () => stepCartoonHero(-1));
+  if (btnCartoonCardNext) btnCartoonCardNext.addEventListener('click', () => stepCartoonHero(1));
+  attachHorizontalSwipeSlide(
+    document.getElementById('cartoon-showcase-card'),
+    () => stepCartoonHero(-1),
+    () => stepCartoonHero(1)
+  );
+
+  // Supporto frecce tastiera (Sinistra/Destra) per scorrere i personaggi di Spidey e Cartoni
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    const delta = ev.key === 'ArrowRight' ? 1 : -1;
+    const spideyPanel = document.getElementById('panel-spidey');
+    const spideyTeam = document.getElementById('spidey-team-view');
+    if (spideyPanel && spideyPanel.classList.contains('is-visible') && spideyTeam && !spideyTeam.hidden) {
+      stepSpideyHero(delta);
+      return;
+    }
+    const cartoniPanel = document.getElementById('panel-cartoni');
+    const cartoniTeam = document.getElementById('cartoon-team-view');
+    if (cartoniPanel && cartoniPanel.classList.contains('is-visible') && cartoniTeam && !cartoniTeam.hidden) {
+      stepCartoonHero(delta);
+    }
+  });
 
   const btnRepeatCartoonMission = document.getElementById('btn-repeat-cartoon-mission');
   if (btnRepeatCartoonMission) {

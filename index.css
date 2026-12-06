@@ -5944,6 +5944,105 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   animation: dinoIdleFloat 2.4s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   Slide Fluido tra i Personaggi dei Cartoni (Swipe + Frecce Laterali)
+   ========================================================================== */
+
+.spidey-showcase-card {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.showcase-slide-arrow {
+  appearance: none;
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-warm-strong);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(35, 25, 15, 0.16), 0 3px 0 var(--border-warm);
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.showcase-slide-arrow.is-prev {
+  left: -16px;
+}
+
+.showcase-slide-arrow.is-next {
+  right: -16px;
+}
+
+.showcase-slide-arrow:hover {
+  background: var(--col-viola);
+  color: #ffffff;
+  border-color: var(--col-viola-dark);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.showcase-slide-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.spidey-showcase-card.slide-in-right .spidey-portrait-stage,
+.spidey-showcase-card.slide-in-right .dino-story-content {
+  animation: cardSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spidey-showcase-card.slide-in-left .spidey-portrait-stage,
+.spidey-showcase-card.slide-in-left .dino-story-content {
+  animation: cardSlideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardSlideFromRight {
+  from {
+    opacity: 0.35;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cardSlideFromLeft {
+  from {
+    opacity: 0.35;
+    transform: translateX(-34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .showcase-slide-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 0.9rem;
+    top: 128px;
+  }
+
+  .showcase-slide-arrow.is-prev {
+    left: 6px;
+  }
+
+  .showcase-slide-arrow.is-next {
+    right: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
