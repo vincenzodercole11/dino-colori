@@ -3867,7 +3867,7 @@ function selectSpideyHero(heroId, announce = true, withSfx = false) {
   }
 
   document.getElementById('spidey-showcase-card').style.backgroundColor = hero.cardTint;
-  document.getElementById('spidey-svg-holder').innerHTML = hero.svg;
+  setRealCartoonVisual(document.getElementById('spidey-svg-holder'), hero, hero.svg, false);
   document.getElementById('spidey-dot-1').style.backgroundColor = hero.dot1;
   document.getElementById('spidey-dot-2').style.backgroundColor = hero.dot2;
   document.getElementById('spidey-colors-label').textContent = hero.colorsLabel;
@@ -3966,10 +3966,11 @@ function startNewSpideyMission(announce = false) {
     btn.className = 'spidey-mission-card';
     btn.id = `spidey-mission-opt-${hero.id}`;
     btn.innerHTML = `
-      <div class="spidey-mini-avatar">${hero.svg}</div>
+      <div class="spidey-mini-avatar"></div>
       <span class="animal-card-name">${hero.emoji} ${hero.shortName}</span>
       <span class="animal-card-sound">${hero.colorsShort}</span>
     `;
+    setRealCartoonVisual(btn.querySelector('.spidey-mini-avatar'), hero, hero.svg, true);
     btn.addEventListener('click', (ev) => handleSpideyMissionChoice(hero, btn, ev));
     choicesEl.appendChild(btn);
   });
@@ -5872,6 +5873,21 @@ function selectCartoonShow(showKey, announce = true) {
   startNewCartoonMission(false);
 }
 
+function setRealCartoonVisual(holderEl, hero, fallbackSvg, isMini = false) {
+  if (!holderEl || !hero) return;
+  holderEl.innerHTML = '';
+  const img = document.createElement('img');
+  img.className = isMini ? 'cartoon-real-mini-img' : 'cartoon-real-portrait-img';
+  img.src = `assets/cartoons/${hero.id}.webp`;
+  img.alt = hero.shortName || hero.title || hero.id;
+  img.loading = isMini ? 'lazy' : 'eager';
+  img.decoding = 'async';
+  img.addEventListener('error', () => {
+    holderEl.innerHTML = fallbackSvg || '';
+  });
+  holderEl.appendChild(img);
+}
+
 function renderCartoonHeroesBar() {
   const bar = document.getElementById('cartoon-heroes-bar');
   if (!bar) return;
@@ -5885,13 +5901,13 @@ function renderCartoonHeroesBar() {
     btn.dataset.cartoonHero = hero.id;
     btn.id = `cartoon-pill-${hero.id}`;
     btn.innerHTML = `
-      <span class="spidey-pill-dots" aria-hidden="true">
-        <span style="background:${hero.dot1}"></span>
-        <span style="background:${hero.dot2}"></span>
-      </span>
-      <span class="spidey-pill-emoji" aria-hidden="true">${hero.emoji}</span>
+      <img class="cartoon-pill-thumb" src="assets/cartoons/${hero.id}.webp" alt="" loading="lazy" decoding="async" />
       <span>${hero.shortName}</span>
     `;
+    const thumb = btn.querySelector('.cartoon-pill-thumb');
+    if (thumb) {
+      thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
+    }
     btn.addEventListener('click', () => selectCartoonHero(hero.id, true, true));
     bar.appendChild(btn);
   });
@@ -5915,7 +5931,7 @@ function selectCartoonHero(heroId, announce = true, withSfx = true) {
   const cardEl = document.getElementById('cartoon-showcase-card');
   if (cardEl) cardEl.style.backgroundColor = hero.cardTint;
   const svgHolder = document.getElementById('cartoon-svg-holder');
-  if (svgHolder) svgHolder.innerHTML = buildCartoonSvg(hero);
+  if (svgHolder) setRealCartoonVisual(svgHolder, hero, buildCartoonSvg(hero), false);
   const dot1 = document.getElementById('cartoon-dot-1');
   const dot2 = document.getElementById('cartoon-dot-2');
   if (dot1) dot1.style.backgroundColor = hero.dot1;
@@ -6046,10 +6062,11 @@ function startNewCartoonMission(announce = false) {
       btn.className = 'spidey-mission-card';
       btn.id = `cartoon-mission-opt-${hero.id}`;
       btn.innerHTML = `
-        <div class="spidey-mini-avatar">${buildCartoonSvg(hero)}</div>
+        <div class="spidey-mini-avatar"></div>
         <span class="animal-card-name">${hero.emoji} ${hero.shortName}</span>
         <span class="animal-card-sound">${hero.colorsShort}</span>
       `;
+      setRealCartoonVisual(btn.querySelector('.spidey-mini-avatar'), hero, buildCartoonSvg(hero), true);
       btn.addEventListener('click', (ev) => handleCartoonMissionChoice(hero, btn, ev));
       choicesEl.appendChild(btn);
     });
