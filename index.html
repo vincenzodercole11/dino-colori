@@ -1492,8 +1492,8 @@
     <section class="activity-panel" id="panel-puzzle" aria-labelledby="heading-puzzle">
       <div class="storybook-shell">
         <div class="section-intro">
-          <h2 id="heading-puzzle">Puzzle Magico delle Forme e degli Animali!</h2>
-          <p>Scegli il numero di pezzi (6, 12, 24 o 36), il taglio dei tasselli e la sagoma, poi trascina i pezzi a mano per completare il puzzle!</p>
+          <h2 id="heading-puzzle">Puzzle Magico — 42 Forme, Animali, Disney &amp; Marvel!</h2>
+          <p>Scegli il numero di pezzi (6, 12, 24 o 36), il taglio dei tasselli, la categoria e la sagoma, poi trascina i pezzi a mano per completare il puzzle!</p>
         </div>
 
         <!-- Barra Configurazione: Numero Pezzi (6 / 12 / 24 / 36) + Forma dei Tasselli -->
@@ -1513,9 +1513,19 @@
             <button type="button" class="template-pill" data-puz-cut="tri">🔺 Triangoli</button>
             <button type="button" class="template-pill" data-puz-cut="poly">⬢ Geometrici</button>
           </div>
+
+          <div class="puzzle-opt-group" id="puzzle-cat-bar" role="group" aria-label="Categoria puzzle">
+            <span class="puzzle-opt-label">🎨 Tema:</span>
+            <button type="button" class="template-pill is-active" data-puz-cat="tutti">🌟 Tutti (42)</button>
+            <button type="button" class="template-pill" data-puz-cat="disney">✨ Disney (12)</button>
+            <button type="button" class="template-pill" data-puz-cat="marvel">🦸 Marvel (10)</button>
+            <button type="button" class="template-pill" data-puz-cat="geom">🟦 Forme (12)</button>
+            <button type="button" class="template-pill" data-puz-cat="animali">🐾 Animali (4)</button>
+            <button type="button" class="template-pill" data-puz-cat="bimbi">🎈 Bimbi (4)</button>
+          </div>
         </div>
 
-        <!-- Barra Scelta tra le 12 Sagome / Forme (Geometriche, Animali, Forme per Bambini) -->
+        <!-- Barra Scelta tra le 42 Sagome / Forme (Disney, Marvel, Geometriche, Animali, Forme per Bambini) -->
         <div class="puzzle-shapes-strip" id="puzzle-shapes-strip" role="group" aria-label="Scegli la sagoma del puzzle">
           <!-- Generato dinamicamente da app.js -->
         </div>
@@ -2058,6 +2068,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>

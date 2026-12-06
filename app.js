@@ -13682,25 +13682,60 @@ const PUZ_TRAY_W = 336;
 const PUZ_TRAY_H = 492;
 
 const PUZZLE_SHAPES = [
-  // 1. FORME GEOMETRICHE
+  // 1. FORME GEOMETRICHE & CREATIVE (12)
   { id: 'rect_dino', cat: 'geom', icon: '🟦', label: 'Rettangolo Dino', isBox: true, bw: 456, bh: 342 },
   { id: 'square_space', cat: 'geom', icon: '🟩', label: 'Quadrato Spazio', isBox: true, bw: 404, bh: 404 },
   { id: 'tri_mountain', cat: 'geom', icon: '🔺', label: 'Triangolo Monti', isBox: false, bw: 444, bh: 408 },
   { id: 'hex_garden', cat: 'geom', icon: '⬢', label: 'Esagono Fiori', isBox: false, bw: 428, bh: 408 },
+  { id: 'shape_circle_sun', cat: 'geom', silhouette: 'circle', icon: '☀️', label: 'Cerchio Sole', isBox: false, bw: 416, bh: 416 },
+  { id: 'shape_diamond_gem', cat: 'geom', silhouette: 'diamond', icon: '💎', label: 'Rombo Gemma', isBox: false, bw: 424, bh: 424 },
+  { id: 'shape_cloud_rainbow', cat: 'geom', silhouette: 'cloud', icon: '☁️', label: 'Nuvola Arcobaleno', isBox: false, bw: 456, bh: 356 },
+  { id: 'shape_castle_magic', cat: 'geom', silhouette: 'castle', icon: '🏰', label: 'Castello Magico', isBox: false, bw: 436, bh: 424 },
+  { id: 'shape_crown_king', cat: 'geom', silhouette: 'crown', icon: '👑', label: 'Corona Reale', isBox: false, bw: 444, bh: 368 },
+  { id: 'shape_flower_spring', cat: 'geom', silhouette: 'flower', icon: '🌸', label: 'Fiore Primavera', isBox: false, bw: 424, bh: 424 },
+  { id: 'shape_house_sweet', cat: 'geom', silhouette: 'house', icon: '🏠', label: 'Casetta Dolce', isBox: false, bw: 424, bh: 416 },
+  { id: 'shape_moon_night', cat: 'geom', silhouette: 'circle', icon: '🌙', label: 'Luna & Stelle', isBox: false, bw: 416, bh: 416 },
 
-  // 2. SAGOME ANIMALI
+  // 2. PERSONAGGI DISNEY (12)
+  { id: 'disney_topolino', cat: 'disney', silhouette: 'circle', icon: '🐭', label: 'Topolino', isBox: false, bw: 418, bh: 418, imgSrc: 'assets/cartoons/topolino.webp', bg: ['#FEF3C7', '#FCA5A5'], accent: '#DC2626' },
+  { id: 'disney_topolina', cat: 'disney', silhouette: 'heart', icon: '🎀', label: 'Topolina', isBox: false, bw: 432, bh: 404, imgSrc: 'assets/cartoons/topolina.webp', bg: ['#FCE7F3', '#F9A8D4'], accent: '#DB2777' },
+  { id: 'disney_paperino', cat: 'disney', silhouette: 'rect', icon: '🦆', label: 'Paperino', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/paperino.webp', bg: ['#E0F2FE', '#93C5FD'], accent: '#2563EB' },
+  { id: 'disney_paperina', cat: 'disney', silhouette: 'oval', icon: '🎀', label: 'Paperina', isBox: false, bw: 438, bh: 392, imgSrc: 'assets/cartoons/paperina.webp', bg: ['#F3E8FF', '#FBCFE8'], accent: '#A855F7' },
+  { id: 'disney_pippo', cat: 'disney', silhouette: 'rect', icon: '🐶', label: 'Pippo', isBox: true, bw: 404, bh: 404, imgSrc: 'assets/cartoons/pippo.webp', bg: ['#FEF9C3', '#86EFAC'], accent: '#16A34A' },
+  { id: 'disney_elsa', cat: 'disney', silhouette: 'star', icon: '❄️', label: 'Elsa', isBox: false, bw: 438, bh: 420, imgSrc: 'assets/cartoons/elsa.webp', bg: ['#E0F2FE', '#7DD3FC'], accent: '#0284C7' },
+  { id: 'disney_anna', cat: 'disney', silhouette: 'hex', icon: '🌻', label: 'Anna', isBox: false, bw: 428, bh: 408, imgSrc: 'assets/cartoons/anna.webp', bg: ['#FCE7F3', '#C4B5FD'], accent: '#7C3AED' },
+  { id: 'disney_olaf', cat: 'disney', silhouette: 'circle', icon: '⛄', label: 'Olaf', isBox: false, bw: 416, bh: 416, imgSrc: 'assets/cartoons/olaf.webp', bg: ['#F0F9FF', '#BAE6FD'], accent: '#0EA5E9' },
+  { id: 'disney_simba', cat: 'disney', silhouette: 'shield', icon: '🦁', label: 'Simba', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/simba.webp', bg: ['#FEF3C7', '#FDBA74'], accent: '#EA580C' },
+  { id: 'disney_aladdin', cat: 'disney', silhouette: 'rect', icon: '🪔', label: 'Aladdin', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/aladdin.webp', bg: ['#EDE9FE', '#FDE68A'], accent: '#7C3AED' },
+  { id: 'disney_ariel', cat: 'disney', silhouette: 'heart', icon: '🧜‍♀️', label: 'Ariel', isBox: false, bw: 432, bh: 404, imgSrc: 'assets/cartoons/ariel.webp', bg: ['#CCFBF1', '#A5F3FC'], accent: '#0D9488' },
+  { id: 'disney_mirabel', cat: 'disney', silhouette: 'flower', icon: '🦋', label: 'Mirabel', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/mirabel.webp', bg: ['#FEF9C3', '#FBCFE8'], accent: '#EC4899' },
+
+  // 3. PERSONAGGI MARVEL (10)
+  { id: 'marvel_spidey', cat: 'marvel', silhouette: 'shield', icon: '🕷️', label: 'Spidey', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/spidey.webp', bg: ['#FEE2E2', '#93C5FD'], accent: '#DC2626' },
+  { id: 'marvel_gwen', cat: 'marvel', silhouette: 'star', icon: '🕸️', label: 'Ghost-Spider', isBox: false, bw: 438, bh: 420, imgSrc: 'assets/cartoons/gwen.webp', bg: ['#FCE7F3', '#A5F3FC'], accent: '#EC4899' },
+  { id: 'marvel_spin', cat: 'marvel', silhouette: 'diamond', icon: '⚡', label: 'Spin', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/spin.webp', bg: ['#E2E8F0', '#FCA5A5'], accent: '#EF4444' },
+  { id: 'marvel_ironman', cat: 'marvel', silhouette: 'shield', icon: '🦾', label: 'Iron Man', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/ironman.webp', bg: ['#FEF08A', '#FCA5A5'], accent: '#DC2626' },
+  { id: 'marvel_cap', cat: 'marvel', silhouette: 'circle', icon: '🛡️', label: 'Capitan America', isBox: false, bw: 416, bh: 416, imgSrc: 'assets/cartoons/cap.webp', bg: ['#DBEAFE', '#FCA5A5'], accent: '#1D4ED8' },
+  { id: 'marvel_hulk', cat: 'marvel', silhouette: 'rect', icon: '💚', label: 'Hulk', isBox: true, bw: 404, bh: 404, imgSrc: 'assets/cartoons/hulk.webp', bg: ['#DCFCE7', '#86EFAC'], accent: '#16A34A' },
+  { id: 'marvel_groot', cat: 'marvel', silhouette: 'oval', icon: '🌱', label: 'Groot', isBox: false, bw: 438, bh: 392, imgSrc: 'assets/cartoons/groot.webp', bg: ['#FEF3C7', '#BBF7D0'], accent: '#15803D' },
+  { id: 'marvel_panther', cat: 'marvel', silhouette: 'hex', icon: '🐾', label: 'Black Panther', isBox: false, bw: 428, bh: 408, imgSrc: 'assets/cartoons/panther.webp', bg: ['#E9D5FF', '#CBD5E1'], accent: '#6D28D9' },
+  { id: 'marvel_venom', cat: 'marvel', silhouette: 'diamond', icon: '🖤', label: 'Venom', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/venom.webp', bg: ['#CBD5E1', '#64748B'], accent: '#0F172A' },
+  { id: 'marvel_goblin', cat: 'marvel', silhouette: 'rect', icon: '🎃', label: 'Green Goblin', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/goblin.webp', bg: ['#DCFCE7', '#E9D5FF'], accent: '#7C3AED' },
+
+  // 4. SAGOME ANIMALI (4)
   { id: 'anim_dino', cat: 'animali', icon: '🦕', label: 'Brontosauro', isBox: false, bw: 446, bh: 416 },
   { id: 'anim_lion', cat: 'animali', icon: '🦁', label: 'Re Leone', isBox: false, bw: 432, bh: 420 },
   { id: 'anim_butterfly', cat: 'animali', icon: '🦋', label: 'Farfalla', isBox: false, bw: 452, bh: 404 },
   { id: 'anim_whale', cat: 'animali', icon: '🐳', label: 'Balena Felice', isBox: false, bw: 456, bh: 392 },
 
-  // 3. FORME VARIE PER BAMBINI
+  // 5. FORME VARIE PER BAMBINI (4)
   { id: 'kid_heart', cat: 'bimbi', icon: '❤️', label: 'Grande Cuore', isBox: false, bw: 432, bh: 404 },
   { id: 'kid_star', cat: 'bimbi', icon: '⭐', label: 'Stella Magica', isBox: false, bw: 438, bh: 420 },
   { id: 'kid_rocket', cat: 'bimbi', icon: '🚀', label: 'Razzo Spazio', isBox: false, bw: 416, bh: 432 },
   { id: 'kid_car', cat: 'bimbi', icon: '🚗', label: 'Macchinina', isBox: false, bw: 460, bh: 368 }
 ];
 
+const puzImgCache = {};
 const PUZ_PIECE_COUNTS = [6, 12, 24, 36];
 
 let puzCanvas = null;
@@ -13708,7 +13743,7 @@ let puzCtx = null;
 let puzArtCanvas = null;
 let puzBoardBgCanvas = null;
 
-let puzCategoryFilter = 'tutti'; // 'tutti' | 'geom' | 'animali' | 'bimbi'
+let puzCategoryFilter = 'tutti'; // 'tutti' | 'disney' | 'marvel' | 'geom' | 'animali' | 'bimbi'
 let puzShapeId = 'rect_dino';
 let puzPieceCount = 6;
 let puzCutStyle = 'jigsaw'; // 'jigsaw' | 'rect' | 'tri' | 'poly'
@@ -13727,9 +13762,9 @@ function getActivePuzzleShapeDef() {
   return PUZZLE_SHAPES.find((s) => s.id === puzShapeId) || PUZZLE_SHAPES[0];
 }
 
-// Traccia il contorno vettoriale morbido di ciascuna delle 12 Sagome (Geometriche, Animali, Forme Bimbi)
+// Traccia il contorno vettoriale morbido di ciascuna delle 42 Sagome
 function tracePuzzleSilhouettePath(ctx, shapeDef) {
-  const { id, bw, bh } = shapeDef;
+  const { id, bw, bh, silhouette } = shapeDef;
   const x0 = PUZ_BOARD_CX - bw / 2;
   const y0 = PUZ_BOARD_CY - bh / 2;
   const cx = PUZ_BOARD_CX;
@@ -13737,8 +13772,159 @@ function tracePuzzleSilhouettePath(ctx, shapeDef) {
 
   ctx.beginPath();
 
-  if (id === 'rect_dino' || id === 'square_space') {
+  if (id === 'rect_dino' || id === 'square_space' || silhouette === 'rect') {
     ctx.roundRect(x0, y0, bw, bh, 18);
+    return;
+  }
+
+  if (silhouette === 'circle') {
+    ctx.arc(cx, cy, Math.min(bw, bh) * 0.48, 0, Math.PI * 2);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'oval') {
+    ctx.ellipse(cx, cy, bw * 0.48, bh * 0.46, 0, 0, Math.PI * 2);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'diamond') {
+    const rx = bw * 0.48;
+    const ry = bh * 0.48;
+    ctx.moveTo(cx, cy - ry);
+    ctx.lineTo(cx + rx, cy);
+    ctx.lineTo(cx, cy + ry);
+    ctx.lineTo(cx - rx, cy);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'shield') {
+    const w = bw * 0.47;
+    const h = bh * 0.48;
+    ctx.moveTo(cx, cy - h);
+    ctx.quadraticCurveTo(cx + w * 0.65, cy - h * 0.92, cx + w, cy - h * 0.62);
+    ctx.quadraticCurveTo(cx + w * 0.98, cy + h * 0.32, cx, cy + h);
+    ctx.quadraticCurveTo(cx - w * 0.98, cy + h * 0.32, cx - w, cy - h * 0.62);
+    ctx.quadraticCurveTo(cx - w * 0.65, cy - h * 0.92, cx, cy - h);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'cloud') {
+    const w = bw * 0.46;
+    const h = bh * 0.44;
+    ctx.moveTo(cx - w * 0.72, cy + h * 0.68);
+    ctx.bezierCurveTo(cx - w * 1.06, cy + h * 0.68, cx - w * 1.08, cy - h * 0.14, cx - w * 0.62, cy - h * 0.24);
+    ctx.bezierCurveTo(cx - w * 0.62, cy - h * 0.86, cx - w * 0.04, cy - h * 1.0, cx + w * 0.16, cy - h * 0.56);
+    ctx.bezierCurveTo(cx + w * 0.54, cy - h * 0.92, cx + w * 0.98, cy - h * 0.46, cx + w * 0.82, cy - h * 0.06);
+    ctx.bezierCurveTo(cx + w * 1.1, cy + h * 0.16, cx + w * 0.98, cy + h * 0.68, cx + w * 0.68, cy + h * 0.68);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'castle') {
+    const w = bw * 0.46;
+    const h = bh * 0.47;
+    ctx.moveTo(cx - w, cy + h);
+    ctx.lineTo(cx - w, cy - h * 0.52);
+    ctx.lineTo(cx - w * 0.74, cy - h * 0.98);
+    ctx.lineTo(cx - w * 0.48, cy - h * 0.52);
+    ctx.lineTo(cx - w * 0.26, cy - h * 0.52);
+    ctx.lineTo(cx, cy - h);
+    ctx.lineTo(cx + w * 0.26, cy - h * 0.52);
+    ctx.lineTo(cx + w * 0.48, cy - h * 0.52);
+    ctx.lineTo(cx + w * 0.74, cy - h * 0.98);
+    ctx.lineTo(cx + w, cy - h * 0.52);
+    ctx.lineTo(cx + w, cy + h);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'crown') {
+    const w = bw * 0.48;
+    const h = bh * 0.46;
+    ctx.moveTo(cx - w * 0.82, cy + h * 0.86);
+    ctx.lineTo(cx - w, cy - h * 0.42);
+    ctx.lineTo(cx - w * 0.42, cy + h * 0.06);
+    ctx.lineTo(cx, cy - h * 0.92);
+    ctx.lineTo(cx + w * 0.42, cy + h * 0.06);
+    ctx.lineTo(cx + w, cy - h * 0.42);
+    ctx.lineTo(cx + w * 0.82, cy + h * 0.86);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'flower') {
+    const R = Math.min(bw, bh) * 0.47;
+    const petals = 6;
+    for (let i = 0; i < petals; i++) {
+      const a0 = (i / petals) * Math.PI * 2 - Math.PI / 2;
+      const aMid = ((i + 0.5) / petals) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((i + 1) / petals) * Math.PI * 2 - Math.PI / 2;
+      const sx = cx + Math.cos(a0) * R * 0.56;
+      const sy = cy + Math.sin(a0) * R * 0.56;
+      const cpX = cx + Math.cos(aMid) * R * 1.18;
+      const cpY = cy + Math.sin(aMid) * R * 1.18;
+      const ex = cx + Math.cos(a1) * R * 0.56;
+      const ey = cy + Math.sin(a1) * R * 0.56;
+      if (i === 0) ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(cpX, cpY, ex, ey);
+    }
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'house') {
+    const w = bw * 0.46;
+    const h = bh * 0.47;
+    ctx.moveTo(cx, cy - h);
+    ctx.lineTo(cx + w, cy - h * 0.08);
+    ctx.lineTo(cx + w * 0.84, cy - h * 0.08);
+    ctx.lineTo(cx + w * 0.84, cy + h);
+    ctx.lineTo(cx - w * 0.84, cy + h);
+    ctx.lineTo(cx - w * 0.84, cy - h * 0.08);
+    ctx.lineTo(cx - w, cy - h * 0.08);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'hex') {
+    const R = Math.min(bw, bh) * 0.48;
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const px = cx + Math.cos(a) * R;
+      const py = cy + Math.sin(a) * R;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'heart') {
+    const w = bw * 0.48;
+    const h = bh * 0.46;
+    ctx.moveTo(cx, cy + h * 0.94);
+    ctx.bezierCurveTo(cx - w * 1.18, cy + h * 0.16, cx - w * 0.96, cy - h * 0.92, cx, cy - h * 0.34);
+    ctx.bezierCurveTo(cx + w * 0.96, cy - h * 0.92, cx + w * 1.18, cy + h * 0.16, cx, cy + h * 0.94);
+    ctx.closePath();
+    return;
+  }
+
+  if (silhouette === 'star') {
+    const outerR = Math.min(bw, bh) * 0.48;
+    const innerR = outerR * 0.48;
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      const r = i % 2 === 0 ? outerR : innerR;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     return;
   }
 
@@ -13921,7 +14107,314 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
   tracePuzzleSilhouettePath(ctx, shapeDef);
   ctx.clip();
 
-  if (id === 'rect_dino' || id === 'anim_dino') {
+  if (shapeDef.imgSrc) {
+    // Sfondo radiale colorato + raggi + personaggio Disney / Marvel in alta nitidezza!
+    const bgCols = shapeDef.bg || ['#FEF3C7', '#93C5FD'];
+    const grad = ctx.createRadialGradient(cx, cy - 20, 20, cx, cy, Math.max(bw, bh) * 0.65);
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.35, bgCols[0]);
+    grad.addColorStop(1, bgCols[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+
+    // Raggi decorativi morbidi per rendere ogni tassello colorato e riconoscibile
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    for (let r = 0; r < 12; r++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      const a1 = (r / 12) * Math.PI * 2;
+      const a2 = a1 + Math.PI / 24;
+      ctx.arc(0, 0, Math.max(bw, bh) * 0.72, a1, a2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Stelline e pois decorativi ai bordi
+    const dotColor = shapeDef.accent || '#F59E0B';
+    ctx.fillStyle = dotColor;
+    ctx.globalAlpha = 0.22;
+    for (let d = 0; d < 10; d++) {
+      const ang = (d / 10) * Math.PI * 2 + 0.3;
+      const rx = cx + Math.cos(ang) * (bw * 0.38);
+      const ry = cy + Math.sin(ang) * (bh * 0.36);
+      ctx.beginPath();
+      ctx.arc(rx, ry, 10 + (d % 3) * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Carica e disegna l'immagine locale del personaggio
+    let cached = puzImgCache[shapeDef.imgSrc];
+    if (!cached) {
+      cached = new Image();
+      cached.decoding = 'async';
+      puzImgCache[shapeDef.imgSrc] = cached;
+      cached.onload = () => {
+        if (puzShapeId === shapeDef.id && puzCanvas) {
+          rebuildActivePuzzle();
+        }
+      };
+      cached.onerror = () => {
+        delete puzImgCache[shapeDef.imgSrc];
+      };
+      cached.src = shapeDef.imgSrc;
+    }
+
+    if (cached.complete && cached.naturalWidth > 0) {
+      const padX = bw * 0.12;
+      const padY = bh * 0.10;
+      const maxW = bw - padX * 2;
+      const maxH = bh - padY * 2 - 22;
+      const scale = Math.min(maxW / cached.naturalWidth, maxH / cached.naturalHeight);
+      const drawW = cached.naturalWidth * scale;
+      const drawH = cached.naturalHeight * scale;
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(cached, cx - drawW / 2, cy - drawH / 2 - 10, drawW, drawH);
+      ctx.restore();
+    } else {
+      ctx.font = 'bold 92px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(shapeDef.icon || '✨', cx, cy - 10);
+    }
+
+    // Cartiglio nome personaggio in basso
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 106, y0 + bh - 56, 212, 34, 17);
+    ctx.fill();
+    ctx.strokeStyle = shapeDef.accent || '#3B82F6';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 18px Fredoka, Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${shapeDef.icon} ${shapeDef.label}`, cx, y0 + bh - 39);
+  } else if (id === 'shape_circle_sun') {
+    const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, bw * 0.55);
+    g.addColorStop(0, '#FEF08A');
+    g.addColorStop(0.55, '#FACC15');
+    g.addColorStop(1, '#F97316');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      ctx.fillStyle = i % 2 === 0 ? '#FDE047' : '#FB923C';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 115, cy + Math.sin(a) * 115);
+      ctx.lineTo(cx + Math.cos(a + 0.14) * 195, cy + Math.sin(a + 0.14) * 195);
+      ctx.lineTo(cx + Math.cos(a + 0.28) * 115, cy + Math.sin(a + 0.28) * 115);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FEF08A';
+    ctx.strokeStyle = '#EA580C';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 38, cy - 18, 12, 0, Math.PI * 2);
+    ctx.arc(cx + 38, cy - 18, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath();
+    ctx.arc(cx - 64, cy + 10, 14, 0, Math.PI * 2);
+    ctx.arc(cx + 64, cy + 10, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 8, 42, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else if (id === 'shape_diamond_gem') {
+    const g = ctx.createLinearGradient(x0, y0, x0 + bw, y0 + bh);
+    g.addColorStop(0, '#67E8F9');
+    g.addColorStop(0.5, '#38BDF8');
+    g.addColorStop(1, '#6366F1');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    const facets = [
+      { pts: [[cx, y0 + 18], [cx + 85, cy - 20], [cx, cy - 20]], col: '#CFFAFE' },
+      { pts: [[cx, y0 + 18], [cx - 85, cy - 20], [cx, cy - 20]], col: '#A5F3FC' },
+      { pts: [[cx, cy - 20], [cx + 85, cy - 20], [cx, y0 + bh - 18]], col: '#0284C7' },
+      { pts: [[cx, cy - 20], [cx - 85, cy - 20], [cx, y0 + bh - 18]], col: '#38BDF8' }
+    ];
+    facets.forEach((f) => {
+      ctx.fillStyle = f.col;
+      ctx.beginPath();
+      f.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+  } else if (id === 'shape_cloud_rainbow') {
+    const sky = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    sky.addColorStop(0, '#E0F2FE');
+    sky.addColorStop(1, '#FFFFFF');
+    ctx.fillStyle = sky;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#A855F7'].forEach((col, i) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.arc(cx, y0 + bh * 0.92, 220 - i * 16, Math.PI, 0);
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 42, cy + 16, 10, 0, Math.PI * 2);
+    ctx.arc(cx + 42, cy + 16, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#EC4899';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 28, 28, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  } else if (id === 'shape_castle_magic') {
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    g.addColorStop(0, '#A78BFA');
+    g.addColorStop(0.55, '#F472B6');
+    g.addColorStop(1, '#FDE68A');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(cx - 170, cy - 70, 340, 260);
+    ctx.fillStyle = '#3B82F6';
+    [cx - 140, cx, cx + 140].forEach((tx, idx) => {
+      const topY = idx === 1 ? y0 + 18 : y0 + 48;
+      ctx.beginPath();
+      ctx.moveTo(tx, topY);
+      ctx.lineTo(tx - 54, topY + 100);
+      ctx.lineTo(tx + 54, topY + 100);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.fillStyle = '#78350F';
+    ctx.beginPath();
+    ctx.arc(cx, y0 + bh - 45, 52, Math.PI, 0);
+    ctx.lineTo(cx + 52, y0 + bh + 10);
+    ctx.lineTo(cx - 52, y0 + bh + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FACC15';
+    [cx - 115, cx, cx + 115].forEach((wx) => {
+      ctx.beginPath();
+      ctx.arc(wx, cy - 10, 22, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (id === 'shape_crown_king') {
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    g.addColorStop(0, '#FEF08A');
+    g.addColorStop(0.55, '#FACC15');
+    g.addColorStop(1, '#D97706');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ctx.fillStyle = '#B45309';
+    ctx.fillRect(x0, y0 + bh - 86, bw, 30);
+    const jewels = [
+      { x: cx - 115, y: cy + 32, col: '#EF4444' },
+      { x: cx, y: cy + 16, col: '#3B82F6' },
+      { x: cx + 115, y: cy + 32, col: '#22C55E' }
+    ];
+    jewels.forEach((j) => {
+      ctx.fillStyle = j.col;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(j.x, j.y, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (id === 'shape_flower_spring') {
+    const g = ctx.createRadialGradient(cx, cy, 40, cx, cy, bw * 0.55);
+    g.addColorStop(0, '#FEF08A');
+    g.addColorStop(0.42, '#F472B6');
+    g.addColorStop(1, '#EC4899');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ctx.fillStyle = '#FACC15';
+    ctx.strokeStyle = '#EA580C';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(cx - 24, cy - 12, 9, 0, Math.PI * 2);
+    ctx.arc(cx + 24, cy - 12, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 6, 26, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else if (id === 'shape_house_sweet') {
+    ctx.fillStyle = '#FEF3C7';
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.moveTo(cx, y0 - 10);
+    ctx.lineTo(x0 + bw + 20, cy - 14);
+    ctx.lineTo(x0 - 20, cy - 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#92400E';
+    ctx.beginPath();
+    ctx.roundRect(cx - 44, y0 + bh - 135, 88, 145, 16);
+    ctx.fill();
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(cx + 24, y0 + bh - 68, 8, 0, Math.PI * 2);
+    ctx.fill();
+    [cx - 115, cx + 115].forEach((wx) => {
+      ctx.fillStyle = '#38BDF8';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(wx - 36, cy + 18, 72, 72, 12);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else if (id === 'shape_moon_night') {
+    const sky = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+    sky.addColorStop(0, '#0F172A');
+    sky.addColorStop(0.55, '#1E3A8A');
+    sky.addColorStop(1, '#4C1D95');
+    ctx.fillStyle = sky;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+    ctx.fillStyle = '#FEF08A';
+    for (let s = 0; s < 18; s++) {
+      const sx = x0 + 35 + ((s * 97) % (bw - 70));
+      const sy = y0 + 35 + ((s * 67) % (bh - 70));
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4 + (s % 3) * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(cx - 10, cy, 108, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E3A8A';
+    ctx.beginPath();
+    ctx.arc(cx + 42, cy - 22, 90, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'rect_dino' || id === 'anim_dino') {
     // Cielo soleggiato + Arcobaleno + Colline verdi + Brontosauro sorridente!
     const sky = ctx.createLinearGradient(0, y0, 0, y0 + bh);
     sky.addColorStop(0, '#38BDF8');
@@ -15476,6 +15969,9 @@ function renderPuzzleShapesStripDOM() {
 
 function applyPuzzleCategoryFromSubmenu(catKey, announce = true) {
   puzCategoryFilter = catKey || 'tutti';
+  document.querySelectorAll('[data-puz-cat]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.puzCat === puzCategoryFilter);
+  });
   const matching =
     puzCategoryFilter === 'tutti'
       ? PUZZLE_SHAPES
@@ -15490,8 +15986,10 @@ function applyPuzzleCategoryFromSubmenu(catKey, announce = true) {
 
   if (announce) {
     const names = {
-      tutti: 'Puzzle Magico! Scegli 6, 12, 24 o 36 pezzi e spostali a mano nella sagoma!',
-      geom: 'Puzzle delle Forme Geometriche: rettangoli, quadrati, triangoli ed esagoni!',
+      tutti: 'Puzzle Magico! 42 forme, animali, Disney e Marvel da completare!',
+      disney: 'Puzzle dei Personaggi Disney: Topolino, Elsa, Simba, Aladdin, Ariel e Mirabel!',
+      marvel: 'Puzzle dei Super Eroi Marvel: Spidey, Iron Man, Capitan America, Hulk e Groot!',
+      geom: 'Puzzle delle Forme Creative e Geometriche: sole, castello, corona, fiore e casetta!',
       animali: 'Puzzle con le Sagome degli Animali: dinosauro, leone, farfalla e balena!',
       bimbi: 'Puzzle con le Forme per Bambini: cuore, stella, razzo e macchinina!'
     };
@@ -15574,6 +16072,14 @@ function initMagicPuzzleGame() {
   document.querySelectorAll('[data-puz-cut]').forEach((btn) => {
     btn.addEventListener('click', () => {
       setPuzzleCutStyle(btn.dataset.puzCut, true);
+    });
+  });
+
+  // Pulsanti categoria tema: Tutti, Disney, Marvel, Forme, Animali, Bimbi
+  document.querySelectorAll('[data-puz-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playSportSound('puzzle_pickup', 0.78, 1.05);
+      applyPuzzleCategoryFromSubmenu(btn.dataset.puzCat, false);
     });
   });
 
