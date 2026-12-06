@@ -186,7 +186,7 @@ function loadAppProgress() {
     }
     if (Array.isArray(parsed.tracedLetters)) {
       parsed.tracedLetters.forEach((ch) => {
-        if (typeof ch === 'string' && /^[A-Z]$/.test(ch)) grafiaCompletedLetters.add(ch);
+        if (typeof ch === 'string' && /^[A-Z0-9]$/.test(ch)) grafiaCompletedLetters.add(ch);
       });
     }
   } catch (_) {
@@ -485,10 +485,11 @@ const MENU_WORLDS = {
       { key: 'mescola', icon: '🧪', label: 'Mescola i Colori', badge: 'Primari', panel: 'mescola' },
       { key: 'colora', icon: '🖌️', label: 'Colora il Dino', badge: 'Pastelli', panel: 'colora' },
       { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti + 20 Sfondi', panel: 'libera' },
-      { key: 'grafia', icon: '✍️', label: 'Prima Grafia', badge: 'Alfabeto A–Z', panel: 'grafia' }
+      { key: 'grafia', icon: '✍️', label: 'Prima Grafia', badge: 'A–Z • 0–9', panel: 'grafia' }
     ],
     quickChips: [
-      { label: '✍️ Prima Grafia A–Z', run: () => { selectSubmenuItem('arte', 'grafia', true); } },
+      { label: '🔤 Lettere A–Z', run: () => { selectSubmenuItem('arte', 'grafia', false); if (typeof setGrafiaMode === 'function') setGrafiaMode('letters', true); } },
+      { label: '🔢 Numeri 0–9', run: () => { selectSubmenuItem('arte', 'grafia', false); if (typeof setGrafiaMode === 'function') setGrafiaMode('numbers', true); } },
       { label: '✨ 10 Effetti', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('effects', false); } },
       { label: '🖼️ 20 Sfondi', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('bgs', false); } },
       { label: '⛶ Schermo Intero', run: () => { selectSubmenuItem('arte', 'libera', false); enterFreehandFullscreen(); } }
@@ -14724,6 +14725,81 @@ const GRAFIA_ALPHABET = [
   }
 ];
 
+const GRAFIA_NUMBERS = [
+  {
+    ch: '0', word: 'Zero', emoji: '🫧',
+    strokes: [
+      grafiaArc(0.50, 0.50, 0.30, 0.42, -90, 270, 32)
+    ]
+  },
+  {
+    ch: '1', word: 'Uno', emoji: '☀️',
+    strokes: [
+      [[0.30, 0.25], [0.52, 0.08], [0.52, 0.92]],
+      [[0.30, 0.92], [0.74, 0.92]]
+    ]
+  },
+  {
+    ch: '2', word: 'Due', emoji: '🍒',
+    strokes: [
+      [...grafiaArc(0.50, 0.30, 0.28, 0.22, -165, 25, 20), [0.22, 0.92], [0.80, 0.92]]
+    ]
+  },
+  {
+    ch: '3', word: 'Tre', emoji: '🎈',
+    strokes: [
+      [
+        ...grafiaArc(0.48, 0.29, 0.26, 0.21, -145, 90, 18),
+        ...grafiaArc(0.50, 0.71, 0.28, 0.21, -90, 155, 18)
+      ]
+    ]
+  },
+  {
+    ch: '4', word: 'Quattro', emoji: '🍀',
+    strokes: [
+      [[0.58, 0.08], [0.18, 0.64], [0.82, 0.64]],
+      [[0.62, 0.08], [0.62, 0.92]]
+    ]
+  },
+  {
+    ch: '5', word: 'Cinque', emoji: '⭐',
+    strokes: [
+      [[0.74, 0.08], [0.28, 0.08]],
+      [[0.28, 0.08], [0.26, 0.48], ...grafiaArc(0.50, 0.68, 0.28, 0.24, -125, 165, 22)]
+    ]
+  },
+  {
+    ch: '6', word: 'Sei', emoji: '🐞',
+    strokes: [
+      [
+        ...grafiaArc(0.54, 0.48, 0.30, 0.40, -55, -235, 20),
+        ...grafiaArc(0.50, 0.68, 0.26, 0.24, 180, -170, 22)
+      ]
+    ]
+  },
+  {
+    ch: '7', word: 'Sette', emoji: '🌈',
+    strokes: [
+      [[0.22, 0.10], [0.78, 0.10], [0.36, 0.92]]
+    ]
+  },
+  {
+    ch: '8', word: 'Otto', emoji: '🐙',
+    strokes: [
+      grafiaArc(0.50, 0.29, 0.24, 0.21, -90, 270, 24),
+      grafiaArc(0.50, 0.71, 0.27, 0.21, -90, 270, 24)
+    ]
+  },
+  {
+    ch: '9', word: 'Nove', emoji: '🧁',
+    strokes: [
+      grafiaArc(0.50, 0.31, 0.26, 0.23, 0, -360, 24),
+      [[0.76, 0.31], [0.74, 0.68], ...grafiaArc(0.48, 0.70, 0.26, 0.22, 0, 145, 14)]
+    ]
+  }
+];
+
+let grafiaMode = 'letters'; // 'letters' | 'numbers'
 let grafiaCurrentIdx = 0;
 let grafiaColorId = 'arcobaleno';
 let grafiaSampledStrokes = [];
@@ -14738,6 +14814,19 @@ let grafiaDemoRaf = null;
 let grafiaDemoStrokeIdx = 0;
 let grafiaDemoProgress = 0;
 let grafiaPulseRaf = null;
+
+function getActiveGrafiaList() {
+  return grafiaMode === 'numbers' ? GRAFIA_NUMBERS : GRAFIA_ALPHABET;
+}
+
+function setGrafiaMode(mode, announce = true) {
+  grafiaMode = mode === 'numbers' ? 'numbers' : 'letters';
+  const btnLetters = document.getElementById('btn-grafia-mode-letters');
+  const btnNumbers = document.getElementById('btn-grafia-mode-numbers');
+  if (btnLetters) btnLetters.classList.toggle('is-active', grafiaMode === 'letters');
+  if (btnNumbers) btnNumbers.classList.toggle('is-active', grafiaMode === 'numbers');
+  selectGrafiaLetter(0, announce);
+}
 
 function getGrafiaLetterBounds(w, h) {
   const boxH = h * 0.74;
@@ -14759,9 +14848,14 @@ function getGrafiaStrokeColor(stepIdx, totalSteps) {
 }
 
 function speakCurrentGrafiaLetter() {
-  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+  const list = getActiveGrafiaList();
+  const item = list[grafiaCurrentIdx];
   if (!item) return;
-  speakItalian(`${item.ch} come ${item.word}! Segui la stellina per ricalcare la lettera ${item.ch}!`);
+  if (grafiaMode === 'numbers') {
+    speakItalian(`Numero ${item.ch}, ${item.word}! Segui la stellina per ricalcare il numero ${item.ch}!`);
+  } else {
+    speakItalian(`${item.ch} come ${item.word}! Segui la stellina per ricalcare la lettera ${item.ch}!`);
+  }
 }
 
 function renderGrafiaLettersBar() {
@@ -14769,21 +14863,32 @@ function renderGrafiaLettersBar() {
   if (!bar) return;
   bar.innerHTML = '';
 
-  GRAFIA_ALPHABET.forEach((item, idx) => {
+  const list = getActiveGrafiaList();
+  let doneInMode = 0;
+
+  list.forEach((item, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     const isAct = idx === grafiaCurrentIdx;
     const isDone = grafiaCompletedLetters.has(item.ch);
+    if (isDone) doneInMode += 1;
     btn.className = `grafia-letter-pill${isAct ? ' is-active' : ''}${isDone ? ' is-done' : ''}`;
     btn.id = `grafia-pill-${item.ch}`;
     btn.textContent = item.ch;
-    btn.setAttribute('aria-label', `Lettera ${item.ch} come ${item.word}`);
+    btn.setAttribute(
+      'aria-label',
+      grafiaMode === 'numbers' ? `Numero ${item.ch}, ${item.word}` : `Lettera ${item.ch} come ${item.word}`
+    );
     btn.addEventListener('click', () => selectGrafiaLetter(idx, true));
     bar.appendChild(btn);
   });
 
+  const labelEl = document.getElementById('grafia-progress-label');
   const countEl = document.getElementById('grafia-completed-count');
-  if (countEl) countEl.textContent = String(grafiaCompletedLetters.size);
+  const totalEl = document.getElementById('grafia-progress-total');
+  if (labelEl) labelEl.textContent = grafiaMode === 'numbers' ? '🔢 Numeri:' : '✍️ Lettere:';
+  if (countEl) countEl.textContent = String(doneInMode);
+  if (totalEl) totalEl.textContent = `/ ${list.length}`;
 }
 
 function renderGrafiaColorsGrid() {
@@ -14814,8 +14919,9 @@ function renderGrafiaColorsGrid() {
 
 function selectGrafiaLetter(idx, announce = true) {
   stopGrafiaDemo();
-  grafiaCurrentIdx = ((idx % GRAFIA_ALPHABET.length) + GRAFIA_ALPHABET.length) % GRAFIA_ALPHABET.length;
-  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+  const list = getActiveGrafiaList();
+  grafiaCurrentIdx = ((idx % list.length) + list.length) % list.length;
+  const item = list[grafiaCurrentIdx];
 
   grafiaSampledStrokes = item.strokes.map((st) => grafiaSamplePolyline(st, 0.028));
   grafiaActiveStrokeIdx = 0;
@@ -14828,12 +14934,20 @@ function selectGrafiaLetter(idx, announce = true) {
   const emojiEl = document.getElementById('grafia-word-emoji');
   const textEl = document.getElementById('grafia-word-text');
   if (emojiEl) emojiEl.textContent = item.emoji;
-  if (textEl) textEl.innerHTML = `<strong>${item.ch}</strong> come ${item.word}`;
+  if (textEl) {
+    textEl.innerHTML =
+      grafiaMode === 'numbers'
+        ? `<strong>${item.ch}</strong> — ${item.word}`
+        : `<strong>${item.ch}</strong> come ${item.word}`;
+  }
 
   const feedbackEl = document.getElementById('grafia-feedback-banner');
   if (feedbackEl) {
     feedbackEl.classList.remove('is-success');
-    feedbackEl.textContent = `⭐ Parti dalla stellina 1 e segui le frecce per scrivere la lettera ${item.ch}!`;
+    feedbackEl.textContent =
+      grafiaMode === 'numbers'
+        ? `⭐ Parti dalla stellina 1 e segui le frecce per scrivere il numero ${item.ch}!`
+        : `⭐ Parti dalla stellina 1 e segui le frecce per scrivere la lettera ${item.ch}!`;
   }
 
   const nextBtn = document.getElementById('btn-grafia-next');
@@ -14970,7 +15084,7 @@ function drawGrafiaScene() {
   ctx.setLineDash([]);
 
   // Emoji decorativa leggera nell'angolo in alto a destra
-  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+  const item = getActiveGrafiaList()[grafiaCurrentIdx];
   if (item) {
     ctx.save();
     ctx.font = '52px serif';
@@ -15203,25 +15317,32 @@ function handleGrafiaPointer(ev, isStart) {
       grafiaLastChimeIdx = -1;
 
       if (grafiaActiveStrokeIdx >= grafiaSampledStrokes.length) {
-        // LETTERA COMPLETATA!
+        // LETTERA O NUMERO COMPLETATO!
         grafiaLetterDone = true;
-        const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+        const item = getActiveGrafiaList()[grafiaCurrentIdx];
         const isFirstTime = !grafiaCompletedLetters.has(item.ch);
         grafiaCompletedLetters.add(item.ch);
         saveAppProgress();
         renderGrafiaLettersBar();
 
         const feedbackEl = document.getElementById('grafia-feedback-banner');
+        const isNum = grafiaMode === 'numbers';
         if (feedbackEl) {
           feedbackEl.classList.add('is-success');
-          feedbackEl.textContent = `🎉 Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word} ${item.emoji}!`;
+          feedbackEl.textContent = isNum
+            ? `🎉 Bravissimo! Hai scritto il numero ${item.ch} (${item.word}) ${item.emoji}!`
+            : `🎉 Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word} ${item.emoji}!`;
         }
         const nextBtn = document.getElementById('btn-grafia-next');
         if (nextBtn) nextBtn.classList.add('cta-next-pulse');
 
         playMelody([523.25, 659.25, 783.99, 1046.5]);
         playSfxTone(1046.5, 0.24, 0.32);
-        speakItalian(`Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word}!`);
+        speakItalian(
+          isNum
+            ? `Bravissimo! Hai scritto il numero ${item.ch}, ${item.word}!`
+            : `Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word}!`
+        );
 
         spawnSparkle(ev.clientX, ev.clientY, item.emoji);
         spawnSparkle(ev.clientX - 36, ev.clientY - 24, '⭐');
@@ -15269,6 +15390,11 @@ function initPrimaGrafiaGame() {
   };
   canvas.addEventListener('pointerup', endDraw);
   canvas.addEventListener('pointercancel', endDraw);
+
+  const btnModeLetters = document.getElementById('btn-grafia-mode-letters');
+  const btnModeNumbers = document.getElementById('btn-grafia-mode-numbers');
+  if (btnModeLetters) btnModeLetters.addEventListener('click', () => setGrafiaMode('letters', true));
+  if (btnModeNumbers) btnModeNumbers.addEventListener('click', () => setGrafiaMode('numbers', true));
 
   const barEl = document.getElementById('grafia-letters-bar');
   const btnScrollPrev = document.getElementById('btn-grafia-scroll-prev');

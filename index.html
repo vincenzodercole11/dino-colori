@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=9" />
+  <link rel="stylesheet" href="index.css?v=10" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -876,21 +876,38 @@
       </div>
     </section>
 
-    <!-- ATTIVITÀ 7B: Prima Grafia — Ricalca le Lettere dell'Alfabeto A-Z -->
+    <!-- ATTIVITÀ 7B: Prima Grafia — Ricalca Lettere (A-Z) e Numeri (0-9) -->
     <section class="activity-panel" id="panel-grafia" aria-labelledby="heading-grafia">
       <div class="storybook-shell">
         <div class="section-intro">
-          <h2 id="heading-grafia">✍️ Prima Grafia — Ricalca l'Alfabeto!</h2>
-          <p>Segui la stellina luminosa con il dito o il mouse per scrivere tutte le 26 lettere dell'alfabeto con colori e suoni dolci!</p>
+          <h2 id="heading-grafia">✍️ Prima Grafia — Lettere e Numeri!</h2>
+          <p>Segui la stellina luminosa con il dito o il mouse per scrivere tutte le lettere (A–Z) e i numeri (0–9) con colori e suoni dolci!</p>
         </div>
 
-        <!-- Barra lettere A-Z scorrevole con stelline completate -->
-        <div class="spidey-carousel-shell grafia-letters-wrap">
-          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-prev" aria-label="Scorri lettere a sinistra" title="Lettere precedenti">◀</button>
-          <div class="grafia-letters-bar" id="grafia-letters-bar" role="group" aria-label="Scegli una lettera da A a Z">
-            <!-- 26 pulsanti lettera A-Z generati da app.js -->
+        <!-- Scelta modalità: Lettere A-Z oppure Numeri 0-9 -->
+        <div class="animal-toolbar" style="margin-bottom: 10px;">
+          <div class="animal-submode-tabs" role="group" aria-label="Scegli Lettere o Numeri">
+            <button type="button" class="template-pill is-active" id="btn-grafia-mode-letters">
+              🔤 Lettere (A–Z)
+            </button>
+            <button type="button" class="template-pill" id="btn-grafia-mode-numbers">
+              🔢 Numeri (0–9)
+            </button>
           </div>
-          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-next" aria-label="Scorri lettere a destra" title="Lettere successive">▶</button>
+          <div class="animal-progress-pill" id="grafia-progress-badge" aria-live="polite">
+            <span id="grafia-progress-label">✍️ Lettere:</span>
+            <strong id="grafia-completed-count">0</strong>
+            <span id="grafia-progress-total">/ 26</span>
+          </div>
+        </div>
+
+        <!-- Barra lettere A-Z o numeri 0-9 scorrevole con stelline completate -->
+        <div class="spidey-carousel-shell grafia-letters-wrap">
+          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-prev" aria-label="Scorri a sinistra" title="Precedenti">◀</button>
+          <div class="grafia-letters-bar" id="grafia-letters-bar" role="group" aria-label="Scegli una lettera o un numero">
+            <!-- Pulsanti A-Z o 0-9 generati da app.js -->
+          </div>
+          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-next" aria-label="Scorri a destra" title="Successivi">▶</button>
         </div>
 
         <!-- Palco principale: Lavagna Quaderno + Strumenti Pastelli -->
@@ -900,11 +917,6 @@
               <div class="grafia-word-pill" id="grafia-word-pill">
                 <span class="grafia-word-emoji" id="grafia-word-emoji" aria-hidden="true">🐝</span>
                 <span class="grafia-word-text" id="grafia-word-text"><strong>A</strong> come Ape</span>
-              </div>
-              <div class="animal-progress-pill" id="grafia-progress-badge" aria-live="polite">
-                <span>✍️ Lettere:</span>
-                <strong id="grafia-completed-count">0</strong>
-                <span>/ 26</span>
               </div>
             </div>
 
@@ -1400,6 +1412,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
