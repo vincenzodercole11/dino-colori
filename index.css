@@ -4206,7 +4206,9 @@ body.game-panel-fs-active .site-footer {
 #panel-dinopark.is-game-fullscreen,
 #panel-dinopark:fullscreen,
 #panel-carrozzeria.is-game-fullscreen,
-#panel-carrozzeria:fullscreen {
+#panel-carrozzeria:fullscreen,
+#panel-basket.is-game-fullscreen,
+#panel-basket:fullscreen {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
@@ -4268,7 +4270,9 @@ body.game-panel-fs-active .site-footer {
 #panel-dinopark.is-game-fullscreen .storybook-shell,
 #panel-dinopark:fullscreen .storybook-shell,
 #panel-carrozzeria.is-game-fullscreen .storybook-shell,
-#panel-carrozzeria:fullscreen .storybook-shell {
+#panel-carrozzeria:fullscreen .storybook-shell,
+#panel-basket.is-game-fullscreen .storybook-shell,
+#panel-basket:fullscreen .storybook-shell {
   flex: 0 0 auto !important;
   height: auto !important;
   max-width: 1080px !important;
@@ -9099,6 +9103,55 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   .world-globe-3d-hint {
     font-size: 0.7rem;
     padding: 4px 10px;
+  }
+}
+
+/* ==========================================================================
+   ATTIVITÀ 23: 🏀 Basket 3D — Arena PBR, Traiettoria & Festeggiamenti
+   ========================================================================== */
+.basket-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.basket-dist-pills,
+.basket-scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.basket-stage-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid #f97316;
+  background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d16 70%, #030712 100%);
+  box-shadow:
+    0 24px 52px -14px rgba(2, 6, 23, 0.62),
+    0 0 0 1px rgba(249, 115, 22, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  margin-bottom: 14px;
+}
+
+#basket-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 920 / 480;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+@media (max-width: 600px) {
+  #basket-canvas {
+    aspect-ratio: 4 / 3;
   }
 }
 

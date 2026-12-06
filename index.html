@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=36" />
+  <link rel="stylesheet" href="index.css?v=37" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -2160,6 +2160,66 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 23: 🏀 Basket 3D — Traiettoria Parabolica & Festeggiamenti!
+         ================================================================ -->
+    <section class="activity-panel" id="panel-basket" aria-labelledby="heading-basket">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-basket">🏀 Basket 3D — Tiro con Traiettoria &amp; Esultanza!</h2>
+          <p>Trascina sulla palla per mirare con la traiettoria luminosa 3D e rilascia per tirare, oppure premi <strong>TIRA!</strong> Fai canestro per vedere i festeggiamenti del campione!</p>
+        </div>
+
+        <div class="basket-top-bar">
+          <div class="basket-dist-pills" id="basket-dist-pills" role="group" aria-label="Distanza di tiro">
+            <button type="button" class="template-pill is-active" data-basket-dist="free">🏀 Tiro Libero (2 pt)</button>
+            <button type="button" class="template-pill" data-basket-dist="three">🎯 Da 3 Punti (3 pt)</button>
+            <button type="button" class="template-pill" data-basket-dist="super">🚀 Super Tiro (5 pt)</button>
+          </div>
+          <div class="basket-scoreboard" aria-live="polite">
+            <span class="animal-progress-pill">🏀 Canestri: <strong id="basket-made-count">0</strong></span>
+            <span class="animal-progress-pill">🏆 Punti: <strong id="basket-score-count">0</strong></span>
+            <span class="animal-progress-pill">🔥 Serie: <strong id="basket-streak-count">0</strong></span>
+          </div>
+        </div>
+
+        <div class="basket-stage-wrap" id="basket-stage-wrap">
+          <canvas id="basket-canvas" width="920" height="480" aria-label="Campo da Basket 3D con traiettoria di tiro e giocatore animato"></canvas>
+          <div class="garage-hud-bar basket-hud-bar">
+            <span class="garage-hud-badge" id="basket-hud-badge">🏀 Trascina per mirare la traiettoria 3D o premi TIRA!</span>
+            <div class="garage-hud-actions">
+              <button type="button" class="garage-hud-btn is-turbo" id="btn-basket-shoot">🏀 TIRA!</button>
+              <button type="button" class="garage-hud-btn is-active" id="btn-basket-celebrate">🎉 Festeggia!</button>
+              <button type="button" class="garage-hud-btn" id="btn-basket-reset">🔄 Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-dock basket-dock">
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">👕 Maglia:</span>
+            <div class="garage-colors-row" id="basket-jersey-row" role="group" aria-label="Colore maglia giocatore">
+              <button type="button" class="garage-color-swatch is-active" data-basket-jersey="#DC2626" style="background-color:#DC2626" title="Rosso Campioni" aria-label="Maglia Rossa"></button>
+              <button type="button" class="garage-color-swatch" data-basket-jersey="#EAB308" style="background-color:#EAB308" title="Giallo Oro" aria-label="Maglia Gialla"></button>
+              <button type="button" class="garage-color-swatch" data-basket-jersey="#2563EB" style="background-color:#2563EB" title="Blu Elettrico" aria-label="Maglia Blu"></button>
+              <button type="button" class="garage-color-swatch" data-basket-jersey="#16A34A" style="background-color:#16A34A" title="Verde Smeraldo" aria-label="Maglia Verde"></button>
+              <button type="button" class="garage-color-swatch" data-basket-jersey="#9333EA" style="background-color:#9333EA" title="Viola Magic" aria-label="Maglia Viola"></button>
+            </div>
+          </div>
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">🎉 Esultanza:</span>
+            <div class="garage-pills-row" id="basket-celeb-pills" role="group" aria-label="Tipo di festeggiamento">
+              <button type="button" class="template-pill is-active" data-basket-celeb="auto">✨ Tutte a rotazione</button>
+              <button type="button" class="template-pill" data-basket-celeb="spin">🤸 Piroetta 360°</button>
+              <button type="button" class="template-pill" data-basket-celeb="dance">💃 Ballo Vittoria</button>
+              <button type="button" class="template-pill" data-basket-celeb="boom">🔥 Tripla Boom</button>
+              <button type="button" class="template-pill" data-basket-celeb="star">⭐ Salto Stellare</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -2229,6 +2289,6 @@
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/three.min.js"></script>
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

@@ -747,6 +747,17 @@ const MENU_WORLDS = {
         }
       },
       {
+        key: 'sport-basket',
+        icon: '🏀',
+        label: 'Basket 3D',
+        badge: 'Traiettoria & Esultanza!',
+        panel: 'basket',
+        onActivate: (announce) => {
+          startBasketLoop();
+          if (announce) speakItalian('Benvenuto al Basket 3D! Trascina per mirare la traiettoria luminosa e fai canestro per vedere il campione festeggiare!');
+        }
+      },
+      {
         key: 'sport-bowling',
         icon: '🎳',
         label: 'Bowling',
@@ -786,6 +797,7 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🏀 Basket 3D', run: () => { selectSubmenuItem('sport', 'sport-basket', true); } },
       { label: '👕 Crea il Campione', run: () => { selectSubmenuItem('sport', 'sport-avatar', true); } },
       { label: '🎳 Bowling', run: () => { selectSubmenuItem('sport', 'sport-bowling', true); } },
       { label: '🎱 Biliardo', run: () => { selectSubmenuItem('sport', 'sport-biliardo', true); } },
@@ -7344,6 +7356,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCittaQuizGame();
   initDinoParkGames();
   initGarageWorkshop();
+  initBasket3DGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -12932,6 +12945,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-citta',
     'panel-dinopark',
     'panel-carrozzeria',
+    'panel-basket',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -25748,4 +25762,858 @@ function initGarageWorkshop() {
 
   startGarageLoop();
 }
+
+// ============================================================================
+// ATTIVITÀ 23: 🏀 BASKET 3D — TRAIETTORIA PARABOLICA & FESTEGGIAMENTI (Three.js)
+// Arena PBR • Palla 3D • Traiettoria Luminosa • Giocatore Animato con 4 Esultanze
+// ============================================================================
+
+const BASKET_DISTANCES = {
+  free:  { label: 'Tiro Libero', pts: 2, z: 0.2,  flightT: 1.12 },
+  three: { label: 'Da 3 Punti',  pts: 3, z: 2.15, flightT: 1.28 },
+  super: { label: 'Super Tiro',  pts: 5, z: 3.65, flightT: 1.42 }
+};
+
+const BASKET_CELEB_LIST = ['spin', 'dance', 'boom', 'star'];
+const BASKET_CELEB_NAMES = {
+  spin: '🤸 Piroetta 360°!',
+  dance: '💃 Ballo della Vittoria!',
+  boom: '🔥 Esultanza Tripla Boom!',
+  star: '⭐ Salto Stellare!'
+};
+
+let bkCanvas = null;
+let bkRenderer = null;
+let bkScene = null;
+let bkCamera = null;
+let bkRaf = null;
+let bkTime = 0;
+
+let bkBallMesh = null;
+let bkNetGroup = null;
+let bkPlayerGroup = null;
+let bkPlayerParts = null;
+let bkJerseyMat = null;
+let bkTrajDots = [];
+let bkConfetti = [];
+let bkArenaLight = null;
+
+let bkDistKey = 'free';
+let bkJerseyHex = '#DC2626';
+let bkCelebPref = 'auto';
+let bkCelebIndex = 0;
+
+let bkMade = 0;
+let bkScore = 0;
+let bkStreak = 0;
+
+// Stato tiro e fisica
+const BK_HOOP = { x: 0, y: 3.05, z: -4.6, r: 0.44 };
+const BK_GRAV = -9.8;
+let bkState = 'aim'; // 'aim' | 'flight' | 'celebrate' | 'reset'
+let bkAimYaw = 0;      // offset orizzontale (-1.4 .. +1.4)
+let bkAimPower = 1.0;  // moltiplicatore forza (0.78 .. 1.24)
+let bkAimArc = 0.0;    // offset arco (-0.2 .. +0.35)
+let bkDragActive = false;
+let bkDragStartX = 0;
+let bkDragStartY = 0;
+
+let bkBallPos = null;
+let bkBallVel = null;
+let bkBallPrevY = 0;
+let bkScoredThisShot = false;
+let bkFlightTimer = 0;
+let bkNetSwish = 0;
+let bkShootAnim = 0;
+let bkCelebTimer = 0;
+let bkActiveCeleb = 'spin';
+
+function playBasketSound(type) {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (type === 'shoot') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(220, now);
+      o.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.17);
+    } else if (type === 'rim') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(310, now);
+      o.frequency.exponentialRampToValueAtTime(115, now + 0.14);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.18);
+    } else if (type === 'swish') {
+      // Suono fruscio rete (Swish!) + boato stadio + fanfara vittoria
+      const len = Math.floor(ctx.sampleRate * 0.24);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2800, now);
+      bp.Q.value = 1.6;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.22, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      src.connect(bp).connect(ng).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.26);
+
+      // Fanfara esultanza
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.085);
+        g.gain.setValueAtTime(0.001, now + 0.08 + idx * 0.085);
+        g.gain.linearRampToValueAtTime(0.16, now + 0.1 + idx * 0.085);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.36 + idx * 0.085);
+        o.connect(g).connect(ctx.destination);
+        o.start(now + 0.08 + idx * 0.085);
+        o.stop(now + 0.38 + idx * 0.085);
+      });
+    } else if (type === 'bounce') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(160, now);
+      o.frequency.exponentialRampToValueAtTime(65, now + 0.1);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.12);
+    }
+  } catch (_) {}
+}
+
+function createBasketCourtTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  // Listoni di parquet in legno d'acero lucido
+  ctx.fillStyle = '#c88a4b';
+  ctx.fillRect(0, 0, 512, 512);
+  const plankH = 16;
+  for (let y = 0; y < 512; y += plankH) {
+    for (let x = 0; x < 512; x += 64) {
+      const off = (y / plankH) % 2 === 0 ? 0 : 32;
+      const shade = ((x * 7 + y * 13) % 28) - 14;
+      ctx.fillStyle = `rgb(${202 + shade}, ${138 + Math.round(shade * 0.8)}, ${74 + Math.round(shade * 0.5)})`;
+      ctx.fillRect((x + off) % 512, y, 63, plankH - 1);
+    }
+  }
+  // Area verniciata blu/arancio + linee campo bianche
+  ctx.fillStyle = 'rgba(29, 78, 216, 0.78)';
+  ctx.fillRect(184, 0, 144, 215);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(184, 0, 144, 215);
+
+  // Cerchio tiro libero
+  ctx.beginPath();
+  ctx.arc(256, 215, 72, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Arco dei 3 punti
+  ctx.beginPath();
+  ctx.arc(256, 55, 225, 0.12 * Math.PI, 0.88 * Math.PI);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function createBasketballTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(0, 0, 256, 128);
+  // Grana pelle zigrinata
+  for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(124,45,18,0.22)' : 'rgba(253,186,116,0.18)';
+    ctx.fillRect(Math.random() * 256, Math.random() * 128, 2, 2);
+  }
+  // Cuciture nere tipiche della palla da basket
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 64); ctx.lineTo(256, 64);
+  ctx.moveTo(64, 0); ctx.lineTo(64, 128);
+  ctx.moveTo(192, 0); ctx.lineTo(192, 128);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(128, 64, 48, 0, Math.PI * 2);
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function buildBasketPlayer3D() {
+  const grp = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.55 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.7 });
+  bkJerseyMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(bkJerseyHex), roughness: 0.42, clearcoat: 0.25 });
+  const shortsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55 });
+  const shoeMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.25, clearcoat: 0.5 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+
+  // Torso (maglia)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.74, 18), bkJerseyMat);
+  torso.position.y = 1.18;
+  torso.castShadow = true;
+  grp.add(torso);
+
+  // Pantaloncini
+  const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.34, 18), shortsMat);
+  shorts.position.y = 0.72;
+  shorts.castShadow = true;
+  grp.add(shorts);
+
+  // Testa + fascetta + capelli + sorriso
+  const headGrp = new THREE.Group();
+  headGrp.position.y = 1.76;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 18), skinMat);
+  head.castShadow = true;
+  headGrp.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+  hair.position.y = 0.03;
+  headGrp.add(hair);
+  const headband = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.032, 8, 24), bandMat);
+  headband.rotation.x = Math.PI / 2;
+  headband.position.y = 0.07;
+  headGrp.add(headband);
+  // Occhi e sorriso rivolti verso il canestro (-Z) e leggero profilo
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  [-0.07, 0.07].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), eyeMat);
+    eye.position.set(ex, 0.02, -0.2);
+    headGrp.add(eye);
+  });
+  grp.add(headGrp);
+
+  // Braccia articolate (pivot sulla spalla)
+  const makeArm = (side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.34, 1.46, 0);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.62, 12), skinMat);
+    arm.position.y = -0.28;
+    arm.castShadow = true;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), skinMat);
+    hand.position.y = -0.6;
+    pivot.add(arm, hand);
+    grp.add(pivot);
+    return pivot;
+  };
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+
+  // Gambe articolate + scarpe da basket
+  const makeLeg = (side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.14, 0.62, 0);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.064, 0.56, 12), skinMat);
+    leg.position.y = -0.28;
+    leg.castShadow = true;
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.28), shoeMat);
+    shoe.position.set(0, -0.57, -0.05);
+    pivot.add(leg, shoe);
+    grp.add(pivot);
+    return pivot;
+  };
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+
+  bkPlayerParts = { headGrp, leftArm, rightArm, leftLeg, rightLeg };
+  return grp;
+}
+
+function getBasketLaunchOrigin() {
+  const cfg = BASKET_DISTANCES[bkDistKey] || BASKET_DISTANCES.free;
+  return new THREE.Vector3(0.32, 2.12, cfg.z - 0.35);
+}
+
+function computeBasketShotVelocity() {
+  const cfg = BASKET_DISTANCES[bkDistKey] || BASKET_DISTANCES.free;
+  const p0 = getBasketLaunchOrigin();
+  const T = cfg.flightT + bkAimArc;
+  const targetX = BK_HOOP.x + bkAimYaw;
+  const targetZ = BK_HOOP.z;
+  const targetY = BK_HOOP.y + 0.16;
+
+  const vx = (targetX - p0.x) / T;
+  const vz = ((targetZ - p0.z) / T) * bkAimPower;
+  const vy = ((targetY - p0.y - 0.5 * BK_GRAV * T * T) / T) * (0.94 + bkAimPower * 0.06);
+  return new THREE.Vector3(vx, vy, vz);
+}
+
+function updateBasketTrajectoryPreview() {
+  if (!bkTrajDots.length) return;
+  const show = bkState === 'aim';
+  const p0 = getBasketLaunchOrigin();
+  const v0 = computeBasketShotVelocity();
+  const cfg = BASKET_DISTANCES[bkDistKey] || BASKET_DISTANCES.free;
+  const maxT = (cfg.flightT + bkAimArc) * 1.06;
+
+  // Controlla se la traiettoria passa vicinissima al centro del canestro -> verde brillante!
+  let isLockedOn = false;
+  for (let s = 1; s <= 28; s++) {
+    const t = (s / 28) * maxT;
+    const x = p0.x + v0.x * t;
+    const y = p0.y + v0.y * t + 0.5 * BK_GRAV * t * t;
+    const z = p0.z + v0.z * t;
+    const vy = v0.y + BK_GRAV * t;
+    if (vy < 0 && Math.abs(y - BK_HOOP.y) < 0.24 && Math.hypot(x - BK_HOOP.x, z - BK_HOOP.z) < 0.34) {
+      isLockedOn = true;
+      break;
+    }
+  }
+
+  bkTrajDots.forEach((dot, idx) => {
+    dot.visible = show;
+    if (!show) return;
+    const frac = (idx + 1) / bkTrajDots.length;
+    const t = frac * maxT;
+    const x = p0.x + v0.x * t;
+    const y = p0.y + v0.y * t + 0.5 * BK_GRAV * t * t;
+    const z = p0.z + v0.z * t;
+    dot.position.set(x, Math.max(0.15, y), z);
+    const sc = 0.65 + (1 - frac) * 0.55;
+    dot.scale.setScalar(sc);
+    dot.material.color.setHex(isLockedOn ? 0x22c55e : 0x38bdf8);
+  });
+}
+
+function spawnBasketConfetti() {
+  const cols = [0xfacc15, 0xef4444, 0x38bdf8, 0x22c55e, 0xa855f7, 0xf97316];
+  bkConfetti.forEach((cf, i) => {
+    cf.mesh.visible = true;
+    cf.mesh.position.set(BK_HOOP.x + (Math.random() - 0.5) * 0.6, BK_HOOP.y + 0.2, BK_HOOP.z + (Math.random() - 0.5) * 0.6);
+    cf.mesh.material.color.setHex(cols[i % cols.length]);
+    cf.vel.set((Math.random() - 0.5) * 4.8, 2.2 + Math.random() * 3.8, (Math.random() - 0.5) * 4.8);
+    cf.life = 1.8 + Math.random() * 0.9;
+  });
+}
+
+function triggerBasketCelebration(fromScore = false) {
+  bkState = 'celebrate';
+  bkCelebTimer = 2.4;
+  if (bkCelebPref === 'auto') {
+    bkActiveCeleb = BASKET_CELEB_LIST[bkCelebIndex % BASKET_CELEB_LIST.length];
+    bkCelebIndex++;
+  } else {
+    bkActiveCeleb = bkCelebPref;
+  }
+  spawnBasketConfetti();
+  const hud = document.getElementById('basket-hud-badge');
+  if (hud) {
+    hud.textContent = fromScore
+      ? `🏀 SWISH! CANESTRO! ${BASKET_CELEB_NAMES[bkActiveCeleb]}`
+      : `🎉 ${BASKET_CELEB_NAMES[bkActiveCeleb]}`;
+  }
+  if (!fromScore) {
+    playBasketSound('swish');
+    speakItalian(`Evviva! ${BASKET_CELEB_NAMES[bkActiveCeleb].replace(/[^a-zA-ZÀ-ÿ0-9° ]/g, '')}`);
+  }
+}
+
+function launchBasketShot(autoAim = false) {
+  if (bkState === 'flight') return;
+  if (autoAim) {
+    bkAimYaw = (Math.random() - 0.5) * 0.14;
+    bkAimPower = 1.0;
+    bkAimArc = 0.04;
+  }
+  bkBallPos = getBasketLaunchOrigin();
+  bkBallVel = computeBasketShotVelocity();
+  bkBallPrevY = bkBallPos.y;
+  bkScoredThisShot = false;
+  bkFlightTimer = 0;
+  bkShootAnim = 0.55;
+  bkState = 'flight';
+  playBasketSound('shoot');
+  const hud = document.getElementById('basket-hud-badge');
+  if (hud) hud.textContent = '🏀 Palla in volo...';
+  updateBasketTrajectoryPreview();
+}
+
+function resetBasketBallToAim() {
+  const cfg = BASKET_DISTANCES[bkDistKey] || BASKET_DISTANCES.free;
+  bkState = 'aim';
+  bkAimYaw = 0;
+  bkAimPower = 1.0;
+  bkAimArc = 0;
+  if (bkPlayerGroup) {
+    bkPlayerGroup.position.set(0, 0, cfg.z);
+    bkPlayerGroup.rotation.set(0, 0, 0);
+  }
+  if (bkBallMesh) {
+    bkBallMesh.position.copy(getBasketLaunchOrigin());
+  }
+  updateBasketTrajectoryPreview();
+  const hud = document.getElementById('basket-hud-badge');
+  if (hud) hud.textContent = `🏀 ${cfg.label} (+${cfg.pts} pt) • Trascina per mirare o premi TIRA!`;
+}
+
+function updateBasketScoreboardUI() {
+  const madeEl = document.getElementById('basket-made-count');
+  const scoreEl = document.getElementById('basket-score-count');
+  const streakEl = document.getElementById('basket-streak-count');
+  if (madeEl) madeEl.textContent = String(bkMade);
+  if (scoreEl) scoreEl.textContent = String(bkScore);
+  if (streakEl) streakEl.textContent = String(bkStreak);
+}
+
+function initBasketThreeScene() {
+  if (!bkCanvas || typeof THREE === 'undefined' || bkRenderer) return;
+  try {
+    bkRenderer = new THREE.WebGLRenderer({ canvas: bkCanvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    bkRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    bkRenderer.setSize(bkCanvas.clientWidth || 920, bkCanvas.clientHeight || 480, false);
+    bkRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    bkRenderer.toneMappingExposure = 1.06;
+    bkRenderer.outputEncoding = THREE.sRGBEncoding;
+    bkRenderer.shadowMap.enabled = true;
+    bkRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    bkScene = new THREE.Scene();
+    bkScene.background = new THREE.Color(0x070b18);
+    bkScene.fog = new THREE.FogExp2(0x070b18, 0.028);
+
+    bkCamera = new THREE.PerspectiveCamera(46, 920 / 480, 0.1, 100);
+    bkCamera.position.set(3.2, 3.1, 6.2);
+    bkCamera.lookAt(0, 2.1, -2.2);
+
+    // Luci da palazzetto dello sport PBR
+    bkScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.65));
+    const spot = new THREE.DirectionalLight(0xfffbeb, 1.55);
+    spot.position.set(5, 11, 4);
+    spot.castShadow = true;
+    spot.shadow.mapSize.set(1024, 1024);
+    spot.shadow.camera.left = -8;
+    spot.shadow.camera.right = 8;
+    spot.shadow.camera.top = 8;
+    spot.shadow.camera.bottom = -8;
+    bkScene.add(spot);
+
+    bkArenaLight = new THREE.PointLight(0xf97316, 1.2, 16);
+    bkArenaLight.position.set(0, 5.2, -3.5);
+    bkScene.add(bkArenaLight);
+
+    // Parquet 3D lucido in acero
+    const courtTex = createBasketCourtTexture();
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 18),
+      new THREE.MeshPhysicalMaterial({
+        map: courtTex,
+        roughness: 0.24,
+        metalness: 0.08,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.14
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, 0, 1.2);
+    floor.receiveShadow = true;
+    bkScene.add(floor);
+
+    // Tribune scure sullo sfondo + luci LED arena
+    const stands = new THREE.Mesh(
+      new THREE.BoxGeometry(22, 6.5, 2),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 })
+    );
+    stands.position.set(0, 3.2, -8.5);
+    bkScene.add(stands);
+    [-6, -3, 0, 3, 6].forEach((lx) => {
+      const lamp = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.14, 0.2),
+        new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
+      );
+      lamp.position.set(lx, 6.1, -7.4);
+      bkScene.add(lamp);
+    });
+
+    // Struttura Canestro 3D (palo, tabellone in vetro temperato, ferro arancione, rete 3D animata)
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.8, 16), poleMat);
+    pole.position.set(0, 1.9, -5.85);
+    pole.castShadow = true;
+    bkScene.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.95), poleMat);
+    arm.position.set(0, 3.45, -5.42);
+    bkScene.add(arm);
+
+    // Tabellone trasparente in vetro temperato + bordo bianco + rettangolo rosso
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 1.35, 0.07),
+      new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.52, clearcoat: 1.0 })
+    );
+    board.position.set(0, 3.58, -5.02);
+    bkScene.add(board);
+
+    const borderMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const bTop = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.05, 0.09), borderMat);
+    bTop.position.set(0, 4.24, -5.01);
+    const bBot = bTop.clone(); bBot.position.y = 2.92;
+    const bLeft = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.36, 0.09), borderMat);
+    bLeft.position.set(-1.05, 3.58, -5.01);
+    const bRight = bLeft.clone(); bRight.position.x = 1.05;
+    bkScene.add(bTop, bBot, bLeft, bRight);
+
+    const sqMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const sTop = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.09), sqMat); sTop.position.set(0, 3.68, -4.98);
+    const sBot = sTop.clone(); sBot.position.y = 3.12;
+    const sL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.58, 0.09), sqMat); sL.position.set(-0.33, 3.4, -4.98);
+    const sR = sL.clone(); sR.position.x = 0.33;
+    bkScene.add(sTop, sBot, sL, sR);
+
+    // Ferro arancione del canestro
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.032, 14, 36),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.65, roughness: 0.25 })
+    );
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(BK_HOOP.x, BK_HOOP.y, BK_HOOP.z);
+    bkScene.add(rim);
+
+    // Rete 3D intrecciata animata
+    bkNetGroup = new THREE.Group();
+    bkNetGroup.position.set(BK_HOOP.x, BK_HOOP.y - 0.34, BK_HOOP.z);
+    const netMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.41, 0.25, 0.68, 16, 4, true),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.85 })
+    );
+    bkNetGroup.add(netMesh);
+    bkScene.add(bkNetGroup);
+
+    // Giocatore 3D articolato
+    bkPlayerGroup = buildBasketPlayer3D();
+    bkScene.add(bkPlayerGroup);
+
+    // Palla da Basket 3D con texture cuciture nere
+    const ballTex = createBasketballTexture();
+    bkBallMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.21, 28, 22),
+      new THREE.MeshPhysicalMaterial({ map: ballTex, roughness: 0.45, metalness: 0.05, clearcoat: 0.25 })
+    );
+    bkBallMesh.castShadow = true;
+    bkScene.add(bkBallMesh);
+
+    // 18 sfere luminose della Traiettoria Parabolica 3D
+    bkTrajDots = [];
+    for (let i = 0; i < 18; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.068, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 })
+      );
+      bkScene.add(dot);
+      bkTrajDots.push(dot);
+    }
+
+    // 45 Coriandoli 3D per festeggiamento canestro
+    bkConfetti = [];
+    for (let c = 0; c < 45; c++) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.11, 0.02),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      mesh.visible = false;
+      bkScene.add(mesh);
+      bkConfetti.push({ mesh, vel: new THREE.Vector3(), life: 0 });
+    }
+
+    resetBasketBallToAim();
+  } catch (err) {
+    console.warn('Basket 3D fallback:', err);
+  }
+}
+
+function renderBasketFrame() {
+  if (!bkRenderer || !bkScene || !bkCamera) return;
+  const dt = 0.016;
+  bkTime += dt;
+
+  const cw = bkCanvas.clientWidth || 920;
+  const ch = bkCanvas.clientHeight || 480;
+  if (bkCanvas.width !== Math.round(cw * bkRenderer.getPixelRatio()) || bkCanvas.height !== Math.round(ch * bkRenderer.getPixelRatio())) {
+    bkRenderer.setSize(cw, ch, false);
+    bkCamera.aspect = cw / ch;
+    bkCamera.updateProjectionMatrix();
+  }
+
+  const cfg = BASKET_DISTANCES[bkDistKey] || BASKET_DISTANCES.free;
+
+  // Camera morbida che inquadra giocatore + traiettoria + canestro
+  const camTargetZ = cfg.z + 4.9;
+  bkCamera.position.x += (3.1 - bkCamera.position.x) * 0.08;
+  bkCamera.position.y += (3.15 - bkCamera.position.y) * 0.08;
+  bkCamera.position.z += (camTargetZ - bkCamera.position.z) * 0.08;
+  bkCamera.lookAt(0, 2.05, (cfg.z + BK_HOOP.z) * 0.52);
+
+  // Animazione Rete Swish
+  if (bkNetSwish > 0 && bkNetGroup) {
+    bkNetSwish = Math.max(0, bkNetSwish - dt);
+    const wave = Math.sin(bkNetSwish * 26) * bkNetSwish;
+    bkNetGroup.scale.set(1 + Math.abs(wave) * 0.38, 1 - Math.abs(wave) * 0.14, 1 + Math.abs(wave) * 0.38);
+  } else if (bkNetGroup) {
+    bkNetGroup.scale.set(1, 1, 1);
+  }
+
+  // Animazione Coriandoli 3D
+  bkConfetti.forEach((cf) => {
+    if (cf.life > 0) {
+      cf.life -= dt;
+      cf.vel.y -= 5.8 * dt;
+      cf.mesh.position.addScaledVector(cf.vel, dt);
+      cf.mesh.rotation.x += 0.18;
+      cf.mesh.rotation.y += 0.22;
+      if (cf.life <= 0) cf.mesh.visible = false;
+    }
+  });
+
+  // Fisica della palla in volo
+  if (bkState === 'flight' && bkBallPos && bkBallVel && bkBallMesh) {
+    bkFlightTimer += dt;
+    bkBallPrevY = bkBallPos.y;
+    bkBallVel.y += BK_GRAV * dt;
+    bkBallPos.addScaledVector(bkBallVel, dt);
+    bkBallMesh.position.copy(bkBallPos);
+    bkBallMesh.rotation.x -= 0.22;
+
+    // Rimbalzo sul tabellone
+    if (bkBallPos.z < -4.78 && bkBallPos.z > -5.25 && bkBallPos.y > 2.85 && bkBallPos.y < 4.35 && Math.abs(bkBallPos.x) < 1.15 && bkBallVel.z < 0) {
+      bkBallPos.z = -4.78;
+      bkBallVel.z = -bkBallVel.z * 0.56;
+      bkBallVel.x *= 0.85;
+      playBasketSound('rim');
+    }
+
+    // Controllo CANESTRO (SWISH!)
+    const distRim = Math.hypot(bkBallPos.x - BK_HOOP.x, bkBallPos.z - BK_HOOP.z);
+    if (!bkScoredThisShot && bkBallPrevY >= BK_HOOP.y - 0.05 && bkBallPos.y < BK_HOOP.y + 0.08 && bkBallVel.y < 0 && distRim < BK_HOOP.r + 0.06) {
+      bkScoredThisShot = true;
+      bkNetSwish = 0.9;
+      bkMade += 1;
+      bkScore += cfg.pts;
+      bkStreak += 1;
+      addStar(1);
+      updateBasketScoreboardUI();
+      playBasketSound('swish');
+      speakItalian(bkStreak >= 3 ? `INCREDIBILE! ${bkStreak} canestri di fila! Che campione!` : `SWISH! Canestro da ${cfg.pts} punti!`);
+      triggerBasketCelebration(true);
+    } else if (!bkScoredThisShot && Math.abs(bkBallPos.y - BK_HOOP.y) < 0.2 && distRim >= BK_HOOP.r + 0.06 && distRim < BK_HOOP.r + 0.28) {
+      // Rimbalzo sul ferro
+      const nx = (bkBallPos.x - BK_HOOP.x) / (distRim || 1);
+      const nz = (bkBallPos.z - BK_HOOP.z) / (distRim || 1);
+      bkBallVel.x = nx * 2.4;
+      bkBallVel.z = nz * 2.4;
+      bkBallVel.y = Math.abs(bkBallVel.y) * 0.55 + 1.4;
+      playBasketSound('rim');
+    }
+
+    // Rimbalzo sul parquet
+    if (bkBallPos.y < 0.21) {
+      bkBallPos.y = 0.21;
+      bkBallVel.y = -bkBallVel.y * 0.55;
+      bkBallVel.x *= 0.78;
+      bkBallVel.z *= 0.78;
+      if (Math.abs(bkBallVel.y) > 0.7) playBasketSound('bounce');
+    }
+
+    if (bkFlightTimer > 2.5 && !bkScoredThisShot) {
+      bkStreak = 0;
+      updateBasketScoreboardUI();
+      const hud = document.getElementById('basket-hud-badge');
+      if (hud) hud.textContent = '😅 Quasi! Aggiusta la traiettoria e riprova!';
+      resetBasketBallToAim();
+    }
+  }
+
+  // Animazioni Giocatore 3D (Idle, Tiro, 4 Festeggiamenti!)
+  if (bkPlayerGroup && bkPlayerParts) {
+    const p = bkPlayerParts;
+    if (bkState === 'celebrate') {
+      bkCelebTimer -= dt;
+      if (bkArenaLight) bkArenaLight.color.setHSL((bkTime * 1.4) % 1, 0.9, 0.55);
+      const t = (2.4 - bkCelebTimer) * 5.2;
+      if (bkActiveCeleb === 'spin') {
+        bkPlayerGroup.position.y = Math.abs(Math.sin(t * 0.7)) * 0.95;
+        bkPlayerGroup.rotation.y += 0.22;
+        p.leftArm.rotation.z = -2.6;
+        p.rightArm.rotation.z = 2.6;
+        p.leftLeg.rotation.x = 0.25;
+        p.rightLeg.rotation.x = -0.25;
+      } else if (bkActiveCeleb === 'dance') {
+        bkPlayerGroup.position.y = Math.abs(Math.sin(t * 1.4)) * 0.22;
+        bkPlayerGroup.rotation.y = Math.sin(t * 0.7) * 0.5;
+        p.leftArm.rotation.z = -1.6 + Math.sin(t * 1.8) * 0.9;
+        p.rightArm.rotation.z = 1.6 + Math.sin(t * 1.8) * 0.9;
+        p.leftLeg.rotation.x = Math.sin(t * 1.8) * 0.4;
+        p.rightLeg.rotation.x = -Math.sin(t * 1.8) * 0.4;
+      } else if (bkActiveCeleb === 'boom') {
+        bkPlayerGroup.position.y = Math.abs(Math.sin(t * 1.1)) * 0.55;
+        bkPlayerGroup.rotation.y = Math.sin(t * 0.5) * 0.25;
+        p.leftArm.rotation.x = -2.5 + Math.sin(t * 2.2) * 0.45;
+        p.rightArm.rotation.x = -2.5 + Math.sin(t * 2.2) * 0.45;
+        p.leftArm.rotation.z = -0.45;
+        p.rightArm.rotation.z = 0.45;
+      } else {
+        // star jump
+        const j = Math.abs(Math.sin(t * 0.9));
+        bkPlayerGroup.position.y = j * 1.05;
+        bkPlayerGroup.rotation.y = Math.sin(t * 0.4) * 0.3;
+        p.leftArm.rotation.z = -2.4 * j - 0.3;
+        p.rightArm.rotation.z = 2.4 * j + 0.3;
+        p.leftLeg.rotation.z = -0.45 * j;
+        p.rightLeg.rotation.z = 0.45 * j;
+      }
+      if (bkCelebTimer <= 0) {
+        if (bkArenaLight) bkArenaLight.color.setHex(0xf97316);
+        p.leftArm.rotation.set(0, 0, 0);
+        p.rightArm.rotation.set(0, 0, 0);
+        p.leftLeg.rotation.set(0, 0, 0);
+        p.rightLeg.rotation.set(0, 0, 0);
+        resetBasketBallToAim();
+      }
+    } else if (bkShootAnim > 0) {
+      bkShootAnim = Math.max(0, bkShootAnim - dt);
+      const jump = Math.sin((bkShootAnim / 0.55) * Math.PI);
+      bkPlayerGroup.position.y = jump * 0.52;
+      p.rightArm.rotation.x = -2.7;
+      p.leftArm.rotation.x = -1.6;
+      p.leftLeg.rotation.x = 0.18 * jump;
+      p.rightLeg.rotation.x = -0.18 * jump;
+    } else {
+      // Posizione di mira / palleggio pronto al tiro
+      bkPlayerGroup.position.y = Math.abs(Math.sin(bkTime * 2.6)) * 0.06;
+      bkPlayerGroup.rotation.y = 0;
+      p.rightArm.rotation.set(-1.35, 0, 0.15);
+      p.leftArm.rotation.set(-1.1, 0, -0.15);
+      p.leftLeg.rotation.set(0, 0, 0);
+      p.rightLeg.rotation.set(0, 0, 0);
+      if (bkState === 'aim' && bkBallMesh) {
+        bkBallMesh.position.copy(getBasketLaunchOrigin());
+        bkBallMesh.position.y += Math.sin(bkTime * 2.6) * 0.05;
+      }
+    }
+  }
+
+  bkRenderer.render(bkScene, bkCamera);
+}
+
+function startBasketLoop() {
+  if (!bkCanvas) bkCanvas = document.getElementById('basket-canvas');
+  if (!bkRenderer && bkCanvas) initBasketThreeScene();
+  if (bkRaf) return;
+  const tick = () => {
+    bkRaf = requestAnimationFrame(tick);
+    const panel = document.getElementById('panel-basket');
+    if (panel && panel.classList.contains('is-visible')) {
+      renderBasketFrame();
+    }
+  };
+  tick();
+}
+
+function initBasket3DGame() {
+  bkCanvas = document.getElementById('basket-canvas');
+  if (!bkCanvas) return;
+
+  // Scelta distanza
+  const distPills = document.getElementById('basket-dist-pills');
+  if (distPills) {
+    distPills.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-basket-dist]');
+      if (!btn) return;
+      bkDistKey = btn.dataset.basketDist;
+      distPills.querySelectorAll('[data-basket-dist]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      resetBasketBallToAim();
+    });
+  }
+
+  // Scelta colore maglia
+  const jerseyRow = document.getElementById('basket-jersey-row');
+  if (jerseyRow) {
+    jerseyRow.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-basket-jersey]');
+      if (!btn) return;
+      bkJerseyHex = btn.dataset.basketJersey;
+      jerseyRow.querySelectorAll('[data-basket-jersey]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (bkJerseyMat) bkJerseyMat.color.set(bkJerseyHex);
+    });
+  }
+
+  // Scelta tipo di festeggiamento
+  const celebPills = document.getElementById('basket-celeb-pills');
+  if (celebPills) {
+    celebPills.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-basket-celeb]');
+      if (!btn) return;
+      bkCelebPref = btn.dataset.basketCeleb;
+      celebPills.querySelectorAll('[data-basket-celeb]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  }
+
+  // Pulsanti HUD: TIRA!, Festeggia!, Reset
+  const shootBtn = document.getElementById('btn-basket-shoot');
+  if (shootBtn) shootBtn.addEventListener('click', () => launchBasketShot(true));
+
+  const celebBtn = document.getElementById('btn-basket-celebrate');
+  if (celebBtn) celebBtn.addEventListener('click', () => triggerBasketCelebration(false));
+
+  const resetBtn = document.getElementById('btn-basket-reset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      bkMade = 0; bkScore = 0; bkStreak = 0;
+      updateBasketScoreboardUI();
+      resetBasketBallToAim();
+    });
+  }
+
+  // Mira interattiva con trascinamento (drag per regolare traiettoria 3D, rilascio per tirare!)
+  bkCanvas.addEventListener('pointerdown', (ev) => {
+    if (bkState !== 'aim') return;
+    bkDragActive = true;
+    bkDragStartX = ev.clientX;
+    bkDragStartY = ev.clientY;
+  });
+  window.addEventListener('pointermove', (ev) => {
+    if (!bkDragActive || bkState !== 'aim') return;
+    const dx = ev.clientX - bkDragStartX;
+    const dy = ev.clientY - bkDragStartY;
+    bkAimYaw = Math.max(-1.4, Math.min(1.4, dx * 0.008));
+    bkAimPower = Math.max(0.8, Math.min(1.22, 1.0 + dy * 0.0014));
+    bkAimArc = Math.max(-0.18, Math.min(0.32, dy * 0.0012));
+    updateBasketTrajectoryPreview();
+  });
+  window.addEventListener('pointerup', () => {
+    if (!bkDragActive) return;
+    bkDragActive = false;
+    if (bkState === 'aim') launchBasketShot(false);
+  });
+
+  startBasketLoop();
+}
+
 
