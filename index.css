@@ -9215,25 +9215,25 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
-/* Personaggi Cartoni & Spidey 3D Collectible Stage (Three.js) */
+/* Personaggi Cartoni & Spidey — Veri Modelli 3D Scolpiti (Three.js PBR) */
 .cartoon-3d-wrap {
   width: 100%;
-  max-width: 310px;
+  max-width: 340px;
   margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #172554 0%, #090e1d 68%, #030712 100%);
+  background: radial-gradient(circle at 50% 32%, #1e293b 0%, #090e1d 68%, #030712 100%);
   border: 2.5px solid rgba(56, 189, 248, 0.45);
   box-shadow:
-    0 18px 38px -10px rgba(2, 6, 23, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 20px 42px -12px rgba(2, 6, 23, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .cartoon-3d-wrap canvas {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1 / 1.05;
   cursor: grab;
   touch-action: none;
 }
