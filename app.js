@@ -15137,13 +15137,12 @@ function drawGrafiaScene() {
   });
   ctx.restore();
 
-  // 3. Frecce direzionali sul tratto attivo
+  // 3. Frecce direzionali grandi e ben visibili sul tratto attivo + traguardo stellina finale
   if (!grafiaLetterDone && grafiaSampledStrokes[grafiaActiveStrokeIdx]) {
     const activePts = grafiaSampledStrokes[grafiaActiveStrokeIdx];
     const step = Math.max(5, Math.floor(activePts.length / 4));
     ctx.save();
-    ctx.fillStyle = 'rgba(234, 88, 12, 0.55)';
-    for (let i = Math.max(2, grafiaActiveProgress + 3); i < activePts.length - 2; i += step) {
+    for (let i = Math.max(3, grafiaActiveProgress + 4); i < activePts.length - 3; i += step) {
       const [x0, y0] = grafiaPtToCanvas(activePts[i - 1], bounds);
       const [x1, y1] = grafiaPtToCanvas(activePts[i + 1], bounds);
       const angle = Math.atan2(y1 - y0, x1 - x0);
@@ -15151,14 +15150,33 @@ function drawGrafiaScene() {
       ctx.translate(x0, y0);
       ctx.rotate(angle);
       ctx.beginPath();
-      ctx.moveTo(9, 0);
-      ctx.lineTo(-6, -6);
-      ctx.lineTo(-3, 0);
-      ctx.lineTo(-6, 6);
+      ctx.moveTo(15, 0);
+      ctx.lineTo(-9, -10);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-9, 10);
       ctx.closePath();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.fillStyle = '#EA580C';
       ctx.fill();
       ctx.restore();
     }
+
+    // Traguardo stellina alla fine del tratto attivo
+    const endPt = activePts[activePts.length - 1];
+    const [ex, ey] = grafiaPtToCanvas(endPt, bounds);
+    ctx.beginPath();
+    ctx.arc(ex, ey, 14, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#F59E0B';
+    ctx.stroke();
+    ctx.font = '18px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⭐', ex, ey + 1);
     ctx.restore();
   }
 
@@ -15195,32 +15213,46 @@ function drawGrafiaScene() {
     }
   });
 
-  // 5. Stellina guida pulsante sul punto da cui proseguire
+  // 5. Indicatore numero dello step GRANDE con effetto Zoom In / Zoom Out continuo
   if (!grafiaLetterDone && grafiaSampledStrokes[grafiaActiveStrokeIdx]) {
     const activePts = grafiaSampledStrokes[grafiaActiveStrokeIdx];
     const targetPt = activePts[Math.min(activePts.length - 1, grafiaActiveProgress)];
     const [tx, ty] = grafiaPtToCanvas(targetPt, bounds);
-    const pulse = 1 + 0.12 * Math.sin(Date.now() * 0.008);
+    const nowMs = Date.now();
+    const zoomScale = 1.07 + 0.21 * Math.sin(nowMs * 0.0065); // oscilla dolcemente tra 0.86x e 1.28x
+    const ripple = (nowMs % 1400) / 1400; // onda esterna morbida 0..1
 
     ctx.save();
+    ctx.translate(tx, ty);
+
+    // Onda luminosa espansiva per attirare lo sguardo del bimbo
     ctx.beginPath();
-    ctx.arc(tx, ty, 24 * pulse, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.arc(0, 0, 26 + ripple * 24, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(245, 158, 11, ${(1 - ripple) * 0.58})`;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Cerchio + numero dello step con Zoom In / Zoom Out
+    ctx.scale(zoomScale, zoomScale);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 31, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(tx, ty, 17, 0, Math.PI * 2);
-    ctx.fillStyle = '#F59E0B';
+    ctx.arc(0, 0, 25, 0, Math.PI * 2);
+    ctx.fillStyle = '#F97316';
     ctx.fill();
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 4.5;
     ctx.strokeStyle = '#FFFFFF';
     ctx.stroke();
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 17px Fredoka, sans-serif';
+    ctx.font = '700 27px Fredoka, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(grafiaActiveStrokeIdx + 1), tx, ty + 1);
+    ctx.fillText(String(grafiaActiveStrokeIdx + 1), 0, 1);
     ctx.restore();
   }
 
@@ -15363,6 +15395,20 @@ function handleGrafiaPointer(ev, isStart) {
         spawnSparkle(ev.clientX + 36, ev.clientY - 24, '✨');
         if (isFirstTime) {
           addStar(1);
+        }
+        // In modalità schermo intero (solo grafo + colori), passa automaticamente al prossimo simbolo dopo la festa!
+        if (activeUniversalFsPanel && activeUniversalFsPanel.id === 'panel-grafia') {
+          const completedIdx = grafiaCurrentIdx;
+          setTimeout(() => {
+            if (
+              grafiaLetterDone &&
+              grafiaCurrentIdx === completedIdx &&
+              activeUniversalFsPanel &&
+              activeUniversalFsPanel.id === 'panel-grafia'
+            ) {
+              selectGrafiaLetter(grafiaCurrentIdx + 1, true);
+            }
+          }, 1800);
         }
       } else {
         // Passa al tratto successivo con un trillo incoraggiante

@@ -5433,38 +5433,103 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   justify-content: center;
 }
 
-/* Fullscreen pulito per Prima Grafia */
-#panel-grafia.is-game-fullscreen {
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  padding-top: 56px !important;
+/* Fullscreen puro per Prima Grafia: SOLO il grafo da ricalcare + la barra cambio colore! */
+#panel-grafia.is-game-fullscreen,
+#panel-grafia:fullscreen {
+  overflow: hidden !important;
+  padding: 50px 10px 10px !important;
 }
 
 #panel-grafia.is-game-fullscreen .storybook-shell,
 #panel-grafia:fullscreen .storybook-shell {
-  flex: 0 0 auto !important;
-  height: auto !important;
-  max-width: 1040px !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  max-width: 1100px !important;
   margin: 0 auto !important;
-  justify-content: flex-start !important;
-  padding: 4px 12px 28px !important;
+  justify-content: center !important;
+  padding: 0 !important;
 }
 
 #panel-grafia.is-game-fullscreen .section-intro,
-#panel-grafia:fullscreen .section-intro {
-  display: block !important;
-  margin: 0 0 10px !important;
-}
-
-#panel-grafia.is-game-fullscreen .section-intro h2,
-#panel-grafia:fullscreen .section-intro h2 {
-  font-size: clamp(1.2rem, 2.6vw, 1.55rem) !important;
-  margin: 0 !important;
-}
-
-#panel-grafia.is-game-fullscreen .section-intro p,
-#panel-grafia:fullscreen .section-intro p {
+#panel-grafia:fullscreen .section-intro,
+#panel-grafia.is-game-fullscreen .animal-toolbar,
+#panel-grafia:fullscreen .animal-toolbar,
+#panel-grafia.is-game-fullscreen .grafia-letters-wrap,
+#panel-grafia:fullscreen .grafia-letters-wrap,
+#panel-grafia.is-game-fullscreen .grafia-letter-header,
+#panel-grafia:fullscreen .grafia-letter-header,
+#panel-grafia.is-game-fullscreen .grafia-feedback-banner,
+#panel-grafia:fullscreen .grafia-feedback-banner,
+#panel-grafia.is-game-fullscreen .grafia-controls-card,
+#panel-grafia:fullscreen .grafia-controls-card,
+#panel-grafia.is-game-fullscreen .grafia-panel-label,
+#panel-grafia:fullscreen .grafia-panel-label {
   display: none !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-workspace,
+#panel-grafia:fullscreen .grafia-workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-board-col,
+#panel-grafia:fullscreen .grafia-board-col {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-canvas-wrap,
+#panel-grafia:fullscreen .grafia-canvas-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 22px !important;
+}
+
+#panel-grafia.is-game-fullscreen #grafia-canvas,
+#panel-grafia:fullscreen #grafia-canvas {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  touch-action: none !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-side-col,
+#panel-grafia:fullscreen .grafia-side-col {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-palette-card,
+#panel-grafia:fullscreen .grafia-palette-card {
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 253, 247, 0.96) !important;
+}
+
+#panel-grafia.is-game-fullscreen .grafia-colors-grid,
+#panel-grafia:fullscreen .grafia-colors-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
 }
 
 @media (max-width: 900px) {
