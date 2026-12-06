@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=21" />
+  <link rel="stylesheet" href="index.css?v=22" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1736,14 +1736,105 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 17: 🧍 Il Corpo Umano (Esplora, Raggi-X Organi & Quiz!)
+         ================================================================ -->
+    <section class="activity-panel" id="panel-corpo" aria-labelledby="heading-corpo">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-corpo">🧍 Il Corpo Umano — Scopri Come Siamo Fatti!</h2>
+          <p>Tocca le parti del corpo o accendi i <strong>Raggi-X Magici</strong> per vedere il cervello, il cuore che batte e i polmoni!</p>
+        </div>
+
+        <div class="corpo-toolbar">
+          <div class="corpo-mode-pills" role="group" aria-label="Modalità gioco Corpo Umano">
+            <button type="button" class="template-pill is-active" id="btn-corpo-mode-explore">🔍 Esplora</button>
+            <button type="button" class="template-pill" id="btn-corpo-mode-quiz">🎯 Quiz Dov'è?</button>
+            <button type="button" class="template-pill" id="btn-corpo-xray" aria-pressed="false">🩻 Raggi-X Organi</button>
+          </div>
+          <span class="animal-progress-pill" id="corpo-progress-pill">
+            <span>Scoperte:</span> <strong id="corpo-discovered-count">0</strong><span>/14</span>
+          </span>
+        </div>
+
+        <div class="corpo-quiz-banner" id="corpo-quiz-banner" hidden>
+          <span id="corpo-quiz-prompt">🎯 Tocca: <strong>Il Cuore</strong>!</span>
+          <button type="button" class="tactile-btn primary-blue corpo-repeat-btn" id="btn-corpo-quiz-repeat">🔊 Ripeti</button>
+        </div>
+
+        <div class="corpo-layout">
+          <div class="corpo-stage-card" id="corpo-stage-card">
+            <div class="corpo-svg-wrap" id="corpo-svg-wrap" role="group" aria-label="Figura interattiva del corpo umano">
+              <!-- Illustrazione SVG interattiva generata da app.js -->
+            </div>
+          </div>
+
+          <div class="corpo-info-col">
+            <div class="corpo-info-card" id="corpo-info-card" aria-live="polite">
+              <div class="corpo-info-emoji" id="corpo-info-emoji">🧍</div>
+              <h3 class="corpo-info-title" id="corpo-info-title">Tocca una parte del corpo!</h3>
+              <p class="corpo-info-desc" id="corpo-info-desc">
+                Ogni parte del nostro corpo ha un superpotere speciale. Tocca la testa, il cuore, le mani o i piedi per scoprirli tutti!
+              </p>
+              <button type="button" class="tactile-btn primary-green" id="btn-corpo-speak">
+                <span aria-hidden="true">🔊</span><span>Ascolta Curiosità</span>
+              </button>
+            </div>
+
+            <div class="corpo-parts-grid" id="corpo-parts-grid" role="group" aria-label="Elenco parti del corpo cliccabili">
+              <!-- Pulsanti rapidi per le parti del corpo generati da app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 18: 🃏 Memory Magico (Dinosauri, Animali, Frutta!)
+         ================================================================ -->
+    <section class="activity-panel" id="panel-memory" aria-labelledby="heading-memory">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-memory">🃏 Memory Magico — Trova Tutte le Coppie!</h2>
+          <p>Gira due carte alla volta e trova le coppie uguali! Scegli il tema e la difficoltà che preferisci.</p>
+        </div>
+
+        <div class="memory-toolbar">
+          <div class="memory-theme-pills" role="group" aria-label="Tema carte Memory">
+            <button type="button" class="template-pill is-active" id="btn-mem-theme-dino" data-mem-theme="dino">🦕 Dinosauri</button>
+            <button type="button" class="template-pill" id="btn-mem-theme-animali" data-mem-theme="animali">🦁 Animali</button>
+            <button type="button" class="template-pill" id="btn-mem-theme-frutta" data-mem-theme="frutta">🍓 Frutta</button>
+          </div>
+          <div class="memory-diff-pills" role="group" aria-label="Difficoltà Memory">
+            <button type="button" class="template-pill is-active" id="btn-mem-size-8" data-mem-size="8">⭐ Facile (8)</button>
+            <button type="button" class="template-pill" id="btn-mem-size-12" data-mem-size="12">🏆 Campione (12)</button>
+            <button type="button" class="tactile-btn primary-orange memory-reset-btn" id="btn-mem-restart">🔄 Nuova</button>
+          </div>
+        </div>
+
+        <div class="memory-stats-row">
+          <span class="animal-progress-pill"><span>Coppie trovate:</span> <strong id="memory-pairs-found">0</strong><span id="memory-pairs-total">/4</span></span>
+          <span class="animal-progress-pill"><span>Mosse:</span> <strong id="memory-moves-count">0</strong></span>
+        </div>
+
+        <div class="memory-board-grid" id="memory-board-grid" role="group" aria-label="Tavolo carte Memory">
+          <!-- Carte 3D Memory generate da app.js -->
+        </div>
+
+        <div class="memory-win-banner" id="memory-win-banner" hidden aria-live="polite">
+          🎉 <strong>Bravissimo!</strong> Hai trovato tutte le coppie!
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Puzzle, Canzoni, Animali, Cartoni (Spidey, Blaze, PAW Patrol, PJ Masks), Motori e Sport!</p>
+    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Corpo Umano, Memory, Magneti, Puzzle, Pianoforte, Canzoni, Animali, Cartoni e Sport!</p>
   </footer>
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

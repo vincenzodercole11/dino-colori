@@ -7263,6 +7263,377 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   IL CORPO UMANO (Esplora, Raggi-X Organi & Quiz)
+   ========================================================================== */
+
+.corpo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.corpo-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.corpo-quiz-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 3px solid #f59e0b;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  color: #78350f;
+  box-shadow: 0 6px 14px rgba(245, 158, 11, 0.2);
+}
+
+.corpo-repeat-btn {
+  padding: 6px 14px !important;
+  font-size: 0.88rem !important;
+  min-height: 36px !important;
+}
+
+.corpo-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.corpo-stage-card {
+  background: linear-gradient(180deg, #eff6ff 0%, #f0fdf4 100%);
+  border: 3px solid #bfdbfe;
+  border-radius: 26px;
+  padding: 14px;
+  box-shadow: 0 10px 24px rgba(30, 64, 175, 0.1);
+  transition: background 0.28s ease, border-color 0.28s ease;
+}
+
+.corpo-stage-card.is-xray {
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  border-color: #38bdf8;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+
+.corpo-svg-wrap {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.corpo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.corpo-hit {
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.14s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.corpo-hit:hover {
+  filter: brightness(1.08) drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
+}
+
+.corpo-hit.is-selected {
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.95));
+  animation: corpoPartBounce 0.45s ease;
+}
+
+@keyframes corpoPartBounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+}
+
+.corpo-organ-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: corpoHeartBeat 1.15s ease-in-out infinite;
+}
+
+@keyframes corpoHeartBeat {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.14); }
+  34% { transform: scale(1.02); }
+  50% { transform: scale(1.1); }
+}
+
+.corpo-organ-lungs {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: corpoLungsBreath 2.8s ease-in-out infinite;
+}
+
+@keyframes corpoLungsBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+.corpo-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.corpo-info-card {
+  background: #ffffff;
+  border: 3px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.corpo-info-emoji {
+  font-size: 2.8rem;
+  line-height: 1.05;
+}
+
+.corpo-info-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  color: var(--ink-heading);
+}
+
+.corpo-info-desc {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  color: var(--ink-body);
+  line-height: 1.45;
+  max-width: 52ch;
+}
+
+.corpo-parts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.corpo-part-pill {
+  appearance: none;
+  cursor: pointer;
+  border: 2.5px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 8px 6px;
+  background: #ffffff;
+  color: var(--ink-heading);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 3px 0 #cbd5e1;
+  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.corpo-part-pill:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.corpo-part-pill.is-discovered {
+  background: #f0fdf4;
+  border-color: #4ade80;
+  box-shadow: 0 3px 0 #22c55e;
+}
+
+.corpo-part-pill.is-selected {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 3px 0 #d97706;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   MEMORY MAGICO (Carte 3D con 3 Temi)
+   ========================================================================== */
+
+.memory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.memory-theme-pills,
+.memory-diff-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.memory-reset-btn {
+  padding: 6px 13px !important;
+  font-size: 0.86rem !important;
+  min-height: 36px !important;
+}
+
+.memory-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.memory-board-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.memory-card {
+  display: block;
+  width: 100%;
+  appearance: none;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+  aspect-ratio: 1 / 1.05;
+  touch-action: manipulation;
+}
+
+.memory-card-inner {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 20px;
+}
+
+.memory-card.is-flipped .memory-card-inner,
+.memory-card.is-matched .memory-card-inner {
+  transform: rotateY(180deg);
+}
+
+.memory-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--font-display);
+}
+
+.memory-card-back {
+  background: linear-gradient(145deg, #6366f1, #8b5cf6);
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 6px 0 #4338ca, 0 10px 18px rgba(67, 56, 202, 0.25);
+  color: #fde047;
+  font-size: 2.2rem;
+}
+
+.memory-card-front {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+  border: 3.5px solid #f59e0b;
+  box-shadow: 0 6px 0 #d97706, 0 10px 18px rgba(217, 119, 6, 0.2);
+}
+
+.memory-card.is-matched .memory-card-front {
+  background: linear-gradient(180deg, #f0fdf4 0%, #bbf7d0 100%);
+  border-color: #22c55e;
+  box-shadow: 0 5px 0 #15803d, 0 0 16px rgba(34, 197, 94, 0.4);
+}
+
+.memory-card-emoji {
+  font-size: clamp(2.1rem, 5vw, 3.1rem);
+  line-height: 1.05;
+}
+
+.memory-card-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-heading);
+}
+
+.memory-win-banner {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #dcfce7, #fef08a);
+  border: 3px solid #22c55e;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #14532d;
+}
+
+@media (max-width: 820px) {
+  .corpo-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .corpo-parts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .corpo-part-pill {
+    font-size: 0.74rem;
+    padding: 7px 4px;
+  }
+
+  .memory-board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .memory-card-back {
+    font-size: 1.65rem;
+    border-radius: 15px;
+  }
+
+  .memory-card-front {
+    border-radius: 15px;
+  }
+
+  .memory-card-label {
+    font-size: 0.64rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

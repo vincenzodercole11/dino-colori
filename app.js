@@ -466,9 +466,10 @@ const MENU_WORLDS = {
   dinosauri: {
     key: 'dinosauri',
     icon: '🦕',
-    title: 'Scopri: Dinosauri e 40 Animali',
+    title: 'Scopri: Corpo Umano, Dinosauri e 40 Animali',
     items: [
       { key: 'esplora', icon: '🦕', label: 'Amici Dinosauri', badge: '6 Colori', panel: 'esplora' },
+      { key: 'corpo', icon: '🧍', label: 'Corpo Umano', badge: '14 Parti + Organi', panel: 'corpo' },
       { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Colori', panel: 'uova' },
       {
         key: 'animali-quiz',
@@ -488,8 +489,8 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🧍 Il Corpo Umano', run: () => { selectSubmenuItem('dinosauri', 'corpo', true); } },
       { label: '🌿 Bruno Verde', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('verde', true); } },
-      { label: '🍓 Tito Rosso', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('rosso', true); } },
       { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
       { label: '🦁 Savana & Mare (12)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
     ]
@@ -514,7 +515,7 @@ const MENU_WORLDS = {
   puzzle: {
     key: 'puzzle',
     icon: '🧲',
-    title: 'Magneti (30 Pezzi) e Puzzle Magico',
+    title: 'Magneti (30 Pezzi), Memory e Puzzle Magico',
     items: [
       {
         key: 'magneti',
@@ -522,6 +523,13 @@ const MENU_WORLDS = {
         label: 'Magneti 30 Pezzi',
         badge: 'Clic Magnetico',
         panel: 'magneti'
+      },
+      {
+        key: 'memory',
+        icon: '🃏',
+        label: 'Memory Magico',
+        badge: '3 Temi • Coppie',
+        panel: 'memory'
       },
       {
         key: 'puzzle-tutti',
@@ -550,9 +558,9 @@ const MENU_WORLDS = {
     ],
     quickChips: [
       { label: '🧲 Lavagna 30 Magneti', run: () => { selectSubmenuItem('puzzle', 'magneti', true); } },
+      { label: '🃏 Memory Magico', run: () => { selectSubmenuItem('puzzle', 'memory', true); } },
       { label: '🔢 Puzzle 6 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(6, true); } },
-      { label: '🔢 Puzzle 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } },
-      { label: '🔢 Puzzle 24 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(24, true); } }
+      { label: '🔢 Puzzle 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } }
     ]
   },
   canzoni: {
@@ -772,6 +780,10 @@ function announcePanelIntro(panelId) {
   } else if (panelId === 'pianoforte') {
     if (typeof scrollPianoToOctave === 'function') scrollPianoToOctave('mid');
     speakItalian('Solo Pianoforte! Suona sui trentasette tasti reali e mescola fino a dieci effetti!');
+  } else if (panelId === 'corpo') {
+    speakItalian('Il Corpo Umano! Tocca le parti del corpo o accendi i raggi X per vedere gli organi dentro di noi!');
+  } else if (panelId === 'memory') {
+    speakItalian('Memory Magico! Gira due carte alla volta e trova tutte le coppie uguali!');
   }
 }
 
@@ -5560,6 +5572,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initSportAvatarCreator();
   initMagnetiBoardGame();
   initSoloPianoGame();
+  initCorpoUmanoGame();
+  initMemoryGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -11142,6 +11156,8 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-soundboard',
     'panel-sport-avatar',
     'panel-magneti',
+    'panel-corpo',
+    'panel-memory',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -18607,3 +18623,543 @@ function initSoloPianoGame() {
   });
 }
 
+/* ==========================================================================
+   ATTIVITÀ 17: 🧍 Il Corpo Umano (14 Parti, Raggi-X Organi & Quiz!)
+   ========================================================================== */
+
+const CORPO_PARTS = [
+  { id: 'testa',    name: 'La Testa',     short: 'Testa',    emoji: '😊', organ: false, sfx: 'pop',   desc: 'La testa sta in cima al corpo e protegge il nostro super cervello! Ci aiuta a guardare intorno e annuire.' },
+  { id: 'cervello', name: 'Il Cervello',  short: 'Cervello', emoji: '🧠', organ: true,  sfx: 'magic', desc: 'Dentro la testa c’è il cervello: è il capitano del corpo! Ci fa pensare, sognare, ricordare e imparare cose nuove.' },
+  { id: 'occhi',    name: 'Gli Occhi',    short: 'Occhi',    emoji: '👀', organ: false, sfx: 'blink', desc: 'Con i due occhi vediamo tutti i colori dell’arcobaleno, i dinosauri, mamma, papà e le stelle nel cielo!' },
+  { id: 'orecchie', name: 'Le Orecchie',  short: 'Orecchie', emoji: '👂', organ: false, sfx: 'chime', desc: 'Le orecchie ascoltano la musica, il canto degli uccellini, le favole della buonanotte e le risate!' },
+  { id: 'naso',     name: 'Il Naso',      short: 'Naso',     emoji: '👃', organ: false, sfx: 'pop',   desc: 'Con il naso sentiamo il profumo dei fiori e della pizza calda, e facciamo entrare aria pulita!' },
+  { id: 'bocca',    name: 'La Bocca',     short: 'Bocca',    emoji: '👄', organ: false, sfx: 'chime', desc: 'La bocca serve per sorridere, cantare canzoncine, parlare, mandare baci e gustare i cibi buoni!' },
+  { id: 'spalle',   name: 'Le Spalle',    short: 'Spalle',   emoji: '💪', organ: false, sfx: 'pop',   desc: 'Le spalle collegano le braccia al corpo e ci danno forza per sollevare lo zainetto e fare grandi abbracci!' },
+  { id: 'cuore',    name: 'Il Cuore',     short: 'Cuore',    emoji: '❤️', organ: true,  sfx: 'heart', desc: 'Tu-tum, tu-tum! Il cuore batte giorno e notte dentro il petto e manda energia a tutto il corpo!' },
+  { id: 'polmoni',  name: 'I Polmoni',    short: 'Polmoni',  emoji: '🫁', organ: true,  sfx: 'breath',desc: 'I polmoni sono come due palloncini soffici: si gonfiano quando inspiriamo aria fresca e ci danno fiato per correre!' },
+  { id: 'pancia',   name: 'La Pancia',    short: 'Pancia',   emoji: '🍽️', organ: true,  sfx: 'belly', desc: 'Dentro la pancia c’è lo stomaco: trasforma frutta, pasta e merende in super energia per giocare tutto il giorno!' },
+  { id: 'braccia',  name: 'Le Braccia',   short: 'Braccia',  emoji: '🙆', organ: false, sfx: 'pop',   desc: 'Con le braccia possiamo salutare, nuotare in piscina, lanciare la palla e abbracciare forte chi amiamo!' },
+  { id: 'mani',     name: 'Le Mani',      short: 'Mani',     emoji: '🖐️', organ: false, sfx: 'clap',  desc: 'Abbiamo due mani e dieci dita magiche per disegnare, suonare il pianoforte, costruire torri e battere il cinque!' },
+  { id: 'gambe',    name: 'Le Gambe',     short: 'Gambe',    emoji: '🦵', organ: false, sfx: 'boing', desc: 'Le gambe e le ginocchia ci fanno correre veloci, saltare in alto come canguri e andare in bicicletta!' },
+  { id: 'piedi',    name: 'I Piedi',      short: 'Piedi',    emoji: '🦶', organ: false, sfx: 'stomp', desc: 'I piedi ci tengono in equilibrio, ci fanno ballare, camminare sulla sabbia e tirare rigori da campioni!' }
+];
+
+const corpoState = {
+  mode: 'explore', // 'explore' | 'quiz'
+  xray: false,
+  selectedId: null,
+  discovered: new Set(),
+  quizTarget: null
+};
+
+function playCorpoSfx(kind = 'pop') {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const tone = (t, f1, f2, dur, type = 'sine', amp = 0.2) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+      g.gain.setValueAtTime(amp, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    };
+
+    if (kind === 'heart') {
+      // Tu-tum! Battito del cuore
+      tone(now, 115, 52, 0.12, 'sine', 0.34);
+      tone(now + 0.16, 138, 58, 0.14, 'sine', 0.28);
+    } else if (kind === 'breath') {
+      // Soffio dolce dei polmoni
+      const len = Math.floor(ctx.sampleRate * 0.42);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.35;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(650, now);
+      flt.frequency.linearRampToValueAtTime(1100, now + 0.22);
+      flt.frequency.linearRampToValueAtTime(520, now + 0.42);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.24, now);
+      src.connect(flt).connect(g).connect(ctx.destination);
+      src.start(now);
+    } else if (kind === 'magic') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(now + i * 0.055, f, f * 1.02, 0.16, 'triangle', 0.14));
+    } else if (kind === 'boing') {
+      tone(now, 240, 620, 0.22, 'triangle', 0.24);
+    } else if (kind === 'belly') {
+      tone(now, 190, 290, 0.14, 'sine', 0.2);
+      tone(now + 0.13, 250, 160, 0.16, 'sine', 0.18);
+    } else if (kind === 'stomp') {
+      tone(now, 150, 65, 0.14, 'triangle', 0.28);
+    } else if (kind === 'clap') {
+      tone(now, 900, 420, 0.06, 'triangle', 0.2);
+      tone(now + 0.08, 1020, 480, 0.06, 'triangle', 0.2);
+    } else if (kind === 'chime') {
+      tone(now, 659.25, 880, 0.18, 'sine', 0.2);
+    } else {
+      tone(now, 480, 740, 0.12, 'sine', 0.2);
+    }
+  } catch (_) {}
+}
+
+function renderCorpoSvg() {
+  const wrap = document.getElementById('corpo-svg-wrap');
+  const stage = document.getElementById('corpo-stage-card');
+  if (!wrap) return;
+  if (stage) stage.classList.toggle('is-xray', corpoState.xray);
+
+  const skin = corpoState.xray ? 'rgba(56, 189, 248, 0.22)' : '#FDE2C4';
+  const skinStroke = corpoState.xray ? '#38BDF8' : '#D99B66';
+  const shirt = corpoState.xray ? 'rgba(30, 58, 138, 0.35)' : '#38BDF8';
+  const shorts = corpoState.xray ? 'rgba(30, 58, 138, 0.35)' : '#F59E0B';
+  const shoe = corpoState.xray ? '#0EA5E9' : '#EF4444';
+  const sel = (id) => (corpoState.selectedId === id ? ' is-selected' : '');
+
+  wrap.innerHTML = `
+    <svg class="corpo-svg" viewBox="0 0 320 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figura interattiva del corpo umano">
+      <!-- Capelli & Testa -->
+      <g class="corpo-hit${sel('testa')}" data-corpo-part="testa">
+        <circle cx="160" cy="76" r="46" fill="${skin}" stroke="${skinStroke}" stroke-width="4" />
+        <path d="M116 68 C118 28 202 28 204 68 C192 48 128 48 116 68 Z" fill="${corpoState.xray ? 'rgba(148,163,184,0.3)' : '#6B3E26'}" />
+      </g>
+
+      <!-- Orecchie -->
+      <g class="corpo-hit${sel('orecchie')}" data-corpo-part="orecchie">
+        <circle cx="111" cy="78" r="11" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+        <circle cx="209" cy="78" r="11" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+      </g>
+
+      <!-- Occhi -->
+      <g class="corpo-hit${sel('occhi')}" data-corpo-part="occhi">
+        <circle cx="143" cy="73" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" />
+        <circle cx="144" cy="73" r="4.2" fill="#1E293B" />
+        <circle cx="146" cy="71" r="1.6" fill="#FFFFFF" />
+        <circle cx="177" cy="73" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" />
+        <circle cx="176" cy="73" r="4.2" fill="#1E293B" />
+        <circle cx="178" cy="71" r="1.6" fill="#FFFFFF" />
+      </g>
+
+      <!-- Naso -->
+      <g class="corpo-hit${sel('naso')}" data-corpo-part="naso">
+        <ellipse cx="160" cy="85" rx="6" ry="5" fill="${corpoState.xray ? '#7DD3FC' : '#F4A261'}" />
+      </g>
+
+      <!-- Bocca -->
+      <g class="corpo-hit${sel('bocca')}" data-corpo-part="bocca">
+        <path d="M144 97 Q160 112 176 97" fill="none" stroke="#E11D48" stroke-width="4.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Collo & Busto -->
+      <rect x="148" y="120" width="24" height="18" rx="8" fill="${skin}" stroke="${skinStroke}" stroke-width="3" />
+
+      <!-- Spalle -->
+      <g class="corpo-hit${sel('spalle')}" data-corpo-part="spalle">
+        <rect x="96" y="134" width="128" height="32" rx="16" fill="${shirt}" stroke="${corpoState.xray ? '#38BDF8' : '#0284C7'}" stroke-width="3.5" />
+      </g>
+
+      <!-- Braccia -->
+      <g class="corpo-hit${sel('braccia')}" data-corpo-part="braccia">
+        <rect x="64" y="146" width="32" height="92" rx="16" transform="rotate(14 80 190)" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+        <rect x="224" y="146" width="32" height="92" rx="16" transform="rotate(-14 240 190)" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+      </g>
+
+      <!-- Mani -->
+      <g class="corpo-hit${sel('mani')}" data-corpo-part="mani">
+        <circle cx="62" cy="242" r="18" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+        <circle cx="258" cy="242" r="18" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+      </g>
+
+      <!-- Maglietta / Torace -->
+      <rect x="108" y="148" width="104" height="118" rx="26" fill="${shirt}" stroke="${corpoState.xray ? '#38BDF8' : '#0284C7'}" stroke-width="3.5" />
+
+      <!-- Pancia / Stomaco -->
+      <g class="corpo-hit${sel('pancia')}" data-corpo-part="pancia">
+        <ellipse cx="160" cy="236" rx="34" ry="22" fill="${corpoState.xray ? '#FB923C' : 'rgba(255,255,255,0.28)'}" stroke="${corpoState.xray ? '#FDE047' : 'rgba(255,255,255,0.55)'}" stroke-width="2.5" />
+        ${corpoState.xray ? '<text x="160" y="241" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">🍽️</text>' : ''}
+      </g>
+
+      <!-- Pantaloncini -->
+      <rect x="110" y="262" width="100" height="44" rx="14" fill="${shorts}" stroke="${corpoState.xray ? '#38BDF8' : '#D97706'}" stroke-width="3.5" />
+
+      <!-- Gambe & Ginocchia -->
+      <g class="corpo-hit${sel('gambe')}" data-corpo-part="gambe">
+        <rect x="116" y="302" width="34" height="112" rx="16" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+        <rect x="170" y="302" width="34" height="112" rx="16" fill="${skin}" stroke="${skinStroke}" stroke-width="3.5" />
+        <circle cx="133" cy="358" r="10" fill="rgba(245, 158, 11, 0.25)" />
+        <circle cx="187" cy="358" r="10" fill="rgba(245, 158, 11, 0.25)" />
+      </g>
+
+      <!-- Piedi / Scarpette -->
+      <g class="corpo-hit${sel('piedi')}" data-corpo-part="piedi">
+        <ellipse cx="126" cy="426" rx="26" ry="15" fill="${shoe}" stroke="#FFFFFF" stroke-width="3" />
+        <ellipse cx="194" cy="426" rx="26" ry="15" fill="${shoe}" stroke="#FFFFFF" stroke-width="3" />
+      </g>
+
+      <!-- Organi Interni (sempre visibili in Raggi-X, o piccolo cuore sul petto in vista normale) -->
+      ${corpoState.xray ? `
+        <g class="corpo-hit${sel('cervello')}" data-corpo-part="cervello">
+          <ellipse cx="160" cy="54" rx="26" ry="18" fill="#F472B6" stroke="#FCE7F3" stroke-width="2.5" />
+          <path d="M144 54 Q152 46 160 54 Q168 46 176 54" fill="none" stroke="#831843" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+        <g class="corpo-hit corpo-organ-lungs${sel('polmoni')}" data-corpo-part="polmoni">
+          <ellipse cx="136" cy="186" rx="19" ry="26" fill="#60A5FA" stroke="#DBEAFE" stroke-width="2.5" />
+          <ellipse cx="184" cy="186" rx="19" ry="26" fill="#60A5FA" stroke="#DBEAFE" stroke-width="2.5" />
+        </g>
+      ` : ''}
+
+      <g class="corpo-hit corpo-organ-heart${sel('cuore')}" data-corpo-part="cuore">
+        <path d="M168 202 C152 190 144 176 154 168 C161 163 166 168 168 172 C170 168 175 163 182 168 C192 176 184 190 168 202 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="2.5" />
+      </g>
+    </svg>
+  `;
+
+  wrap.querySelectorAll('[data-corpo-part]').forEach((el) => {
+    el.addEventListener('click', () => handleCorpoPartClick(el.dataset.corpoPart));
+  });
+}
+
+function renderCorpoPartsGrid() {
+  const grid = document.getElementById('corpo-parts-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  CORPO_PARTS.forEach((part) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'corpo-part-pill';
+    btn.id = `btn-corpo-part-${part.id}`;
+    btn.dataset.corpoPart = part.id;
+    btn.classList.toggle('is-discovered', corpoState.discovered.has(part.id));
+    btn.classList.toggle('is-selected', corpoState.selectedId === part.id);
+    btn.innerHTML = `<span aria-hidden="true">${part.emoji}</span><span>${part.short}</span>`;
+    btn.addEventListener('click', () => handleCorpoPartClick(part.id));
+    grid.appendChild(btn);
+  });
+
+  const countEl = document.getElementById('corpo-discovered-count');
+  if (countEl) countEl.textContent = String(corpoState.discovered.size);
+}
+
+function pickNextCorpoQuizTarget() {
+  const pool = CORPO_PARTS.filter((p) => !corpoState.quizTarget || p.id !== corpoState.quizTarget.id);
+  const next = pool[Math.floor(Math.random() * pool.length)] || CORPO_PARTS[0];
+  corpoState.quizTarget = next;
+
+  // Se la domanda è un organo interno, accendi automaticamente i Raggi-X così il bimbo lo vede!
+  if (next.organ && !corpoState.xray) {
+    corpoState.xray = true;
+    const xBtn = document.getElementById('btn-corpo-xray');
+    if (xBtn) {
+      xBtn.classList.add('is-active');
+      xBtn.setAttribute('aria-pressed', 'true');
+    }
+    renderCorpoSvg();
+  }
+
+  const promptEl = document.getElementById('corpo-quiz-prompt');
+  if (promptEl) {
+    promptEl.innerHTML = `🎯 Tocca: <strong>${next.emoji} ${next.name}</strong>!`;
+  }
+  speakItalian(`Dov'è ${next.name.toLowerCase()}? Toccalo sul corpo!`);
+}
+
+function handleCorpoPartClick(partId) {
+  const part = CORPO_PARTS.find((p) => p.id === partId);
+  if (!part) return;
+
+  corpoState.selectedId = part.id;
+  corpoState.discovered.add(part.id);
+
+  const emojiEl = document.getElementById('corpo-info-emoji');
+  const titleEl = document.getElementById('corpo-info-title');
+  const descEl = document.getElementById('corpo-info-desc');
+  if (emojiEl) emojiEl.textContent = part.emoji;
+  if (titleEl) titleEl.textContent = part.name;
+  if (descEl) descEl.textContent = part.desc;
+
+  playCorpoSfx(part.sfx);
+
+  if (corpoState.mode === 'quiz' && corpoState.quizTarget) {
+    if (part.id === corpoState.quizTarget.id) {
+      addStar(1);
+      playMelody([523.25, 659.25, 783.99, 1046.5]);
+      speakItalian(`Bravissimo! È proprio ${part.name.toLowerCase()}! ${part.desc}`);
+      scheduleContinuousAdvance('corpo', 2300, () => {
+        if (corpoState.mode === 'quiz') pickNextCorpoQuizTarget();
+      });
+    } else {
+      playMarimbaNote(293.66, 0, 0.22);
+      speakItalian(`Questo è ${part.name.toLowerCase()}! Prova a trovare ${corpoState.quizTarget.name.toLowerCase()}!`);
+    }
+  } else {
+    speakItalian(`${part.name}! ${part.desc}`);
+  }
+
+  renderCorpoSvg();
+  renderCorpoPartsGrid();
+}
+
+function setCorpoMode(mode) {
+  corpoState.mode = mode;
+  clearContinuousGameTimer();
+
+  const expBtn = document.getElementById('btn-corpo-mode-explore');
+  const quizBtn = document.getElementById('btn-corpo-mode-quiz');
+  const banner = document.getElementById('corpo-quiz-banner');
+  if (expBtn) expBtn.classList.toggle('is-active', mode === 'explore');
+  if (quizBtn) quizBtn.classList.toggle('is-active', mode === 'quiz');
+  if (banner) banner.hidden = mode !== 'quiz';
+
+  if (mode === 'quiz') {
+    pickNextCorpoQuizTarget();
+  }
+}
+
+function initCorpoUmanoGame() {
+  if (!document.getElementById('corpo-svg-wrap')) return;
+
+  renderCorpoSvg();
+  renderCorpoPartsGrid();
+
+  const expBtn = document.getElementById('btn-corpo-mode-explore');
+  const quizBtn = document.getElementById('btn-corpo-mode-quiz');
+  const xrayBtn = document.getElementById('btn-corpo-xray');
+  const speakBtn = document.getElementById('btn-corpo-speak');
+  const repeatBtn = document.getElementById('btn-corpo-quiz-repeat');
+
+  if (expBtn) expBtn.addEventListener('click', () => setCorpoMode('explore'));
+  if (quizBtn) quizBtn.addEventListener('click', () => setCorpoMode('quiz'));
+  if (xrayBtn) {
+    xrayBtn.addEventListener('click', () => {
+      corpoState.xray = !corpoState.xray;
+      xrayBtn.classList.toggle('is-active', corpoState.xray);
+      xrayBtn.setAttribute('aria-pressed', corpoState.xray ? 'true' : 'false');
+      playCorpoSfx('magic');
+      renderCorpoSvg();
+      speakItalian(corpoState.xray ? 'Raggi X accesi! Ora vedi il cervello, il cuore, i polmoni e lo stomaco!' : 'Vista esterna del corpo!');
+    });
+  }
+  if (speakBtn) {
+    speakBtn.addEventListener('click', () => {
+      const part = CORPO_PARTS.find((p) => p.id === corpoState.selectedId) || CORPO_PARTS[0];
+      playCorpoSfx(part.sfx);
+      speakItalian(`${part.name}! ${part.desc}`);
+    });
+  }
+  if (repeatBtn) {
+    repeatBtn.addEventListener('click', () => {
+      if (corpoState.quizTarget) {
+        speakItalian(`Tocca ${corpoState.quizTarget.name.toLowerCase()}!`);
+      }
+    });
+  }
+}
+
+/* ==========================================================================
+   ATTIVITÀ 18: 🃏 Memory Magico (Dinosauri, Animali, Frutta • 8 o 12 Carte)
+   ========================================================================== */
+
+const MEMORY_THEMES = {
+  dino: [
+    { id: 'bronto',  emoji: '🦕', label: 'Bronto' },
+    { id: 'trex',    emoji: '🦖', label: 'T-Rex' },
+    { id: 'uovo',    emoji: '🥚', label: 'Uovo' },
+    { id: 'vulcano', emoji: '🌋', label: 'Vulcano' },
+    { id: 'palma',   emoji: '🌴', label: 'Palma' },
+    { id: 'stella',  emoji: '⭐', label: 'Stella' }
+  ],
+  animali: [
+    { id: 'leone',    emoji: '🦁', label: 'Leone' },
+    { id: 'elefante', emoji: '🐘', label: 'Elefante' },
+    { id: 'cane',     emoji: '🐶', label: 'Cagnolino' },
+    { id: 'gatto',    emoji: '🐱', label: 'Gattino' },
+    { id: 'balena',   emoji: '🐳', label: 'Balena' },
+    { id: 'farfalla', emoji: '🦋', label: 'Farfalla' }
+  ],
+  frutta: [
+    { id: 'fragola',  emoji: '🍓', label: 'Fragola' },
+    { id: 'banana',   emoji: '🍌', label: 'Banana' },
+    { id: 'anguria',  emoji: '🍉', label: 'Anguria' },
+    { id: 'mela',     emoji: '🍎', label: 'Mela' },
+    { id: 'uva',      emoji: '🍇', label: 'Uva' },
+    { id: 'gelato',   emoji: '🍦', label: 'Gelato' }
+  ]
+};
+
+const memoryState = {
+  theme: 'dino',
+  size: 8, // 8 (4 coppie) o 12 (6 coppie)
+  cards: [],
+  flippedIndices: [],
+  matchedCount: 0,
+  moves: 0,
+  locked: false
+};
+
+function updateMemoryStatsUI() {
+  const foundEl = document.getElementById('memory-pairs-found');
+  const totalEl = document.getElementById('memory-pairs-total');
+  const movesEl = document.getElementById('memory-moves-count');
+  if (foundEl) foundEl.textContent = String(memoryState.matchedCount);
+  if (totalEl) totalEl.textContent = `/${memoryState.size / 2}`;
+  if (movesEl) movesEl.textContent = String(memoryState.moves);
+}
+
+function renderMemoryBoard() {
+  const grid = document.getElementById('memory-board-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  memoryState.cards.forEach((card, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'memory-card';
+    btn.id = `memory-card-${idx}`;
+    btn.dataset.cardIdx = String(idx);
+    btn.classList.toggle('is-flipped', card.flipped);
+    btn.classList.toggle('is-matched', card.matched);
+    btn.setAttribute('aria-label', card.flipped || card.matched ? `Carta ${card.label}` : `Carta coperta ${idx + 1}`);
+    btn.innerHTML = `
+      <span class="memory-card-inner">
+        <span class="memory-card-face memory-card-back" aria-hidden="true">❓</span>
+        <span class="memory-card-face memory-card-front">
+          <span class="memory-card-emoji" aria-hidden="true">${card.emoji}</span>
+          <span class="memory-card-label">${card.label}</span>
+        </span>
+      </span>
+    `;
+    btn.addEventListener('click', () => flipMemoryCard(idx));
+    grid.appendChild(btn);
+  });
+
+  updateMemoryStatsUI();
+}
+
+function startMemoryRound() {
+  clearContinuousGameTimer();
+  const winBanner = document.getElementById('memory-win-banner');
+  if (winBanner) winBanner.hidden = true;
+
+  const pool = (MEMORY_THEMES[memoryState.theme] || MEMORY_THEMES.dino).slice(0, memoryState.size / 2);
+  const deck = [...pool, ...pool].map((item, idx) => ({
+    uid: idx,
+    pairId: item.id,
+    emoji: item.emoji,
+    label: item.label,
+    flipped: false,
+    matched: false
+  }));
+
+  // Shuffle Fisher-Yates
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+
+  memoryState.cards = deck;
+  memoryState.flippedIndices = [];
+  memoryState.matchedCount = 0;
+  memoryState.moves = 0;
+  memoryState.locked = false;
+
+  renderMemoryBoard();
+}
+
+function flipMemoryCard(idx) {
+  if (memoryState.locked) return;
+  const card = memoryState.cards[idx];
+  if (!card || card.flipped || card.matched) return;
+
+  card.flipped = true;
+  memoryState.flippedIndices.push(idx);
+  playMarimbaNote(523.25 + (idx % 6) * 55, 0, 0.14);
+  renderMemoryBoard();
+
+  if (memoryState.flippedIndices.length < 2) return;
+
+  memoryState.moves += 1;
+  updateMemoryStatsUI();
+  const [i1, i2] = memoryState.flippedIndices;
+  const c1 = memoryState.cards[i1];
+  const c2 = memoryState.cards[i2];
+
+  if (c1.pairId === c2.pairId) {
+    c1.matched = true;
+    c2.matched = true;
+    memoryState.matchedCount += 1;
+    memoryState.flippedIndices = [];
+    addStar(1);
+    playMelody([587.33, 783.99, 1046.5]);
+    renderMemoryBoard();
+
+    if (memoryState.matchedCount === memoryState.size / 2) {
+      const winBanner = document.getElementById('memory-win-banner');
+      if (winBanner) winBanner.hidden = false;
+      speakItalian('Evviva! Hai trovato tutte le coppie del Memory! Adesso cambiamo tema!');
+      const order = ['dino', 'animali', 'frutta'];
+      const nextTheme = order[(order.indexOf(memoryState.theme) + 1) % order.length];
+      scheduleContinuousAdvance('memory', 2400, () => {
+        memoryState.theme = nextTheme;
+        document.querySelectorAll('[data-mem-theme]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.memTheme === nextTheme);
+        });
+        startMemoryRound();
+      });
+    }
+  } else {
+    memoryState.locked = true;
+    setTimeout(() => {
+      c1.flipped = false;
+      c2.flipped = false;
+      memoryState.flippedIndices = [];
+      memoryState.locked = false;
+      renderMemoryBoard();
+    }, 760);
+  }
+}
+
+function initMemoryGame() {
+  if (!document.getElementById('memory-board-grid')) return;
+
+  document.querySelectorAll('[data-mem-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      memoryState.theme = btn.dataset.memTheme || 'dino';
+      document.querySelectorAll('[data-mem-theme]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      playMarimbaNote(587.33, 0, 0.16);
+      startMemoryRound();
+    });
+  });
+
+  document.querySelectorAll('[data-mem-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      memoryState.size = Number(btn.dataset.memSize) || 8;
+      document.querySelectorAll('[data-mem-size]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      playMarimbaNote(659.25, 0, 0.16);
+      startMemoryRound();
+    });
+  });
+
+  const restartBtn = document.getElementById('btn-mem-restart');
+  if (restartBtn) {
+    restartBtn.addEventListener('click', () => {
+      playMarimbaNote(523.25, 0, 0.16);
+      startMemoryRound();
+    });
+  }
+
+  startMemoryRound();
+}
