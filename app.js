@@ -517,8 +517,19 @@ const MENU_WORLDS = {
   puzzle: {
     key: 'puzzle',
     icon: '🧲',
-    title: 'Magneti (30 Pezzi), Memory e Puzzle Magico',
+    title: 'Parco Dinosauri, Magneti, Memory e Puzzle Magico',
     items: [
+      {
+        key: 'dinopark',
+        icon: '🦖',
+        label: 'Parco Dinosauri',
+        badge: '3 Giochi • Ruggiti',
+        panel: 'dinopark',
+        onActivate: (announce) => {
+          startDinoParkLoop();
+          if (announce) speakItalian('Benvenuto al Parco Dinosauri! Tocca i dinosauri per ruggiti, vulcano, pappa e scavo fossili!');
+        }
+      },
       {
         key: 'magneti',
         icon: '🧲',
@@ -537,7 +548,7 @@ const MENU_WORLDS = {
         key: 'puzzle-tutti',
         icon: '🧩',
         label: 'Puzzle Magico',
-        badge: '6•12•24•36',
+        badge: '42 Forme',
         panel: 'puzzle',
         onActivate: (announce) => applyPuzzleCategoryFromSubmenu('tutti', announce)
       },
@@ -559,10 +570,10 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🦖 Parco Dinosauri', run: () => { selectSubmenuItem('puzzle', 'dinopark', true); } },
       { label: '🧲 Lavagna 30 Magneti', run: () => { selectSubmenuItem('puzzle', 'magneti', true); } },
       { label: '🃏 Memory Magico', run: () => { selectSubmenuItem('puzzle', 'memory', true); } },
-      { label: '🔢 Puzzle 6 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(6, true); } },
-      { label: '🔢 Puzzle 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } }
+      { label: '🧩 Puzzle Disney & Marvel', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); applyPuzzleCategoryFromSubmenu('disney', true); } }
     ]
   },
   canzoni: {
@@ -7319,6 +7330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMemoryGame();
   initMappamondoGame();
   initCittaQuizGame();
+  initDinoParkGames();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -12905,6 +12917,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-memory',
     'panel-mappamondo',
     'panel-citta',
+    'panel-dinopark',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -22778,3 +22791,922 @@ function initCittaQuizGame() {
 }
 
 
+
+
+// ============================================================================
+// PARCO DINOSAURI — 3 Giochi Interattivi con Effetti Visivi e Suoni Dinosauro
+// 1) Ruggito & Vulcano  2) Dai da Mangiare al Dino  3) Scava i Fossili
+// ============================================================================
+
+const DINO_PARK_CREATURES = [
+  {
+    id: 'trex', name: 'T-Rex', emoji: '🦖', color: '#16A34A', belly: '#BEF264',
+    x: 205, y: 360, scale: 1.08, favFood: 'meat', foodName: 'Bistecca',
+    roarText: 'ROAAAR! Il T-Rex fa tremare la terra con il suo ruggito potente!',
+    fact: 'Il T-Rex aveva denti grandi come banane e un ruggito potentissimo!'
+  },
+  {
+    id: 'bronto', name: 'Brontosauro', emoji: '🦕', color: '#0284C7', belly: '#BAE6FD',
+    x: 410, y: 345, scale: 1.12, favFood: 'leaf', foodName: 'Foglie',
+    roarText: 'BUUUM! Il Brontosauro batte le zampe e fa piovere foglie verdi!',
+    fact: 'Il Brontosauro aveva un collo lunghissimo per mangiare le foglie più alte!'
+  },
+  {
+    id: 'tricera', name: 'Triceratopo', emoji: '🦏', color: '#EA580C', belly: '#FED7AA',
+    x: 610, y: 375, scale: 1.0, favFood: 'leaf', foodName: 'Foglie',
+    roarText: 'BRRAAAH! Il Triceratopo carica con le sue tre corna scintillanti!',
+    fact: 'Il Triceratopo aveva tre grandi corna e un collare corazzato!'
+  },
+  {
+    id: 'ptero', name: 'Pterodattilo', emoji: '🦅', color: '#9333EA', belly: '#E9D5FF',
+    x: 730, y: 150, scale: 0.96, favFood: 'fish', foodName: 'Pesce',
+    roarText: 'SKREEE! Lo Pterodattilo sfreccia nel cielo tra le nuvole!',
+    fact: 'Lo Pterodattilo volava sopra il mare preistorico a caccia di pesci!'
+  },
+  {
+    id: 'stego', name: 'Stegosauro', emoji: '🦎', color: '#CA8A04', belly: '#FEF08A',
+    x: 785, y: 382, scale: 0.96, favFood: 'berry', foodName: 'Bacche',
+    roarText: 'ZAAAP! Le placche dello Stegosauro si illuminano come fulmini d’oro!',
+    fact: 'Lo Stegosauro aveva grandi placche colorate lungo tutta la schiena!'
+  },
+  {
+    id: 'spino', name: 'Spinosauro', emoji: '🐊', color: '#0D9488', belly: '#99F6E4',
+    x: 300, y: 425, scale: 0.98, favFood: 'fish', foodName: 'Pesce',
+    roarText: 'SPLAAASH! Lo Spinosauro nuota nel laghetto con la sua grande vela!',
+    fact: 'Lo Spinosauro era un dinosauro gigante che amava nuotare e pescare!'
+  }
+];
+
+const DINO_PARK_FOODS = {
+  leaf: { id: 'leaf', icon: '🌿', label: 'Foglie', col: '#22C55E' },
+  meat: { id: 'meat', icon: '🍖', label: 'Bistecca', col: '#EF4444' },
+  fish: { id: 'fish', icon: '🐟', label: 'Pesce', col: '#3B82F6' },
+  berry: { id: 'berry', icon: '🍓', label: 'Bacche', col: '#EC4899' }
+};
+
+let dinoParkCanvas = null;
+let dinoParkCtx = null;
+let dinoParkRaf = null;
+let dinoParkMode = 'roar'; // 'roar' | 'feed' | 'dig'
+let dinoParkScore = 0;
+let dinoParkTime = 0;
+let dinoParkShake = 0;
+let dinoParkVolcanoTimer = 0;
+let dinoParkParticles = [];
+let dinoParkRings = [];
+let dinoParkJumpMap = {};
+
+// Stato Gioco 2: Dai da Mangiare
+let dinoFeedTarget = DINO_PARK_CREATURES[0];
+let dinoFeedBubbles = [];
+let dinoFeedCelebrate = 0;
+
+// Stato Gioco 3: Scava Fossili
+let dinoDigTarget = DINO_PARK_CREATURES[0];
+let dinoDigMask = null;
+let dinoDigMaskCtx = null;
+let dinoDigPointerDown = false;
+let dinoDigPct = 0;
+let dinoDigSolved = false;
+let dinoDigLastSoundMs = 0;
+
+function playDinoParkSound(type) {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const makeNoise = (dur, filterType, freqStart, freqEnd, gainPeak) => {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = filterType;
+      filt.frequency.setValueAtTime(freqStart, now);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filt).connect(g).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    };
+
+    if (type === 'trex') {
+      // Ruggito profondo T-Rex (oscillatore sawtooth + sub + growl)
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(165, now);
+      osc1.frequency.exponentialRampToValueAtTime(68, now + 0.72);
+      osc2.frequency.setValueAtTime(84, now);
+      osc2.frequency.exponentialRampToValueAtTime(38, now + 0.72);
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(780, now);
+      filt.frequency.exponentialRampToValueAtTime(220, now + 0.72);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.28, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+      osc1.connect(filt);
+      osc2.connect(filt);
+      filt.connect(g).connect(ctx.destination);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.78);
+      osc2.stop(now + 0.78);
+      makeNoise(0.62, 'bandpass', 520, 180, 0.22);
+    } else if (type === 'bronto') {
+      // Passo gigante + richiamo caldo da Brontosauro
+      const stomp = ctx.createOscillator();
+      const sg = ctx.createGain();
+      stomp.type = 'sine';
+      stomp.frequency.setValueAtTime(105, now);
+      stomp.frequency.exponentialRampToValueAtTime(34, now + 0.32);
+      sg.gain.setValueAtTime(0.35, now);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      stomp.connect(sg).connect(ctx.destination);
+      stomp.start(now);
+      stomp.stop(now + 0.36);
+
+      const horn = ctx.createOscillator();
+      const hg = ctx.createGain();
+      horn.type = 'triangle';
+      horn.frequency.setValueAtTime(140, now + 0.14);
+      horn.frequency.linearRampToValueAtTime(195, now + 0.42);
+      horn.frequency.exponentialRampToValueAtTime(125, now + 0.85);
+      hg.gain.setValueAtTime(0.001, now + 0.14);
+      hg.gain.linearRampToValueAtTime(0.22, now + 0.28);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+      horn.connect(hg).connect(ctx.destination);
+      horn.start(now + 0.14);
+      horn.stop(now + 0.9);
+    } else if (type === 'tricera') {
+      // Carica con doppio richiamo potente
+      [0, 0.22].forEach((off, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190 + idx * 35, now + off);
+        osc.frequency.exponentialRampToValueAtTime(110, now + off + 0.24);
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(680, now + off);
+        g.gain.setValueAtTime(0.001, now + off);
+        g.gain.linearRampToValueAtTime(0.22, now + off + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.26);
+        osc.connect(f).connect(g).connect(ctx.destination);
+        osc.start(now + off);
+        osc.stop(now + off + 0.28);
+      });
+    } else if (type === 'ptero') {
+      // Verso acuto da Pterodattilo in volo
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1350, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(1280, now + 0.36);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.56);
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.setValueAtTime(1100, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.18, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      osc.connect(f).connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    } else if (type === 'stego') {
+      // Frustata energetica + scintille dorsali
+      [440, 587.33, 783.99, 1046.5].forEach((freq, i) => {
+        playSfxTone(freq, i * 0.055, 0.16);
+      });
+      makeNoise(0.28, 'highpass', 1600, 420, 0.14);
+    } else if (type === 'spino') {
+      // Splash acquatico + ruggito gutturale
+      makeNoise(0.45, 'bandpass', 950, 260, 0.24);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(62, now + 0.6);
+      g.gain.setValueAtTime(0.001, now + 0.08);
+      g.gain.linearRampToValueAtTime(0.22, now + 0.15);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now + 0.08);
+      osc.stop(now + 0.64);
+    } else if (type === 'volcano') {
+      // Boato sismico + lapilli scoppiettanti
+      makeNoise(1.05, 'lowpass', 240, 65, 0.34);
+      [0.12, 0.28, 0.45, 0.65].forEach((t) => {
+        const pop = ctx.createOscillator();
+        const pg = ctx.createGain();
+        pop.type = 'triangle';
+        pop.frequency.setValueAtTime(220 + Math.random() * 240, now + t);
+        pop.frequency.exponentialRampToValueAtTime(75, now + t + 0.16);
+        pg.gain.setValueAtTime(0.18, now + t);
+        pg.gain.exponentialRampToValueAtTime(0.001, now + t + 0.18);
+        pop.connect(pg).connect(ctx.destination);
+        pop.start(now + t);
+        pop.stop(now + t + 0.2);
+      });
+    } else if (type === 'crunch') {
+      makeNoise(0.14, 'bandpass', 1400, 480, 0.2);
+      setTimeout(() => makeNoise(0.12, 'bandpass', 1100, 380, 0.18), 110);
+    } else if (type === 'dig') {
+      makeNoise(0.08, 'highpass', 1800, 900, 0.09);
+    }
+  } catch (_) {}
+}
+
+function addDinoParkScore(pts) {
+  dinoParkScore += pts;
+  const el = document.getElementById('dinopark-score');
+  if (el) el.textContent = String(dinoParkScore);
+}
+
+function spawnDinoParticles(x, y, colors, count = 18, speed = 4.6, icon = '') {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = speed * (0.45 + Math.random() * 0.9);
+    dinoParkParticles.push({
+      x,
+      y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 2.2,
+      r: 5 + Math.random() * 8,
+      color: colors[i % colors.length],
+      life: 1.0,
+      decay: 0.016 + Math.random() * 0.016,
+      icon: icon && i % 3 === 0 ? icon : ''
+    });
+  }
+}
+
+function spawnDinoRing(x, y, color) {
+  dinoParkRings.push({ x, y, r: 18, maxR: 155, color, life: 1.0 });
+}
+
+function triggerDinoRoarAction(actId) {
+  if (actId === 'volcano') {
+    dinoParkVolcanoTimer = 1.6;
+    dinoParkShake = 14;
+    playDinoParkSound('volcano');
+    spawnDinoParticles(460, 128, ['#EF4444', '#F97316', '#FACC15', '#FEF08A'], 48, 7.2, '🔥');
+    spawnDinoRing(460, 130, '#F97316');
+    DINO_PARK_CREATURES.forEach((d) => { dinoParkJumpMap[d.id] = 1.0; });
+    addDinoParkScore(2);
+    const st = document.getElementById('dinopark-roar-status');
+    if (st) st.textContent = '🌋 BOOOOM! Il Vulcano Giurassico erutta stelle di lava colorate!';
+    speakItalian('Boom! Il vulcano giurassico erutta stelle di lava!');
+    return;
+  }
+
+  const dino = DINO_PARK_CREATURES.find((d) => d.id === actId);
+  if (!dino) return;
+  dinoParkJumpMap[dino.id] = 1.0;
+  dinoParkShake = dino.id === 'trex' || dino.id === 'bronto' ? 11 : 6;
+  playDinoParkSound(dino.id);
+  spawnDinoRing(dino.x, dino.y - 20, dino.color);
+  spawnDinoParticles(
+    dino.x,
+    dino.y - 25,
+    [dino.color, dino.belly, '#FACC15', '#FFFFFF'],
+    26,
+    5.6,
+    dino.id === 'bronto' ? '🌿' : dino.id === 'stego' ? '⚡' : dino.id === 'spino' ? '💧' : '⭐'
+  );
+  addDinoParkScore(1);
+  const st = document.getElementById('dinopark-roar-status');
+  if (st) st.textContent = `${dino.emoji} ${dino.roarText}`;
+  speakItalian(dino.roarText);
+}
+
+// --- GIOCO 2: DAI DA MANGIARE AL DINO ---
+function startNewDinoFeedRound(announce = false) {
+  const idx = Math.floor(Math.random() * DINO_PARK_CREATURES.length);
+  dinoFeedTarget = DINO_PARK_CREATURES[idx];
+  dinoFeedCelebrate = 0;
+
+  const foodKeys = Object.keys(DINO_PARK_FOODS);
+  dinoFeedBubbles = foodKeys.map((fk, i) => ({
+    food: DINO_PARK_FOODS[fk],
+    x: 170 + i * 195,
+    baseY: 118 + (i % 2) * 32,
+    y: 118 + (i % 2) * 32,
+    r: 52,
+    phase: i * 1.4
+  }));
+
+  const pr = document.getElementById('dinopark-feed-prompt');
+  if (pr) {
+    pr.textContent = `${dinoFeedTarget.emoji} ${dinoFeedTarget.name} ha fame! Tocca il suo cibo preferito: ${DINO_PARK_FOODS[dinoFeedTarget.favFood].icon} ${dinoFeedTarget.foodName}!`;
+  }
+  if (announce) {
+    speakItalian(`${dinoFeedTarget.name} ha fame! Dagli ${dinoFeedTarget.foodName}!`);
+  }
+}
+
+function handleDinoFeedChoice(foodId) {
+  if (dinoParkMode !== 'feed') return;
+  const f = DINO_PARK_FOODS[foodId];
+  if (!f) return;
+
+  if (foodId === dinoFeedTarget.favFood) {
+    dinoFeedCelebrate = 1.2;
+    dinoParkShake = 7;
+    playDinoParkSound('crunch');
+    setTimeout(() => playDinoParkSound(dinoFeedTarget.id), 180);
+    spawnDinoRing(460, 345, '#22C55E');
+    spawnDinoParticles(460, 320, ['#22C55E', '#FACC15', '#EC4899', '#38BDF8'], 34, 6.2, '💖');
+    addDinoParkScore(3);
+    const pr = document.getElementById('dinopark-feed-prompt');
+    if (pr) pr.textContent = `🎉 Gnam gnam! ${dinoFeedTarget.name} adora ${f.icon} ${f.label}! (+3 punti!)`;
+    speakItalian(`Gnam gnam! Bravissimo! ${dinoFeedTarget.name} adora ${f.label}!`);
+    setTimeout(() => {
+      if (dinoParkMode === 'feed') startNewDinoFeedRound(false);
+    }, 1650);
+  } else {
+    playSfxTone(220, 0, 0.14);
+    spawnDinoParticles(460, 310, ['#F97316', '#FEF08A'], 10, 3.2, '🤔');
+    const pr = document.getElementById('dinopark-feed-prompt');
+    if (pr) {
+      pr.textContent = `Ops! ${dinoFeedTarget.name} preferisce ${DINO_PARK_FOODS[dinoFeedTarget.favFood].icon} ${dinoFeedTarget.foodName}! Riprova!`;
+    }
+    speakItalian(`Ops! ${dinoFeedTarget.name} preferisce ${dinoFeedTarget.foodName}!`);
+  }
+}
+
+// --- GIOCO 3: SCAVA I FOSSILI ---
+function startNewDinoDigRound(announce = false) {
+  const idx = Math.floor(Math.random() * DINO_PARK_CREATURES.length);
+  dinoDigTarget = DINO_PARK_CREATURES[idx];
+  dinoDigSolved = false;
+  dinoDigPct = 0;
+
+  if (!dinoDigMask) {
+    dinoDigMask = document.createElement('canvas');
+    dinoDigMask.width = 920;
+    dinoDigMask.height = 500;
+    dinoDigMaskCtx = dinoDigMask.getContext('2d');
+  }
+  const mctx = dinoDigMaskCtx;
+  mctx.globalCompositeOperation = 'source-over';
+  const g = mctx.createLinearGradient(0, 0, 920, 500);
+  g.addColorStop(0, '#E7B97A');
+  g.addColorStop(0.5, '#D49B54');
+  g.addColorStop(1, '#B87B3B');
+  mctx.fillStyle = g;
+  mctx.fillRect(0, 0, 920, 500);
+
+  // Granelli e sassolini sulla sabbia
+  for (let i = 0; i < 140; i++) {
+    mctx.fillStyle = i % 2 === 0 ? 'rgba(120, 53, 15, 0.24)' : 'rgba(254, 243, 199, 0.32)';
+    mctx.beginPath();
+    mctx.arc((i * 73) % 920, (i * 47) % 500, 3 + (i % 6), 0, Math.PI * 2);
+    mctx.fill();
+  }
+
+  updateDinoDigUI();
+  const st = document.getElementById('dinopark-dig-status');
+  if (st) st.textContent = '⛏️ Strofina il dito sulla sabbia per scoprire quale fossile di dinosauro si nasconde sotto!';
+  if (announce) {
+    speakItalian('Scava nella sabbia con il dito per scoprire il fossile del dinosauro!');
+  }
+}
+
+function updateDinoDigUI() {
+  const pctEl = document.getElementById('dinopark-dig-pct');
+  const fillEl = document.getElementById('dinopark-dig-fill');
+  if (pctEl) pctEl.textContent = `${dinoDigPct}%`;
+  if (fillEl) fillEl.style.width = `${dinoDigPct}%`;
+}
+
+function digSandAt(x, y) {
+  if (!dinoDigMaskCtx || dinoDigSolved) return;
+  dinoDigMaskCtx.save();
+  dinoDigMaskCtx.globalCompositeOperation = 'destination-out';
+  const rad = 46;
+  const rg = dinoDigMaskCtx.createRadialGradient(x, y, 10, x, y, rad);
+  rg.addColorStop(0, 'rgba(0,0,0,1)');
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  dinoDigMaskCtx.fillStyle = rg;
+  dinoDigMaskCtx.beginPath();
+  dinoDigMaskCtx.arc(x, y, rad, 0, Math.PI * 2);
+  dinoDigMaskCtx.fill();
+  dinoDigMaskCtx.restore();
+
+  spawnDinoParticles(x, y, ['#FDE68A', '#D97706', '#FFFBEB'], 5, 3.0);
+  const now = performance.now();
+  if (now - dinoDigLastSoundMs > 120) {
+    dinoDigLastSoundMs = now;
+    playDinoParkSound('dig');
+  }
+
+  // Calcola percentuale scavata nella zona centrale del fossile (240..680, 90..410)
+  const imgData = dinoDigMaskCtx.getImageData(240, 90, 440, 320).data;
+  let cleared = 0;
+  let total = 0;
+  for (let i = 3; i < imgData.length; i += 64) {
+    total++;
+    if (imgData[i] < 110) cleared++;
+  }
+  dinoDigPct = Math.min(100, Math.round((cleared / Math.max(1, total)) * 100));
+  updateDinoDigUI();
+
+  if (dinoDigPct >= 72 && !dinoDigSolved) {
+    dinoDigSolved = true;
+    dinoDigPct = 100;
+    updateDinoDigUI();
+    dinoDigMaskCtx.clearRect(0, 0, 920, 500);
+    dinoParkShake = 10;
+    playDinoParkSound(dinoDigTarget.id);
+    spawnDinoRing(460, 250, '#FACC15');
+    spawnDinoParticles(460, 250, ['#FACC15', '#22C55E', '#38BDF8', '#EC4899'], 44, 6.8, '🦴');
+    addDinoParkScore(5);
+    const st = document.getElementById('dinopark-dig-status');
+    if (st) {
+      st.textContent = `🎉 HAI SCOPERTO IL FOSSILE DI ${dinoDigTarget.emoji} ${dinoDigTarget.name.toUpperCase()}! ${dinoDigTarget.fact}`;
+    }
+    speakItalian(`Evviva! Hai scoperto il fossile di ${dinoDigTarget.name}! ${dinoDigTarget.fact}`);
+  }
+}
+
+// --- DISEGNO DINOSAURI CARINI SU CANVAS ---
+function drawCuteCanvasDino(ctx, dino, cx, cy, scale = 1, jump = 0) {
+  ctx.save();
+  const hopY = -Math.sin(jump * Math.PI) * 34;
+  ctx.translate(cx, cy + hopY);
+  ctx.scale(scale, scale);
+
+  // Ombra morbida a terra
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(0, 42 - hopY * 0.45, 48, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Corpo tondeggiante colorato
+  ctx.fillStyle = dino.color;
+  ctx.strokeStyle = '#1E293B';
+  ctx.lineWidth = 4;
+
+  if (dino.id === 'ptero') {
+    // Ali spiegate
+    const flap = Math.sin(dinoParkTime * 6) * 14;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-54, -36 + flap, -84, -8 + flap);
+    ctx.quadraticCurveTo(-44, 16, 0, 12);
+    ctx.quadraticCurveTo(44, 16, 84, -8 + flap);
+    ctx.quadraticCurveTo(54, -36 + flap, 0, 0);
+    ctx.fill();
+    ctx.stroke();
+    // Testa e becco
+    ctx.beginPath();
+    ctx.arc(0, -10, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.moveTo(16, -14);
+    ctx.lineTo(44, -6);
+    ctx.lineTo(16, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Coda
+    ctx.beginPath();
+    ctx.moveTo(-36, 8);
+    ctx.quadraticCurveTo(-76, 6, -84, -14);
+    ctx.quadraticCurveTo(-56, 28, -32, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Placche dorsali / vela per Stegosauro e Spinosauro
+    if (dino.id === 'stego' || dino.id === 'spino') {
+      ctx.fillStyle = dino.id === 'stego' ? '#F97316' : '#F43F5E';
+      if (dino.id === 'spino') {
+        ctx.beginPath();
+        ctx.arc(-6, -14, 44, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        [-30, -10, 10, 28].forEach((px) => {
+          ctx.beginPath();
+          ctx.moveTo(px - 10, -16);
+          ctx.lineTo(px, -42);
+          ctx.lineTo(px + 10, -16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+      ctx.fillStyle = dino.color;
+    }
+
+    // Tronco
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 46, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pancino chiaro
+    ctx.fillStyle = dino.belly;
+    ctx.beginPath();
+    ctx.ellipse(6, 16, 26, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Zampe
+    ctx.fillStyle = dino.color;
+    [-22, 18].forEach((lx) => {
+      ctx.beginPath();
+      ctx.roundRect(lx - 11, 24, 22, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Collo e testa
+    const headX = dino.id === 'bronto' ? 42 : 34;
+    const headY = dino.id === 'bronto' ? -54 : -26;
+    if (dino.id === 'bronto') {
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = dino.color;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(22, -6);
+      ctx.quadraticCurveTo(32, -32, headX, headY + 12);
+      ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1E293B';
+    }
+    ctx.fillStyle = dino.color;
+    ctx.beginPath();
+    ctx.ellipse(headX, headY, 26, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Corna per Triceratopo
+    if (dino.id === 'tricera') {
+      ctx.fillStyle = '#FEF9C3';
+      ctx.beginPath();
+      ctx.moveTo(headX + 16, headY - 12);
+      ctx.lineTo(headX + 38, headY - 26);
+      ctx.lineTo(headX + 24, headY - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Occhio felice
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(headX + 8, headY - 4, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(headX + 10, headY - 4, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sorriso
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(headX + 10, headY + 4, 9, 0.1, Math.PI * 0.85);
+    ctx.stroke();
+  }
+
+  // Etichetta nome
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath();
+  ctx.roundRect(-48, 48, 96, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '700 13px Fredoka, Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(dino.name, 0, 59);
+
+  ctx.restore();
+}
+
+function renderDinoParkFrame() {
+  if (!dinoParkCtx || !dinoParkCanvas) return;
+  const ctx = dinoParkCtx;
+  dinoParkTime += 0.016;
+
+  ctx.save();
+  if (dinoParkShake > 0.2) {
+    const sx = (Math.random() - 0.5) * dinoParkShake * 1.4;
+    const sy = (Math.random() - 0.5) * dinoParkShake * 1.4;
+    ctx.translate(sx, sy);
+    dinoParkShake *= 0.86;
+  } else {
+    dinoParkShake = 0;
+  }
+
+  if (dinoParkMode === 'roar') {
+    // Sfondo Valle Giurassica + Vulcano + Laghetto + Palme
+    const sky = ctx.createLinearGradient(0, 0, 0, 310);
+    sky.addColorStop(0, dinoParkVolcanoTimer > 0 ? '#FB923C' : '#38BDF8');
+    sky.addColorStop(1, '#FEF3C7');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 920, 500);
+
+    // Sole
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(110, 82, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vulcano centrale cliccabile
+    ctx.fillStyle = '#78350F';
+    ctx.beginPath();
+    ctx.moveTo(310, 310);
+    ctx.lineTo(422, 116);
+    ctx.lineTo(498, 116);
+    ctx.lineTo(610, 310);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lava in cima al vulcano
+    ctx.fillStyle = dinoParkVolcanoTimer > 0 ? '#EF4444' : '#F97316';
+    ctx.beginPath();
+    ctx.ellipse(460, 120, 40, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (dinoParkVolcanoTimer > 0) {
+      dinoParkVolcanoTimer = Math.max(0, dinoParkVolcanoTimer - 0.016);
+      if (Math.random() < 0.45) {
+        spawnDinoParticles(460, 118, ['#EF4444', '#F97316', '#FACC15'], 4, 6.2);
+      }
+    }
+
+    // Prato verde
+    ctx.fillStyle = '#4ADE80';
+    ctx.fillRect(0, 290, 920, 210);
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.ellipse(220, 305, 290, 44, 0, 0, Math.PI * 2);
+    ctx.ellipse(720, 310, 280, 46, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Laghetto azzurro per Spinosauro
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.ellipse(305, 445, 130, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6 Dinosauri interattivi
+    DINO_PARK_CREATURES.forEach((d) => {
+      const jmp = dinoParkJumpMap[d.id] || 0;
+      if (jmp > 0) dinoParkJumpMap[d.id] = Math.max(0, jmp - 0.032);
+      const bobY = d.id === 'ptero' ? Math.sin(dinoParkTime * 3) * 14 : 0;
+      drawCuteCanvasDino(ctx, d, d.x, d.y + bobY, d.scale, jmp);
+    });
+  } else if (dinoParkMode === 'feed') {
+    // Sfondo radura colorata + Dinosauro affamato al centro + 4 bolle cibo fluttuanti
+    const bg = ctx.createLinearGradient(0, 0, 0, 500);
+    bg.addColorStop(0, '#BAE6FD');
+    bg.addColorStop(0.55, '#FEF9C3');
+    bg.addColorStop(1, '#86EFAC');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 920, 500);
+
+    // 4 Bolle cibo cliccabili in alto
+    dinoFeedBubbles.forEach((b) => {
+      b.y = b.baseY + Math.sin(dinoParkTime * 2.6 + b.phase) * 10;
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = b.food.col;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '38px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.food.icon, b.x, b.y - 6);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '700 13px Fredoka, Nunito, sans-serif';
+      ctx.fillText(b.food.label, b.x, b.y + 30);
+      ctx.restore();
+    });
+
+    // Grande dinosauro affamato al centro
+    if (dinoFeedCelebrate > 0) dinoFeedCelebrate = Math.max(0, dinoFeedCelebrate - 0.025);
+    drawCuteCanvasDino(ctx, dinoFeedTarget, 460, 355, 1.55, dinoFeedCelebrate > 0 ? dinoFeedCelebrate % 1 : 0);
+
+    // Fumetto desiderio
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(585, 250, 175, 62, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#92400E';
+    ctx.font = '700 20px Fredoka, Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fav = DINO_PARK_FOODS[dinoFeedTarget.favFood];
+    ctx.fillText(`Voglio ${fav.icon}!`, 672, 281);
+  } else if (dinoParkMode === 'dig') {
+    // Sfondo roccia preistorica + fossile luminoso sotto + maschera sabbia da grattare!
+    const rock = ctx.createRadialGradient(460, 250, 30, 460, 250, 460);
+    rock.addColorStop(0, '#FEF3C7');
+    rock.addColorStop(1, '#78350F');
+    ctx.fillStyle = rock;
+    ctx.fillRect(0, 0, 920, 500);
+
+    // Cornice scavo
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 6;
+    ctx.setLineDash([12, 10]);
+    ctx.strokeRect(210, 72, 500, 356);
+    ctx.setLineDash([]);
+
+    // Fossile / Dinosauro nascosto
+    drawCuteCanvasDino(ctx, dinoDigTarget, 460, 260, 1.75, dinoDigSolved ? (Math.sin(dinoParkTime * 6) + 1) * 0.25 : 0);
+    ctx.fillStyle = '#78350F';
+    ctx.font = '700 22px Fredoka, Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`🦴 FOSSILE DI ${dinoDigTarget.name.toUpperCase()}`, 460, 110);
+
+    if (dinoDigMask) {
+      ctx.drawImage(dinoDigMask, 0, 0);
+    }
+  }
+
+  // Onde d'urto (rings)
+  for (let i = dinoParkRings.length - 1; i >= 0; i--) {
+    const rg = dinoParkRings[i];
+    rg.r += 5.5;
+    rg.life -= 0.035;
+    if (rg.life <= 0) {
+      dinoParkRings.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = rg.life;
+    ctx.strokeStyle = rg.color;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Particelle FX (lava, foglie, sabbia, cuori, stelle)
+  for (let i = dinoParkParticles.length - 1; i >= 0; i--) {
+    const pt = dinoParkParticles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.14;
+    pt.life -= pt.decay;
+    if (pt.life <= 0) {
+      dinoParkParticles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life);
+    if (pt.icon) {
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pt.icon, pt.x, pt.y);
+    } else {
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function startDinoParkLoop() {
+  if (dinoParkRaf) return;
+  const tick = () => {
+    const panel = document.getElementById('panel-dinopark');
+    if (panel && panel.classList.contains('is-visible')) {
+      renderDinoParkFrame();
+    }
+    dinoParkRaf = requestAnimationFrame(tick);
+  };
+  dinoParkRaf = requestAnimationFrame(tick);
+}
+
+function setDinoParkMode(mode) {
+  dinoParkMode = mode;
+  const roarBtn = document.getElementById('btn-dinopark-mode-roar');
+  const feedBtn = document.getElementById('btn-dinopark-mode-feed');
+  const digBtn = document.getElementById('btn-dinopark-mode-dig');
+  const roarBox = document.getElementById('dinopark-roar-controls');
+  const feedBox = document.getElementById('dinopark-feed-controls');
+  const digBox = document.getElementById('dinopark-dig-controls');
+
+  if (roarBtn) roarBtn.classList.toggle('is-active', mode === 'roar');
+  if (feedBtn) feedBtn.classList.toggle('is-active', mode === 'feed');
+  if (digBtn) digBtn.classList.toggle('is-active', mode === 'dig');
+  if (roarBox) roarBox.hidden = mode !== 'roar';
+  if (feedBox) feedBox.hidden = mode !== 'feed';
+  if (digBox) digBox.hidden = mode !== 'dig';
+
+  playMarimbaNote(587.33, 0, 0.14);
+  if (mode === 'feed') startNewDinoFeedRound(true);
+  else if (mode === 'dig') startNewDinoDigRound(true);
+  startDinoParkLoop();
+}
+
+function getDinoParkCanvasPoint(ev) {
+  const rect = dinoParkCanvas.getBoundingClientRect();
+  return {
+    x: ((ev.clientX - rect.left) / rect.width) * dinoParkCanvas.width,
+    y: ((ev.clientY - rect.top) / rect.height) * dinoParkCanvas.height
+  };
+}
+
+function initDinoParkGames() {
+  dinoParkCanvas = document.getElementById('dinopark-canvas');
+  if (!dinoParkCanvas) return;
+  dinoParkCtx = dinoParkCanvas.getContext('2d');
+
+  const roarBtn = document.getElementById('btn-dinopark-mode-roar');
+  const feedBtn = document.getElementById('btn-dinopark-mode-feed');
+  const digBtn = document.getElementById('btn-dinopark-mode-dig');
+  const newDigBtn = document.getElementById('btn-dinopark-new-dig');
+
+  if (roarBtn) roarBtn.addEventListener('click', () => setDinoParkMode('roar'));
+  if (feedBtn) feedBtn.addEventListener('click', () => setDinoParkMode('feed'));
+  if (digBtn) digBtn.addEventListener('click', () => setDinoParkMode('dig'));
+  if (newDigBtn) newDigBtn.addEventListener('click', () => startNewDinoDigRound(true));
+
+  document.querySelectorAll('[data-dino-act]').forEach((btn) => {
+    btn.addEventListener('click', () => triggerDinoRoarAction(btn.dataset.dinoAct));
+  });
+  document.querySelectorAll('[data-dino-food]').forEach((btn) => {
+    btn.addEventListener('click', () => handleDinoFeedChoice(btn.dataset.dinoFood));
+  });
+
+  dinoParkCanvas.addEventListener('pointerdown', (ev) => {
+    const pt = getDinoParkCanvasPoint(ev);
+    if (dinoParkMode === 'roar') {
+      // Controlla vulcano
+      if (pt.x >= 340 && pt.x <= 580 && pt.y >= 90 && pt.y <= 265) {
+        triggerDinoRoarAction('volcano');
+        return;
+      }
+      // Controlla dinosauro più vicino
+      let hit = null;
+      let best = 95;
+      DINO_PARK_CREATURES.forEach((d) => {
+        const dist = Math.hypot(pt.x - d.x, pt.y - d.y);
+        if (dist < best) { best = dist; hit = d; }
+      });
+      if (hit) triggerDinoRoarAction(hit.id);
+      else spawnDinoParticles(pt.x, pt.y, ['#84CC16', '#FACC15', '#38BDF8'], 14, 4.2, '🐾');
+    } else if (dinoParkMode === 'feed') {
+      for (const b of dinoFeedBubbles) {
+        if (Math.hypot(pt.x - b.x, pt.y - b.y) <= b.r + 12) {
+          handleDinoFeedChoice(b.food.id);
+          return;
+        }
+      }
+      if (Math.hypot(pt.x - 460, pt.y - 345) < 110) {
+        playDinoParkSound(dinoFeedTarget.id);
+        spawnDinoRing(460, 345, dinoFeedTarget.color);
+      }
+    } else if (dinoParkMode === 'dig') {
+      dinoDigPointerDown = true;
+      digSandAt(pt.x, pt.y);
+    }
+  });
+
+  dinoParkCanvas.addEventListener('pointermove', (ev) => {
+    if (dinoParkMode === 'dig' && dinoDigPointerDown) {
+      const pt = getDinoParkCanvasPoint(ev);
+      digSandAt(pt.x, pt.y);
+    }
+  });
+
+  window.addEventListener('pointerup', () => { dinoDigPointerDown = false; });
+
+  startNewDinoFeedRound(false);
+  startNewDinoDigRound(false);
+  startDinoParkLoop();
+}

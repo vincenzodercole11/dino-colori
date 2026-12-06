@@ -4202,7 +4202,9 @@ body.game-panel-fs-active .site-footer {
 #panel-mappamondo.is-game-fullscreen,
 #panel-mappamondo:fullscreen,
 #panel-citta.is-game-fullscreen,
-#panel-citta:fullscreen {
+#panel-citta:fullscreen,
+#panel-dinopark.is-game-fullscreen,
+#panel-dinopark:fullscreen {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
@@ -4260,7 +4262,9 @@ body.game-panel-fs-active .site-footer {
 #panel-mappamondo.is-game-fullscreen .storybook-shell,
 #panel-mappamondo:fullscreen .storybook-shell,
 #panel-citta.is-game-fullscreen .storybook-shell,
-#panel-citta:fullscreen .storybook-shell {
+#panel-citta:fullscreen .storybook-shell,
+#panel-dinopark.is-game-fullscreen .storybook-shell,
+#panel-dinopark:fullscreen .storybook-shell {
   flex: 0 0 auto !important;
   height: auto !important;
   max-width: 1080px !important;
@@ -8582,6 +8586,171 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
     justify-content: center;
     padding: 8px 10px !important;
     font-size: 0.84rem !important;
+  }
+}
+
+/* ==========================================================================
+   PARCO DINOSAURI: Ruggito & Vulcano, Dai da Mangiare, Scava Fossili
+   ========================================================================== */
+
+.dinopark-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dinopark-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dinopark-stage-wrap {
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 4px solid #84cc16;
+  background: #0f172a;
+  box-shadow: 0 12px 26px rgba(22, 101, 52, 0.22);
+  margin-bottom: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#dinopark-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 920 / 500;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dinopark-controls-box {
+  background: #ffffff;
+  border: 2.5px solid #d9f99d;
+  border-radius: 20px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 16px rgba(22, 101, 52, 0.1);
+}
+
+.dinopark-controls-box[hidden] {
+  display: none !important;
+}
+
+.dinopark-status-text {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--ink-heading);
+  text-align: center;
+}
+
+.dinopark-dino-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.dinopark-action-btn,
+.dinopark-food-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 2.5px solid #bef264;
+  border-radius: 16px;
+  padding: 10px 10px;
+  background: linear-gradient(180deg, #f7fee7 0%, #dcfce7 100%);
+  color: #14532d;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #86efac;
+  transition: transform 0.12s ease, filter 0.12s ease;
+  touch-action: manipulation;
+}
+
+.dinopark-action-btn:hover,
+.dinopark-food-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+.dinopark-action-btn:active,
+.dinopark-food-btn:active {
+  transform: translateY(2px);
+}
+
+.dinopark-action-btn.is-volcano {
+  border-color: #fb923c;
+  background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%);
+  color: #9a3412;
+  box-shadow: 0 4px 0 #f97316;
+}
+
+.dinopark-food-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dinopark-food-btn {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+  color: #713f12;
+  box-shadow: 0 4px 0 #eab308;
+  font-size: 1rem;
+  padding: 12px 8px;
+}
+
+.dinopark-dig-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dinopark-dig-label {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.dinopark-dig-track {
+  flex: 1 1 160px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  overflow: hidden;
+}
+
+.dinopark-dig-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #22c55e);
+  border-radius: 999px;
+  transition: width 0.14s ease;
+}
+
+@media (max-width: 600px) {
+  .dinopark-dino-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dinopark-food-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dinopark-action-btn,
+  .dinopark-food-btn {
+    font-size: 0.86rem;
+    padding: 9px 8px;
   }
 }
 

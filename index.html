@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=32" />
+  <link rel="stylesheet" href="index.css?v=33" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -2000,6 +2000,79 @@
         </div>
       </div>
     </section>
+
+    <!-- ATTIVITÀ: Parco Dinosauri — 3 Giochi con Effetti Visivi e Suoni da Dinosauro -->
+    <section class="activity-panel" id="panel-dinopark" aria-labelledby="heading-dinopark">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-dinopark">🦖 Parco Dinosauri — Ruggito, Pappa &amp; Scavo Fossili!</h2>
+          <p>Tocca i dinosauri per ascoltare i loro ruggiti, fai eruttare il vulcano, dai loro la pappa giusta o scava nella sabbia per scoprire i fossili!</p>
+        </div>
+
+        <div class="dinopark-toolbar">
+          <div class="dinopark-mode-pills" role="group" aria-label="Scegli il gioco dei dinosauri">
+            <button type="button" class="template-pill is-active" id="btn-dinopark-mode-roar">🌋 Ruggito &amp; Vulcano</button>
+            <button type="button" class="template-pill" id="btn-dinopark-mode-feed">🌿 Dai da Mangiare</button>
+            <button type="button" class="template-pill" id="btn-dinopark-mode-dig">🦴 Scava Fossili</button>
+          </div>
+          <span class="animal-progress-pill" id="dinopark-score-pill">
+            <span>🦖 Punti Dino:</span> <strong id="dinopark-score">0</strong>
+          </span>
+        </div>
+
+        <div class="dinopark-stage-wrap" id="dinopark-stage-wrap">
+          <canvas
+            id="dinopark-canvas"
+            width="920"
+            height="500"
+            aria-label="Parco Dinosauri interattivo con effetti visivi e suoni"
+          ></canvas>
+        </div>
+
+        <!-- Controlli Gioco 1: Ruggito & Vulcano -->
+        <div class="dinopark-controls-box" id="dinopark-roar-controls">
+          <p class="dinopark-status-text" id="dinopark-roar-status" aria-live="polite">
+            🌋 Tocca un dinosauro o il vulcano qui sopra (o i pulsanti qui sotto) per ruggiti ed effetti speciali!
+          </p>
+          <div class="dinopark-dino-buttons" id="dinopark-dino-buttons" role="group" aria-label="Scegli un dinosauro">
+            <button type="button" class="dinopark-action-btn" data-dino-act="trex">🦖 T-Rex</button>
+            <button type="button" class="dinopark-action-btn" data-dino-act="bronto">🦕 Brontosauro</button>
+            <button type="button" class="dinopark-action-btn" data-dino-act="tricera">🦏 Triceratopo</button>
+            <button type="button" class="dinopark-action-btn" data-dino-act="ptero">🦅 Pterodattilo</button>
+            <button type="button" class="dinopark-action-btn" data-dino-act="stego">🦎 Stegosauro</button>
+            <button type="button" class="dinopark-action-btn" data-dino-act="spino">🐊 Spinosauro</button>
+            <button type="button" class="dinopark-action-btn is-volcano" data-dino-act="volcano">🌋 Eruzione!</button>
+          </div>
+        </div>
+
+        <!-- Controlli Gioco 2: Dai da Mangiare -->
+        <div class="dinopark-controls-box" id="dinopark-feed-controls" hidden>
+          <p class="dinopark-status-text" id="dinopark-feed-prompt" aria-live="polite">
+            🦖 Il dinosauro ha fame! Scegli la pappa giusta!
+          </p>
+          <div class="dinopark-food-buttons" role="group" aria-label="Scegli il cibo per il dinosauro">
+            <button type="button" class="dinopark-food-btn" data-dino-food="leaf">🌿 Foglie</button>
+            <button type="button" class="dinopark-food-btn" data-dino-food="meat">🍖 Bistecca</button>
+            <button type="button" class="dinopark-food-btn" data-dino-food="fish">🐟 Pesce</button>
+            <button type="button" class="dinopark-food-btn" data-dino-food="berry">🍓 Bacche</button>
+          </div>
+        </div>
+
+        <!-- Controlli Gioco 3: Scava Fossili -->
+        <div class="dinopark-controls-box" id="dinopark-dig-controls" hidden>
+          <div class="dinopark-dig-bar-row">
+            <span class="dinopark-dig-label">🦴 Scavo Fossile: <strong id="dinopark-dig-pct">0%</strong></span>
+            <div class="dinopark-dig-track">
+              <div class="dinopark-dig-fill" id="dinopark-dig-fill"></div>
+            </div>
+            <button type="button" class="tactile-btn primary-orange citta-mini-btn" id="btn-dinopark-new-dig">⛏️ Nuovo Scavo</button>
+          </div>
+          <p class="dinopark-status-text" id="dinopark-dig-status" aria-live="polite">
+            Strofina il dito sulla sabbia giurassica per riportare alla luce il fossile nascosto!
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -2068,6 +2141,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
