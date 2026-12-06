@@ -5503,6 +5503,269 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   ATTIVITÀ 13: Pulsantiera Sonora DJ (32 Suoni + 5 Beat Musicali in Loop)
+   ========================================================================== */
+
+.soundboard-beats-bar {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #1e293b 100%);
+  border: 3px solid #4338ca;
+  border-radius: 24px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(30, 27, 75, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.soundboard-beats-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.soundboard-beat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.soundboard-beat-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+}
+
+.sb-led {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.35);
+  transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease;
+}
+
+.sb-led.is-lit {
+  background: #fde047;
+  box-shadow: 0 0 10px #fde047, 0 0 18px #f59e0b;
+  transform: scale(1.25);
+}
+
+.sb-led[data-led="0"].is-lit {
+  background: #4ade80;
+  box-shadow: 0 0 12px #4ade80, 0 0 20px #22c55e;
+}
+
+.soundboard-stop-btn {
+  padding: 7px 14px !important;
+  font-size: 0.9rem !important;
+}
+
+.soundboard-beats-pills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sb-beat-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 9px 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.45);
+  transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: center;
+}
+
+.sb-beat-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+.sb-beat-btn.is-playing {
+  background: linear-gradient(135deg, #f472b6 0%, #9333ea 100%);
+  border-color: #fdf2f8;
+  box-shadow: 0 4px 0 #581c87, 0 0 18px rgba(244, 114, 182, 0.55);
+  transform: translateY(-2px);
+}
+
+.sb-beat-btn:active {
+  transform: translateY(2px);
+}
+
+.sb-beat-bpm {
+  font-size: 0.72rem;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.soundboard-pads-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sb-pad-btn {
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  border: 2.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 18px;
+  padding: 10px 6px 9px;
+  min-height: 82px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  background: var(--pad-bg, #3b82f6);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 5px 0 var(--pad-shadow, #1d4ed8);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sb-pad-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.sb-pad-btn:active,
+.sb-pad-btn.is-hit {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 var(--pad-shadow, #1d4ed8), 0 0 18px var(--pad-bg, #3b82f6);
+  filter: brightness(1.18);
+}
+
+.sb-pad-emoji {
+  font-size: 1.65rem;
+  line-height: 1.05;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.sb-pad-label {
+  font-size: 0.78rem;
+  line-height: 1.1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  word-break: break-word;
+}
+
+/* Modalità Schermo Intero DJ Studio per la Pulsantiera! */
+#panel-soundboard.is-game-fullscreen,
+#panel-soundboard:fullscreen {
+  background: #0f172a !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 56px !important;
+}
+
+#panel-soundboard.is-game-fullscreen .storybook-shell,
+#panel-soundboard:fullscreen .storybook-shell {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 4px 12px 28px !important;
+}
+
+#panel-soundboard.is-game-fullscreen .section-intro,
+#panel-soundboard:fullscreen .section-intro {
+  display: block !important;
+  margin: 0 0 10px !important;
+}
+
+#panel-soundboard.is-game-fullscreen .section-intro h2,
+#panel-soundboard:fullscreen .section-intro h2 {
+  color: #f8fafc !important;
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem) !important;
+  margin: 0 !important;
+}
+
+#panel-soundboard.is-game-fullscreen .section-intro p,
+#panel-soundboard:fullscreen .section-intro p {
+  display: none !important;
+}
+
+@media (max-width: 960px) {
+  .soundboard-pads-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .soundboard-beats-pills {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .soundboard-beats-bar {
+    padding: 10px 10px;
+    border-radius: 18px;
+    gap: 8px;
+  }
+
+  .soundboard-beat-status {
+    font-size: 0.88rem;
+  }
+
+  .soundboard-beats-pills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sb-beat-btn {
+    padding: 7px 5px;
+    font-size: 0.78rem;
+    border-radius: 13px;
+  }
+
+  .soundboard-pads-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .sb-pad-btn {
+    min-height: 68px;
+    padding: 7px 4px 6px;
+    border-radius: 14px;
+  }
+
+  .sb-pad-emoji {
+    font-size: 1.38rem;
+  }
+
+  .sb-pad-label {
+    font-size: 0.68rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

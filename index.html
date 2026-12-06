@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=10" />
+  <link rel="stylesheet" href="index.css?v=11" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1404,6 +1404,43 @@
         </div>
       </div>
     </section>
+
+    <!-- ATTIVITÀ 13: Pulsantiera Sonora DJ (32 Suoni + 5 Beat Musicali in Loop!) -->
+    <section class="activity-panel" id="panel-soundboard" aria-labelledby="heading-soundboard">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-soundboard">🎛️ Pulsantiera Sonora DJ — 32 Suoni &amp; 5 Beat!</h2>
+          <p>Fai partire uno dei 5 beat musicali (Hip-Hop, Rap, Funky, Reggaeton o Electro) e suona sopra i 32 pulsanti magici!</p>
+        </div>
+
+        <!-- Console dei 5 Beat Musicali in Loop -->
+        <div class="soundboard-beats-bar" id="soundboard-beats-bar" role="region" aria-label="Console 5 Beat Musicali">
+          <div class="soundboard-beats-top">
+            <div class="soundboard-beat-status">
+              <span class="soundboard-beat-leds" id="soundboard-beat-leds" aria-hidden="true">
+                <span class="sb-led" data-led="0"></span>
+                <span class="sb-led" data-led="1"></span>
+                <span class="sb-led" data-led="2"></span>
+                <span class="sb-led" data-led="3"></span>
+              </span>
+              <span class="soundboard-now-playing" id="soundboard-now-playing">🎧 Scegli un Beat e premi i pulsanti!</span>
+            </div>
+            <button type="button" class="tactile-btn primary-orange soundboard-stop-btn" id="btn-sb-stop-beat">
+              <span aria-hidden="true">⏹️</span>
+              <span>Stop Beat</span>
+            </button>
+          </div>
+          <div class="soundboard-beats-pills" id="soundboard-beats-pills" role="group" aria-label="Scegli uno dei 5 beat musicali">
+            <!-- 5 pulsanti Beat generati da app.js -->
+          </div>
+        </div>
+
+        <!-- Griglia dei 32 Pulsanti Sonori (4 file da 8 su desktop, 4 colonne su smartphone) -->
+        <div class="soundboard-pads-grid" id="soundboard-pads-grid" role="group" aria-label="Pulsantiera con 32 suoni cliccabili">
+          <!-- 32 pad colorati generati da app.js -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1412,6 +1449,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

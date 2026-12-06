@@ -263,6 +263,7 @@ function ensureAudioContext() {
   if (audioCtx && typeof decodePendingSportsBuffers === 'function') {
     decodePendingSportsBuffers();
   }
+  return audioCtx;
 }
 
 function playToneInternal(freq = 523.25, delaySec = 0, durationSec = 0.32) {
@@ -578,9 +579,17 @@ const MENU_WORLDS = {
         badge: '3 Canzoni',
         panel: 'canzoni',
         onActivate: (announce) => applyKidsSongsCategory('dolci', announce)
+      },
+      {
+        key: 'canzoni-pulsantiera',
+        icon: '🎛️',
+        label: 'Pulsantiera DJ',
+        badge: '32 Suoni + 5 Beat',
+        panel: 'soundboard'
       }
     ],
     quickChips: [
+      { label: '🎛️ Pulsantiera DJ (32 Suoni)', run: () => { selectSubmenuItem('canzoni', 'canzoni-pulsantiera', true); } },
       { label: '🏡 Vecchia Fattoria', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('fattoria', true); } },
       { label: '🍉 Cocomero Tondo', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('cocomero', true); } },
       { label: '🔔 Fra Martino', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('framartino', true); } },
@@ -836,6 +845,9 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   }
   if (item.panel !== 'canzoni' && typeof pauseKidsSongPlayback === 'function') {
     pauseKidsSongPlayback();
+  }
+  if (item.panel !== 'soundboard' && typeof stopSoundboardBeat === 'function') {
+    stopSoundboardBeat();
   }
 
   currentWorldKey = worldKey;
@@ -5334,6 +5346,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPenaltyKickGame();
   initMagicPuzzleGame();
   initKidsSongsJukebox();
+  initSoundboardGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi!
   initUniversalGameFullscreen();
@@ -10912,6 +10925,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-cartoni',
     'panel-spidey',
     'panel-grafia',
+    'panel-soundboard',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -15440,4 +15454,587 @@ function initPrimaGrafiaGame() {
     grafiaPulseRaf = requestAnimationFrame(pulseTick);
   }
 }
+
+/* ==========================================================================
+   ATTIVITÀ 13: Pulsantiera Sonora DJ — 32 Suoni Cliccabili + 5 Beat Musicali
+   Motore WebAudio 16-step (Hip-Hop, Rap Trap, Funky Disco, Reggaeton, Electro)
+   ========================================================================== */
+
+const SOUNDBOARD_BEATS = [
+  {
+    id: 'hiphop',
+    emoji: '🎤',
+    name: 'Hip-Hop',
+    subtitle: 'Boom Bap',
+    bpm: 92,
+    kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+    snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0],
+    bass:  [110,0,0,0, 0,0,130.8,0, 98,0,0,0, 0,0,146.8,0],
+    synth: [0,0,440,0, 0,0,0,0, 0,0,392,0, 0,0,0,0]
+  },
+  {
+    id: 'rap',
+    emoji: '🔥',
+    name: 'Rap Trap',
+    subtitle: '808 Groove',
+    bpm: 128,
+    kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,1],
+    snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    hat:   [1,1,1,1, 1,0,1,1, 1,1,1,1, 1,1,1,0],
+    bass:  [65.4,0,0,0, 0,0,65.4,0, 77.8,0,0,0, 0,0,73.4,0],
+    synth: [261.6,0,0,311.1, 0,0,392,0, 0,0,311.1,0, 293.7,0,0,0]
+  },
+  {
+    id: 'funky',
+    emoji: '🕺',
+    name: 'Funky Disco',
+    subtitle: 'Dance',
+    bpm: 116,
+    kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+    hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+    bass:  [130.8,0,130.8,0, 146.8,0,164.8,0, 130.8,0,196,0, 164.8,0,146.8,0],
+    synth: [0,0,523.3,0, 0,0,659.3,0, 0,0,587.3,0, 0,0,784,0]
+  },
+  {
+    id: 'reggaeton',
+    emoji: '🌴',
+    name: 'Reggaeton',
+    subtitle: 'Festa',
+    bpm: 98,
+    kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+    snare: [0,0,0,1, 0,0,1,0, 0,0,0,1, 0,0,1,0],
+    hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    bass:  [98,0,0,98, 0,0,130.8,0, 110,0,0,110, 0,0,146.8,0],
+    synth: [392,0,0,493.9, 0,0,587.3,0, 440,0,0,523.3, 0,0,587.3,0]
+  },
+  {
+    id: 'electro',
+    emoji: '⚡',
+    name: 'Electro Pop',
+    subtitle: 'DJ Party',
+    bpm: 122,
+    kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+    snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+    bass:  [146.8,0,146.8,0, 174.6,0,174.6,0, 196,0,196,0, 164.8,0,130.8,0],
+    synth: [587.3,0,659.3,0, 784,0,659.3,0, 880,0,784,0, 659.3,0,587.3,0]
+  }
+];
+
+const SOUNDBOARD_PADS = [
+  // Fila 1: Batteria & DJ (8)
+  { id: 'kick',     emoji: '🥁', label: 'Grancassa',   bg: '#EF4444', shadow: '#B91C1C' },
+  { id: 'snare',    emoji: '🪘', label: 'Rullante',    bg: '#F97316', shadow: '#C2410C' },
+  { id: 'clap',     emoji: '👏', label: 'Applauso',    bg: '#F59E0B', shadow: '#B45309' },
+  { id: 'hihat',    emoji: '🎩', label: 'Hi-Hat',      bg: '#EAB308', shadow: '#A16207' },
+  { id: 'crash',    emoji: '💥', label: 'Piatto',      bg: '#EC4899', shadow: '#BE185D' },
+  { id: 'scratch',  emoji: '💿', label: 'Scratch DJ',  bg: '#8B5CF6', shadow: '#6D28D9' },
+  { id: 'airhorn',  emoji: '📯', label: 'Airhorn DJ',  bg: '#E11D48', shadow: '#9F1239' },
+  { id: 'subbass',  emoji: '🔊', label: 'Sub Bass',    bg: '#4F46E5', shadow: '#3730A3' },
+
+  // Fila 2: Melodie & Strumenti (8)
+  { id: 'note_c',   emoji: '🎹', label: 'Do',          bg: '#3B82F6', shadow: '#1D4ED8' },
+  { id: 'note_d',   emoji: '🎹', label: 'Re',          bg: '#0EA5E9', shadow: '#0369A1' },
+  { id: 'note_e',   emoji: '🎹', label: 'Mi',          bg: '#06B6D4', shadow: '#0E7490' },
+  { id: 'note_g',   emoji: '🎹', label: 'Sol',         bg: '#14B8A6', shadow: '#0F766E' },
+  { id: 'note_a',   emoji: '🎹', label: 'La',          bg: '#10B981', shadow: '#047857' },
+  { id: 'note_c2',  emoji: '🎹', label: 'Do Alto',     bg: '#22C55E', shadow: '#15803D' },
+  { id: 'guitar',   emoji: '🎸', label: 'Chitarra',    bg: '#84CC16', shadow: '#4D7C0F' },
+  { id: 'trumpet',  emoji: '🎺', label: 'Tromba',      bg: '#D97706', shadow: '#92400E' },
+
+  // Fila 3: Effetti Buffi & Cartoon (8)
+  { id: 'boing',    emoji: '🦘', label: 'Boing!',      bg: '#A855F7', shadow: '#7E22CE' },
+  { id: 'rocket',   emoji: '🚀', label: 'Razzo',       bg: '#6366F1', shadow: '#4338CA' },
+  { id: 'laser',    emoji: '🛸', label: 'Laser',       bg: '#0284C7', shadow: '#075985' },
+  { id: 'bubble',   emoji: '🫧', label: 'Bolla Pop',   bg: '#0891B2', shadow: '#155E75' },
+  { id: 'bell',     emoji: '🔔', label: 'Campanello',  bg: '#F59E0B', shadow: '#B45309' },
+  { id: 'honk',     emoji: '🚗', label: 'Clacson',     bg: '#EA580C', shadow: '#9A3412' },
+  { id: 'magic',    emoji: '🪄', label: 'Magia',       bg: '#C026D3', shadow: '#86198F' },
+  { id: 'party',    emoji: '🎉', label: 'Festa!',      bg: '#DB2777', shadow: '#9D174D' },
+
+  // Fila 4: Animali & Suoni Simpatici (8)
+  { id: 'dog',      emoji: '🐶', label: 'Bau!',        bg: '#D97706', shadow: '#92400E' },
+  { id: 'cat',      emoji: '🐱', label: 'Miao!',       bg: '#EC4899', shadow: '#9D174D' },
+  { id: 'frog',     emoji: '🐸', label: 'Cra-Cra!',    bg: '#16A34A', shadow: '#166534' },
+  { id: 'duck',     emoji: '🦆', label: 'Qua-Qua!',    bg: '#CA8A04', shadow: '#854D0E' },
+  { id: 'cow',      emoji: '🐄', label: 'Muuu!',       bg: '#475569', shadow: '#1E293B' },
+  { id: 'lion',     emoji: '🦁', label: 'Roar!',       bg: '#B45309', shadow: '#78350F' },
+  { id: 'robot',    emoji: '🤖', label: 'Robot',       bg: '#2563EB', shadow: '#1E40AF' },
+  { id: 'powerup',  emoji: '⭐', label: 'Super!',      bg: '#7C3AED', shadow: '#5B21B6' }
+];
+
+let sbActiveBeatId = null;
+let sbStepTimer = null;
+let sbCurrentStep = 0;
+let sbNoiseBuffer = null;
+
+function getSbNoiseBuffer(ctx) {
+  if (sbNoiseBuffer && sbNoiseBuffer.sampleRate === ctx.sampleRate) return sbNoiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 0.4);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  sbNoiseBuffer = buf;
+  return buf;
+}
+
+function sbPlayKick(ctx, t, vol = 0.65, pitch = 150) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(pitch, t);
+  osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.25);
+}
+
+function sbPlaySnare(ctx, t, vol = 0.42) {
+  const src = ctx.createBufferSource();
+  src.buffer = getSbNoiseBuffer(ctx);
+  const flt = ctx.createBiquadFilter();
+  flt.type = 'highpass';
+  flt.frequency.value = 1100;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  src.connect(flt).connect(gain).connect(ctx.destination);
+  src.start(t);
+  src.stop(t + 0.17);
+
+  const osc = ctx.createOscillator();
+  const og = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(190, t);
+  osc.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+  og.gain.setValueAtTime(vol * 0.6, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  osc.connect(og).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.11);
+}
+
+function sbPlayHiHat(ctx, t, vol = 0.22, dur = 0.06) {
+  const src = ctx.createBufferSource();
+  src.buffer = getSbNoiseBuffer(ctx);
+  const flt = ctx.createBiquadFilter();
+  flt.type = 'highpass';
+  flt.frequency.value = 6500;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(flt).connect(gain).connect(ctx.destination);
+  src.start(t);
+  src.stop(t + dur + 0.01);
+}
+
+function sbPlayBassNote(ctx, t, freq, dur = 0.22, vol = 0.26) {
+  const osc = ctx.createOscillator();
+  const flt = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, t);
+  flt.type = 'lowpass';
+  flt.frequency.value = 420;
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(flt).connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+function sbPlaySynthNote(ctx, t, freq, dur = 0.16, vol = 0.14, type = 'sine') {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+function playSoundboardPadSound(padId) {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  switch (padId) {
+    case 'kick':
+      sbPlayKick(ctx, t, 0.8, 160);
+      break;
+    case 'snare':
+      sbPlaySnare(ctx, t, 0.55);
+      break;
+    case 'clap':
+      [0, 0.018, 0.036].forEach((off) => sbPlaySnare(ctx, t + off, 0.34));
+      break;
+    case 'hihat':
+      sbPlayHiHat(ctx, t, 0.35, 0.07);
+      break;
+    case 'crash':
+      sbPlayHiHat(ctx, t, 0.45, 0.38);
+      break;
+    case 'scratch': {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(760, t + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(180, t + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.26);
+      gain.gain.setValueAtTime(0.24, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+      break;
+    }
+    case 'airhorn':
+      [392, 493.88, 587.33].forEach((f) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f * 0.94, t);
+        osc.frequency.linearRampToValueAtTime(f, t + 0.05);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+      break;
+    case 'subbass':
+      sbPlayKick(ctx, t, 0.8, 95);
+      sbPlayBassNote(ctx, t, 55, 0.45, 0.5);
+      break;
+    case 'note_c':  sbPlaySynthNote(ctx, t, 523.25, 0.36, 0.34, 'triangle'); break;
+    case 'note_d':  sbPlaySynthNote(ctx, t, 587.33, 0.36, 0.34, 'triangle'); break;
+    case 'note_e':  sbPlaySynthNote(ctx, t, 659.25, 0.36, 0.34, 'triangle'); break;
+    case 'note_g':  sbPlaySynthNote(ctx, t, 783.99, 0.36, 0.34, 'triangle'); break;
+    case 'note_a':  sbPlaySynthNote(ctx, t, 880.00, 0.36, 0.34, 'triangle'); break;
+    case 'note_c2': sbPlaySynthNote(ctx, t, 1046.5, 0.38, 0.34, 'triangle'); break;
+    case 'guitar':
+      [261.63, 329.63, 392.0, 523.25].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.02, f, 0.32, 0.14, 'sawtooth'));
+      break;
+    case 'trumpet':
+      [523.25, 659.25, 783.99].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.07, f, 0.22, 0.18, 'sawtooth'));
+      break;
+    case 'boing': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, t);
+      osc.frequency.exponentialRampToValueAtTime(640, t + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(260, t + 0.24);
+      osc.frequency.exponentialRampToValueAtTime(480, t + 0.34);
+      g.gain.setValueAtTime(0.36, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.42);
+      break;
+    }
+    case 'rocket': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(1400, t + 0.42);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.46);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.48);
+      break;
+    }
+    case 'laser': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1280, t);
+      osc.frequency.exponentialRampToValueAtTime(180, t + 0.18);
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
+      break;
+    }
+    case 'bubble': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(980, t + 0.1);
+      g.gain.setValueAtTime(0.35, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.14);
+      break;
+    }
+    case 'bell':
+      sbPlaySynthNote(ctx, t, 880, 0.35, 0.3, 'sine');
+      sbPlaySynthNote(ctx, t + 0.14, 659.25, 0.45, 0.28, 'sine');
+      break;
+    case 'honk':
+      [330, 415.3].forEach((f) => {
+        sbPlaySynthNote(ctx, t, f, 0.14, 0.2, 'sawtooth');
+        sbPlaySynthNote(ctx, t + 0.18, f, 0.18, 0.2, 'sawtooth');
+      });
+      break;
+    case 'magic':
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.055, f, 0.25, 0.22, 'sine'));
+      break;
+    case 'party':
+      sbPlaySnare(ctx, t, 0.36);
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => sbPlaySynthNote(ctx, t + 0.05 + i * 0.06, f, 0.22, 0.22, 'triangle'));
+      break;
+    case 'dog': {
+      [0, 0.18].forEach((off) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(290, t + off);
+        osc.frequency.exponentialRampToValueAtTime(140, t + off + 0.11);
+        g.gain.setValueAtTime(0.24, t + off);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.13);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t + off);
+        osc.stop(t + off + 0.14);
+      });
+      break;
+    }
+    case 'cat': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, t);
+      osc.frequency.exponentialRampToValueAtTime(860, t + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(460, t + 0.36);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.4);
+      break;
+    }
+    case 'frog':
+      [0, 0.17].forEach((off) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(140, t + off);
+        osc.frequency.exponentialRampToValueAtTime(340, t + off + 0.09);
+        g.gain.setValueAtTime(0.18, t + off);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.12);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t + off);
+        osc.stop(t + off + 0.13);
+      });
+      break;
+    case 'duck':
+      [0, 0.18].forEach((off) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, t + off);
+        osc.frequency.exponentialRampToValueAtTime(310, t + off + 0.1);
+        g.gain.setValueAtTime(0.22, t + off);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.12);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t + off);
+        osc.stop(t + off + 0.13);
+      });
+      break;
+    case 'cow': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(155, t);
+      osc.frequency.linearRampToValueAtTime(125, t + 0.45);
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.5);
+      break;
+    }
+    case 'lion': {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(210, t);
+      osc.frequency.exponentialRampToValueAtTime(85, t + 0.42);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.48);
+      break;
+    }
+    case 'robot':
+      [440, 620, 360, 740].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.06, f, 0.055, 0.2, 'square'));
+      break;
+    case 'powerup':
+      [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.05, f, 0.16, 0.2, 'square'));
+      break;
+    default:
+      sbPlaySynthNote(ctx, t, 587.33, 0.22, 0.25, 'triangle');
+  }
+}
+
+function updateSoundboardBeatUI() {
+  document.querySelectorAll('.sb-beat-btn').forEach((btn) => {
+    const isPlaying = btn.dataset.beatId === sbActiveBeatId;
+    btn.classList.toggle('is-playing', isPlaying);
+    btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+  });
+
+  const statusEl = document.getElementById('soundboard-now-playing');
+  if (statusEl) {
+    const beat = SOUNDBOARD_BEATS.find((b) => b.id === sbActiveBeatId);
+    statusEl.textContent = beat
+      ? `🎶 In onda: ${beat.emoji} ${beat.name} (${beat.bpm} BPM)`
+      : '🎧 Scegli un Beat e premi i pulsanti!';
+  }
+
+  if (!sbActiveBeatId) {
+    document.querySelectorAll('#soundboard-beat-leds .sb-led').forEach((led) => led.classList.remove('is-lit'));
+  }
+}
+
+function stopSoundboardBeat() {
+  if (sbStepTimer) {
+    clearInterval(sbStepTimer);
+    sbStepTimer = null;
+  }
+  sbActiveBeatId = null;
+  sbCurrentStep = 0;
+  updateSoundboardBeatUI();
+}
+
+function startSoundboardBeat(beatId) {
+  const beat = SOUNDBOARD_BEATS.find((b) => b.id === beatId);
+  if (!beat) return;
+
+  // Toggle: se tocchi lo stesso beat già attivo, lo ferma!
+  if (sbActiveBeatId === beat.id) {
+    stopSoundboardBeat();
+    return;
+  }
+
+  if (typeof pauseKidsSongPlayback === 'function') {
+    pauseKidsSongPlayback();
+  }
+  stopSoundboardBeat();
+
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+
+  sbActiveBeatId = beat.id;
+  sbCurrentStep = 0;
+  updateSoundboardBeatUI();
+
+  const stepMs = Math.round((60 / beat.bpm / 4) * 1000); // 16th-note step
+
+  const runStep = () => {
+    if (!sbActiveBeatId) return;
+    const step = sbCurrentStep % 16;
+    const now = ctx.currentTime;
+
+    // Aggiorna i 4 LED a tempo sui 4 quarti
+    if (step % 4 === 0) {
+      const q = Math.floor(step / 4);
+      document.querySelectorAll('#soundboard-beat-leds .sb-led').forEach((led) => {
+        led.classList.toggle('is-lit', Number(led.dataset.led) === q);
+      });
+    }
+
+    if (sfxEnabled) {
+      if (beat.kick[step]) sbPlayKick(ctx, now, 0.56, beat.id === 'rap' ? 115 : 150);
+      if (beat.snare[step]) sbPlaySnare(ctx, now, 0.36);
+      if (beat.hat[step]) sbPlayHiHat(ctx, now, 0.16, 0.045);
+      if (beat.bass[step]) sbPlayBassNote(ctx, now, beat.bass[step], (stepMs * 2) / 1000, 0.24);
+      if (beat.synth[step]) sbPlaySynthNote(ctx, now, beat.synth[step], (stepMs * 1.6) / 1000, 0.11, 'triangle');
+    }
+
+    sbCurrentStep += 1;
+  };
+
+  runStep();
+  sbStepTimer = setInterval(runStep, stepMs);
+}
+
+function initSoundboardGame() {
+  const beatsWrap = document.getElementById('soundboard-beats-pills');
+  const padsWrap = document.getElementById('soundboard-pads-grid');
+  if (!beatsWrap || !padsWrap) return;
+
+  beatsWrap.innerHTML = '';
+  SOUNDBOARD_BEATS.forEach((beat) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sb-beat-btn';
+    btn.id = `sb-beat-${beat.id}`;
+    btn.dataset.beatId = beat.id;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = `
+      <span>${beat.emoji} ${beat.name}</span>
+      <span class="sb-beat-bpm">${beat.subtitle} • ${beat.bpm} BPM</span>
+    `;
+    btn.addEventListener('click', () => startSoundboardBeat(beat.id));
+    beatsWrap.appendChild(btn);
+  });
+
+  padsWrap.innerHTML = '';
+  SOUNDBOARD_PADS.forEach((pad) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sb-pad-btn';
+    btn.id = `sb-pad-${pad.id}`;
+    btn.dataset.padId = pad.id;
+    btn.style.setProperty('--pad-bg', pad.bg);
+    btn.style.setProperty('--pad-shadow', pad.shadow);
+    btn.innerHTML = `
+      <span class="sb-pad-emoji" aria-hidden="true">${pad.emoji}</span>
+      <span class="sb-pad-label">${pad.label}</span>
+    `;
+    const firePad = (ev) => {
+      playSoundboardPadSound(pad.id);
+      btn.classList.remove('is-hit');
+      void btn.offsetWidth;
+      btn.classList.add('is-hit');
+      setTimeout(() => btn.classList.remove('is-hit'), 150);
+      const rect = btn.getBoundingClientRect();
+      spawnSparkle(
+        (ev && ev.clientX) || rect.left + rect.width / 2,
+        (ev && ev.clientY) || rect.top + rect.height / 2,
+        pad.emoji
+      );
+    };
+    btn.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      firePad(ev);
+    });
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        firePad(null);
+      }
+    });
+    padsWrap.appendChild(btn);
+  });
+
+  const stopBtn = document.getElementById('btn-sb-stop-beat');
+  if (stopBtn) stopBtn.addEventListener('click', stopSoundboardBeat);
+}
+
 
