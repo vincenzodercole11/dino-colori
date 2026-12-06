@@ -28429,6 +28429,473 @@ function countGroupTriangles(obj) {
   return Math.round(tris);
 }
 
+function createKameCrestTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(128, 128, 122, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 14;
+  ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 148px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('亀', 128, 134);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+// Modello 3D ANIME DEDICATO per TUTTI i personaggi di Dragon Ball (Goku, Vegeta, Gohan, Piccolo, Crilin, Trunks, Goten, Muten, Freezer, Majin Bu, Beerus!)
+function buildDragonBall3DCharacter(hero, darkMat, whiteMat, goldMat, chromeMat) {
+  const root = new THREE.Group();
+  const anim = { leftArm: null, rightArm: null, tail: null, wheels: [], aura: null, head: null };
+  const id = (hero && hero.id) || 'goku';
+
+  const skinHex = id === 'piccolo' ? '#4ade80'
+    : id === 'freezer' ? '#f8fafc'
+    : id === 'majinbu' ? '#f472b6'
+    : id === 'beerus' ? '#a855f7'
+    : '#f0b686';
+
+  const skinM = c3Mat(skinHex, { roughness: 0.52, clearcoat: 0.05, envMapIntensity: 0.25 });
+  const giOrangeM = c3Mat('#ea580c', { roughness: 0.65, bump: 'fabric', bumpScale: 0.014, envMapIntensity: 0.22 });
+  const giBlueM = c3Mat('#1e40af', { roughness: 0.6, bump: 'fabric', bumpScale: 0.012, envMapIntensity: 0.22 });
+  const navyM = c3Mat('#1e3a8a', { roughness: 0.55, bump: 'fabric', bumpScale: 0.012, envMapIntensity: 0.28 });
+  const purpleM = c3Mat('#7e22ce', { roughness: 0.45, clearcoat: id === 'freezer' ? 0.95 : 0.15, envMapIntensity: id === 'freezer' ? 0.95 : 0.3 });
+  const hairBlackM = c3Mat('#080a0f', { roughness: 0.58, clearcoat: 0.12, envMapIntensity: 0.22 });
+  const hairGoldM = c3Mat('#facc15', { roughness: 0.32, clearcoat: 0.35, emissive: '#ca8a04', emissiveIntensity: 0.18 });
+  const hairTrunksM = c3Mat('#c084fc', { roughness: 0.48, clearcoat: 0.15, envMapIntensity: 0.28 });
+  const armorWhiteM = c3Mat('#f8fafc', { roughness: 0.28, clearcoat: 0.45, envMapIntensity: 0.45 });
+
+  const isGiHero = id === 'goku' || id === 'gohan' || id === 'goten' || id === 'crilin';
+  const isBuu = id === 'majinbu';
+  const isSmall = id === 'goten' || id === 'crilin';
+  const charGrp = new THREE.Group();
+  charGrp.scale.setScalar(isSmall ? 0.88 : 1.0);
+  root.add(charGrp);
+
+  // --- 1) GAMBE MUSCOLOSE / PANTALONI BAGGY DA ARTI MARZIALI + STIVALI ICONICI ---
+  const pantsM = isGiHero ? giOrangeM
+    : id === 'vegeta' ? navyM
+    : id === 'piccolo' ? purpleM
+    : id === 'trunks' ? c3Mat('#475569', { bump: 'fabric' })
+    : id === 'muten' ? c3Mat('#7c3aed', { bump: 'fabric' })
+    : id === 'freezer' ? armorWhiteM
+    : isBuu ? whiteMat
+    : id === 'beerus' ? c3Mat('#1e293b', { bump: 'fabric' })
+    : giOrangeM;
+
+  const bootM = isGiHero ? navyM
+    : id === 'vegeta' ? armorWhiteM
+    : id === 'piccolo' ? c3Mat('#92400e', { roughness: 0.55 })
+    : id === 'trunks' ? c3Mat('#eab308', { roughness: 0.45 })
+    : id === 'freezer' ? armorWhiteM
+    : isBuu ? c3Mat('#1e293b')
+    : c3Mat('#0f172a');
+
+  const hips = addCast(charGrp, makeSculptedTorso(isBuu ? 0.42 : 0.28, isBuu ? 0.44 : 0.31, isBuu ? 0.4 : 0.29, 0.34, pantsM, 48));
+  hips.scale.set(1.08, 1, 0.85);
+  hips.position.y = 0.78;
+
+  [-0.17, 0.17].forEach((lx) => {
+    const legW = isGiHero || isBuu ? 0.145 : (id === 'beerus' ? 0.085 : 0.11);
+    const thigh = addCast(charGrp, makeSculptedLimb(legW, legW * 1.08, legW * 0.82, 0.42, pantsM, 36));
+    thigh.position.set(lx, 0.52, 0);
+    // Stivale alto fino al polpaccio!
+    const shin = addCast(charGrp, makeSculptedLimb(legW * 0.84, legW * 0.76, legW * 0.72, 0.32, id === 'freezer' ? purpleM : bootM, 32));
+    shin.position.set(lx, 0.22, 0);
+    const bootTop = addCast(charGrp, new THREE.Mesh(new THREE.TorusGeometry(legW * 0.82, 0.024, 12, 28), isGiHero ? c3Mat('#ef4444') : (id === 'vegeta' ? goldMat : bootM)));
+    bootTop.rotation.x = Math.PI / 2;
+    bootTop.position.set(lx, 0.37, 0);
+    const shoe = makeSculptedShoe(0.125, bootM, isGiHero ? c3Mat('#facc15') : (id === 'vegeta' ? goldMat : whiteMat), isGiHero ? c3Mat('#ef4444') : goldMat, false);
+    shoe.position.set(lx, 0.01, 0.04);
+    charGrp.add(shoe);
+  });
+
+  // --- 2) BUSTO ATLETICO / KIMONO KAME / ARMATURA SAIYAN / MANTELLO ---
+  const torsoM = isGiHero ? giOrangeM
+    : id === 'vegeta' ? armorWhiteM
+    : id === 'piccolo' ? purpleM
+    : id === 'trunks' ? c3Mat('#3b82f6', { bump: 'fabric' })
+    : id === 'muten' ? c3Mat('#ef4444', { bump: 'fabric' })
+    : id === 'freezer' ? armorWhiteM
+    : isBuu ? skinM
+    : id === 'beerus' ? skinM
+    : giOrangeM;
+
+  const torso = addCast(charGrp, makeSculptedTorso(
+    isBuu ? 0.4 : (id === 'beerus' ? 0.26 : 0.36),
+    isBuu ? 0.44 : (id === 'beerus' ? 0.21 : 0.26),
+    isBuu ? 0.42 : (id === 'beerus' ? 0.24 : 0.29),
+    0.7,
+    torsoM,
+    48
+  ));
+  torso.scale.set(1.08, 1, 0.78);
+  torso.position.y = 1.2;
+
+  // Cintura / Obi in vita + nodi pendenti!
+  const beltM = isGiHero ? giBlueM
+    : id === 'piccolo' ? c3Mat('#dc2626')
+    : isBuu ? c3Mat('#111827')
+    : id === 'beerus' ? c3Mat('#06b6d4')
+    : goldMat;
+  const obi = addCast(charGrp, new THREE.Mesh(new THREE.TorusGeometry(isBuu ? 0.43 : 0.28, 0.052, 16, 48), beltM));
+  obi.rotation.x = Math.PI / 2;
+  obi.scale.set(1.08, 0.82, 1);
+  obi.position.y = 0.91;
+
+  if (isGiHero) {
+    // Maglietta blu a V sul petto (vera geometria 3D sempre frontale!)
+    const vShirt = addCast(charGrp, new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 24), giBlueM));
+    vShirt.rotation.z = Math.PI;
+    vShirt.scale.set(1.15, 1, 0.45);
+    vShirt.position.set(0, 1.4, 0.21);
+    // Lembi del kimono incrociati
+    [-1, 1].forEach((s) => {
+      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.46, 0.045), giOrangeM);
+      lapel.position.set(s * 0.095, 1.24, 0.255);
+      lapel.rotation.z = s * -0.28;
+      charGrp.add(lapel);
+    });
+    // Medaglione 3D frontale col simbolo 亀 (Kame) sul petto!
+    const crest = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.018, 32),
+      c3Mat('#ffffff', { map: createKameCrestTexture(), roughness: 0.4 })
+    );
+    crest.rotation.x = Math.PI / 2;
+    crest.rotation.y = Math.PI / 2;
+    crest.position.set(0.135, 1.32, 0.27);
+    charGrp.add(crest);
+    // Lembi annodati della cintura blu sul fianco
+    [-0.04, 0.04].forEach((kx) => {
+      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.28, 14), giBlueM);
+      tie.position.set(0.14 + kx, 0.76, 0.24);
+      tie.rotation.z = kx * 4;
+      charGrp.add(tie);
+    });
+  } else if (id === 'vegeta') {
+    // Spalline dorate + strisce corazzate dell'Armatura Saiyan di Vegeta!
+    [-0.18, 0.18].forEach((sx) => {
+      const strap = addCast(charGrp, new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.5), goldMat));
+      strap.position.set(sx, 1.48, 0);
+    });
+    for (let r = 0; r < 3; r++) {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.285 + r * 0.012, 0.022, 10, 40), goldMat);
+      rib.rotation.x = Math.PI / 2;
+      rib.scale.set(1.08, 0.82, 1);
+      rib.position.y = 1.0 + r * 0.09;
+      charGrp.add(rib);
+    }
+  } else if (id === 'piccolo') {
+    // Spalloni bianchi pesanti + Mantello bianco di Piccolo!
+    const shoulderCap = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 0.22, 32), armorWhiteM));
+    shoulderCap.scale.set(1.05, 1, 0.65);
+    shoulderCap.position.set(0, 1.48, -0.02);
+    const cape = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 1.24, 32, 1, true, -Math.PI * 0.42, Math.PI * 0.84), armorWhiteM));
+    cape.rotation.y = Math.PI;
+    cape.position.set(0, 0.86, -0.14);
+    charGrp.add(cape);
+  } else if (id === 'trunks') {
+    // Canotta nera sotto la giacca + Spada 3D sulla schiena di Trunks!
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.48, 24), darkMat);
+    tank.scale.set(0.95, 1, 0.72);
+    tank.position.set(0, 1.2, 0.08);
+    const scabbard = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 1.05, 16), c3Mat('#ef4444')));
+    scabbard.position.set(0.06, 1.24, -0.28);
+    scabbard.rotation.z = -0.58;
+    const hilt = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 14), goldMat));
+    hilt.position.set(0.34, 1.66, -0.28);
+    hilt.rotation.z = -0.58;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.05), goldMat);
+    guard.position.set(0.27, 1.56, -0.28);
+    guard.rotation.z = -0.58;
+    charGrp.add(tank, guard);
+  } else if (id === 'muten') {
+    // Guscio di tartaruga verde 3D sulla schiena del Maestro Muten!
+    const shell = addCast(charGrp, new THREE.Mesh(new THREE.SphereGeometry(0.34, 32, 24), c3Mat('#16a34a', { roughness: 0.45 })));
+    shell.scale.set(0.95, 1.15, 0.55);
+    shell.position.set(0, 1.22, -0.26);
+    const shellRim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 14, 32), c3Mat('#fef08a'));
+    shellRim.position.set(0, 1.22, -0.22);
+    charGrp.add(shellRim);
+  } else if (id === 'freezer') {
+    const gem = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 18), purpleM);
+    gem.scale.set(1.15, 0.9, 0.45);
+    gem.position.set(0, 1.28, 0.24);
+    charGrp.add(gem);
+  } else if (isBuu) {
+    // Gilet nero aperto + Fibbia M + Mantello viola di Majin Bu!
+    [-0.22, 0.22].forEach((vx) => {
+      const vestSide = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.54, 24, 1, false, vx > 0 ? -0.8 : 0.8, 1.8), darkMat);
+      vestSide.position.set(vx * 0.45, 1.24, 0.04);
+      charGrp.add(vestSide);
+    });
+    const buckle = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 24), goldMat);
+    buckle.rotation.x = Math.PI / 2;
+    buckle.position.set(0, 0.91, 0.37);
+    const cape = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.55, 1.15, 32, 1, true, -Math.PI * 0.42, Math.PI * 0.84), purpleM));
+    cape.rotation.y = Math.PI;
+    cape.position.set(0, 0.88, -0.18);
+    charGrp.add(buckle, cape);
+  } else if (id === 'beerus') {
+    const collar = addCast(charGrp, new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.065, 14, 40), goldMat));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.48;
+  }
+
+  // Coda lunga curva 3D per Freezer e Beerus!
+  if (id === 'freezer' || id === 'beerus') {
+    const tPiv = new THREE.Group();
+    tPiv.position.set(0, 0.78, -0.24);
+    const tCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.18, -0.12, -0.35),
+      new THREE.Vector3(0.42, 0.12, -0.45),
+      new THREE.Vector3(0.28, 0.36, -0.25)
+    ]);
+    addCast(tPiv, new THREE.Mesh(new THREE.TubeGeometry(tCurve, 28, id === 'beerus' ? 0.032 : 0.052, 14, false), skinM));
+    charGrp.add(tPiv);
+    anim.tail = tPiv;
+  }
+
+  // --- 3) BRACCIA MUSCOLOSE CON POLSINI + SFERA KAMEHAMEHA ---
+  const neck = addCast(charGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.2, 24), skinM));
+  neck.position.y = 1.56;
+
+  [-1, 1].forEach((s) => {
+    const armPiv = new THREE.Group();
+    armPiv.position.set(s * (isBuu ? 0.44 : 0.39), 1.44, 0);
+    const armMat = id === 'vegeta' ? navyM : id === 'trunks' ? c3Mat('#3b82f6') : id === 'piccolo' ? skinM : skinM;
+    const sleeveM = isGiHero ? giOrangeM : (id === 'vegeta' ? navyM : (id === 'trunks' ? c3Mat('#3b82f6') : armMat));
+
+    const shoulder = addCast(armPiv, new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18), sleeveM));
+    const upperArm = addCast(armPiv, makeSculptedLimb(0.095, 0.088, 0.082, 0.46, armMat, 32));
+    upperArm.position.y = -0.23;
+
+    // Polsini blu di Goku / Gohan / Goten o bracciali viola di Freezer
+    if (isGiHero || id === 'freezer' || isBuu) {
+      const band = addCast(armPiv, new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.084, 0.12, 24), isGiHero ? giBlueM : (id === 'freezer' ? purpleM : darkMat)));
+      band.position.y = -0.38;
+    }
+
+    const handMat = id === 'vegeta' ? armorWhiteM : (isBuu ? darkMat : skinM);
+    const hand = makeSculptedHand(0.09, handMat, id === 'vegeta' ? armorWhiteM : null, s);
+    hand.position.y = -0.5;
+    armPiv.add(hand);
+    armPiv.rotation.z = s * 0.26;
+
+    // Sfera energetica Kamehameha / Galick Gun 3D con anelli rotanti!
+    if (s === 1 && (id === 'goku' || id === 'vegeta' || id === 'gohan' || id === 'goten' || id === 'freezer')) {
+      armPiv.rotation.x = -0.9;
+      const kiCol = id === 'vegeta' || id === 'freezer' ? '#c084fc' : '#38bdf8';
+      const kiGrp = new THREE.Group();
+      kiGrp.position.set(0, -0.62, 0.12);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), c3Mat('#ffffff', { emissive: kiCol, emissiveIntensity: 2.4 }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 18), c3Mat(kiCol, { emissive: kiCol, emissiveIntensity: 1.4, transparent: true, opacity: 0.48 }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.016, 12, 32), c3Mat('#ffffff', { emissive: kiCol, emissiveIntensity: 2.0 }));
+      ring.rotation.x = Math.PI / 3;
+      kiGrp.add(core, halo, ring);
+      armPiv.add(kiGrp);
+      anim.aura = kiGrp;
+    }
+
+    charGrp.add(armPiv);
+    if (s < 0) anim.leftArm = armPiv; else anim.rightArm = armPiv;
+  });
+
+  // --- 4) TESTA ANIME TORIYAMA (MASCELLA AFFILATA, OCCHI DECISI, CAPELLI ICONICI!) ---
+  const headGrp = new THREE.Group();
+  headGrp.position.y = 1.86;
+  charGrp.add(headGrp);
+  anim.head = headGrp;
+
+  // Cranio + Mascella anime leggermente affusolata (NON una palla rotonda da bebè!)
+  const skull = addCast(headGrp, new THREE.Mesh(new THREE.SphereGeometry(0.31, 44, 32), skinM));
+  skull.scale.set(0.96, 1.06, 0.96);
+  const jaw = addCast(headGrp, new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.24, 32), skinM));
+  jaw.rotation.x = Math.PI;
+  jaw.scale.set(1.05, 1, 0.9);
+  jaw.position.set(0, -0.22, 0.04);
+
+  // Orecchie scolpite laterali
+  if (id !== 'beerus') {
+    [-0.3, 0.3].forEach((ex) => {
+      const ear = addCast(headGrp, new THREE.Mesh(
+        id === 'piccolo' ? new THREE.ConeGeometry(0.065, 0.24, 16) : new THREE.SphereGeometry(0.068, 18, 14),
+        skinM
+      ));
+      if (id === 'piccolo') {
+        ear.rotation.z = ex > 0 ? -1.1 : 1.1;
+        ear.position.set(ex * 1.15, 0.02, -0.02);
+      } else {
+        ear.scale.set(0.45, 1.2, 0.75);
+        ear.position.set(ex, -0.02, -0.02);
+      }
+    });
+  }
+
+  // OCCHI ANIME DRAGON BALL (angolari, decisi, sopracciglia aggressive!)
+  const irisHex = id === 'freezer' ? '#dc2626' : id === 'beerus' ? '#facc15' : '#0f172a';
+  const browMat = id === 'trunks' ? hairTrunksM : (id === 'muten' ? whiteMat : hairBlackM);
+  [-0.105, 0.105].forEach((ex) => {
+    const side = ex > 0 ? 1 : -1;
+    // Sclera anime affusolata orizzontalmente
+    const eyeW = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.068, 0.04), whiteMat);
+    eyeW.position.set(ex, 0.03, 0.285);
+    eyeW.rotation.y = side * 0.22;
+    eyeW.rotation.z = side * 0.08;
+    // Pupilla decisa
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 12), c3Mat(irisHex, { clearcoat: 1.0, roughness: 0.1 }));
+    pupil.scale.set(0.85, 1.15, 0.5);
+    pupil.position.set(ex - side * 0.008, 0.028, 0.305);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    glint.position.set(ex + 0.01, 0.042, 0.318);
+    // Sopracciglio anime inclinato verso il centro (espressione eroica!)
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.028, 0.042), browMat);
+    brow.position.set(ex, 0.088, 0.295);
+    brow.rotation.y = side * 0.2;
+    brow.rotation.z = side * 0.24;
+    headGrp.add(eyeW, pupil, glint, brow);
+  });
+
+  // Naso anime affilato + Sorriso sicuro da guerriero!
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 12), skinM);
+  nose.rotation.x = Math.PI / 2 - 0.25;
+  nose.position.set(0, -0.04, 0.32);
+  const smirkCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.075, -0.145, 0.275),
+    new THREE.Vector3(0, -0.16, 0.292),
+    new THREE.Vector3(0.08, -0.132, 0.275)
+  ]);
+  const smirk = new THREE.Mesh(new THREE.TubeGeometry(smirkCurve, 14, 0.012, 8, false), c3Mat('#7f1d1d'));
+  headGrp.add(nose, smirk);
+
+  // --- 5) CAPIGLIATURE & COPRICAPI ICONICI DRAGON BALL! ---
+  const addBladeSpike = (mat, x, y, z, rx, ry, rz, r = 0.09, len = 0.42) => {
+    const sp = addCast(headGrp, new THREE.Mesh(new THREE.ConeGeometry(r, len, 18), mat));
+    sp.scale.set(1, 1, 0.68);
+    sp.position.set(x, y, z);
+    sp.rotation.set(rx, ry, rz);
+  };
+
+  if (id === 'goku' || id === 'gohan' || id === 'goten') {
+    const hMat = hairBlackM;
+    // Calotta base capelli neri rialzata sopra la fronte (lascia ben visibili sopracciglia e occhi!)
+    const cap = addCast(headGrp, new THREE.Mesh(new THREE.SphereGeometry(0.325, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.46), hMat));
+    cap.position.set(0, 0.06, -0.04);
+    cap.rotation.x = -0.28;
+    // 4 GRANDI PUNTE ASIMMETRICHE A DESTRA (firma inconfondibile di Goku!)
+    addBladeSpike(hMat,  0.34,  0.32, -0.05, -0.1,  0.0, -0.95, 0.11, 0.52);
+    addBladeSpike(hMat,  0.38,  0.14, -0.07,  0.0,  0.0, -1.28, 0.10, 0.48);
+    addBladeSpike(hMat,  0.26,  0.42, -0.09, -0.25, 0.0, -0.58, 0.10, 0.46);
+    addBladeSpike(hMat,  0.32, -0.02, -0.11,  0.1,  0.0, -1.55, 0.085, 0.36);
+    // 3 GRANDI PUNTE A SINISTRA
+    addBladeSpike(hMat, -0.34,  0.28, -0.06, -0.1,  0.0,  0.98, 0.11, 0.5);
+    addBladeSpike(hMat, -0.36,  0.08, -0.08,  0.05, 0.0,  1.32, 0.095, 0.44);
+    addBladeSpike(hMat, -0.20,  0.44, -0.09, -0.25, 0.0,  0.42, 0.10, 0.46);
+    // Punte posteriori
+    addBladeSpike(hMat,  0.0,   0.38, -0.26, -0.75, 0.0,  0.0,  0.12, 0.46);
+    addBladeSpike(hMat, -0.16,  0.22, -0.28, -0.95, 0.0,  0.3,  0.10, 0.42);
+    addBladeSpike(hMat,  0.16,  0.22, -0.28, -0.95, 0.0, -0.3,  0.10, 0.42);
+    // 3 Ciuffi frontali che scendono sulla fronte (punta verso il basso!)
+    addBladeSpike(hMat, -0.10,  0.20,  0.27,  0.28, 0.0,  2.85, 0.045, 0.18);
+    addBladeSpike(hMat,  0.02,  0.21,  0.29,  0.25, 0.0,  3.10, 0.042, 0.17);
+    addBladeSpike(hMat,  0.12,  0.19,  0.26,  0.28, 0.0, -2.85, 0.042, 0.17);
+  } else if (id === 'vegeta') {
+    // Capelli a fiamma verticali di Vegeta + stempiatura a V sopra la fronte!
+    const cap = addCast(headGrp, new THREE.Mesh(new THREE.SphereGeometry(0.32, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.44), hairBlackM));
+    cap.position.set(0, 0.08, -0.04);
+    cap.rotation.x = -0.3;
+    addBladeSpike(hairBlackM,  0.0,   0.52, -0.03, -0.12, 0,  0.0,  0.19, 0.62);
+    addBladeSpike(hairBlackM, -0.18,  0.44, -0.05, -0.15, 0,  0.24, 0.14, 0.52);
+    addBladeSpike(hairBlackM,  0.18,  0.44, -0.05, -0.15, 0, -0.24, 0.14, 0.52);
+    addBladeSpike(hairBlackM, -0.26,  0.28, -0.08, -0.18, 0,  0.42, 0.11, 0.4);
+    addBladeSpike(hairBlackM,  0.26,  0.28, -0.08, -0.18, 0, -0.42, 0.11, 0.4);
+    // Punta frontale a V (widow's peak)
+    addBladeSpike(hairBlackM,  0.0,   0.22,  0.26,  0.32, 0,  Math.PI, 0.06, 0.14);
+  } else if (id === 'trunks') {
+    // Capelli lilla con riga in mezzo di Trunks!
+    const cap = addCast(headGrp, new THREE.Mesh(new THREE.SphereGeometry(0.33, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.46), hairTrunksM));
+    cap.position.set(0, 0.06, -0.04);
+    cap.rotation.x = -0.25;
+    [-1, 1].forEach((s) => {
+      addBladeSpike(hairTrunksM, s * 0.24, 0.06, 0.16, 2.75, 0, s * -0.22, 0.085, 0.34);
+      addBladeSpike(hairTrunksM, s * 0.3,  0.04, 0.0,  2.95, 0, s * -0.18, 0.095, 0.36);
+      addBladeSpike(hairTrunksM, s * 0.18, 0.02, -0.22, -2.8, 0, s * -0.12, 0.1, 0.36);
+    });
+  } else if (id === 'piccolo') {
+    const turban = addCast(headGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.32, 0.22, 36), armorWhiteM));
+    turban.position.y = 0.24;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 14, 36), armorWhiteM);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 0.18;
+    const gem = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), c3Mat('#dc2626'));
+    gem.position.set(0, 0.22, 0.34);
+    headGrp.add(band, gem);
+    [-0.1, 0.1].forEach((ax) => {
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.24, 12), skinM);
+      ant.position.set(ax, 0.22, 0.29);
+      ant.rotation.x = 0.65;
+      headGrp.add(ant);
+    });
+  } else if (id === 'crilin') {
+    // 6 puntini iconici sulla fronte di Crilin!
+    [-0.045, 0.045].forEach((dx) => {
+      [0.14, 0.19, 0.24].forEach((dy) => {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), c3Mat('#9a3412'));
+        dot.position.set(dx, dy, 0.285 - (dy - 0.14) * 0.35);
+        headGrp.add(dot);
+      });
+    });
+  } else if (id === 'muten') {
+    // Barba bianca folta + Occhiali da sole rossi del Maestro Muten!
+    const beard = addCast(headGrp, new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.34, 24), whiteMat));
+    beard.rotation.x = Math.PI;
+    beard.position.set(0, -0.26, 0.18);
+    const stache = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), whiteMat);
+    stache.scale.set(1.35, 0.45, 0.7);
+    stache.position.set(0, -0.1, 0.29);
+    [-0.105, 0.105].forEach((gx) => {
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.085, 0.03), c3Mat('#dc2626', { clearcoat: 1.0, roughness: 0.08 }));
+      lens.position.set(gx, 0.03, 0.32);
+      headGrp.add(lens);
+    });
+    headGrp.add(stache);
+  } else if (id === 'freezer') {
+    // Cupola viola lucida sulla testa di Freezer!
+    const dome = addCast(headGrp, new THREE.Mesh(new THREE.SphereGeometry(0.295, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.46), purpleM));
+    dome.position.y = 0.04;
+  } else if (isBuu) {
+    // Antenna rosa curva sulla testa di Majin Bu!
+    const buuCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.28, 0),
+      new THREE.Vector3(0, 0.56, -0.08),
+      new THREE.Vector3(0, 0.48, -0.36)
+    ]);
+    addCast(headGrp, new THREE.Mesh(new THREE.TubeGeometry(buuCurve, 22, 0.068, 16, false), skinM));
+  } else if (id === 'beerus') {
+    // Grandi orecchie a punta da gatto egizio di Beerus!
+    [-0.22, 0.22].forEach((ex) => {
+      const ear = addCast(headGrp, new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.54, 20), skinM));
+      ear.position.set(ex, 0.48, 0);
+      ear.rotation.z = ex > 0 ? -0.22 : 0.22;
+      const inEar = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.38, 16), c3Mat('#f472b6'));
+      inEar.position.set(ex, 0.46, 0.05);
+      inEar.rotation.z = ear.rotation.z;
+      headGrp.add(inEar);
+    });
+  }
+
+  return { root, anim };
+}
+
 // Costruisce il VERO modello 3D scolpito ad alta definizione (20.000-55.000+ poligoni!)
 function buildTrue3DCartoonCharacter(hero, stageKey) {
   const root = new THREE.Group();
@@ -28443,6 +28910,10 @@ function buildTrue3DCartoonCharacter(hero, stageKey) {
   const whiteMat = c3Mat('#f8fafc', { roughness: 0.32, clearcoat: 0.25, envMapIntensity: 0.35 });
   const goldMat = c3Mat('#facc15', { metalness: 0.82, roughness: 0.16, clearcoat: 0.95, bump: 'metal', bumpScale: 0.006 });
   const chromeMat = c3Mat('#e2e8f0', { metalness: 0.94, roughness: 0.09, clearcoat: 1.0, bump: 'metal', bumpScale: 0.005 });
+
+  if (type === 'dragonball') {
+    return buildDragonBall3DCharacter(hero, darkMat, whiteMat, goldMat, chromeMat);
+  }
 
   // =========================================================================
   // 1) MEGA MACCHINE 3D (Blaze, Crusher, Pickle, Starla, Stripes, Darington, Zeg)
