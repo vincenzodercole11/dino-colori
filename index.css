@@ -9217,6 +9217,7 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
 
 /* Personaggi Cartoni & Spidey — Veri Modelli 3D Scolpiti (Three.js PBR) */
 .cartoon-3d-wrap {
+  position: relative;
   width: 100%;
   max-width: 340px;
   margin: 0 auto;
@@ -9227,6 +9228,24 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   box-shadow:
     0 20px 42px -12px rgba(2, 6, 23, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.cartoon-3d-poly-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  pointer-events: none;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  backdrop-filter: blur(6px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
 }
 
 .cartoon-3d-wrap canvas {
