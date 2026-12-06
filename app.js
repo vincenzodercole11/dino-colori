@@ -6728,7 +6728,7 @@ function selectCartoonShow(showKey, announce = true) {
   startNewCartoonMission(false);
 }
 
-let cartoonUseRealPhotos = false;
+let cartoonUseRealPhotos = true;
 
 function setRealCartoonVisual(holderEl, hero, fallbackSvg, isMini = false) {
   if (!holderEl || !hero) return;
@@ -28353,7 +28353,7 @@ function initBasket3DGame() {
 // Anatomia, Costumi, Accessori, Veicoli & Animali 3D Reali • Rotazione 360°
 // ============================================================================
 
-let cartoon3DEnabled = true;
+let cartoon3DEnabled = false;
 const cartoon3DStages = {}; // key: 'spidey' | 'cartoon'
 const cartoon3DLastData = {}; // memorizza ultimo { hero, fallbackSvg }
 

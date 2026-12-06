@@ -546,11 +546,11 @@
             <button type="button" class="template-pill" id="btn-spidey-mode-missions">
               🕸️ Missioni WEB-STER
             </button>
-            <button type="button" class="template-pill cartoon-photo-toggle-btn" id="btn-spidey-toggle-photos" aria-pressed="false" title="Passa tra disegni SVG e foto scaricate">
-              🖼️ Mostra Foto
+            <button type="button" class="template-pill cartoon-photo-toggle-btn is-active" id="btn-spidey-toggle-photos" aria-pressed="true" title="Foto ufficiali HD con effetto 3D Parallax">
+              🖼️ Foto HD 3D
             </button>
-            <button type="button" class="template-pill is-active" id="btn-spidey-toggle-3d" aria-pressed="true" title="Passa tra Statuetta 3D WebGL e Vista 2D">
-              🧊 Vista 3D
+            <button type="button" class="template-pill" id="btn-spidey-toggle-3d" aria-pressed="false" title="Apri palco 3D 360° o carica modello .GLB">
+              🧊 Palco 3D / .GLB
             </button>
           </div>
 
@@ -586,13 +586,13 @@
             <button type="button" class="showcase-slide-arrow is-prev" id="btn-spidey-card-prev" aria-label="Personaggio precedente" title="Precedente">◀</button>
             <button type="button" class="showcase-slide-arrow is-next" id="btn-spidey-card-next" aria-label="Personaggio successivo" title="Successivo">▶</button>
             <div class="spidey-portrait-stage" id="spidey-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
-              <div class="cartoon-3d-wrap" id="spidey-3d-wrap">
+              <div class="cartoon-3d-wrap" id="spidey-3d-wrap" hidden>
                 <canvas id="spidey-3d-canvas" width="340" height="340"></canvas>
               </div>
-              <div id="spidey-svg-holder" class="spidey-svg-holder" hidden>
-                <!-- Ritratto SVG amichevole generato da app.js -->
+              <div id="spidey-svg-holder" class="spidey-svg-holder">
+                <!-- Ritratto ufficiale HD 3D Parallax generato da app.js -->
               </div>
-              <span class="tap-hint-pill" id="spidey-tap-hint">🧊 Trascina 360° o tocca per il super potere!</span>
+              <span class="tap-hint-pill" id="spidey-tap-hint">✨ Muovi per effetto 3D o tocca per il super potere!</span>
             </div>
 
             <div class="dino-story-content">
@@ -705,11 +705,11 @@
             <button type="button" class="template-pill" id="btn-cartoon-mode-missions">
               🎯 Missioni &amp; Quiz
             </button>
-            <button type="button" class="template-pill cartoon-photo-toggle-btn" id="btn-cartoon-toggle-photos" aria-pressed="false" title="Passa tra disegni SVG e foto scaricate">
-              🖼️ Mostra Foto
+            <button type="button" class="template-pill cartoon-photo-toggle-btn is-active" id="btn-cartoon-toggle-photos" aria-pressed="true" title="Foto ufficiali HD con effetto 3D Parallax">
+              🖼️ Foto HD 3D
             </button>
-            <button type="button" class="template-pill is-active" id="btn-cartoon-toggle-3d" aria-pressed="true" title="Passa tra Statuetta 3D WebGL e Vista 2D">
-              🧊 Vista 3D
+            <button type="button" class="template-pill" id="btn-cartoon-toggle-3d" aria-pressed="false" title="Apri palco 3D 360° o carica modello .GLB">
+              🧊 Palco 3D / .GLB
             </button>
           </div>
 
@@ -733,13 +733,13 @@
             <button type="button" class="showcase-slide-arrow is-prev" id="btn-cartoon-card-prev" aria-label="Personaggio precedente" title="Precedente">◀</button>
             <button type="button" class="showcase-slide-arrow is-next" id="btn-cartoon-card-next" aria-label="Personaggio successivo" title="Successivo">▶</button>
             <div class="spidey-portrait-stage" id="cartoon-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
-              <div class="cartoon-3d-wrap" id="cartoon-3d-wrap">
+              <div class="cartoon-3d-wrap" id="cartoon-3d-wrap" hidden>
                 <canvas id="cartoon-3d-canvas" width="340" height="340"></canvas>
               </div>
-              <div id="cartoon-svg-holder" class="spidey-svg-holder" hidden>
-                <!-- Ritratto SVG amichevole generato da app.js -->
+              <div id="cartoon-svg-holder" class="spidey-svg-holder">
+                <!-- Ritratto ufficiale HD 3D Parallax generato da app.js -->
               </div>
-              <span class="tap-hint-pill" id="cartoon-tap-hint">🧊 Trascina 360° o tocca per il super potere!</span>
+              <span class="tap-hint-pill" id="cartoon-tap-hint">✨ Muovi per effetto 3D o tocca per il super potere!</span>
             </div>
 
             <div class="dino-story-content">
@@ -2368,6 +2368,6 @@
 
   <script src="vendor/three.min.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
-  <script src="app.js?v=54"></script>
+  <script src="app.js?v=55"></script>
 </body>
 </html>
