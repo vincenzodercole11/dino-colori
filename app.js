@@ -6389,6 +6389,25 @@ function clearFreehandPaint() {
   playFreehandEffectSound('bubbles', false);
 }
 
+// Verifica se l'antenato .is-css-landscape-90 è effettivamente ruotato di 90° sullo schermo
+// (in :fullscreen nativo su alcuni browser il top-layer ignora transform:rotate(90deg))
+function isElementActuallyRotated90(el) {
+  const rotAncestor = el && el.closest ? el.closest('.is-css-landscape-90') : null;
+  if (!rotAncestor) return false;
+  const r = rotAncestor.getBoundingClientRect();
+  const ow = rotAncestor.offsetWidth;
+  const oh = rotAncestor.offsetHeight;
+  if (ow > 0 && oh > 0 && Math.abs(ow - oh) > 20) {
+    return (ow > oh && r.width < r.height) || (oh > ow && r.height < r.width);
+  }
+  const tf = window.getComputedStyle(rotAncestor).transform;
+  if (!tf || tf === 'none') return false;
+  const m = tf.match(/matrix\(([^)]+)\)/);
+  if (!m) return false;
+  const parts = m[1].split(',').map(Number);
+  return Math.abs(parts[0]) < 0.2 && Math.abs(parts[1]) > 0.8;
+}
+
 // Converte le coordinate schermo (clientX, clientY) in coordinate normalizzate locali (0..1)
 // anche quando il contenitore è ruotato di 90° in orizzontale via CSS (.is-css-landscape-90)!
 function getElementLocalUV(el, ev) {
@@ -6396,7 +6415,7 @@ function getElementLocalUV(el, ev) {
   if (!rect.width || !rect.height) {
     return { u: 0.5, v: 0.5, localW: 1, localH: 1, rotated90: false };
   }
-  if (el.closest && el.closest('.is-css-landscape-90')) {
+  if (isElementActuallyRotated90(el)) {
     return {
       u: (ev.clientY - rect.top) / rect.height,
       v: (rect.right - ev.clientX) / rect.width,
@@ -10555,18 +10574,24 @@ function initCueAndBowlingGames() {
     bowlGesture.pts.push(endPt);
     const totalDy = endPt.cy - bowlGesture.startY;
     const totalDt = Math.max(16, endPt.t - bowlGesture.startT);
+    const recent = bowlGesture.pts[Math.max(0, bowlGesture.pts.length - 6)];
+    const recentDy = endPt.cy - recent.cy;
+    const recentDt = Math.max(14, endPt.t - recent.t);
 
-    // Se l'utente ha effettuato un vero gesto di lancio in avanti (Swipe verso i birilli!)
-    if (totalDy < -46 && totalDt < 950 && bowlPhase === 'aim') {
-      const recent = bowlGesture.pts[Math.max(0, bowlGesture.pts.length - 5)];
-      const flickDy = Math.max(20, -(endPt.cy - recent.cy));
-      const flickDt = Math.max(14, endPt.t - recent.t);
+    // Accetta sia un trascinamento deciso verso i birilli sia una mira seguita da uno slancio finale verso l'alto
+    const isFullSwipe = totalDy < -36 && totalDt < 1800;
+    const isRecentFlick = recentDy < -32 && recentDt < 460;
+
+    if ((isFullSwipe || isRecentFlick) && bowlPhase === 'aim') {
+      const flickDy = Math.max(20, -recentDy, -totalDy * 0.65);
+      const flickDt = Math.max(14, isRecentFlick ? recentDt : totalDt * 0.6);
       const pxPerMs = flickDy / flickDt; // tipicamente ~0.35 .. 2.2 px/ms
 
-      const normPower = Math.max(0, Math.min(1, (pxPerMs - 0.28) / 1.55));
+      const normPower = Math.max(0, Math.min(1, (pxPerMs - 0.24) / 1.5));
       const vs = 0.124 + normPower * 0.076; // 21 km/h .. 34 km/h
 
-      const startWorld = unprojectScreenToBowl(bowlGesture.startX, Math.min(485, bowlGesture.startY));
+      const refStart = isRecentFlick && !isFullSwipe ? recent : { cx: bowlGesture.startX, cy: bowlGesture.startY };
+      const startWorld = unprojectScreenToBowl(refStart.cx, Math.min(485, refStart.cy));
       const endWorld = unprojectScreenToBowl(endPt.cx, Math.max(175, endPt.cy));
       const dsWorld = Math.max(2.4, endWorld.s - startWorld.s);
       const flickSlope = Math.max(-0.095, Math.min(0.095, (endWorld.x - bowlStartX) / dsWorld));
@@ -10839,13 +10864,17 @@ function syncUniversalFullscreenOrientation() {
   const isWideDesktop = vw >= 900 && vw > vh;
   if (btnRotate) btnRotate.hidden = isWideDesktop;
 
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  const isNativeFullscreen = fsEl === activeUniversalFsPanel;
+
   if (ufsWantLandscape) {
-    document.body.classList.add('ufs-landscape-layout');
-    // Se il browser è ancora in verticale (es. iPhone Safari o Blocco Rotazione attivo),
-    // ruota automaticamente il palco di 90° in orizzontale!
-    const needCss90 = vh > vw;
-    activeUniversalFsPanel.classList.toggle('is-css-landscape-90', needCss90);
-    if (btnRotate) btnRotate.textContent = '🔄 Verticale';
+    // In :fullscreen nativo su schermo verticale il top-layer ignora rotate(90deg):
+    // applica la rotazione CSS 90° solo nel fallback (es. iPhone Safari), altrimenti resta verticale pulito!
+    const canCssRotate90 = vh > vw && !isNativeFullscreen;
+    const effectiveLandscape = vw > vh || canCssRotate90;
+    document.body.classList.toggle('ufs-landscape-layout', effectiveLandscape);
+    activeUniversalFsPanel.classList.toggle('is-css-landscape-90', canCssRotate90);
+    if (btnRotate) btnRotate.textContent = effectiveLandscape ? '🔄 Verticale' : '🔄 Orizzontale';
   } else {
     activeUniversalFsPanel.classList.remove('is-css-landscape-90');
     document.body.classList.toggle('ufs-landscape-layout', vw > vh);

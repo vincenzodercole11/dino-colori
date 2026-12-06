@@ -4403,6 +4403,7 @@ body.game-panel-fs-active .site-footer {
   aspect-ratio: auto !important;
   object-fit: contain !important;
   margin: 0 auto;
+  touch-action: none !important;
 }
 
 /* ==========================================================================
