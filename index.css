@@ -8113,6 +8113,175 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+#citta-detail-view[hidden] {
+  display: none !important;
+}
+
+.citta-detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.citta-detail-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.citta-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  background: #ffffff;
+  border: 3px solid #7dd3fc;
+  border-radius: 24px;
+  padding: 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.12);
+}
+
+.citta-detail-hero-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+}
+
+.citta-detail-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.citta-detail-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--ink-heading);
+}
+
+.citta-detail-sub {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.citta-detail-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink-body);
+  line-height: 1.48;
+}
+
+.citta-monuments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 13px;
+}
+
+.citta-monument-card {
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  border: 2.5px solid #cbd5e1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  touch-action: manipulation;
+}
+
+.citta-monument-card:hover {
+  transform: translateY(-3px);
+  border-color: #38bdf8;
+}
+
+.citta-monument-card.is-active {
+  border-color: #f59e0b;
+  box-shadow: 0 5px 0 #d97706, 0 0 14px rgba(245, 158, 11, 0.35);
+}
+
+.citta-monument-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.citta-monument-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.citta-monument-emoji-fb {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.citta-monument-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.citta-monument-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-heading);
+}
+
+.citta-monument-desc {
+  font-size: 0.82rem;
+  color: var(--ink-body);
+  line-height: 1.38;
+}
+
+@media (max-width: 720px) {
+  .citta-detail-hero {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .citta-monuments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .citta-monument-body {
+    padding: 8px 9px 10px;
+  }
+
+  .citta-monument-name {
+    font-size: 0.86rem;
+  }
+
+  .citta-monument-desc {
+    font-size: 0.74rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

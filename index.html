@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=27" />
+  <link rel="stylesheet" href="index.css?v=28" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1949,6 +1949,33 @@
             <!-- 30 card città con foto generate da app.js -->
           </div>
         </div>
+
+        <!-- Vista Pagina Singola Città con 6-8 Monumenti -->
+        <div id="citta-detail-view" hidden>
+          <div class="citta-detail-topbar">
+            <button type="button" class="tactile-btn primary-blue citta-mini-btn" id="btn-citta-detail-back">⬅️ Tutte le 30 Città</button>
+            <div class="citta-detail-nav">
+              <button type="button" class="tactile-btn citta-mini-btn" id="btn-citta-detail-prev" title="Città precedente">◀</button>
+              <button type="button" class="tactile-btn primary-green citta-mini-btn" id="btn-citta-detail-speak">🔊 Ascolta</button>
+              <button type="button" class="tactile-btn citta-mini-btn" id="btn-citta-detail-next" title="Città successiva">▶</button>
+            </div>
+          </div>
+
+          <div class="citta-detail-hero" id="citta-detail-hero">
+            <div class="citta-detail-hero-media">
+              <img id="citta-detail-hero-img" class="citta-detail-hero-img" src="" alt="" referrerpolicy="no-referrer" />
+            </div>
+            <div class="citta-detail-hero-info">
+              <h3 class="citta-detail-title" id="citta-detail-title">🇮🇹 Roma</h3>
+              <p class="citta-detail-sub" id="citta-detail-sub">Italia • 8 Monumenti famosi</p>
+              <p class="citta-detail-desc" id="citta-detail-desc"></p>
+            </div>
+          </div>
+
+          <div class="citta-monuments-grid" id="citta-monuments-grid" role="group" aria-label="Monumenti famosi della città">
+            <!-- 6-8 card monumenti generate da app.js -->
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1959,6 +1986,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=27"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

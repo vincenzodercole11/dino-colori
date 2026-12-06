@@ -20858,12 +20858,16 @@ function renderCittaGallery() {
       }
       <div class="citta-gallery-body">
         <div class="citta-gallery-title">${city.flag} ${city.name}</div>
-        <div class="citta-gallery-sub">${city.emoji} ${city.monument} • ${city.country}</div>
+        <div class="citta-gallery-sub">${city.emoji} ${city.monument} • ${(CITY_MONUMENTS_MAP[city.id] || []).length} monumenti ➜</div>
       </div>
     `;
     const thumbImg = card.querySelector('img.citta-gallery-thumb');
     if (thumbImg) {
       thumbImg.addEventListener('error', () => {
+        if (thumbImg.src.includes('/500px-')) {
+          thumbImg.src = thumbImg.src.replace('/500px-', '/330px-');
+          return;
+        }
         const fbDiv = document.createElement('div');
         fbDiv.className = 'citta-gallery-thumb';
         fbDiv.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:2.6rem;';
@@ -20872,11 +20876,401 @@ function renderCittaGallery() {
       });
     }
     card.addEventListener('click', () => {
-      playMarimbaNote(659.25, 0, 0.18);
-      speakItalian(`${city.name}, in ${city.country}! ${city.clue}`);
+      openCittaDetailPage(city.id);
     });
     grid.appendChild(card);
   });
+}
+
+const CITY_MONUMENTS_MAP = {
+  roma: [
+    { name: 'Colosseo', emoji: '🏟️', wiki: 'Colosseum', desc: 'L’antico anfiteatro più grande del mondo, simbolo eterno di Roma!' },
+    { name: 'Fontana di Trevi', emoji: '⛲', wiki: 'Trevi_Fountain', desc: 'La fontana barocca dove si lancia una monetina per esprimere un desiderio!' },
+    { name: 'Pantheon', emoji: '🏛️', wiki: 'Pantheon,_Rome', desc: 'Tempio antichissimo con una grande cupola e un foro tondo aperto verso il cielo!' },
+    { name: 'Basilica di San Pietro', emoji: '⛪', wiki: 'St._Peter%27s_Basilica', desc: 'La grande basilica con la cupola disegnata da Michelangelo e la piazza ad abbraccio!' },
+    { name: 'Castel Sant’Angelo', emoji: '🏰', wiki: 'Castel_Sant%27Angelo', desc: 'Un castello rotondo sul fiume Tevere collegato al ponte pieno di angeli!' },
+    { name: 'Piazza di Spagna', emoji: '🌸', wiki: 'Spanish_Steps', desc: 'La famosissima scalinata bianca di Trinità dei Monti piena di fiori!' },
+    { name: 'Foro Romano', emoji: '🏺', wiki: 'Roman_Forum', desc: 'La piazza degli antichi Romani tra colonne, archi di trionfo e templi!' },
+    { name: 'Piazza Navona', emoji: '🎨', wiki: 'Piazza_Navona', desc: 'Una piazza allegra piena di fontane spettacolari e artisti di strada!' }
+  ],
+  parigi: [
+    { name: 'Torre Eiffel', emoji: '🗼', wiki: 'Eiffel_Tower', desc: 'Alta oltre 300 metri, la sera brilla con migliaia di lucine scintillanti!' },
+    { name: 'Museo del Louvre', emoji: '🔺', wiki: 'Louvre', desc: 'Il museo con la piramide di vetro che custodisce la famosa Gioconda!' },
+    { name: 'Arco di Trionfo', emoji: '🏛️', wiki: 'Arc_de_Triomphe', desc: 'Un arco gigantesco al centro della piazza degli Champs-Élysées!' },
+    { name: 'Notre-Dame', emoji: '⛪', wiki: 'Notre-Dame_de_Paris', desc: 'La splendida cattedrale sull’isola della Senna con grandi rosoni colorati!' },
+    { name: 'Sacro Cuore', emoji: '🤍', wiki: 'Sacré-Cœur,_Paris', desc: 'Una basilica bianca lucente in cima alla collina di Montmartre!' },
+    { name: 'Reggia di Versailles', emoji: '👑', wiki: 'Palace_of_Versailles', desc: 'Un palazzo da fiaba con la Galleria degli Specchi e giardini immensi!' },
+    { name: 'Ponte Alessandro III', emoji: '🌉', wiki: 'Pont_Alexandre_III', desc: 'Il ponte più elegante di Parigi decorato con statue dorate!' },
+    { name: 'Moulin Rouge', emoji: '🎡', wiki: 'Moulin_Rouge', desc: 'Il celebre mulino rosso con le pale luminose nel quartiere degli artisti!' }
+  ],
+  newyork: [
+    { name: 'Statua della Libertà', emoji: '🗽', wiki: 'Statue_of_Liberty', desc: 'La grande statua verde con la torcia che saluta le navi nel porto!' },
+    { name: 'Empire State Building', emoji: '🏙️', wiki: 'Empire_State_Building', desc: 'Uno dei grattacieli più famosi al mondo, alto 102 piani!' },
+    { name: 'Central Park', emoji: '🌳', wiki: 'Central_Park', desc: 'Un parco gigantesco pieno di laghetti, ponti e scoiattoli nel cuore della città!' },
+    { name: 'Ponte di Brooklyn', emoji: '🌉', wiki: 'Brooklyn_Bridge', desc: 'Un ponte storico con grandi archi e cavi d’acciaio sopra il fiume!' },
+    { name: 'Times Square', emoji: '✨', wiki: 'Times_Square', desc: 'La piazza super luminosa piena di schermi giganti e teatri!' },
+    { name: 'One World Trade Center', emoji: '🏢', wiki: 'One_World_Trade_Center', desc: 'Il grattacielo di vetro più alto degli Stati Uniti!' },
+    { name: 'Flatiron Building', emoji: '📐', wiki: 'Flatiron_Building', desc: 'Un palazzo simpatico e strettissimo a forma di ferro da stiro!' },
+    { name: 'Grand Central Terminal', emoji: '🚆', wiki: 'Grand_Central_Terminal', desc: 'Una stazione meravigliosa con il soffitto dipinto di stelle dorate!' }
+  ],
+  barcellona: [
+    { name: 'Sagrada Família', emoji: '⛪', wiki: 'Sagrada_Família', desc: 'La basilica fantastica di Gaudí con torri altissime e vetrate arcobaleno!' },
+    { name: 'Parc Güell', emoji: '🦎', wiki: 'Park_Güell', desc: 'Un parco fiabesco con una lucertola di mosaico colorato e casette di marzapane!' },
+    { name: 'Casa Batlló', emoji: '🐉', wiki: 'Casa_Batlló', desc: 'Una casa magica con il tetto a scaglie di drago e balconi a forma di maschere!' },
+    { name: 'Casa Milà (La Pedrera)', emoji: '🌊', wiki: 'Casa_Milà', desc: 'Un palazzo dalle pareti ondulate come le onde del mare!' },
+    { name: 'La Rambla', emoji: '🌺', wiki: 'La_Rambla,_Barcelona', desc: 'Il viale alberato pieno di fiori, artisti e passeggiatori verso il mare!' },
+    { name: 'Fontana Magica', emoji: '⛲', wiki: 'Magic_Fountain_of_Montjuïc', desc: 'Una fontana che danza a ritmo di musica con getti d’acqua colorati!' },
+    { name: 'Camp Nou', emoji: '⚽', wiki: 'Camp_Nou', desc: 'Il grandissimo stadio blu e granata del calcio di Barcellona!' }
+  ],
+  madrid: [
+    { name: 'Palazzo Reale', emoji: '👑', wiki: 'Royal_Palace_of_Madrid', desc: 'Un palazzo grandissimo con oltre tremila stanze reali!' },
+    { name: 'Parco del Retiro', emoji: '🚣', wiki: 'Buen_Retiro_Park', desc: 'Un parco verde con il lago dove si può remare sulle barchette!' },
+    { name: 'Plaza Mayor', emoji: '🏛️', wiki: 'Plaza_Mayor,_Madrid', desc: 'La grande piazza rossa circondata da portici storici!' },
+    { name: 'Puerta de Alcalá', emoji: '🚪', wiki: 'Puerta_de_Alcalá', desc: 'Una maestosa porta ad archi diventata il simbolo di Madrid!' },
+    { name: 'Museo del Prado', emoji: '🎨', wiki: 'Museo_del_Prado', desc: 'Uno dei musei d’arte più importanti e belli di tutto il mondo!' },
+    { name: 'Stadio Santiago Bernabéu', emoji: '⚽', wiki: 'Santiago_Bernabéu_Stadium', desc: 'Il famoso stadio futuristico del calcio madrileno!' }
+  ],
+  berlino: [
+    { name: 'Porta di Brandeburgo', emoji: '🏛️', wiki: 'Brandenburg_Gate', desc: 'L’arco solenne con i quattro cavalli di bronzo in cima!' },
+    { name: 'Torre della Televisione', emoji: '🗼', wiki: 'Fernsehturm_Berlin', desc: 'Una torre altissima con una grande sfera lucente che gira nel cielo!' },
+    { name: 'Palazzo del Reichstag', emoji: '🔮', wiki: 'Reichstag_building', desc: 'Un edificio storico sormontato da una bellissima cupola di vetro!' },
+    { name: 'Duomo di Berlino', emoji: '⛪', wiki: 'Berlin_Cathedral', desc: 'Una cattedrale maestosa con una grande cupola verde rame!' },
+    { name: 'East Side Gallery', emoji: '🎨', wiki: 'East_Side_Gallery', desc: 'Una lunga galleria all’aperto dipinta con murales colorati di pace!' },
+    { name: 'Castello di Charlottenburg', emoji: '🏰', wiki: 'Charlottenburg_Palace', desc: 'Un elegante castello reale circondato da giardini verdi!' }
+  ],
+  sydney: [
+    { name: 'Sydney Opera House', emoji: '🎭', wiki: 'Sydney_Opera_House', desc: 'Il famoso teatro sul mare con il tetto a forma di grandi vele bianche!' },
+    { name: 'Harbour Bridge', emoji: '🌉', wiki: 'Sydney_Harbour_Bridge', desc: 'Un gigantesco ponte ad arco d’acciaio sopra la baia blu!' },
+    { name: 'Bondi Beach', emoji: '🏄', wiki: 'Bondi_Beach', desc: 'Una spiaggia dorata amatissima dai surfisti e dai bagnanti!' },
+    { name: 'Sydney Tower Eye', emoji: '🗼', wiki: 'Sydney_Tower', desc: 'La torre panoramica dorata da cui si vede tutta la città dall’alto!' },
+    { name: 'Taronga Zoo', emoji: '🦘', wiki: 'Taronga_Zoo_Sydney', desc: 'Lo zoo affacciato sulla baia dove vivono canguri, koala e giraffe!' },
+    { name: 'Royal Botanic Garden', emoji: '🌺', wiki: 'Royal_Botanic_Garden,_Sydney', desc: 'Un giardino tropicale pieno di piante colorate e pappagalli bianchi!' }
+  ],
+  sharm: [
+    { name: 'Baia di Naama', emoji: '🏖️', wiki: 'Naama_Bay', desc: 'La baia di sabbia chiara e acqua turchese nel cuore di Sharm!' },
+    { name: 'Parco di Ras Mohammed', emoji: '🐠', wiki: 'Ras_Muhammad_National_Park', desc: 'Un parco marino incantato pieno di pesci pagliaccio, tartarughe e coralli!' },
+    { name: 'Moschea Al-Mustafa', emoji: '🕌', wiki: 'Sharm_El_Sheikh', desc: 'Una splendida moschea di marmo chiaro con due alti minareti!' },
+    { name: 'Isola di Tiran', emoji: '🏝️', wiki: 'Tiran_Island', desc: 'Un’isola circondata da acque cristalline dove nuotano i delfini!' },
+    { name: 'Deserto del Sinai', emoji: '🐪', wiki: 'Sinai_Peninsula', desc: 'Montagne rosse e dune dorate dove si incontrano i simpatici dromedari!' },
+    { name: 'Soho Square', emoji: '✨', wiki: 'Sharm_El_Sheikh', desc: 'Una piazza piena di fontane danzanti e luci colorate la sera!' }
+  ],
+  londra: [
+    { name: 'Big Ben', emoji: '🕰️', wiki: 'Big_Ben', desc: 'La torre dell’orologio più famosa al mondo accanto al Parlamento!' },
+    { name: 'Tower Bridge', emoji: '🌉', wiki: 'Tower_Bridge', desc: 'Un ponte blu con due torri che si apre in mezzo per far passare le navi!' },
+    { name: 'London Eye', emoji: '🎡', wiki: 'London_Eye', desc: 'Una ruota panoramica gigantesca con cabine di vetro sul fiume Tamigi!' },
+    { name: 'Buckingham Palace', emoji: '👑', wiki: 'Buckingham_Palace', desc: 'Il palazzo reale dove si può vedere il cambio delle guardie in rosso!' },
+    { name: 'Torre di Londra', emoji: '🏰', wiki: 'Tower_of_London', desc: 'Un antico castello che custodisce i gioielli scintillanti della Corona!' },
+    { name: 'British Museum', emoji: '🏺', wiki: 'British_Museum', desc: 'Un museo enorme pieno di tesori antichi, mummie e statue!' },
+    { name: 'Hyde Park', emoji: '🦆', wiki: 'Hyde_Park,_London', desc: 'Un grande parco verde pieno di cigni, laghetti e scoiattoli!' }
+  ],
+  venezia: [
+    { name: 'Canal Grande', emoji: '🚣', wiki: 'Grand_Canal_(Venice)', desc: 'La strada d’acqua a forma di S solcata da gondole e vaporetti!' },
+    { name: 'Piazza San Marco', emoji: '🕊️', wiki: 'Piazza_San_Marco', desc: 'Il salotto più bello del mondo con la Basilica dorata e il grande campanile!' },
+    { name: 'Ponte di Rialto', emoji: '🌉', wiki: 'Rialto_Bridge', desc: 'Il ponte di pietra bianca più antico e celebre sul Canal Grande!' },
+    { name: 'Palazzo Ducale', emoji: '🏰', wiki: 'Doge%27s_Palace', desc: 'Un palazzo rosa e bianco ricamato come un merletto sulla laguna!' },
+    { name: 'Ponte dei Sospiri', emoji: '🏛️', wiki: 'Bridge_of_Sighs', desc: 'Un ponte coperto di marmo bianco sospeso sopra un piccolo canale!' },
+    { name: 'Isola di Burano', emoji: '🌈', wiki: 'Burano', desc: 'Un’isola allegra con tutte le casette dipinte dei colori dell’arcobaleno!' }
+  ],
+  pisa: [
+    { name: 'Torre di Pisa', emoji: '🗼', wiki: 'Leaning_Tower_of_Pisa', desc: 'Il campanile bianco famoso in tutto il mondo perché è tutto inclinato!' },
+    { name: 'Duomo di Pisa', emoji: '⛪', wiki: 'Pisa_Cathedral', desc: 'La grande cattedrale di marmo bianco accanto alla Torre pendente!' },
+    { name: 'Battistero di San Giovanni', emoji: '🏛️', wiki: 'Pisa_Baptistery', desc: 'Un edificio rotondo con un’eco musicale davvero magica!' },
+    { name: 'Camposanto Monumentale', emoji: '🌿', wiki: 'Camposanto_Monumentale', desc: 'Un chiostro silenzioso e luminoso pieno di archi gotici!' },
+    { name: 'Piazza dei Cavalieri', emoji: '⚔️', wiki: 'Piazza_dei_Cavalieri', desc: 'Una piazza storica con palazzi affrescati e l’antica torre!' },
+    { name: 'Lungarni di Pisa', emoji: '🌅', wiki: 'Arno', desc: 'Le passeggiate colorate lungo il fiume Arno con i suoi ponti!' }
+  ],
+  milano: [
+    { name: 'Duomo di Milano', emoji: '⛪', wiki: 'Milan_Cathedral', desc: 'Una foresta di guglie bianche con la Madonnina d’oro in cima!' },
+    { name: 'Galleria Vittorio Emanuele II', emoji: '✨', wiki: 'Galleria_Vittorio_Emanuele_II', desc: 'Un passaggio elegantissimo con un grande tetto di vetro e ferro!' },
+    { name: 'Castello Sforzesco', emoji: '🏰', wiki: 'Sforza_Castle', desc: 'Un grande castello di mattoni rossi con torri e un parco enorme!' },
+    { name: 'Teatro alla Scala', emoji: '🎻', wiki: 'La_Scala', desc: 'Uno dei teatri di musica lirica più celebri di tutto il pianeta!' },
+    { name: 'Arco della Pace', emoji: '🏛️', wiki: 'Arco_della_Pace', desc: 'Un grande arco bianco con i cavalli di bronzo affacciato sul parco!' },
+    { name: 'Navigli di Milano', emoji: '🚤', wiki: 'Navigli', desc: 'I canali storici dove passeggiare tra ponticelli e gelaterie!' }
+  ],
+  firenze: [
+    { name: 'Duomo di Firenze', emoji: '⛪', wiki: 'Florence_Cathedral', desc: 'La cattedrale di marmo verde, bianco e rosa con la cupola di Brunelleschi!' },
+    { name: 'Ponte Vecchio', emoji: '🌉', wiki: 'Ponte_Vecchio', desc: 'Un ponte antico pieno di piccole botteghe colorate sospese sul fiume Arno!' },
+    { name: 'Palazzo Vecchio', emoji: '🏰', wiki: 'Palazzo_Vecchio', desc: 'Un palazzo-fortezza con una torre altissima che domina Piazza della Signoria!' },
+    { name: 'Galleria degli Uffizi', emoji: '🎨', wiki: 'Uffizi', desc: 'Uno dei musei più famosi del mondo pieno di quadri meravigliosi!' },
+    { name: 'Campanile di Giotto', emoji: '🔔', wiki: 'Giotto%27s_Campanile', desc: 'Una torre di marmo colorato accanto al Duomo con oltre 400 scalini!' },
+    { name: 'Piazzale Michelangelo', emoji: '🌅', wiki: 'Piazzale_Michelangelo', desc: 'La terrazza panoramica da cui si ammira tutta Firenze dall’alto!' }
+  ],
+  atene: [
+    { name: 'Partenone', emoji: '🏛️', wiki: 'Parthenon', desc: 'Il tempio più celebre della Grecia antica dedicato alla dea Atena!' },
+    { name: 'Acropoli di Atene', emoji: '⛰️', wiki: 'Acropolis_of_Athens', desc: 'La collina rocciosa che custodisce i templi di marmo bianco!' },
+    { name: 'Eretteo', emoji: '🗿', wiki: 'Erechtheion', desc: 'Il tempio famoso per le statue delle Cariatidi che reggono il tetto!' },
+    { name: 'Stadio Panatenaico', emoji: '🏅', wiki: 'Panathenaic_Stadium', desc: 'Un antico stadio tutto di marmo bianco dove nacquero le Olimpiadi moderne!' },
+    { name: 'Tempio di Zeus Olimpio', emoji: '⚡', wiki: 'Temple_of_Olympian_Zeus,_Athens', desc: 'Colonne altissime che si stagliano nel cielo blu di Atene!' },
+    { name: 'Quartiere di Plaka', emoji: '🌸', wiki: 'Plaka', desc: 'Vicoli bianchi e fioriti pieni di casette colorate sotto l’Acropoli!' }
+  ],
+  amsterdam: [
+    { name: 'Canali di Amsterdam', emoji: '🚤', wiki: 'Canals_of_Amsterdam', desc: 'Oltre 160 canali romantici attraversati da più di mille ponticelli!' },
+    { name: 'Rijksmuseum', emoji: '🎨', wiki: 'Rijksmuseum', desc: 'Il grande museo olandese con i capolavori di Rembrandt e Vermeer!' },
+    { name: 'Museo Van Gogh', emoji: '🌻', wiki: 'Van_Gogh_Museum', desc: 'Il museo dedicato al pittore dei Girasoli e della Notte Stellata!' },
+    { name: 'Piazza Dam', emoji: '🏛️', wiki: 'Dam_Square', desc: 'La piazza principale con il Palazzo Reale e tanti piccioni allegri!' },
+    { name: 'Vondelpark', emoji: '🚲', wiki: 'Vondelpark', desc: 'Il parco più amato di Amsterdam dove tutti girano in bicicletta!' },
+    { name: 'Mulini di Zaanse Schans', emoji: '🌬️', wiki: 'Zaanse_Schans', desc: 'I tradizionali mulini a vento verdi poco fuori città!' }
+  ],
+  praga: [
+    { name: 'Ponte Carlo', emoji: '🌉', wiki: 'Charles_Bridge', desc: 'Un ponte medievale decorato da trenta statue e torri da fiaba!' },
+    { name: 'Orologio Astronomico', emoji: '🕰️', wiki: 'Prague_astronomical_clock', desc: 'Un orologio magico dove ogni ora sfilano le statuine degli apostoli!' },
+    { name: 'Castello di Praga', emoji: '🏰', wiki: 'Prague_Castle', desc: 'Il complesso di castelli più grande al mondo sopra la collina!' },
+    { name: 'Cattedrale di San Vito', emoji: '⛪', wiki: 'St._Vitus_Cathedral', desc: 'Una cattedrale gotica altissima con splendide vetrate colorate!' },
+    { name: 'Piazza della Città Vecchia', emoji: '🏘️', wiki: 'Old_Town_Square', desc: 'Una piazza color pastello piena di torri e musica!' },
+    { name: 'Casa Danzante', emoji: '💃', wiki: 'Dancing_House', desc: 'Un edificio moderno buffissimo che sembra due ballerini che danzano!' }
+  ],
+  lisbona: [
+    { name: 'Torre di Belém', emoji: '🏰', wiki: 'Belém_Tower', desc: 'Una torretta bianca ricamata affacciata direttamente sull’acqua del fiume!' },
+    { name: 'Monastero dos Jerónimos', emoji: '🏛️', wiki: 'Jerónimos_Monastery', desc: 'Un chiostro scolpito in pietra dorata pieno di dettagli marinari!' },
+    { name: 'Tram 28', emoji: '🚋', wiki: 'Trams_in_Lisbon', desc: 'Il mitico tram giallo d’epoca che sale e scende tra i vicoli ripidi!' },
+    { name: 'Castello di San Giorgio', emoji: '⚔️', wiki: 'São_Jorge_Castle', desc: 'Un antico castello in cima alla collina dove passeggiano i pavoni!' },
+    { name: 'Ponte 25 de Abril', emoji: '🌉', wiki: '25_de_Abril_Bridge', desc: 'Un lunghissimo ponte sospeso rosso sul fiume Tago!' },
+    { name: 'Oceanário di Lisbona', emoji: '🦈', wiki: 'Lisbon_Oceanarium', desc: 'Uno degli acquari più grandi d’Europa pieno di pesci, razze e lontre!' }
+  ],
+  istanbul: [
+    { name: 'Santa Sofia', emoji: '🕌', wiki: 'Hagia_Sophia', desc: 'Un monumento maestoso con una cupola gigantesca e mosaici d’oro!' },
+    { name: 'Moschea Blu', emoji: '💙', wiki: 'Blue_Mosque,_Istanbul', desc: 'Famosa per i suoi sei minareti e le migliaia di piastrelle azzurre!' },
+    { name: 'Palazzo Topkapı', emoji: '👑', wiki: 'Topkapı_Palace', desc: 'La grande reggia dei sultani circondata da giardini fioriti!' },
+    { name: 'Torre di Galata', emoji: '🗼', wiki: 'Galata_Tower', desc: 'Una torre rotonda medievale da cui si vede tutta la città sul mare!' },
+    { name: 'Gran Bazar', emoji: '🏮', wiki: 'Grand_Bazaar,_Istanbul', desc: 'Un mercato coperto immenso pieno di lanterne colorate e spezie!' },
+    { name: 'Ponte sul Bosforo', emoji: '🌉', wiki: 'Bosphorus_Bridge', desc: 'Il grande ponte illuminato che unisce l’Europa con l’Asia!' }
+  ],
+  cairo: [
+    { name: 'Grande Piramide di Giza', emoji: '🔺', wiki: 'Great_Pyramid_of_Giza', desc: 'La più antica delle sette meraviglie del mondo, costruita 4500 anni fa!' },
+    { name: 'Grande Sfinge', emoji: '🦁', wiki: 'Great_Sphinx_of_Giza', desc: 'Una statua colossale con il corpo di leone e il volto di faraone!' },
+    { name: 'Fiume Nilo', emoji: '⛵', wiki: 'Nile', desc: 'Uno dei fiumi più lunghi della Terra, navigato dalle vele bianche!' },
+    { name: 'Cittadella del Cairo', emoji: '🏰', wiki: 'Cairo_Citadel', desc: 'Una grande fortezza in cima alla collina con cupole luminose!' },
+    { name: 'Torre del Cairo', emoji: '🗼', wiki: 'Cairo_Tower', desc: 'Una torre alta a forma di fiore di loto con vista sul Nilo!' },
+    { name: 'Museo Egizio', emoji: '🏺', wiki: 'Egyptian_Museum', desc: 'Custodisce la maschera d’oro di Tutankhamon e antichi geroglifici!' }
+  ],
+  dubai: [
+    { name: 'Burj Khalifa', emoji: '🏙️', wiki: 'Burj_Khalifa', desc: 'Il grattacielo più alto del mondo: arriva fino a 828 metri tra le nuvole!' },
+    { name: 'Burj Al Arab', emoji: '⛵', wiki: 'Burj_Al_Arab', desc: 'Un hotel famoso costruito su un’isola a forma di grande vela bianca!' },
+    { name: 'Palm Jumeirah', emoji: '🌴', wiki: 'Palm_Jumeirah', desc: 'Un’isola artificiale vista dallo spazio con la forma di una grande palma!' },
+    { name: 'Dubai Frame', emoji: '🖼️', wiki: 'Dubai_Frame', desc: 'Una gigantesca cornice dorata alta 150 metri con pavimento di vetro!' },
+    { name: 'Museo del Futuro', emoji: '🛸', wiki: 'Museum_of_the_Future', desc: 'Un edificio argentato ad anello che sembra arrivato dallo spazio!' },
+    { name: 'Fontana di Dubai', emoji: '⛲', wiki: 'The_Dubai_Fountain', desc: 'Getti d’acqua altissimi che ballano con luci e musica sul lago!' }
+  ],
+  tokyo: [
+    { name: 'Tokyo Tower', emoji: '🗼', wiki: 'Tokyo_Tower', desc: 'La torre rossa e bianca simbolo allegro di Tokyo!' },
+    { name: 'Tokyo Skytree', emoji: '🌌', wiki: 'Tokyo_Skytree', desc: 'La torre più alta del Giappone, da cui nelle giornate limpide si vede il Monte Fuji!' },
+    { name: 'Tempio Senso-ji', emoji: '🏮', wiki: 'Sensō-ji', desc: 'Il tempio più antico di Tokyo con la gigantesca lanterna rossa all’ingresso!' },
+    { name: 'Incrocio di Shibuya', emoji: '🚶', wiki: 'Shibuya_Crossing', desc: 'L’incrocio pedonale più vivace del mondo pieno di luci e la statua di Hachiko!' },
+    { name: 'Palazzo Imperiale', emoji: '🏯', wiki: 'Tokyo_Imperial_Palace', desc: 'Circondato da giardini verdi, fossati con cigni e ponti di pietra!' },
+    { name: 'Parco di Ueno', emoji: '🌸', wiki: 'Ueno_Park', desc: 'Un parco meraviglioso che in primavera si tinge di rosa con i ciliegi!' }
+  ],
+  pechino: [
+    { name: 'Grande Muraglia Cinese', emoji: '🏯', wiki: 'Great_Wall_of_China', desc: 'Una muraglia lunghissima che corre come un drago sopra le montagne!' },
+    { name: 'Città Proibita', emoji: '👑', wiki: 'Forbidden_City', desc: 'L’immenso palazzo imperiale dai tetti dorati e mura rosse!' },
+    { name: 'Tempio del Cielo', emoji: '🔵', wiki: 'Temple_of_Heaven', desc: 'Un padiglione rotondo di legno con il tetto blu cobalto in un grande parco!' },
+    { name: 'Palazzo d’Estate', emoji: '🪷', wiki: 'Summer_Palace', desc: 'Un giardino reale con laghi di fiori di loto e ponti ad arco!' },
+    { name: 'Stadio Nido d’Uccello', emoji: '🏟️', wiki: 'Beijing_National_Stadium', desc: 'Uno stadio olimpico intrecciato d’acciaio che sembra un grande nido!' },
+    { name: 'Zoo di Pechino (Panda)', emoji: '🐼', wiki: 'Beijing_Zoo', desc: 'La casa dei tenerissimi panda giganti che sgranocchiano bambù!' }
+  ],
+  agra: [
+    { name: 'Taj Mahal', emoji: '🕌', wiki: 'Taj_Mahal', desc: 'Uno dei palazzi più belli del mondo, tutto di marmo bianco che cambia colore al tramonto!' },
+    { name: 'Forte di Agra', emoji: '🏰', wiki: 'Agra_Fort', desc: 'Una grandissima fortezza di pietra rossa con torri e cortili reali!' },
+    { name: 'Mehtab Bagh', emoji: '🌺', wiki: 'Mehtab_Bagh', desc: 'I giardini fioriti al chiaro di luna di fronte al Taj Mahal!' },
+    { name: 'Fatehpur Sikri', emoji: '🏛️', wiki: 'Fatehpur_Sikri', desc: 'Un’antica città reale costruita interamente in pietra arenaria rossa!' },
+    { name: 'Tomba di Itimad-ud-Daulah', emoji: '💎', wiki: 'Tomb_of_I%27tim%C4%81d-ud-Daulah', desc: 'Soprannominata il Piccolo Taj per i suoi intarsi preziosi di marmo!' },
+    { name: 'Fiume Yamuna', emoji: '🌊', wiki: 'Yamuna', desc: 'Il grande fiume che scorre dolcemente dietro le mura del Taj Mahal!' }
+  ],
+  rio: [
+    { name: 'Cristo Redentore', emoji: '⛰️', wiki: 'Christ_the_Redeemer_(statue)', desc: 'La grande statua a braccia aperte in cima al monte Corcovado!' },
+    { name: 'Pan di Zucchero', emoji: '🚡', wiki: 'Sugarloaf_Mountain', desc: 'Una montagna rotonda sul mare che si raggiunge con una funivia panoramica!' },
+    { name: 'Spiaggia di Copacabana', emoji: '🏖️', wiki: 'Copacabana,_Rio_de_Janeiro', desc: 'Una lunghissima spiaggia dorata col lungomare a onde bianche e nere!' },
+    { name: 'Stadio Maracanã', emoji: '⚽', wiki: 'Maracanã_Stadium', desc: 'Uno degli stadi di calcio più famosi e allegri del mondo!' },
+    { name: 'Scalinata Selarón', emoji: '🌈', wiki: 'Escadaria_Selarón', desc: 'Una scalinata ricoperta da duemila piastrelle colorate da tutto il mondo!' },
+    { name: 'Giardino Botanico', emoji: '🦜', wiki: 'Rio_de_Janeiro_Botanical_Garden', desc: 'Un’oasi tropicale piena di palme giganti, tucani e scimmiette!' }
+  ],
+  sanfrancisco: [
+    { name: 'Golden Gate Bridge', emoji: '🌉', wiki: 'Golden_Gate_Bridge', desc: 'Il gigantesco ponte sospeso arancione-rosso famoso in tutto il mondo!' },
+    { name: 'Cable Car', emoji: '🚋', wiki: 'San_Francisco_cable_car_system', desc: 'I simpatici tram storici con la campanella che scalano le colline ripide!' },
+    { name: 'Lombard Street', emoji: '🌸', wiki: 'Lombard_Street_(San_Francisco)', desc: 'La strada più tortuosa del mondo, piena di curve a zig-zag e aiuole fiorite!' },
+    { name: 'Pier 39 (Leoni Marini)', emoji: '🦭', wiki: 'Pier_39', desc: 'Il molo sul mare dove decine di leoni marini prendono il sole e giocano!' },
+    { name: 'Painted Ladies', emoji: '🏘️', wiki: 'Painted_Ladies', desc: 'Una fila di casette vittoriane dipinte di colori pastello da cartolina!' },
+    { name: 'Transamerica Pyramid', emoji: '🔺', wiki: 'Transamerica_Pyramid', desc: 'Un grattacielo bianco a forma di piramide altissima!' }
+  ],
+  toronto: [
+    { name: 'CN Tower', emoji: '🗼', wiki: 'CN_Tower', desc: 'Una torre altissima con un pavimento di vetro dove sembra di camminare nel cielo!' },
+    { name: 'Ripley’s Aquarium', emoji: '🐠', wiki: 'Ripley%27s_Aquarium_of_Canada', desc: 'Un tunnel trasparente sott’acqua dove nuotano squali, razze e meduse luminose!' },
+    { name: 'Casa Loma', emoji: '🏰', wiki: 'Casa_Loma', desc: 'Un vero castello da fiaba con torri, giardini e passaggi segreti!' },
+    { name: 'Isole di Toronto', emoji: '⛴️', wiki: 'Toronto_Islands', desc: 'Isolette verdi sul lago raggiungibili in traghetto con parchi e spiagge!' },
+    { name: 'Royal Ontario Museum', emoji: '🦕', wiki: 'Royal_Ontario_Museum', desc: 'Un museo a forma di cristallo pieno di scheletri di dinosauri giganti!' },
+    { name: 'Nathan Phillips Square', emoji: '⛸️', wiki: 'Nathan_Phillips_Square', desc: 'La piazza con la grande scritta colorata TORONTO e la pista di pattinaggio!' }
+  ],
+  messico: [
+    { name: 'Angelo dell’Indipendenza', emoji: '🦅', wiki: 'Angel_of_Independence', desc: 'Una colonna altissima con una splendida statua dorata alata in cima!' },
+    { name: 'Palacio de Bellas Artes', emoji: '🎭', wiki: 'Palacio_de_Bellas_Artes', desc: 'Un palazzo bianco con la cupola arancione e oro dedicato all’arte!' },
+    { name: 'Zócalo', emoji: '🇲🇽', wiki: 'Zócalo', desc: 'Una delle piazze più grandi del mondo con una gigantesca bandiera messicana!' },
+    { name: 'Castello di Chapultepec', emoji: '🏰', wiki: 'Chapultepec_Castle', desc: 'Un castello su una collina verde immerso in un enorme parco!' },
+    { name: 'Xochimilco', emoji: '🚣', wiki: 'Xochimilco', desc: 'Canali allegri dove navigano barche dipinte di mille colori con i mariachi!' },
+    { name: 'Piramidi di Teotihuacán', emoji: '☀️', wiki: 'Teotihuacan', desc: 'Le grandiose Piramidi del Sole e della Luna a poca distanza dalla città!' }
+  ],
+  cusco: [
+    { name: 'Machu Picchu', emoji: '🦙', wiki: 'Machu_Picchu', desc: 'La misteriosa città Inca tra le nuvole sulle montagne Ande, piena di lama!' },
+    { name: 'Plaza de Armas', emoji: '🏛️', wiki: 'Plaza_de_Armas,_Cusco', desc: 'La vivace piazza centrale circondata da portici e montagne verdi!' },
+    { name: 'Sacsayhuamán', emoji: '🪨', wiki: 'Sacsayhuamán', desc: 'Una fortezza antica costruita con pietre gigantesche incastrate come un puzzle!' },
+    { name: 'Montagna Arcobaleno', emoji: '🌈', wiki: 'Vinicunca', desc: 'Una montagna naturale incredibile con strisce rosse, gialle, verdi e viola!' },
+    { name: 'Qorikancha', emoji: '☀️', wiki: 'Qorikancha', desc: 'L’antico Tempio del Sole degli Inca un tempo ricoperto d’oro!' },
+    { name: 'Valle Sacra', emoji: '⛰️', wiki: 'Sacred_Valley', desc: 'Una valle spettacolare tra terrazze verdi, fiumi e mercati colorati!' }
+  ],
+  mosca: [
+    { name: 'Cattedrale di San Basilio', emoji: '🏰', wiki: 'Saint_Basil%27s_Cathedral', desc: 'Le famosissime cupole a spirale colorate che sembrano caramelle giganti!' },
+    { name: 'Piazza Rossa', emoji: '🏛️', wiki: 'Red_Square', desc: 'La grandissima piazza storica al centro di Mosca!' },
+    { name: 'Cremlino di Mosca', emoji: '🧱', wiki: 'Moscow_Kremlin', desc: 'Una cittadella circondata da mura rosse e torri con stelle luminose!' },
+    { name: 'Teatro Bol’šoj', emoji: '🩰', wiki: 'Bolshoi_Theatre', desc: 'Il celebre teatro del balletto classico con la quadriga di cavalli sul tetto!' },
+    { name: 'Parco Gorky', emoji: '🌳', wiki: 'Gorky_Park_(Moscow)', desc: 'Un grande parco sul fiume dove d’estate si va in bici e d’inverno si pattina!' },
+    { name: 'Metropolitana di Mosca', emoji: '🚇', wiki: 'Moscow_Metro', desc: 'Stazioni sotterranee bellissime che sembrano sale da ballo con lampadari!' }
+  ],
+  capetown: [
+    { name: 'Table Mountain', emoji: '🏔️', wiki: 'Table_Mountain', desc: 'La montagna dalla cima piatta come un tavolo, raggiungibile in funivia!' },
+    { name: 'Boulders Beach (Pinguini)', emoji: '🐧', wiki: 'Boulders_Beach', desc: 'Una spiaggia bianca dove vivono centinaia di simpatici pinguini africani!' },
+    { name: 'Capo di Buona Speranza', emoji: '🌊', wiki: 'Cape_of_Good_Hope', desc: 'Scogliere spettacolari dove si incontrano le grandi onde dell’oceano!' },
+    { name: 'Bo-Kaap', emoji: '🌈', wiki: 'Bo-Kaap', desc: 'Un quartiere allegro con tutte le casette dipinte di rosa, giallo, blu e verde!' },
+    { name: 'Giardini di Kirstenbosch', emoji: '🌺', wiki: 'Kirstenbosch_National_Botanical_Garden', desc: 'Un giardino botanico con una passerella sospesa tra le chiome degli alberi!' },
+    { name: 'V&A Waterfront', emoji: '🎡', wiki: 'Victoria_%26_Alfred_Waterfront', desc: 'Il porto vivace con la ruota panoramica e le foche che nuotano!' }
+  ]
+};
+
+const cittaDetailPhotoCache = {};
+let currentDetailCityId = null;
+
+function renderCittaDetailMonuments(cityId) {
+  const grid = document.getElementById('citta-monuments-grid');
+  if (!grid) return;
+  const list = CITY_MONUMENTS_MAP[cityId] || [];
+  grid.innerHTML = '';
+
+  list.forEach((mon, idx) => {
+    const photoUrl = cittaDetailPhotoCache[mon.wiki] || '';
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'citta-monument-card';
+    card.id = `btn-citta-mon-${cityId}-${idx}`;
+    card.innerHTML = `
+      <div class="citta-monument-photo-wrap">
+        ${photoUrl
+          ? `<img class="citta-monument-photo" src="${photoUrl}" alt="${mon.name}" loading="lazy" referrerpolicy="no-referrer" />`
+          : `<span class="citta-monument-emoji-fb" aria-hidden="true">${mon.emoji}</span>`
+        }
+      </div>
+      <div class="citta-monument-body">
+        <div class="citta-monument-name">${mon.emoji} ${mon.name}</div>
+        <div class="citta-monument-desc">${mon.desc}</div>
+      </div>
+    `;
+
+    const img = card.querySelector('img.citta-monument-photo');
+    if (img) {
+      img.addEventListener('error', () => {
+        if (img.src.includes('/500px-')) {
+          img.src = img.src.replace('/500px-', '/330px-');
+          return;
+        }
+        const wrap = img.parentElement;
+        if (wrap) wrap.innerHTML = `<span class="citta-monument-emoji-fb" aria-hidden="true">${mon.emoji}</span>`;
+      });
+    }
+
+    card.addEventListener('click', () => {
+      grid.querySelectorAll('.citta-monument-card').forEach((c) => c.classList.remove('is-active'));
+      card.classList.add('is-active');
+      playMarimbaNote(587.33 + (idx % 5) * 45, 0, 0.18);
+      speakItalian(`${mon.name}! ${mon.desc}`);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function loadCityMonumentPhotos(cityId) {
+  const list = CITY_MONUMENTS_MAP[cityId] || [];
+  const missing = list.filter((m) => m.wiki && !cittaDetailPhotoCache[m.wiki]);
+  if (!missing.length) return;
+
+  const titles = [...new Set(missing.map((m) => decodeURIComponent(m.wiki)))].join('|');
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&pithumbsize=500&redirects=1&titles=${encodeURIComponent(titles)}`;
+
+  fetch(url)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !data.query || !data.query.pages) return;
+      const pages = Object.values(data.query.pages);
+      const normMap = {};
+      (data.query.normalized || []).forEach((n) => { normMap[n.to] = n.from; });
+      (data.query.redirects || []).forEach((rd) => { normMap[rd.to] = normMap[rd.from] || rd.from; });
+
+      pages.forEach((p) => {
+        let src = p.thumbnail && p.thumbnail.source;
+        if (!src) return;
+        src = src.replace('https://thumb.wikimedia.org/', 'https://upload.wikimedia.org/').split('?')[0];
+        const origTitle = (normMap[p.title] || p.title || '').replace(/ /g, '_').toLowerCase();
+        missing.forEach((m) => {
+          if (decodeURIComponent(m.wiki).replace(/ /g, '_').toLowerCase() === origTitle) {
+            cittaDetailPhotoCache[m.wiki] = src;
+          }
+        });
+      });
+
+      if (currentDetailCityId === cityId && cittaState.mode === 'detail') {
+        renderCittaDetailMonuments(cityId);
+      }
+    })
+    .catch(() => {});
+}
+
+function openCittaDetailPage(cityId) {
+  const city = WORLD_CITIES_30.find((c) => c.id === cityId);
+  if (!city) return;
+  currentDetailCityId = city.id;
+  cittaState.mode = 'detail';
+  clearContinuousGameTimer();
+
+  const quizBtn = document.getElementById('btn-citta-mode-quiz');
+  const galBtn = document.getElementById('btn-citta-mode-gallery');
+  const quizView = document.getElementById('citta-quiz-view');
+  const galView = document.getElementById('citta-gallery-view');
+  const detView = document.getElementById('citta-detail-view');
+
+  if (quizBtn) quizBtn.classList.remove('is-active');
+  if (galBtn) galBtn.classList.add('is-active');
+  if (quizView) quizView.hidden = true;
+  if (galView) galView.hidden = true;
+  if (detView) detView.hidden = false;
+
+  const monCount = (CITY_MONUMENTS_MAP[city.id] || []).length;
+  const titleEl = document.getElementById('citta-detail-title');
+  const subEl = document.getElementById('citta-detail-sub');
+  const descEl = document.getElementById('citta-detail-desc');
+  const heroImg = document.getElementById('citta-detail-hero-img');
+
+  if (titleEl) titleEl.textContent = `${city.flag} ${city.name}`;
+  if (subEl) subEl.textContent = `${city.country} • ${monCount} Monumenti Famosi da Scoprire`;
+  if (descEl) descEl.textContent = city.clue;
+  if (heroImg) {
+    heroImg.style.display = 'block';
+    heroImg.alt = `${city.monument} a ${city.name}`;
+    heroImg.onerror = () => {
+      if (heroImg.src.includes('/500px-')) {
+        heroImg.src = heroImg.src.replace('/500px-', '/330px-');
+        return;
+      }
+      heroImg.style.display = 'none';
+    };
+    heroImg.src = city.photo || '';
+  }
+
+  // Pre-popola la foto del monumento principale se già nota
+  const firstMon = (CITY_MONUMENTS_MAP[city.id] || [])[0];
+  if (firstMon && city.photo && !cittaDetailPhotoCache[firstMon.wiki]) {
+    cittaDetailPhotoCache[firstMon.wiki] = city.photo;
+  }
+
+  renderCittaDetailMonuments(city.id);
+  loadCityMonumentPhotos(city.id);
+  playMarimbaNote(659.25, 0, 0.18);
+  speakItalian(`Benvenuto a ${city.name}, in ${city.country}! Scopri ${monCount} monumenti famosi!`);
 }
 
 function setCittaMode(mode) {
@@ -20888,15 +21282,17 @@ function setCittaMode(mode) {
   const galBtn = document.getElementById('btn-citta-mode-gallery');
   const quizView = document.getElementById('citta-quiz-view');
   const galView = document.getElementById('citta-gallery-view');
+  const detView = document.getElementById('citta-detail-view');
 
   if (quizBtn) quizBtn.classList.toggle('is-active', mode === 'quiz');
-  if (galBtn) galBtn.classList.toggle('is-active', mode === 'gallery');
+  if (galBtn) galBtn.classList.toggle('is-active', mode === 'gallery' || mode === 'detail');
   if (quizView) quizView.hidden = mode !== 'quiz';
   if (galView) galView.hidden = mode !== 'gallery';
+  if (detView) detView.hidden = mode !== 'detail';
 
   if (mode === 'gallery') {
     renderCittaGallery();
-  } else if (!cittaState.currentTarget) {
+  } else if (mode === 'quiz' && !cittaState.currentTarget) {
     pickNextCittaRound();
   }
 }
@@ -20908,9 +21304,34 @@ function initCittaQuizGame() {
   const galBtn = document.getElementById('btn-citta-mode-gallery');
   const hintBtn = document.getElementById('btn-citta-hint');
   const nextBtn = document.getElementById('btn-citta-next');
+  const backBtn = document.getElementById('btn-citta-detail-back');
+  const prevCityBtn = document.getElementById('btn-citta-detail-prev');
+  const nextCityBtn = document.getElementById('btn-citta-detail-next');
+  const speakCityBtn = document.getElementById('btn-citta-detail-speak');
 
   if (quizBtn) quizBtn.addEventListener('click', () => setCittaMode('quiz'));
   if (galBtn) galBtn.addEventListener('click', () => setCittaMode('gallery'));
+  if (backBtn) backBtn.addEventListener('click', () => setCittaMode('gallery'));
+  if (prevCityBtn) {
+    prevCityBtn.addEventListener('click', () => {
+      const idx = WORLD_CITIES_30.findIndex((c) => c.id === currentDetailCityId);
+      const prevIdx = (idx - 1 + WORLD_CITIES_30.length) % WORLD_CITIES_30.length;
+      openCittaDetailPage(WORLD_CITIES_30[prevIdx].id);
+    });
+  }
+  if (nextCityBtn) {
+    nextCityBtn.addEventListener('click', () => {
+      const idx = WORLD_CITIES_30.findIndex((c) => c.id === currentDetailCityId);
+      const nextIdx = (idx + 1) % WORLD_CITIES_30.length;
+      openCittaDetailPage(WORLD_CITIES_30[nextIdx].id);
+    });
+  }
+  if (speakCityBtn) {
+    speakCityBtn.addEventListener('click', () => {
+      const city = WORLD_CITIES_30.find((c) => c.id === currentDetailCityId);
+      if (city) speakItalian(`${city.name}, in ${city.country}! ${city.clue}`);
+    });
+  }
   if (hintBtn) {
     hintBtn.addEventListener('click', () => {
       if (!cittaState.currentTarget) return;
@@ -20929,4 +21350,5 @@ function initCittaQuizGame() {
 
   pickNextCittaRound();
 }
+
 
