@@ -9247,6 +9247,355 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   display: none !important;
 }
 
+/* ==========================================================================
+   PIANOFORTE STUDIO — 7 Canzoni Training & 5 Basi su cui Suonare Sopra
+   ========================================================================== */
+.piano-studio-decks {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.piano-deck-card {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.94) 100%);
+  border: 2px solid rgba(99, 102, 241, 0.35);
+  border-radius: 18px;
+  padding: 12px 14px;
+  color: #f8fafc;
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.piano-backing-deck {
+  border-color: rgba(16, 185, 129, 0.38);
+}
+
+.piano-deck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.piano-deck-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #fde68a;
+  letter-spacing: 0.01em;
+}
+
+.piano-backing-deck .piano-deck-title {
+  color: #6ee7b7;
+}
+
+.piano-training-progress,
+.piano-backing-status {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.piano-training-progress.is-done {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  border-color: #34d399;
+}
+
+.piano-song-pills,
+.piano-backing-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.piano-song-pill,
+.piano-backing-pill {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.piano-song-pill:hover,
+.piano-backing-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(253, 224, 71, 0.65);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.piano-song-pill.is-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  border-color: #fde68a;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.42);
+}
+
+.piano-song-pill.is-completed::after {
+  content: ' ✓';
+  color: #bbf7d0;
+  font-weight: 900;
+}
+
+.piano-backing-pill.is-active {
+  background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+  border-color: #6ee7b7;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42);
+}
+
+.piano-training-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.piano-training-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.piano-studio-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.16s ease, background 0.16s ease;
+}
+
+.piano-studio-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.piano-studio-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.piano-studio-btn.is-primary {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.piano-studio-btn.is-primary.is-running {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-color: #fca5a5;
+}
+
+.piano-studio-btn.is-demo {
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  border-color: #93c5fd;
+  color: #ffffff;
+}
+
+.piano-studio-btn.is-stop {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+.piano-studio-btn.is-stop:not(:disabled) {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #ffffff;
+}
+
+.piano-training-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  scrollbar-width: thin;
+}
+
+.piano-ribbon-note {
+  flex: 0 0 auto;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  border: 1px solid transparent;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.piano-ribbon-note.is-done {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.piano-ribbon-note.is-current {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #0f172a;
+  border-color: #fef08a;
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+}
+
+.piano-backing-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.piano-backing-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.piano-backing-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.piano-backing-vol input[type="range"] {
+  width: 82px;
+  accent-color: #34d399;
+}
+
+.piano-backing-live {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.piano-backing-live[hidden] {
+  display: none !important;
+}
+
+.piano-beat-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.piano-beat-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+}
+
+.piano-beat-led.is-lit {
+  background: #34d399;
+  transform: scale(1.28);
+  box-shadow: 0 0 8px #34d399;
+}
+
+.piano-beat-led.is-lit.is-downbeat {
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+}
+
+.piano-chord-now {
+  color: #fde68a;
+  font-family: 'Fredoka', sans-serif;
+}
+
+.piano-scale-hint {
+  color: #cbd5e1;
+  font-size: 0.74rem;
+}
+
+/* Illuminazione guida sui tasti del pianoforte durante il Training & Demo */
+@keyframes pianoTargetPulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 3px #f59e0b, 0 0 18px rgba(251, 191, 36, 0.9);
+  }
+  50% {
+    box-shadow: inset 0 0 0 4px #fde047, 0 0 28px rgba(250, 204, 21, 1);
+  }
+}
+
+.piano-key-white.is-train-target {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 68%, #f59e0b 100%) !important;
+  animation: pianoTargetPulse 0.95s ease-in-out infinite;
+  position: relative;
+}
+
+.piano-key-white.is-train-target .piano-key-label {
+  color: #78350f !important;
+  font-weight: 900 !important;
+}
+
+.piano-key-black.is-train-target {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 72%, #b45309 100%) !important;
+  border-color: #fef08a !important;
+  animation: pianoTargetPulse 0.95s ease-in-out infinite;
+}
+
+.piano-key-white.is-train-hit,
+.piano-key-black.is-train-hit {
+  background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%) !important;
+}
+
+.piano-key-white.is-train-wrong,
+.piano-key-black.is-train-wrong {
+  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
+}
+
+/* Fullscreen compatto: nascondi deck ingombranti solo se non in training/base, o rendili ultra-sottili */
+#panel-pianoforte.is-game-fullscreen .piano-studio-decks,
+#panel-pianoforte:fullscreen .piano-studio-decks {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .piano-studio-decks {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

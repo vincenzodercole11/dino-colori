@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=40" />
+  <link rel="stylesheet" href="index.css?v=41" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1721,8 +1721,8 @@
     <section class="activity-panel" id="panel-pianoforte" aria-labelledby="heading-pianoforte">
       <div class="storybook-shell">
         <div class="section-intro">
-          <h2 id="heading-pianoforte">🎹 Solo Pianoforte — 37 Tasti Reali &amp; 10 Effetti!</h2>
-          <p>Suona subito sui 37 tasti reali (Do3 → Do6) con dita, glissando o tastiera, e mescola fino a 10 effetti sonori insieme!</p>
+          <h2 id="heading-pianoforte">🎹 Solo Pianoforte — 37 Tasti, 7 Canzoni Training &amp; 5 Basi!</h2>
+          <p>Suona sui 37 tasti reali (Do3 → Do6), impara <strong>7 canzoni guidate</strong> (come Jingle Bells!) o improvvisa sopra <strong>5 basi di piano</strong> con 10 effetti!</p>
         </div>
 
         <!-- Console Interpolazione fino a 10 Effetti -->
@@ -1761,6 +1761,60 @@
           <!-- Griglia dei 10 Effetti singoli con toggle ON/OFF e slider 0-100% -->
           <div class="piano-fx-grid" id="piano-fx-grid" role="group" aria-label="10 effetti sonori interpolabili">
             <!-- 10 card effetto generate da app.js -->
+          </div>
+        </div>
+
+        <!-- Studio Training (7 Canzoni) & 5 Basi di Piano su cui Suonare Sopra -->
+        <div class="piano-studio-decks" id="piano-studio-decks">
+          <!-- Deck 1: 7 Canzoni Training guidato -->
+          <div class="piano-deck-card piano-training-deck" id="piano-training-deck" role="region" aria-label="Training 7 canzoni guidate al pianoforte">
+            <div class="piano-deck-head">
+              <span class="piano-deck-title">🎓 Training 7 Canzoni — Segui i tasti illuminati!</span>
+              <span class="piano-training-progress" id="piano-training-progress">Seleziona una canzone</span>
+            </div>
+            <div class="piano-song-pills" id="piano-song-pills" role="group" aria-label="Scegli una delle 7 canzoni di training">
+              <!-- 7 pulsanti canzone generati da app.js -->
+            </div>
+            <div class="piano-training-bar">
+              <div class="piano-training-actions">
+                <button type="button" class="piano-studio-btn is-primary" id="btn-piano-train-toggle">🎓 Avvia Training</button>
+                <button type="button" class="piano-studio-btn is-demo" id="btn-piano-train-demo">▶️ Ascolta Demo</button>
+                <button type="button" class="piano-studio-btn" id="btn-piano-train-reset" title="Ricomincia dalla prima nota">🔄 Ricomincia</button>
+              </div>
+              <div class="piano-training-ribbon" id="piano-training-ribbon" aria-live="polite">
+                <!-- Sequenza note da suonare -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Deck 2: 5 Preset Basi di Piano su cui Suonare Sopra -->
+          <div class="piano-deck-card piano-backing-deck" id="piano-backing-deck" role="region" aria-label="5 basi di piano su cui suonare sopra">
+            <div class="piano-deck-head">
+              <span class="piano-deck-title">🥁 5 Basi di Piano — Suona sopra il loop!</span>
+              <span class="piano-backing-status" id="piano-backing-status">Scegli una base per improvvisare</span>
+            </div>
+            <div class="piano-backing-row">
+              <div class="piano-backing-pills" id="piano-backing-pills" role="group" aria-label="Scegli uno dei 5 preset di base piano">
+                <!-- 5 preset base generati da app.js -->
+              </div>
+              <div class="piano-backing-controls">
+                <button type="button" class="piano-studio-btn is-stop" id="btn-piano-backing-stop" disabled>⏹️ Stop Base</button>
+                <label class="piano-backing-vol" for="piano-backing-volume">
+                  <span>🔊</span>
+                  <input type="range" id="piano-backing-volume" min="15" max="100" value="65" aria-label="Volume base piano" />
+                </label>
+              </div>
+            </div>
+            <div class="piano-backing-live" id="piano-backing-live" hidden>
+              <div class="piano-beat-leds" id="piano-beat-leds" aria-hidden="true">
+                <span class="piano-beat-led"></span>
+                <span class="piano-beat-led"></span>
+                <span class="piano-beat-led"></span>
+                <span class="piano-beat-led"></span>
+              </div>
+              <span class="piano-chord-now" id="piano-chord-now">🎹 Accordo: Do Magg</span>
+              <span class="piano-scale-hint" id="piano-scale-hint">💡 Suona sui tasti bianchi (Do–Re–Mi–Fa–Sol–La–Si)!</span>
+            </div>
           </div>
         </div>
 
@@ -2307,6 +2361,6 @@
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/three.min.js"></script>
-  <script src="app.js?v=47"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>

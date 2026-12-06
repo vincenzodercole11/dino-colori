@@ -922,6 +922,9 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   if (item.panel !== 'soundboard' && typeof stopSoundboardBeat === 'function') {
     stopSoundboardBeat(true);
   }
+  if (item.panel !== 'pianoforte' && typeof stopPianoBackingAndDemo === 'function') {
+    stopPianoBackingAndDemo();
+  }
 
   currentWorldKey = worldKey;
   currentSubItemKey = item.key;
@@ -20786,11 +20789,14 @@ function scrollPianoToOctave(pos = 'mid') {
   });
 }
 
-function triggerPianoKeyElement(keyEl, keyObj) {
+function triggerPianoKeyElement(keyEl, keyObj, fromDemo = false) {
   if (!keyEl || !keyObj) return;
   keyEl.classList.add('is-pressed');
   playPianoRealNote(keyObj);
   setTimeout(() => keyEl.classList.remove('is-pressed'), 210);
+  if (!fromDemo && typeof handlePianoTrainingKeyHit === 'function') {
+    handlePianoTrainingKeyHit(keyObj, keyEl);
+  }
 }
 
 function renderPianoFxRack() {
@@ -20972,6 +20978,684 @@ function initSoloPianoGame() {
       triggerPianoKeyElement(document.getElementById(`piano-key-${midi}`), keyObj);
     }
   });
+
+  initPianoStudioDecks();
+}
+
+/* ---------- 7 CANZONI TRAINING + 5 BASI PIANO SU CUI SUONARE SOPRA ---------- */
+const PIANO_TRAINING_SONGS = [
+  {
+    id: 'jingle-bells',
+    title: 'Jingle Bells',
+    emoji: '🔔',
+    bpm: 136,
+    notes: [
+      [64, 1], [64, 1], [64, 2],
+      [64, 1], [64, 1], [64, 2],
+      [64, 1], [67, 1], [60, 1.5], [62, 0.5], [64, 3],
+      [65, 1], [65, 1], [65, 1.5], [65, 0.5],
+      [65, 1], [64, 1], [64, 1], [64, 1],
+      [64, 1], [62, 1], [62, 1], [64, 1], [62, 2], [67, 2]
+    ]
+  },
+  {
+    id: 'twinkle',
+    title: 'Brilla Stellina',
+    emoji: '⭐',
+    bpm: 112,
+    notes: [
+      [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2],
+      [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+      [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2],
+      [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2]
+    ]
+  },
+  {
+    id: 'happy-birthday',
+    title: 'Tanti Auguri',
+    emoji: '🎂',
+    bpm: 108,
+    notes: [
+      [60, 0.75], [60, 0.25], [62, 1], [60, 1], [65, 1], [64, 2],
+      [60, 0.75], [60, 0.25], [62, 1], [60, 1], [67, 1], [65, 2],
+      [60, 0.75], [60, 0.25], [72, 1], [69, 1], [65, 1], [64, 1], [62, 2],
+      [70, 0.75], [70, 0.25], [69, 1], [65, 1], [67, 1], [65, 2]
+    ]
+  },
+  {
+    id: 'fra-martino',
+    title: 'Fra Martino',
+    emoji: '🎻',
+    bpm: 118,
+    notes: [
+      [60, 1], [62, 1], [64, 1], [60, 1],
+      [60, 1], [62, 1], [64, 1], [60, 1],
+      [64, 1], [65, 1], [67, 2],
+      [64, 1], [65, 1], [67, 2],
+      [67, 0.5], [69, 0.5], [67, 0.5], [65, 0.5], [64, 1], [60, 1],
+      [60, 1], [55, 1], [60, 2]
+    ]
+  },
+  {
+    id: 'inno-gioia',
+    title: 'Inno alla Gioia',
+    emoji: '🌈',
+    bpm: 116,
+    notes: [
+      [64, 1], [64, 1], [65, 1], [67, 1],
+      [67, 1], [65, 1], [64, 1], [62, 1],
+      [60, 1], [60, 1], [62, 1], [64, 1],
+      [64, 1.5], [62, 0.5], [62, 2],
+      [64, 1], [64, 1], [65, 1], [67, 1],
+      [67, 1], [65, 1], [64, 1], [62, 1],
+      [60, 1], [60, 1], [62, 1], [64, 1],
+      [62, 1.5], [60, 0.5], [60, 2]
+    ]
+  },
+  {
+    id: 'mary-lamb',
+    title: "Mary's Lamb",
+    emoji: '🐑',
+    bpm: 120,
+    notes: [
+      [64, 1], [62, 1], [60, 1], [62, 1], [64, 1], [64, 1], [64, 2],
+      [62, 1], [62, 1], [62, 2], [64, 1], [67, 1], [67, 2],
+      [64, 1], [62, 1], [60, 1], [62, 1], [64, 1], [64, 1], [64, 1], [64, 1],
+      [62, 1], [62, 1], [64, 1], [62, 1], [60, 2]
+    ]
+  },
+  {
+    id: 'per-elisa',
+    title: 'Per Elisa',
+    emoji: '🌙',
+    bpm: 112,
+    notes: [
+      [76, 0.5], [75, 0.5], [76, 0.5], [75, 0.5], [76, 0.5], [71, 0.5], [74, 0.5], [72, 0.5], [69, 1.5],
+      [60, 0.5], [64, 0.5], [69, 0.5], [71, 1.5],
+      [64, 0.5], [68, 0.5], [71, 0.5], [72, 1.5],
+      [76, 0.5], [75, 0.5], [76, 0.5], [75, 0.5], [76, 0.5], [71, 0.5], [74, 0.5], [72, 0.5], [69, 2]
+    ]
+  }
+];
+
+const PIANO_BACKING_PRESETS = [
+  {
+    id: 'pop',
+    title: 'Pop Felice',
+    emoji: '☀️',
+    bpm: 110,
+    style: 'pop',
+    scaleHint: '💡 Suona sui tasti bianchi (Do–Re–Mi–Fa–Sol–La–Si)!',
+    bars: [
+      { name: 'Do Magg (C)',  bass: 48, chord: [60, 64, 67] },
+      { name: 'Sol Magg (G)', bass: 43, chord: [59, 62, 67] },
+      { name: 'La Min (Am)',  bass: 45, chord: [60, 64, 69] },
+      { name: 'Fa Magg (F)',  bass: 41, chord: [60, 65, 69] }
+    ]
+  },
+  {
+    id: 'jazz',
+    title: 'Jazz Lounge',
+    emoji: '🎷',
+    bpm: 92,
+    style: 'jazz',
+    scaleHint: '💡 Prova Do–Re–Mi–Sol–La per un assolo Jazz!',
+    bars: [
+      { name: 'Re Min7 (Dm7)',   bass: 50, chord: [60, 62, 65, 69] },
+      { name: 'Sol7 (G7)',       bass: 43, chord: [59, 62, 65, 67] },
+      { name: 'Do Maj7 (Cmaj7)', bass: 48, chord: [60, 64, 67, 71] },
+      { name: 'La7 (A7)',        bass: 45, chord: [61, 64, 67, 69] }
+    ]
+  },
+  {
+    id: 'lullaby',
+    title: 'Ninna Nanna',
+    emoji: '🌙',
+    bpm: 78,
+    style: 'arpeggio',
+    scaleHint: '💡 Suona note dolci e lunghe su Do5–Mi5–Sol5!',
+    bars: [
+      { name: 'Do Magg (C)', bass: 48, chord: [60, 64, 67, 72] },
+      { name: 'La Min (Am)', bass: 45, chord: [57, 60, 64, 69] },
+      { name: 'Fa Magg (F)', bass: 41, chord: [57, 60, 65, 69] },
+      { name: 'Sol7 (G7)',   bass: 43, chord: [59, 62, 65, 67] }
+    ]
+  },
+  {
+    id: 'disco',
+    title: 'Synth Disco',
+    emoji: '🚀',
+    bpm: 122,
+    style: 'disco',
+    scaleHint: '💡 Suona veloce su La4–Do5–Re5–Mi5–Sol5!',
+    bars: [
+      { name: 'La Min (Am)',  bass: 45, chord: [57, 60, 64, 69] },
+      { name: 'Fa Magg (F)',  bass: 41, chord: [57, 60, 65, 69] },
+      { name: 'Do Magg (C)',  bass: 48, chord: [60, 64, 67, 72] },
+      { name: 'Sol Magg (G)', bass: 43, chord: [59, 62, 67, 71] }
+    ]
+  },
+  {
+    id: 'cinema',
+    title: 'Epica Cinema',
+    emoji: '🎬',
+    bpm: 94,
+    style: 'cinema',
+    scaleHint: '💡 Crea una melodia da film sui tasti bianchi (La–Do–Mi)!',
+    bars: [
+      { name: 'La Min (Am)',  bass: 45, chord: [57, 60, 64, 69] },
+      { name: 'Fa Magg (F)',  bass: 41, chord: [57, 60, 65, 69] },
+      { name: 'Do Magg (C)',  bass: 48, chord: [60, 64, 67, 72] },
+      { name: 'Sol Magg (G)', bass: 43, chord: [59, 62, 67, 71] }
+    ]
+  }
+];
+
+const pianoTrainingState = {
+  songId: PIANO_TRAINING_SONGS[0].id,
+  active: false,
+  step: 0,
+  demoRunning: false,
+  demoTimer: null,
+  completedIds: new Set()
+};
+
+const pianoBackingState = {
+  presetId: null,
+  timer: null,
+  stepIdx: 0,
+  volume: 0.65
+};
+
+function pianoMidiToLabel(midi) {
+  const semi = midi % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  return `${PIANO_NOTE_NAMES_IT[semi]}${oct}`;
+}
+
+function pianoMidiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function getCurrentTrainingSong() {
+  return PIANO_TRAINING_SONGS.find((s) => s.id === pianoTrainingState.songId) || PIANO_TRAINING_SONGS[0];
+}
+
+function clearPianoTrainingKeyHighlights() {
+  document.querySelectorAll('#piano-keyboard .is-train-target, #piano-keyboard .is-train-hit, #piano-keyboard .is-train-wrong')
+    .forEach((el) => el.classList.remove('is-train-target', 'is-train-hit', 'is-train-wrong'));
+}
+
+function renderPianoTrainingRibbon() {
+  const ribbon = document.getElementById('piano-training-ribbon');
+  const progressEl = document.getElementById('piano-training-progress');
+  const toggleBtn = document.getElementById('btn-piano-train-toggle');
+  const song = getCurrentTrainingSong();
+  if (!ribbon || !song) return;
+
+  const total = song.notes.length;
+  const done = pianoTrainingState.step >= total;
+
+  if (progressEl) {
+    progressEl.classList.toggle('is-done', done);
+    if (done) {
+      progressEl.textContent = `🏆 ${song.title} completata! (${total}/${total})`;
+    } else if (pianoTrainingState.active) {
+      const targetMidi = song.notes[pianoTrainingState.step][0];
+      progressEl.textContent = `🎯 Tocca ${pianoMidiToLabel(targetMidi)} • Nota ${pianoTrainingState.step + 1}/${total}`;
+    } else {
+      progressEl.textContent = `${song.emoji} ${song.title} (${total} note)`;
+    }
+  }
+
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-running', pianoTrainingState.active);
+    toggleBtn.textContent = pianoTrainingState.active ? '⏹️ Stop Training' : '🎓 Avvia Training';
+  }
+
+  ribbon.innerHTML = '';
+  song.notes.forEach(([midi], idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'piano-ribbon-note';
+    if (idx < pianoTrainingState.step) chip.classList.add('is-done');
+    else if (idx === pianoTrainingState.step && (pianoTrainingState.active || pianoTrainingState.demoRunning)) {
+      chip.classList.add('is-current');
+    }
+    chip.textContent = pianoMidiToLabel(midi);
+    ribbon.appendChild(chip);
+  });
+
+  const currentChip = ribbon.querySelector('.piano-ribbon-note.is-current');
+  if (currentChip) {
+    currentChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+function highlightPianoTrainingTarget() {
+  clearPianoTrainingKeyHighlights();
+  if (!pianoTrainingState.active) return;
+  const song = getCurrentTrainingSong();
+  if (!song || pianoTrainingState.step >= song.notes.length) return;
+  const targetMidi = song.notes[pianoTrainingState.step][0];
+  const keyEl = document.getElementById(`piano-key-${targetMidi}`);
+  if (keyEl) {
+    keyEl.classList.add('is-train-target');
+    // Scorri dolcemente la tastiera su smartphone se il tasto è fuori vista
+    const scrollEl = document.getElementById('piano-keyboard-scroll');
+    if (scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth + 8) {
+      const keyLeft = keyEl.offsetLeft;
+      const targetScroll = Math.max(0, keyLeft - scrollEl.clientWidth / 2 + keyEl.offsetWidth / 2);
+      scrollEl.scrollTo({ left: targetScroll, behavior: 'smooth' });
+    }
+  }
+}
+
+function stopPianoTrainingDemo() {
+  if (pianoTrainingState.demoTimer) {
+    clearTimeout(pianoTrainingState.demoTimer);
+    pianoTrainingState.demoTimer = null;
+  }
+  pianoTrainingState.demoRunning = false;
+  const demoBtn = document.getElementById('btn-piano-train-demo');
+  if (demoBtn) demoBtn.textContent = '▶️ Ascolta Demo';
+  if (!pianoTrainingState.active) clearPianoTrainingKeyHighlights();
+  renderPianoTrainingRibbon();
+}
+
+function playPianoTrainingDemo() {
+  if (pianoTrainingState.demoRunning) {
+    stopPianoTrainingDemo();
+    return;
+  }
+  stopPianoTraining(false);
+  const song = getCurrentTrainingSong();
+  if (!song) return;
+
+  pianoTrainingState.demoRunning = true;
+  pianoTrainingState.step = 0;
+  const demoBtn = document.getElementById('btn-piano-train-demo');
+  if (demoBtn) demoBtn.textContent = '⏹️ Ferma Demo';
+
+  const beatMs = Math.round(60000 / song.bpm);
+  const playStep = (idx) => {
+    if (!pianoTrainingState.demoRunning || idx >= song.notes.length) {
+      stopPianoTrainingDemo();
+      pianoTrainingState.step = 0;
+      renderPianoTrainingRibbon();
+      return;
+    }
+    pianoTrainingState.step = idx;
+    renderPianoTrainingRibbon();
+    clearPianoTrainingKeyHighlights();
+
+    const [midi, beats] = song.notes[idx];
+    const keyObj = pianoState.keys.find((k) => k.midi === midi);
+    const keyEl = document.getElementById(`piano-key-${midi}`);
+    if (keyEl) keyEl.classList.add('is-train-target');
+    if (keyObj && keyEl) triggerPianoKeyElement(keyEl, keyObj, true);
+
+    pianoTrainingState.demoTimer = setTimeout(() => playStep(idx + 1), Math.max(150, Math.round(beats * beatMs)));
+  };
+
+  playStep(0);
+}
+
+function startPianoTraining() {
+  stopPianoTrainingDemo();
+  const song = getCurrentTrainingSong();
+  if (!song) return;
+  if (pianoTrainingState.step >= song.notes.length) {
+    pianoTrainingState.step = 0;
+  }
+  pianoTrainingState.active = true;
+  renderPianoTrainingRibbon();
+  highlightPianoTrainingTarget();
+}
+
+function stopPianoTraining(resetStep = false) {
+  pianoTrainingState.active = false;
+  if (resetStep) pianoTrainingState.step = 0;
+  clearPianoTrainingKeyHighlights();
+  renderPianoTrainingRibbon();
+}
+
+function selectPianoTrainingSong(songId, autoStart = false) {
+  stopPianoTrainingDemo();
+  pianoTrainingState.songId = songId;
+  pianoTrainingState.step = 0;
+  document.querySelectorAll('.piano-song-pill').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.songId === songId);
+  });
+  if (autoStart) {
+    startPianoTraining();
+  } else {
+    pianoTrainingState.active = false;
+    clearPianoTrainingKeyHighlights();
+    renderPianoTrainingRibbon();
+  }
+}
+
+function playPianoVictoryChime() {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      g.gain.setValueAtTime(0.001, now + i * 0.09);
+      g.gain.linearRampToValueAtTime(0.22, now + i * 0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.5);
+    });
+  } catch (_) {}
+}
+
+function handlePianoTrainingKeyHit(keyObj, keyEl) {
+  if (!pianoTrainingState.active || !keyObj) return;
+  const song = getCurrentTrainingSong();
+  if (!song || pianoTrainingState.step >= song.notes.length) return;
+
+  const expectedMidi = song.notes[pianoTrainingState.step][0];
+  if (keyObj.midi === expectedMidi) {
+    if (keyEl) {
+      keyEl.classList.remove('is-train-target');
+      keyEl.classList.add('is-train-hit');
+      setTimeout(() => keyEl.classList.remove('is-train-hit'), 260);
+    }
+    pianoTrainingState.step += 1;
+    if (pianoTrainingState.step >= song.notes.length) {
+      pianoTrainingState.active = false;
+      pianoTrainingState.completedIds.add(song.id);
+      const pill = document.querySelector(`.piano-song-pill[data-song-id="${song.id}"]`);
+      if (pill) pill.classList.add('is-completed');
+      clearPianoTrainingKeyHighlights();
+      renderPianoTrainingRibbon();
+      playPianoVictoryChime();
+      const displayEl = document.getElementById('piano-note-display');
+      if (displayEl) displayEl.textContent = `🏆 Bravissimo! Hai suonato ${song.title}!`;
+    } else {
+      renderPianoTrainingRibbon();
+      highlightPianoTrainingTarget();
+    }
+  } else {
+    if (keyEl) {
+      keyEl.classList.add('is-train-wrong');
+      setTimeout(() => keyEl.classList.remove('is-train-wrong'), 240);
+    }
+    const displayEl = document.getElementById('piano-note-display');
+    if (displayEl) {
+      displayEl.textContent = `🎯 Quasi! Tocca il tasto giallo: ${pianoMidiToLabel(expectedMidi)}`;
+    }
+  }
+}
+
+/* ---------- 5 PRESET BASI PIANO (BACKING TRACKS WEB AUDIO) ---------- */
+function playPianoBackingVoice(ctx, freq, startTime, dur, gainAmp, type = 'triangle', cutoff = 2400) {
+  const osc = ctx.createOscillator();
+  const flt = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  flt.type = 'lowpass';
+  flt.frequency.setValueAtTime(cutoff, startTime);
+  g.gain.setValueAtTime(0.0008, startTime);
+  g.gain.linearRampToValueAtTime(gainAmp, startTime + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+  osc.connect(flt);
+  flt.connect(g);
+  g.connect(pianoState.masterComp || ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + dur + 0.04);
+}
+
+function playPianoBackingDrum(ctx, kind, startTime, vol) {
+  if (kind === 'kick') {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(125, startTime);
+    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.14);
+    g.gain.setValueAtTime(0.32 * vol, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+    osc.connect(g);
+    g.connect(pianoState.masterComp || ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + 0.18);
+  } else {
+    // Hi-hat / soft snare brush via filtered noise buffer
+    const len = Math.floor(ctx.sampleRate * (kind === 'clap' ? 0.11 : 0.045));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, kind === 'clap' ? 1.8 : 2.8);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(kind === 'clap' ? 1400 : 5200, startTime);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime((kind === 'clap' ? 0.16 : 0.09) * vol, startTime);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(pianoState.masterComp || ctx.destination);
+    src.start(startTime);
+  }
+}
+
+function triggerPianoBackingStep(preset, stepIdx) {
+  const barIdx = Math.floor(stepIdx / 8) % preset.bars.length;
+  const subStep = stepIdx % 8; // 8 ottavi per battuta
+  const beatIdx = Math.floor(subStep / 2); // 0..3
+  const bar = preset.bars[barIdx];
+
+  // Aggiorna LED battito & accordo live
+  const chordEl = document.getElementById('piano-chord-now');
+  if (chordEl) chordEl.textContent = `🎹 Accordo: ${bar.name} • ${preset.bpm} BPM`;
+  if (subStep % 2 === 0) {
+    const leds = document.querySelectorAll('#piano-beat-leds .piano-beat-led');
+    leds.forEach((led, idx) => {
+      led.classList.toggle('is-lit', idx === beatIdx);
+      led.classList.toggle('is-downbeat', idx === 0);
+    });
+  }
+
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    ensurePianoAudioBus(ctx);
+
+    const now = ctx.currentTime + 0.01;
+    const vol = pianoBackingState.volume;
+    const eighthSec = 60 / preset.bpm / 2;
+
+    if (preset.style === 'pop') {
+      if (subStep === 0 || subStep === 4) {
+        playPianoBackingVoice(ctx, pianoMidiToFreq(bar.bass), now, eighthSec * 3.4, 0.24 * vol, 'triangle', 900);
+        playPianoBackingDrum(ctx, 'kick', now, vol);
+      }
+      if (subStep === 2 || subStep === 6) {
+        playPianoBackingDrum(ctx, 'clap', now, vol * 0.85);
+      }
+      if (subStep === 0 || subStep === 3 || subStep === 6) {
+        bar.chord.forEach((m) => {
+          playPianoBackingVoice(ctx, pianoMidiToFreq(m), now, eighthSec * 2.1, 0.11 * vol, 'triangle', 2200);
+        });
+      }
+      playPianoBackingDrum(ctx, 'hat', now, vol * 0.55);
+    } else if (preset.style === 'jazz') {
+      if (subStep % 2 === 0) {
+        const walkOffset = [0, 4, 7, 5][beatIdx];
+        playPianoBackingVoice(ctx, pianoMidiToFreq(bar.bass + walkOffset), now, eighthSec * 1.8, 0.22 * vol, 'sine', 800);
+        playPianoBackingDrum(ctx, 'hat', now, vol * 0.65);
+      }
+      if (subStep === 0 || subStep === 3 || subStep === 6) {
+        bar.chord.forEach((m) => {
+          playPianoBackingVoice(ctx, pianoMidiToFreq(m), now, eighthSec * 2.4, 0.095 * vol, 'sine', 1900);
+          playPianoBackingVoice(ctx, pianoMidiToFreq(m) * 2, now, eighthSec * 0.9, 0.03 * vol, 'sine', 2400);
+        });
+      }
+    } else if (preset.style === 'arpeggio') {
+      if (subStep === 0) {
+        playPianoBackingVoice(ctx, pianoMidiToFreq(bar.bass), now, eighthSec * 7.5, 0.2 * vol, 'sine', 750);
+      }
+      const arpNote = bar.chord[subStep % bar.chord.length];
+      playPianoBackingVoice(ctx, pianoMidiToFreq(arpNote), now, eighthSec * 2.6, 0.14 * vol, 'triangle', 2000);
+      playPianoBackingVoice(ctx, pianoMidiToFreq(arpNote) * 2, now, eighthSec * 1.2, 0.035 * vol, 'sine', 2600);
+    } else if (preset.style === 'disco') {
+      if (subStep % 2 === 0) playPianoBackingDrum(ctx, 'kick', now, vol);
+      if (subStep === 2 || subStep === 6) playPianoBackingDrum(ctx, 'clap', now, vol);
+      if (subStep % 2 === 1) playPianoBackingDrum(ctx, 'hat', now, vol * 0.85);
+      const bassOct = subStep % 2 === 0 ? bar.bass : bar.bass + 12;
+      playPianoBackingVoice(ctx, pianoMidiToFreq(bassOct), now, eighthSec * 0.85, 0.17 * vol, 'sawtooth', 950);
+      if (subStep === 0 || subStep === 2 || subStep === 5) {
+        bar.chord.forEach((m) => {
+          playPianoBackingVoice(ctx, pianoMidiToFreq(m), now, eighthSec * 1.4, 0.085 * vol, 'triangle', 2600);
+        });
+      }
+    } else if (preset.style === 'cinema') {
+      if (subStep === 0) {
+        playPianoBackingVoice(ctx, pianoMidiToFreq(bar.bass), now, eighthSec * 7.8, 0.24 * vol, 'sine', 700);
+        bar.chord.forEach((m) => {
+          playPianoBackingVoice(ctx, pianoMidiToFreq(m), now, eighthSec * 7.4, 0.07 * vol, 'sawtooth', 1100);
+        });
+      }
+      if (subStep % 2 === 0) {
+        const pulseNote = bar.chord[(subStep / 2) % bar.chord.length];
+        playPianoBackingVoice(ctx, pianoMidiToFreq(pulseNote), now, eighthSec * 2.2, 0.13 * vol, 'triangle', 2100);
+      }
+    }
+  } catch (_) {}
+}
+
+function stopPianoBackingPreset() {
+  if (pianoBackingState.timer) {
+    clearInterval(pianoBackingState.timer);
+    pianoBackingState.timer = null;
+  }
+  pianoBackingState.presetId = null;
+  pianoBackingState.stepIdx = 0;
+
+  document.querySelectorAll('.piano-backing-pill').forEach((btn) => btn.classList.remove('is-active'));
+  const stopBtn = document.getElementById('btn-piano-backing-stop');
+  if (stopBtn) stopBtn.disabled = true;
+  const statusEl = document.getElementById('piano-backing-status');
+  if (statusEl) statusEl.textContent = 'Scegli una base per improvvisare';
+  const liveEl = document.getElementById('piano-backing-live');
+  if (liveEl) liveEl.hidden = true;
+}
+
+function startPianoBackingPreset(presetId) {
+  if (pianoBackingState.presetId === presetId) {
+    stopPianoBackingPreset();
+    return;
+  }
+  stopPianoBackingPreset();
+  const preset = PIANO_BACKING_PRESETS.find((p) => p.id === presetId);
+  if (!preset) return;
+
+  pianoBackingState.presetId = preset.id;
+  pianoBackingState.stepIdx = 0;
+
+  document.querySelectorAll('.piano-backing-pill').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.backingId === preset.id);
+  });
+  const stopBtn = document.getElementById('btn-piano-backing-stop');
+  if (stopBtn) stopBtn.disabled = false;
+  const statusEl = document.getElementById('piano-backing-status');
+  if (statusEl) statusEl.textContent = `▶️ In riproduzione: ${preset.emoji} ${preset.title}`;
+  const liveEl = document.getElementById('piano-backing-live');
+  if (liveEl) liveEl.hidden = false;
+  const hintEl = document.getElementById('piano-scale-hint');
+  if (hintEl) hintEl.textContent = preset.scaleHint;
+
+  const eighthMs = Math.round((60000 / preset.bpm) / 2);
+  triggerPianoBackingStep(preset, 0);
+  pianoBackingState.stepIdx = 1;
+  pianoBackingState.timer = setInterval(() => {
+    triggerPianoBackingStep(preset, pianoBackingState.stepIdx);
+    pianoBackingState.stepIdx += 1;
+  }, eighthMs);
+}
+
+function stopPianoBackingAndDemo() {
+  stopPianoBackingPreset();
+  stopPianoTrainingDemo();
+}
+
+function initPianoStudioDecks() {
+  const songPillsEl = document.getElementById('piano-song-pills');
+  const backingPillsEl = document.getElementById('piano-backing-pills');
+  if (!songPillsEl || !backingPillsEl) return;
+
+  // 1) Genera i 7 pulsanti canzone di Training
+  songPillsEl.innerHTML = '';
+  PIANO_TRAINING_SONGS.forEach((song, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `piano-song-pill${idx === 0 ? ' is-active' : ''}`;
+    btn.id = `btn-piano-song-${song.id}`;
+    btn.dataset.songId = song.id;
+    btn.textContent = `${song.emoji} ${song.title}`;
+    btn.addEventListener('click', () => selectPianoTrainingSong(song.id, true));
+    songPillsEl.appendChild(btn);
+  });
+
+  // 2) Genera i 5 pulsanti Preset Basi Piano su cui suonare sopra
+  backingPillsEl.innerHTML = '';
+  PIANO_BACKING_PRESETS.forEach((preset) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'piano-backing-pill';
+    btn.id = `btn-piano-backing-${preset.id}`;
+    btn.dataset.backingId = preset.id;
+    btn.textContent = `${preset.emoji} ${preset.title}`;
+    btn.addEventListener('click', () => startPianoBackingPreset(preset.id));
+    backingPillsEl.appendChild(btn);
+  });
+
+  // Controlli Training
+  const trainToggle = document.getElementById('btn-piano-train-toggle');
+  const trainDemo = document.getElementById('btn-piano-train-demo');
+  const trainReset = document.getElementById('btn-piano-train-reset');
+  if (trainToggle) {
+    trainToggle.addEventListener('click', () => {
+      if (pianoTrainingState.active) stopPianoTraining(false);
+      else startPianoTraining();
+    });
+  }
+  if (trainDemo) {
+    trainDemo.addEventListener('click', () => playPianoTrainingDemo());
+  }
+  if (trainReset) {
+    trainReset.addEventListener('click', () => {
+      stopPianoTrainingDemo();
+      pianoTrainingState.step = 0;
+      startPianoTraining();
+    });
+  }
+
+  // Controlli Basi Piano
+  const stopBackingBtn = document.getElementById('btn-piano-backing-stop');
+  if (stopBackingBtn) {
+    stopBackingBtn.addEventListener('click', () => stopPianoBackingPreset());
+  }
+  const volSlider = document.getElementById('piano-backing-volume');
+  if (volSlider) {
+    volSlider.addEventListener('input', (e) => {
+      pianoBackingState.volume = Math.max(0.15, Math.min(1, Number(e.target.value) / 100));
+    });
+  }
+
+  renderPianoTrainingRibbon();
 }
 
 /* ==========================================================================
