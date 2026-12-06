@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFBF2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=18" />
+  <link rel="stylesheet" href="index.css?v=19" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1643,6 +1643,28 @@
           </div>
         </div>
 
+        <!-- Console 5 Loop Sincronizzati da Incastrare tra loro -->
+        <div class="soundboard-looper-bar" id="soundboard-looper-bar" role="region" aria-label="Registratore 5 Loop Sincronizzati">
+          <div class="soundboard-looper-top">
+            <div class="soundboard-looper-status" id="soundboard-looper-status">
+              🔁 <strong>5 Loop DJ</strong> — Premi <strong>REC</strong> su un loop e tocca i pulsanti per incastrarli a tempo!
+            </div>
+            <div class="soundboard-looper-controls">
+              <button type="button" class="tactile-btn primary-green soundboard-looper-btn" id="btn-sb-loops-toggle" title="Avvia o ferma tutti i loop registrati">
+                <span aria-hidden="true">▶️</span>
+                <span>Play Loop</span>
+              </button>
+              <button type="button" class="tactile-btn soundboard-looper-btn" id="btn-sb-loops-clear" title="Cancella tutti i 5 loop">
+                <span aria-hidden="true">🧹</span>
+                <span>Svuota</span>
+              </button>
+            </div>
+          </div>
+          <div class="soundboard-loops-grid" id="soundboard-loops-grid" role="group" aria-label="5 Tracce Loop Sincronizzate">
+            <!-- 5 tracce Loop 1..5 generate da app.js -->
+          </div>
+        </div>
+
         <!-- Griglia dei 32 Pulsanti Sonori (4 file da 8 su desktop, 4 colonne su smartphone) -->
         <div class="soundboard-pads-grid" id="soundboard-pads-grid" role="group" aria-label="Pulsantiera con 32 suoni cliccabili">
           <!-- 32 pad colorati generati da app.js -->
@@ -1657,6 +1679,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

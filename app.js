@@ -799,7 +799,7 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
     pauseKidsSongPlayback();
   }
   if (item.panel !== 'soundboard' && typeof stopSoundboardBeat === 'function') {
-    stopSoundboardBeat();
+    stopSoundboardBeat(true);
   }
 
   currentWorldKey = worldKey;
@@ -5546,8 +5546,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initSportAvatarCreator();
   initMagnetiBoardGame();
 
-  // Modalità Tutto Schermo Universale per tutti i giochi!
+  // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
+  initAntiZoomGuard();
 
   // Stato Iniziale + Sottomenu Contestuale e Mappa Completa
   syncProgressStatsUI();
@@ -16137,6 +16138,40 @@ function playSoundboardPadSound(padId) {
   }
 }
 
+const SB_LOOP_STEPS = 16;
+const SB_DEFAULT_LOOP_BPM = 104;
+
+const sbLoops = [
+  { id: 0, name: 'Loop 1', emoji: '🔴', color: '#EF4444', glow: 'rgba(239, 68, 68, 0.45)', steps: Array.from({ length: SB_LOOP_STEPS }, () => []), enabled: false },
+  { id: 1, name: 'Loop 2', emoji: '🟠', color: '#F97316', glow: 'rgba(249, 115, 22, 0.45)', steps: Array.from({ length: SB_LOOP_STEPS }, () => []), enabled: false },
+  { id: 2, name: 'Loop 3', emoji: '🟢', color: '#22C55E', glow: 'rgba(34, 197, 94, 0.45)',  steps: Array.from({ length: SB_LOOP_STEPS }, () => []), enabled: false },
+  { id: 3, name: 'Loop 4', emoji: '🔵', color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.45)', steps: Array.from({ length: SB_LOOP_STEPS }, () => []), enabled: false },
+  { id: 4, name: 'Loop 5', emoji: '🟣', color: '#A855F7', glow: 'rgba(168, 85, 247, 0.45)', steps: Array.from({ length: SB_LOOP_STEPS }, () => []), enabled: false }
+];
+
+let sbLoopsPlaying = false;
+let sbRecordingLoopIndex = null;
+let sbRecStepsRemaining = 0;
+let sbLastExecutedStep = 0;
+let sbClockBpm = SB_DEFAULT_LOOP_BPM;
+
+function getSoundboardLoopHitCount(loop) {
+  return loop.steps.reduce((acc, arr) => acc + arr.length, 0);
+}
+
+function anySoundboardLoopEnabledWithData() {
+  return sbLoops.some((l) => l.enabled && getSoundboardLoopHitCount(l) > 0);
+}
+
+function anySoundboardLoopHasData() {
+  return sbLoops.some((l) => getSoundboardLoopHitCount(l) > 0);
+}
+
+function getSoundboardActiveBpm() {
+  const beat = SOUNDBOARD_BEATS.find((b) => b.id === sbActiveBeatId);
+  return beat ? beat.bpm : SB_DEFAULT_LOOP_BPM;
+}
+
 function updateSoundboardBeatUI() {
   document.querySelectorAll('.sb-beat-btn').forEach((btn) => {
     const isPlaying = btn.dataset.beatId === sbActiveBeatId;
@@ -16147,24 +16182,222 @@ function updateSoundboardBeatUI() {
   const statusEl = document.getElementById('soundboard-now-playing');
   if (statusEl) {
     const beat = SOUNDBOARD_BEATS.find((b) => b.id === sbActiveBeatId);
-    statusEl.textContent = beat
-      ? `🎶 In onda: ${beat.emoji} ${beat.name} (${beat.bpm} BPM)`
-      : '🎧 Scegli un Beat e premi i pulsanti!';
+    if (beat) {
+      statusEl.textContent = `🎶 In onda: ${beat.emoji} ${beat.name} (${beat.bpm} BPM)`;
+    } else if (sbRecordingLoopIndex !== null) {
+      const recLoop = sbLoops[sbRecordingLoopIndex];
+      statusEl.textContent = `🔴 Registrazione ${recLoop.emoji} ${recLoop.name} (${SB_DEFAULT_LOOP_BPM} BPM)`;
+    } else if (sbLoopsPlaying && anySoundboardLoopEnabledWithData()) {
+      statusEl.textContent = `🔁 Loop DJ attivi (${SB_DEFAULT_LOOP_BPM} BPM)`;
+    } else {
+      statusEl.textContent = '🎧 Scegli un Beat o registra i tuoi 5 Loop!';
+    }
   }
 
-  if (!sbActiveBeatId) {
+  if (!sbStepTimer) {
     document.querySelectorAll('#soundboard-beat-leds .sb-led').forEach((led) => led.classList.remove('is-lit'));
+    document.querySelectorAll('.sb-loop-dot.is-playhead').forEach((dot) => dot.classList.remove('is-playhead'));
   }
 }
 
-function stopSoundboardBeat() {
-  if (sbStepTimer) {
-    clearInterval(sbStepTimer);
-    sbStepTimer = null;
+function updateSoundboardLoopsUI() {
+  const statusEl = document.getElementById('soundboard-looper-status');
+  const toggleBtn = document.getElementById('btn-sb-loops-toggle');
+  const activeCount = sbLoops.filter((l) => l.enabled && getSoundboardLoopHitCount(l) > 0).length;
+
+  if (statusEl) {
+    if (sbRecordingLoopIndex !== null) {
+      const recLoop = sbLoops[sbRecordingLoopIndex];
+      statusEl.classList.add('is-recording');
+      statusEl.innerHTML = `🔴 <strong>REC ${recLoop.name}</strong> — Tocca i 32 pulsanti a tempo! (${sbRecStepsRemaining} step)`;
+    } else {
+      statusEl.classList.remove('is-recording');
+      if (sbLoopsPlaying && activeCount > 0) {
+        statusEl.innerHTML = `🔁 <strong>${activeCount} Loop incastrati a tempo!</strong> Premi REC su un altro slot per aggiungere livelli!`;
+      } else if (anySoundboardLoopHasData()) {
+        statusEl.innerHTML = `🔁 <strong>Loop pronti!</strong> Premi <strong>Play Loop</strong> o attiva/disattiva ogni traccia.`;
+      } else {
+        statusEl.innerHTML = `🔁 <strong>5 Loop DJ</strong> — Premi <strong>REC</strong> su un loop e tocca i pulsanti per incastrarli a tempo!`;
+      }
+    }
   }
-  sbActiveBeatId = null;
-  sbCurrentStep = 0;
+
+  if (toggleBtn) {
+    const isRunning = sbLoopsPlaying && (activeCount > 0 || sbRecordingLoopIndex !== null);
+    toggleBtn.innerHTML = isRunning
+      ? '<span aria-hidden="true">⏹️</span><span>Stop Loop</span>'
+      : '<span aria-hidden="true">▶️</span><span>Play Loop</span>';
+    toggleBtn.classList.toggle('primary-orange', isRunning);
+    toggleBtn.classList.toggle('primary-green', !isRunning);
+  }
+
+  sbLoops.forEach((loop, idx) => {
+    const card = document.getElementById(`sb-loop-card-${idx}`);
+    if (!card) return;
+    const hitCount = getSoundboardLoopHitCount(loop);
+    const isRec = sbRecordingLoopIndex === idx;
+    const isActive = sbLoopsPlaying && loop.enabled && hitCount > 0;
+
+    card.classList.toggle('is-recording', isRec);
+    card.classList.toggle('is-has-data', hitCount > 0);
+    card.classList.toggle('is-active', isActive);
+
+    const countEl = card.querySelector('.sb-loop-count');
+    if (countEl) {
+      countEl.textContent = isRec ? 'REC...' : `${hitCount} 🎵`;
+    }
+
+    const recBtn = card.querySelector('.sb-loop-rec-btn');
+    if (recBtn) {
+      recBtn.classList.toggle('is-recording', isRec);
+      recBtn.textContent = isRec ? '⏹️ Fine' : '● REC';
+      recBtn.setAttribute('aria-pressed', isRec ? 'true' : 'false');
+    }
+
+    const playBtn = card.querySelector('.sb-loop-play-btn');
+    if (playBtn) {
+      playBtn.disabled = hitCount === 0 && !isRec;
+      playBtn.classList.toggle('is-on', loop.enabled && hitCount > 0);
+      playBtn.textContent = loop.enabled && hitCount > 0 ? '🔊 ON' : '🔇 OFF';
+      playBtn.setAttribute('aria-pressed', loop.enabled && hitCount > 0 ? 'true' : 'false');
+    }
+
+    card.querySelectorAll('.sb-loop-dot').forEach((dot, sIdx) => {
+      dot.classList.toggle('is-filled', loop.steps[sIdx].length > 0);
+    });
+  });
+}
+
+function finishSoundboardLoopRecord() {
+  if (sbRecordingLoopIndex === null) return;
+  const loop = sbLoops[sbRecordingLoopIndex];
+  sbRecordingLoopIndex = null;
+  sbRecStepsRemaining = 0;
+
+  if (loop && getSoundboardLoopHitCount(loop) > 0) {
+    loop.enabled = true;
+    sbLoopsPlaying = true;
+  }
+  syncSoundboardMasterClock();
+  updateSoundboardLoopsUI();
   updateSoundboardBeatUI();
+}
+
+function runSoundboardMasterTick() {
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+
+  const step = sbCurrentStep % SB_LOOP_STEPS;
+  sbLastExecutedStep = step;
+  const now = ctx.currentTime;
+  const stepMs = Math.round((60 / sbClockBpm / 4) * 1000);
+
+  // 1) Aggiorna i 4 LED a tempo sui 4 quarti + playhead nei 5 loop
+  if (step % 4 === 0) {
+    const q = Math.floor(step / 4);
+    document.querySelectorAll('#soundboard-beat-leds .sb-led').forEach((led) => {
+      led.classList.toggle('is-lit', Number(led.dataset.led) === q);
+    });
+  }
+  document.querySelectorAll('.sb-loop-dot').forEach((dot) => {
+    dot.classList.toggle('is-playhead', Number(dot.dataset.step) === step);
+  });
+
+  // 2) Riproduci il Beat attivo (se selezionato)
+  if (sbActiveBeatId && sfxEnabled) {
+    const beat = SOUNDBOARD_BEATS.find((b) => b.id === sbActiveBeatId);
+    if (beat) {
+      if (beat.kick[step]) sbPlayKick(ctx, now, 0.56, beat.id === 'rap' ? 115 : 150);
+      if (beat.snare[step]) sbPlaySnare(ctx, now, 0.36);
+      if (beat.hat[step]) sbPlayHiHat(ctx, now, 0.16, 0.045);
+      if (beat.bass[step]) sbPlayBassNote(ctx, now, beat.bass[step], (stepMs * 2) / 1000, 0.24);
+      if (beat.synth[step]) sbPlaySynthNote(ctx, now, beat.synth[step], (stepMs * 1.6) / 1000, 0.11, 'triangle');
+    }
+  } else if (sbRecordingLoopIndex !== null && !sbActiveBeatId && sfxEnabled && step % 4 === 0) {
+    // Leggero metronomo hi-hat per tenere il tempo durante la registrazione senza beat
+    sbPlayHiHat(ctx, now, step === 0 ? 0.18 : 0.1, 0.035);
+  }
+
+  // 3) Riproduci tutti i Loop attivi sincronizzati sullo stesso step!
+  if (sbLoopsPlaying) {
+    sbLoops.forEach((loop, idx) => {
+      if (!loop.enabled || idx === sbRecordingLoopIndex) return;
+      const padsAtStep = loop.steps[step];
+      if (!padsAtStep || !padsAtStep.length) return;
+      padsAtStep.forEach((padId) => {
+        playSoundboardPadSound(padId);
+        const padBtn = document.getElementById(`sb-pad-${padId}`);
+        if (padBtn) {
+          padBtn.classList.add('is-loop-hit');
+          setTimeout(() => padBtn.classList.remove('is-loop-hit'), 130);
+        }
+      });
+    });
+  }
+
+  // 4) Avanzamento registrazione di 1 giro completo (16 step)
+  if (sbRecordingLoopIndex !== null) {
+    sbRecStepsRemaining -= 1;
+    if (sbRecStepsRemaining <= 0) {
+      finishSoundboardLoopRecord();
+    } else {
+      const statusEl = document.getElementById('soundboard-looper-status');
+      const recLoop = sbLoops[sbRecordingLoopIndex];
+      if (statusEl && recLoop) {
+        statusEl.innerHTML = `🔴 <strong>REC ${recLoop.name}</strong> — Tocca i 32 pulsanti a tempo! (${sbRecStepsRemaining} step)`;
+      }
+    }
+  }
+
+  sbCurrentStep += 1;
+}
+
+function syncSoundboardMasterClock() {
+  const shouldRun = Boolean(
+    sbActiveBeatId ||
+    sbRecordingLoopIndex !== null ||
+    (sbLoopsPlaying && anySoundboardLoopEnabledWithData())
+  );
+
+  if (!shouldRun) {
+    if (sbStepTimer) {
+      clearInterval(sbStepTimer);
+      sbStepTimer = null;
+    }
+    sbCurrentStep = 0;
+    sbLastExecutedStep = 0;
+    updateSoundboardBeatUI();
+    updateSoundboardLoopsUI();
+    return;
+  }
+
+  const targetBpm = getSoundboardActiveBpm();
+  const targetStepMs = Math.round((60 / targetBpm / 4) * 1000);
+
+  if (!sbStepTimer) {
+    sbClockBpm = targetBpm;
+    sbCurrentStep = 0;
+    runSoundboardMasterTick();
+    sbStepTimer = setInterval(runSoundboardMasterTick, targetStepMs);
+  } else if (sbClockBpm !== targetBpm) {
+    // Cambia tempo al volo mantenendo la stessa fase tra beat e loop!
+    clearInterval(sbStepTimer);
+    sbClockBpm = targetBpm;
+    sbStepTimer = setInterval(runSoundboardMasterTick, targetStepMs);
+  }
+
+  updateSoundboardBeatUI();
+  updateSoundboardLoopsUI();
+}
+
+function stopSoundboardBeat(stopLoopsToo = false) {
+  sbActiveBeatId = null;
+  if (stopLoopsToo) {
+    sbLoopsPlaying = false;
+    sbRecordingLoopIndex = null;
+    sbRecStepsRemaining = 0;
+  }
+  syncSoundboardMasterClock();
 }
 
 function startSoundboardBeat(beatId) {
@@ -16173,50 +16406,125 @@ function startSoundboardBeat(beatId) {
 
   // Toggle: se tocchi lo stesso beat già attivo, lo ferma!
   if (sbActiveBeatId === beat.id) {
-    stopSoundboardBeat();
+    stopSoundboardBeat(false);
     return;
   }
 
   if (typeof pauseKidsSongPlayback === 'function') {
     pauseKidsSongPlayback();
   }
-  stopSoundboardBeat();
 
   const ctx = ensureAudioContext();
   if (!ctx) return;
 
   sbActiveBeatId = beat.id;
-  sbCurrentStep = 0;
-  updateSoundboardBeatUI();
+  syncSoundboardMasterClock();
+}
 
-  const stepMs = Math.round((60 / beat.bpm / 4) * 1000); // 16th-note step
+function toggleSoundboardLoopRecord(loopIdx) {
+  const loop = sbLoops[loopIdx];
+  if (!loop) return;
 
-  const runStep = () => {
-    if (!sbActiveBeatId) return;
-    const step = sbCurrentStep % 16;
-    const now = ctx.currentTime;
+  if (sbRecordingLoopIndex === loopIdx) {
+    finishSoundboardLoopRecord();
+    return;
+  }
 
-    // Aggiorna i 4 LED a tempo sui 4 quarti
-    if (step % 4 === 0) {
-      const q = Math.floor(step / 4);
-      document.querySelectorAll('#soundboard-beat-leds .sb-led').forEach((led) => {
-        led.classList.toggle('is-lit', Number(led.dataset.led) === q);
-      });
-    }
+  if (typeof pauseKidsSongPlayback === 'function') {
+    pauseKidsSongPlayback();
+  }
+  ensureAudioContext();
 
-    if (sfxEnabled) {
-      if (beat.kick[step]) sbPlayKick(ctx, now, 0.56, beat.id === 'rap' ? 115 : 150);
-      if (beat.snare[step]) sbPlaySnare(ctx, now, 0.36);
-      if (beat.hat[step]) sbPlayHiHat(ctx, now, 0.16, 0.045);
-      if (beat.bass[step]) sbPlayBassNote(ctx, now, beat.bass[step], (stepMs * 2) / 1000, 0.24);
-      if (beat.synth[step]) sbPlaySynthNote(ctx, now, beat.synth[step], (stepMs * 1.6) / 1000, 0.11, 'triangle');
-    }
+  // Se si stava registrando un altro loop, finalizzalo prima
+  if (sbRecordingLoopIndex !== null) {
+    finishSoundboardLoopRecord();
+  }
 
-    sbCurrentStep += 1;
-  };
+  sbRecordingLoopIndex = loopIdx;
+  sbRecStepsRemaining = SB_LOOP_STEPS;
+  sbLoopsPlaying = true;
+  syncSoundboardMasterClock();
+  updateSoundboardLoopsUI();
+}
 
-  runStep();
-  sbStepTimer = setInterval(runStep, stepMs);
+function toggleSoundboardLoopEnable(loopIdx) {
+  const loop = sbLoops[loopIdx];
+  if (!loop || getSoundboardLoopHitCount(loop) === 0) return;
+  ensureAudioContext();
+  loop.enabled = !loop.enabled;
+  if (loop.enabled) {
+    sbLoopsPlaying = true;
+  } else if (!anySoundboardLoopEnabledWithData() && sbRecordingLoopIndex === null) {
+    sbLoopsPlaying = false;
+  }
+  syncSoundboardMasterClock();
+  updateSoundboardLoopsUI();
+}
+
+function clearSoundboardLoop(loopIdx) {
+  const loop = sbLoops[loopIdx];
+  if (!loop) return;
+  loop.steps = Array.from({ length: SB_LOOP_STEPS }, () => []);
+  loop.enabled = false;
+  if (sbRecordingLoopIndex === loopIdx) {
+    sbRecordingLoopIndex = null;
+    sbRecStepsRemaining = 0;
+  }
+  if (!anySoundboardLoopEnabledWithData() && sbRecordingLoopIndex === null) {
+    sbLoopsPlaying = false;
+  }
+  syncSoundboardMasterClock();
+  updateSoundboardLoopsUI();
+}
+
+function recordPadHitIntoActiveLoop(padId) {
+  if (sbRecordingLoopIndex === null) return;
+  const loop = sbLoops[sbRecordingLoopIndex];
+  if (!loop) return;
+  const step = sbLastExecutedStep % SB_LOOP_STEPS;
+  if (!loop.steps[step].includes(padId)) {
+    loop.steps[step].push(padId);
+  }
+  updateSoundboardLoopsUI();
+}
+
+function renderSoundboardLoopSlots() {
+  const grid = document.getElementById('soundboard-loops-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  sbLoops.forEach((loop, idx) => {
+    const card = document.createElement('div');
+    card.className = 'sb-loop-card';
+    card.id = `sb-loop-card-${idx}`;
+    card.style.setProperty('--loop-color', loop.color);
+    card.style.setProperty('--loop-glow', loop.glow);
+
+    const dotsHtml = Array.from({ length: SB_LOOP_STEPS }, (_, s) =>
+      `<span class="sb-loop-dot" data-step="${s}"></span>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="sb-loop-head">
+        <span class="sb-loop-title">${loop.emoji} ${loop.name}</span>
+        <span class="sb-loop-count">0 🎵</span>
+      </div>
+      <div class="sb-loop-steps" aria-hidden="true">${dotsHtml}</div>
+      <div class="sb-loop-actions">
+        <button type="button" class="sb-loop-mini-btn sb-loop-rec-btn" id="btn-sb-loop-rec-${idx}" aria-pressed="false">● REC</button>
+        <button type="button" class="sb-loop-mini-btn sb-loop-play-btn" id="btn-sb-loop-play-${idx}" aria-pressed="false" disabled>🔇 OFF</button>
+        <button type="button" class="sb-loop-mini-btn sb-loop-clear-btn" id="btn-sb-loop-clear-${idx}" title="Svuota ${loop.name}" aria-label="Svuota ${loop.name}">🗑️</button>
+      </div>
+    `;
+
+    card.querySelector(`#btn-sb-loop-rec-${idx}`).addEventListener('click', () => toggleSoundboardLoopRecord(idx));
+    card.querySelector(`#btn-sb-loop-play-${idx}`).addEventListener('click', () => toggleSoundboardLoopEnable(idx));
+    card.querySelector(`#btn-sb-loop-clear-${idx}`).addEventListener('click', () => clearSoundboardLoop(idx));
+
+    grid.appendChild(card);
+  });
+
+  updateSoundboardLoopsUI();
 }
 
 function initSoundboardGame() {
@@ -16240,6 +16548,8 @@ function initSoundboardGame() {
     beatsWrap.appendChild(btn);
   });
 
+  renderSoundboardLoopSlots();
+
   padsWrap.innerHTML = '';
   SOUNDBOARD_PADS.forEach((pad) => {
     const btn = document.createElement('button');
@@ -16255,6 +16565,7 @@ function initSoundboardGame() {
     `;
     const firePad = (ev) => {
       playSoundboardPadSound(pad.id);
+      recordPadHitIntoActiveLoop(pad.id);
       btn.classList.remove('is-hit');
       void btn.offsetWidth;
       btn.classList.add('is-hit');
@@ -16280,7 +16591,100 @@ function initSoundboardGame() {
   });
 
   const stopBtn = document.getElementById('btn-sb-stop-beat');
-  if (stopBtn) stopBtn.addEventListener('click', stopSoundboardBeat);
+  if (stopBtn) stopBtn.addEventListener('click', () => stopSoundboardBeat(false));
+
+  const loopsToggleBtn = document.getElementById('btn-sb-loops-toggle');
+  if (loopsToggleBtn) {
+    loopsToggleBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      if (sbRecordingLoopIndex !== null) {
+        finishSoundboardLoopRecord();
+        return;
+      }
+      if (sbLoopsPlaying && anySoundboardLoopEnabledWithData()) {
+        sbLoopsPlaying = false;
+      } else {
+        if (!anySoundboardLoopHasData()) {
+          toggleSoundboardLoopRecord(0);
+          return;
+        }
+        if (!anySoundboardLoopEnabledWithData()) {
+          sbLoops.forEach((l) => {
+            if (getSoundboardLoopHitCount(l) > 0) l.enabled = true;
+          });
+        }
+        sbLoopsPlaying = true;
+      }
+      syncSoundboardMasterClock();
+      updateSoundboardLoopsUI();
+    });
+  }
+
+  const loopsClearBtn = document.getElementById('btn-sb-loops-clear');
+  if (loopsClearBtn) {
+    loopsClearBtn.addEventListener('click', () => {
+      sbLoops.forEach((l) => {
+        l.steps = Array.from({ length: SB_LOOP_STEPS }, () => []);
+        l.enabled = false;
+      });
+      sbRecordingLoopIndex = null;
+      sbRecStepsRemaining = 0;
+      sbLoopsPlaying = false;
+      syncSoundboardMasterClock();
+      updateSoundboardLoopsUI();
+    });
+  }
+}
+
+/* ==========================================================================
+   BLOCCO ZOOM WEB (Pinch, Doppio Tocco, Ctrl+Rotella, Ctrl +/-)
+   ========================================================================== */
+function initAntiZoomGuard() {
+  // Blocca pinch-to-zoom Safari iOS
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  });
+
+  // Blocca pinch multi-touch su dispositivi mobili
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // Blocca zoom da doppio tocco rapido su aree non interattive (mantiene reattivi tap rapidi su pulsanti/pad/canvas)
+  let lastTouchEndAt = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    const target = e.target;
+    const isInteractive = target && typeof target.closest === 'function' && target.closest('button, a, input, textarea, select, canvas, [role="button"]');
+    if (!isInteractive && now - lastTouchEndAt <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEndAt = now;
+  }, { passive: false });
+
+  // Blocca zoom desktop Ctrl/Cmd + rotella del mouse
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // Blocca zoom desktop da tastiera (Ctrl/Cmd + +, -, =, 0)
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0', 'Add', 'Subtract'].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
 }
 
 /* ==========================================================================
