@@ -13710,31 +13710,31 @@ const PUZZLE_SHAPES = [
   { id: 'shape_house_sweet', cat: 'geom', silhouette: 'house', icon: '🏠', label: 'Casetta Dolce', isBox: false, bw: 424, bh: 416 },
   { id: 'shape_moon_night', cat: 'geom', silhouette: 'circle', icon: '🌙', label: 'Luna & Stelle', isBox: false, bw: 416, bh: 416 },
 
-  // 2. PERSONAGGI DISNEY (12 — Solo Sagoma Personaggio!)
-  { id: 'disney_topolino', cat: 'disney', silhouette: 'char_mickey', icon: '🐭', label: 'Topolino', isBox: false, bw: 372, bh: 418, imgSrc: 'assets/cartoons/topolino.webp', isCutout: true },
-  { id: 'disney_topolina', cat: 'disney', silhouette: 'char_minnie', icon: '🎀', label: 'Topolina', isBox: false, bw: 344, bh: 418, imgSrc: 'assets/cartoons/topolina.webp', isCutout: true },
-  { id: 'disney_paperino', cat: 'disney', silhouette: 'char_duck', icon: '🦆', label: 'Paperino', isBox: false, bw: 332, bh: 418, imgSrc: 'assets/cartoons/paperino.webp', isCutout: true },
-  { id: 'disney_paperina', cat: 'disney', silhouette: 'char_duck', icon: '🎀', label: 'Paperina', isBox: false, bw: 312, bh: 418, imgSrc: 'assets/cartoons/paperina.webp', isCutout: true },
-  { id: 'disney_pippo', cat: 'disney', silhouette: 'char_goofy', icon: '🐶', label: 'Pippo', isBox: false, bw: 332, bh: 420, imgSrc: 'assets/cartoons/pippo.webp', isCutout: true },
-  { id: 'disney_elsa', cat: 'disney', silhouette: 'char_princess', icon: '❄️', label: 'Elsa', isBox: false, bw: 356, bh: 420, imgSrc: 'assets/cartoons/elsa.webp' },
-  { id: 'disney_anna', cat: 'disney', silhouette: 'char_princess', icon: '🌻', label: 'Anna', isBox: false, bw: 356, bh: 420, imgSrc: 'assets/cartoons/anna.webp' },
-  { id: 'disney_olaf', cat: 'disney', silhouette: 'char_snowman', icon: '⛄', label: 'Olaf', isBox: false, bw: 352, bh: 420, imgSrc: 'assets/cartoons/olaf.webp' },
-  { id: 'disney_simba', cat: 'disney', silhouette: 'char_lion', icon: '🦁', label: 'Simba', isBox: false, bw: 412, bh: 404, imgSrc: 'assets/cartoons/simba.webp' },
-  { id: 'disney_aladdin', cat: 'disney', silhouette: 'char_hero', icon: '🪔', label: 'Aladdin', isBox: false, bw: 348, bh: 420, imgSrc: 'assets/cartoons/aladdin.webp' },
-  { id: 'disney_ariel', cat: 'disney', silhouette: 'char_princess', icon: '🧜‍♀️', label: 'Ariel', isBox: false, bw: 364, bh: 420, imgSrc: 'assets/cartoons/ariel.webp' },
-  { id: 'disney_mirabel', cat: 'disney', silhouette: 'char_princess', icon: '🦋', label: 'Mirabel', isBox: false, bw: 372, bh: 416, imgSrc: 'assets/cartoons/mirabel.webp' },
+  // 2. PERSONAGGI DISNEY (12)
+  { id: 'disney_topolino', cat: 'disney', silhouette: 'circle', icon: '🐭', label: 'Topolino', isBox: false, bw: 418, bh: 418, imgSrc: 'assets/cartoons/topolino.webp', bg: ['#FEF3C7', '#FCA5A5'], accent: '#DC2626' },
+  { id: 'disney_topolina', cat: 'disney', silhouette: 'heart', icon: '🎀', label: 'Topolina', isBox: false, bw: 432, bh: 404, imgSrc: 'assets/cartoons/topolina.webp', bg: ['#FCE7F3', '#F9A8D4'], accent: '#DB2777' },
+  { id: 'disney_paperino', cat: 'disney', silhouette: 'rect', icon: '🦆', label: 'Paperino', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/paperino.webp', bg: ['#E0F2FE', '#93C5FD'], accent: '#2563EB' },
+  { id: 'disney_paperina', cat: 'disney', silhouette: 'oval', icon: '🎀', label: 'Paperina', isBox: false, bw: 438, bh: 392, imgSrc: 'assets/cartoons/paperina.webp', bg: ['#F3E8FF', '#FBCFE8'], accent: '#A855F7' },
+  { id: 'disney_pippo', cat: 'disney', silhouette: 'rect', icon: '🐶', label: 'Pippo', isBox: true, bw: 404, bh: 404, imgSrc: 'assets/cartoons/pippo.webp', bg: ['#FEF9C3', '#86EFAC'], accent: '#16A34A' },
+  { id: 'disney_elsa', cat: 'disney', silhouette: 'star', icon: '❄️', label: 'Elsa', isBox: false, bw: 438, bh: 420, imgSrc: 'assets/cartoons/elsa.webp', bg: ['#E0F2FE', '#7DD3FC'], accent: '#0284C7' },
+  { id: 'disney_anna', cat: 'disney', silhouette: 'hex', icon: '🌻', label: 'Anna', isBox: false, bw: 428, bh: 408, imgSrc: 'assets/cartoons/anna.webp', bg: ['#FCE7F3', '#C4B5FD'], accent: '#7C3AED' },
+  { id: 'disney_olaf', cat: 'disney', silhouette: 'circle', icon: '⛄', label: 'Olaf', isBox: false, bw: 416, bh: 416, imgSrc: 'assets/cartoons/olaf.webp', bg: ['#F0F9FF', '#BAE6FD'], accent: '#0EA5E9' },
+  { id: 'disney_simba', cat: 'disney', silhouette: 'shield', icon: '🦁', label: 'Simba', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/simba.webp', bg: ['#FEF3C7', '#FDBA74'], accent: '#EA580C' },
+  { id: 'disney_aladdin', cat: 'disney', silhouette: 'rect', icon: '🪔', label: 'Aladdin', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/aladdin.webp', bg: ['#EDE9FE', '#FDE68A'], accent: '#7C3AED' },
+  { id: 'disney_ariel', cat: 'disney', silhouette: 'heart', icon: '🧜‍♀️', label: 'Ariel', isBox: false, bw: 432, bh: 404, imgSrc: 'assets/cartoons/ariel.webp', bg: ['#CCFBF1', '#A5F3FC'], accent: '#0D9488' },
+  { id: 'disney_mirabel', cat: 'disney', silhouette: 'flower', icon: '🦋', label: 'Mirabel', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/mirabel.webp', bg: ['#FEF9C3', '#FBCFE8'], accent: '#EC4899' },
 
-  // 3. PERSONAGGI MARVEL (10 — Solo Sagoma Personaggio!)
-  { id: 'marvel_spidey', cat: 'marvel', silhouette: 'char_hero', icon: '🕷️', label: 'Spidey', isBox: false, bw: 336, bh: 420, imgSrc: 'assets/cartoons/spidey.webp' },
-  { id: 'marvel_gwen', cat: 'marvel', silhouette: 'char_hero', icon: '🕸️', label: 'Ghost-Spider', isBox: false, bw: 336, bh: 420, imgSrc: 'assets/cartoons/gwen.webp' },
-  { id: 'marvel_spin', cat: 'marvel', silhouette: 'char_hero', icon: '⚡', label: 'Spin', isBox: false, bw: 336, bh: 420, imgSrc: 'assets/cartoons/spin.webp' },
-  { id: 'marvel_ironman', cat: 'marvel', silhouette: 'char_hero', icon: '🦾', label: 'Iron Man', isBox: false, bw: 344, bh: 420, imgSrc: 'assets/cartoons/ironman.webp' },
-  { id: 'marvel_cap', cat: 'marvel', silhouette: 'char_hero', icon: '🛡️', label: 'Capitan America', isBox: false, bw: 344, bh: 420, imgSrc: 'assets/cartoons/cap.webp' },
-  { id: 'marvel_hulk', cat: 'marvel', silhouette: 'char_hulk', icon: '💚', label: 'Hulk', isBox: false, bw: 412, bh: 412, imgSrc: 'assets/cartoons/hulk.webp' },
-  { id: 'marvel_groot', cat: 'marvel', silhouette: 'char_hero', icon: '🌱', label: 'Groot', isBox: false, bw: 348, bh: 420, imgSrc: 'assets/cartoons/groot.webp' },
-  { id: 'marvel_panther', cat: 'marvel', silhouette: 'char_hero', icon: '🐾', label: 'Black Panther', isBox: false, bw: 348, bh: 420, imgSrc: 'assets/cartoons/panther.webp' },
-  { id: 'marvel_venom', cat: 'marvel', silhouette: 'char_hulk', icon: '🖤', label: 'Venom', isBox: false, bw: 416, bh: 386, imgSrc: 'assets/cartoons/venom.webp' },
-  { id: 'marvel_goblin', cat: 'marvel', silhouette: 'char_hero', icon: '🎃', label: 'Green Goblin', isBox: false, bw: 376, bh: 416, imgSrc: 'assets/cartoons/goblin.webp' },
+  // 3. PERSONAGGI MARVEL (10)
+  { id: 'marvel_spidey', cat: 'marvel', silhouette: 'shield', icon: '🕷️', label: 'Spidey', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/spidey.webp', bg: ['#FEE2E2', '#93C5FD'], accent: '#DC2626' },
+  { id: 'marvel_gwen', cat: 'marvel', silhouette: 'star', icon: '🕸️', label: 'Ghost-Spider', isBox: false, bw: 438, bh: 420, imgSrc: 'assets/cartoons/gwen.webp', bg: ['#FCE7F3', '#A5F3FC'], accent: '#EC4899' },
+  { id: 'marvel_spin', cat: 'marvel', silhouette: 'diamond', icon: '⚡', label: 'Spin', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/spin.webp', bg: ['#E2E8F0', '#FCA5A5'], accent: '#EF4444' },
+  { id: 'marvel_ironman', cat: 'marvel', silhouette: 'shield', icon: '🦾', label: 'Iron Man', isBox: false, bw: 422, bh: 420, imgSrc: 'assets/cartoons/ironman.webp', bg: ['#FEF08A', '#FCA5A5'], accent: '#DC2626' },
+  { id: 'marvel_cap', cat: 'marvel', silhouette: 'circle', icon: '🛡️', label: 'Capitan America', isBox: false, bw: 416, bh: 416, imgSrc: 'assets/cartoons/cap.webp', bg: ['#DBEAFE', '#FCA5A5'], accent: '#1D4ED8' },
+  { id: 'marvel_hulk', cat: 'marvel', silhouette: 'rect', icon: '💚', label: 'Hulk', isBox: true, bw: 404, bh: 404, imgSrc: 'assets/cartoons/hulk.webp', bg: ['#DCFCE7', '#86EFAC'], accent: '#16A34A' },
+  { id: 'marvel_groot', cat: 'marvel', silhouette: 'oval', icon: '🌱', label: 'Groot', isBox: false, bw: 438, bh: 392, imgSrc: 'assets/cartoons/groot.webp', bg: ['#FEF3C7', '#BBF7D0'], accent: '#15803D' },
+  { id: 'marvel_panther', cat: 'marvel', silhouette: 'hex', icon: '🐾', label: 'Black Panther', isBox: false, bw: 428, bh: 408, imgSrc: 'assets/cartoons/panther.webp', bg: ['#E9D5FF', '#CBD5E1'], accent: '#6D28D9' },
+  { id: 'marvel_venom', cat: 'marvel', silhouette: 'diamond', icon: '🖤', label: 'Venom', isBox: false, bw: 424, bh: 424, imgSrc: 'assets/cartoons/venom.webp', bg: ['#CBD5E1', '#64748B'], accent: '#0F172A' },
+  { id: 'marvel_goblin', cat: 'marvel', silhouette: 'rect', icon: '🎃', label: 'Green Goblin', isBox: true, bw: 448, bh: 366, imgSrc: 'assets/cartoons/goblin.webp', bg: ['#DCFCE7', '#E9D5FF'], accent: '#7C3AED' },
 
   // 4. SAGOME ANIMALI (4)
   { id: 'anim_dino', cat: 'animali', icon: '🦕', label: 'Brontosauro', isBox: false, bw: 446, bh: 416 },
@@ -13788,118 +13788,6 @@ function tracePuzzleSilhouettePath(ctx, shapeDef) {
 
   if (id === 'rect_dino' || id === 'square_space' || silhouette === 'rect') {
     ctx.roundRect(x0, y0, bw, bh, 18);
-    return;
-  }
-
-  if (silhouette === 'char_mickey' || silhouette === 'char_minnie') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    // Sagoma Topolino/Topolina: orecchie tonde + testa + braccia + corpo/scarpe
-    ctx.moveTo(cx, cy - h * 0.56);
-    ctx.bezierCurveTo(cx + w * 0.16, cy - h * 0.98, cx + w * 0.78, cy - h * 1.02, cx + w * 0.80, cy - h * 0.56);
-    ctx.quadraticCurveTo(cx + w * 0.80, cy - h * 0.34, cx + w * 0.52, cy - h * 0.28);
-    ctx.quadraticCurveTo(cx + w * 0.98, cy - h * 0.12, cx + w * 0.96, cy + h * 0.16);
-    ctx.quadraticCurveTo(cx + w * 0.92, cy + h * 0.34, cx + w * 0.62, cy + h * 0.36);
-    ctx.quadraticCurveTo(cx + w * 0.74, cy + h * 0.78, cx + w * 0.66, cy + h * 0.96);
-    ctx.quadraticCurveTo(cx + w * 0.32, cy + h * 1.02, cx + w * 0.14, cy + h * 0.84);
-    ctx.lineTo(cx, cy + h * 0.68);
-    ctx.lineTo(cx - w * 0.14, cy + h * 0.84);
-    ctx.quadraticCurveTo(cx - w * 0.32, cy + h * 1.02, cx - w * 0.66, cy + h * 0.96);
-    ctx.quadraticCurveTo(cx - w * 0.74, cy + h * 0.78, cx - w * 0.62, cy + h * 0.36);
-    ctx.quadraticCurveTo(cx - w * 0.92, cy + h * 0.34, cx - w * 0.96, cy + h * 0.16);
-    ctx.quadraticCurveTo(cx - w * 0.98, cy - h * 0.12, cx - w * 0.52, cy - h * 0.28);
-    ctx.quadraticCurveTo(cx - w * 0.80, cy - h * 0.34, cx - w * 0.80, cy - h * 0.56);
-    ctx.bezierCurveTo(cx - w * 0.78, cy - h * 1.02, cx - w * 0.16, cy - h * 0.98, cx, cy - h * 0.56);
-    ctx.closePath();
-    return;
-  }
-
-  if (silhouette === 'char_duck' || silhouette === 'char_goofy') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    // Sagoma Paperino / Paperina / Pippo: testa + cappello/fiocco + corpo slanciato
-    ctx.moveTo(cx, cy - h * 0.98);
-    ctx.bezierCurveTo(cx + w * 0.52, cy - h * 0.98, cx + w * 0.68, cy - h * 0.60, cx + w * 0.54, cy - h * 0.26);
-    ctx.quadraticCurveTo(cx + w * 0.96, cy - h * 0.08, cx + w * 0.90, cy + h * 0.26);
-    ctx.quadraticCurveTo(cx + w * 0.74, cy + h * 0.50, cx + w * 0.62, cy + h * 0.56);
-    ctx.quadraticCurveTo(cx + w * 0.72, cy + h * 0.96, cx + w * 0.34, cy + h * 0.98);
-    ctx.lineTo(cx, cy + h * 0.78);
-    ctx.lineTo(cx - w * 0.34, cy + h * 0.98);
-    ctx.quadraticCurveTo(cx - w * 0.72, cy + h * 0.96, cx - w * 0.62, cy + h * 0.56);
-    ctx.quadraticCurveTo(cx - w * 0.74, cy + h * 0.50, cx - w * 0.90, cy + h * 0.26);
-    ctx.quadraticCurveTo(cx - w * 0.96, cy - h * 0.08, cx - w * 0.54, cy - h * 0.26);
-    ctx.bezierCurveTo(cx - w * 0.68, cy - h * 0.60, cx - w * 0.52, cy - h * 0.98, cx, cy - h * 0.98);
-    ctx.closePath();
-    return;
-  }
-
-  if (silhouette === 'char_princess') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    // Sagoma Principessa: testa + chioma fluente + vita + abito svasato
-    ctx.moveTo(cx, cy - h * 0.98);
-    ctx.bezierCurveTo(cx + w * 0.56, cy - h * 0.96, cx + w * 0.70, cy - h * 0.52, cx + w * 0.56, cy - h * 0.16);
-    ctx.quadraticCurveTo(cx + w * 0.74, cy + h * 0.04, cx + w * 0.64, cy + h * 0.26);
-    ctx.bezierCurveTo(cx + w * 0.92, cy + h * 0.56, cx + w * 0.98, cy + h * 0.88, cx + w * 0.86, cy + h * 0.98);
-    ctx.quadraticCurveTo(cx, cy + h * 1.04, cx - w * 0.86, cy + h * 0.98);
-    ctx.bezierCurveTo(cx - w * 0.98, cy + h * 0.88, cx - w * 0.92, cy + h * 0.56, cx - w * 0.64, cy + h * 0.26);
-    ctx.quadraticCurveTo(cx - w * 0.74, cy + h * 0.04, cx - w * 0.56, cy - h * 0.16);
-    ctx.bezierCurveTo(cx - w * 0.70, cy - h * 0.52, cx - w * 0.56, cy - h * 0.96, cx, cy - h * 0.98);
-    ctx.closePath();
-    return;
-  }
-
-  if (silhouette === 'char_snowman') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    // Sagoma Pupazzo di Neve (Olaf): testa + pancia media + base tonda
-    ctx.moveTo(cx, cy - h * 0.98);
-    ctx.bezierCurveTo(cx + w * 0.52, cy - h * 0.96, cx + w * 0.56, cy - h * 0.46, cx + w * 0.34, cy - h * 0.26);
-    ctx.bezierCurveTo(cx + w * 0.86, cy - h * 0.16, cx + w * 0.90, cy + h * 0.22, cx + w * 0.56, cy + h * 0.32);
-    ctx.bezierCurveTo(cx + w * 0.88, cy + h * 0.52, cx + w * 0.86, cy + h * 0.98, cx, cy + h * 0.98);
-    ctx.bezierCurveTo(cx - w * 0.86, cy + h * 0.98, cx - w * 0.88, cy + h * 0.52, cx - w * 0.56, cy + h * 0.32);
-    ctx.bezierCurveTo(cx - w * 0.90, cy + h * 0.22, cx - w * 0.86, cy - h * 0.16, cx - w * 0.34, cy - h * 0.26);
-    ctx.bezierCurveTo(cx - w * 0.56, cy - h * 0.46, cx - w * 0.52, cy - h * 0.96, cx, cy - h * 0.98);
-    ctx.closePath();
-    return;
-  }
-
-  if (silhouette === 'char_lion') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    // Sagoma Simba: orecchie tonde + testa leonina + corpo fiero
-    ctx.moveTo(cx, cy - h * 0.86);
-    ctx.quadraticCurveTo(cx + w * 0.36, cy - h * 1.02, cx + w * 0.60, cy - h * 0.74);
-    ctx.quadraticCurveTo(cx + w * 0.88, cy - h * 0.48, cx + w * 0.78, cy - h * 0.08);
-    ctx.quadraticCurveTo(cx + w * 0.96, cy + h * 0.28, cx + w * 0.84, cy + h * 0.88);
-    ctx.quadraticCurveTo(cx + w * 0.46, cy + h * 1.02, cx, cy + h * 0.94);
-    ctx.quadraticCurveTo(cx - w * 0.46, cy + h * 1.02, cx - w * 0.84, cy + h * 0.88);
-    ctx.quadraticCurveTo(cx - w * 0.96, cy + h * 0.28, cx - w * 0.78, cy - h * 0.08);
-    ctx.quadraticCurveTo(cx - w * 0.88, cy - h * 0.48, cx - w * 0.60, cy - h * 0.74);
-    ctx.quadraticCurveTo(cx - w * 0.36, cy - h * 1.02, cx, cy - h * 0.86);
-    ctx.closePath();
-    return;
-  }
-
-  if (silhouette === 'char_hero' || silhouette === 'char_hulk') {
-    const w = bw * 0.48;
-    const h = bh * 0.48;
-    const shoulder = silhouette === 'char_hulk' ? 0.98 : 0.88;
-    // Sagoma Super Eroe: testa + spalle larghe + braccia + gambe
-    ctx.moveTo(cx, cy - h * 0.98);
-    ctx.bezierCurveTo(cx + w * 0.44, cy - h * 0.98, cx + w * 0.48, cy - h * 0.56, cx + w * 0.34, cy - h * 0.36);
-    ctx.quadraticCurveTo(cx + w * shoulder, cy - h * 0.28, cx + w * shoulder, cy + h * 0.14);
-    ctx.quadraticCurveTo(cx + w * 0.84, cy + h * 0.38, cx + w * 0.60, cy + h * 0.42);
-    ctx.lineTo(cx + w * 0.66, cy + h * 0.96);
-    ctx.quadraticCurveTo(cx + w * 0.32, cy + h * 1.02, cx + w * 0.14, cy + h * 0.90);
-    ctx.lineTo(cx, cy + h * 0.58);
-    ctx.lineTo(cx - w * 0.14, cy + h * 0.90);
-    ctx.quadraticCurveTo(cx - w * 0.32, cy + h * 1.02, cx - w * 0.66, cy + h * 0.96);
-    ctx.lineTo(cx - w * 0.60, cy + h * 0.42);
-    ctx.quadraticCurveTo(cx - w * 0.84, cy + h * 0.38, cx - w * shoulder, cy + h * 0.14);
-    ctx.quadraticCurveTo(cx - w * shoulder, cy - h * 0.28, cx - w * 0.34, cy - h * 0.36);
-    ctx.bezierCurveTo(cx - w * 0.48, cy - h * 0.56, cx - w * 0.44, cy - h * 0.98, cx, cy - h * 0.98);
-    ctx.closePath();
     return;
   }
 
@@ -14234,7 +14122,45 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
   ctx.clip();
 
   if (shapeDef.imgSrc) {
-    // SOLO la sagoma del personaggio — nessuno sfondo decorativo, raggi o cornice!
+    // Sfondo radiale colorato + raggi + personaggio Disney / Marvel in alta nitidezza!
+    const bgCols = shapeDef.bg || ['#FEF3C7', '#93C5FD'];
+    const grad = ctx.createRadialGradient(cx, cy - 20, 20, cx, cy, Math.max(bw, bh) * 0.65);
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.35, bgCols[0]);
+    grad.addColorStop(1, bgCols[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(x0 - 20, y0 - 20, bw + 40, bh + 40);
+
+    // Raggi decorativi morbidi per rendere ogni tassello colorato e riconoscibile
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    for (let r = 0; r < 12; r++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      const a1 = (r / 12) * Math.PI * 2;
+      const a2 = a1 + Math.PI / 24;
+      ctx.arc(0, 0, Math.max(bw, bh) * 0.72, a1, a2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Stelline e pois decorativi ai bordi
+    const dotColor = shapeDef.accent || '#F59E0B';
+    ctx.fillStyle = dotColor;
+    ctx.globalAlpha = 0.22;
+    for (let d = 0; d < 10; d++) {
+      const ang = (d / 10) * Math.PI * 2 + 0.3;
+      const rx = cx + Math.cos(ang) * (bw * 0.38);
+      const ry = cy + Math.sin(ang) * (bh * 0.36);
+      ctx.beginPath();
+      ctx.arc(rx, ry, 10 + (d % 3) * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Carica e disegna l'immagine locale del personaggio
     let cached = puzImgCache[shapeDef.imgSrc];
     if (!cached) {
       cached = new Image();
@@ -14252,26 +14178,39 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
     }
 
     if (cached.complete && cached.naturalWidth > 0) {
-      // Base neutra leggera solo per eventuali aree trasparenti interne alla sagoma
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(x0 - 10, y0 - 10, bw + 20, bh + 20);
-      const scale = shapeDef.isCutout
-        ? Math.min(bw / cached.naturalWidth, bh / cached.naturalHeight)
-        : Math.max(bw / cached.naturalWidth, bh / cached.naturalHeight);
+      const padX = bw * 0.12;
+      const padY = bh * 0.10;
+      const maxW = bw - padX * 2;
+      const maxH = bh - padY * 2 - 22;
+      const scale = Math.min(maxW / cached.naturalWidth, maxH / cached.naturalHeight);
       const drawW = cached.naturalWidth * scale;
       const drawH = cached.naturalHeight * scale;
-      const drawY = shapeDef.isCutout
-        ? cy - drawH / 2
-        : y0 + (bh - drawH) * 0.25;
-      ctx.drawImage(cached, cx - drawW / 2, drawY, drawW, drawH);
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(cached, cx - drawW / 2, cy - drawH / 2 - 10, drawW, drawH);
+      ctx.restore();
     } else {
-      ctx.fillStyle = '#F8FAFC';
-      ctx.fillRect(x0 - 10, y0 - 10, bw + 20, bh + 20);
       ctx.font = 'bold 92px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(shapeDef.icon || '✨', cx, cy);
+      ctx.fillText(shapeDef.icon || '✨', cx, cy - 10);
     }
+
+    // Cartiglio nome personaggio in basso
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 106, y0 + bh - 56, 212, 34, 17);
+    ctx.fill();
+    ctx.strokeStyle = shapeDef.accent || '#3B82F6';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 18px Fredoka, Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${shapeDef.icon} ${shapeDef.label}`, cx, y0 + bh - 39);
   } else if (id === 'shape_circle_sun') {
     const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, bw * 0.55);
     g.addColorStop(0, '#FEF08A');
