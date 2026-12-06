@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=13" />
+  <link rel="stylesheet" href="index.css?v=14" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -274,12 +274,12 @@
     <section class="activity-panel" id="panel-mescola" aria-labelledby="heading-mescola">
       <div class="storybook-shell">
         <div class="section-intro">
-          <h2 id="heading-mescola">La Magia dei Colori Primari!</h2>
-          <p>Scegli due vasetti di tempera (Rosso, Giallo o Blu) e scopri quale nuovo colore nasce!</p>
+          <h2 id="heading-mescola">La Magia di Mescolare i Colori!</h2>
+          <p>Scegli due vasetti di tempera tra 7 colori e scopri tutte le 28 combinazioni magiche con effetti simpatici!</p>
         </div>
 
         <div class="mixer-layout">
-          <div class="primary-pickers" role="group" aria-label="Colori primari da mescolare">
+          <div class="primary-pickers" role="group" aria-label="Colori da mescolare">
             <button type="button" class="paint-pot-btn" id="mix-pick-rosso" data-mix-color="rosso">
               <span>🔴</span>
               <span>Rosso</span>
@@ -291,6 +291,22 @@
             <button type="button" class="paint-pot-btn" id="mix-pick-blu" data-mix-color="blu">
               <span>🔵</span>
               <span>Blu</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-bianco" data-mix-color="bianco">
+              <span>⚪</span>
+              <span>Bianco</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-nero" data-mix-color="nero">
+              <span>⚫</span>
+              <span>Nero</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-verde" data-mix-color="verde">
+              <span>🟢</span>
+              <span>Verde</span>
+            </button>
+            <button type="button" class="paint-pot-btn" id="mix-pick-viola" data-mix-color="viola">
+              <span>🟣</span>
+              <span>Viola</span>
             </button>
           </div>
 
@@ -1449,6 +1465,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

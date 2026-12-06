@@ -5831,6 +5831,119 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   Piccoli Movimenti Continui dei 6 Dinosauri + Effetti Simpatici Mix Colori
+   ========================================================================== */
+
+#dino-illustration-box[data-dino-motion="verde"] img {
+  animation: dinoIdleSway 3.4s ease-in-out infinite;
+}
+#dino-illustration-box[data-dino-motion="rosso"] img {
+  animation: dinoIdleBob 2.3s ease-in-out infinite;
+}
+#dino-illustration-box[data-dino-motion="giallo"] img {
+  animation: dinoIdleWiggle 2.8s ease-in-out infinite;
+}
+#dino-illustration-box[data-dino-motion="blu"] img {
+  animation: dinoIdleSing 2.4s ease-in-out infinite;
+}
+#dino-illustration-box[data-dino-motion="arancione"] img {
+  animation: dinoIdleRock 3.0s ease-in-out infinite;
+}
+#dino-illustration-box[data-dino-motion="viola"] img {
+  animation: dinoIdleFloat 2.9s ease-in-out infinite;
+}
+
+@keyframes dinoIdleSway {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(-5px) rotate(1.8deg) scale(1.025); }
+}
+
+@keyframes dinoIdleBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-7px) scale(1.03, 0.98); }
+  65% { transform: translateY(-2px) rotate(-1.6deg) scale(1.01); }
+}
+
+@keyframes dinoIdleWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-2.2deg) translateY(-4px) scale(1.02); }
+  75% { transform: rotate(2.2deg) translateY(-4px) scale(1.02); }
+}
+
+@keyframes dinoIdleSing {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) rotate(1.5deg) scale(1.03); }
+  60% { transform: translateY(-3px) rotate(-1.5deg) scale(1.02); }
+}
+
+@keyframes dinoIdleRock {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(-4px) rotate(-2deg) scale(1.02); }
+  70% { transform: translateX(4px) rotate(2deg) scale(1.02); }
+}
+
+@keyframes dinoIdleFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(-9px) rotate(-1.8deg) scale(1.03); }
+}
+
+/* Effetti simpatici Mix Colori (7 Vasetti + Sfera Magica Animata) */
+.primary-pickers {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.paint-pot-btn[data-mix-color="bianco"] {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+  box-shadow: var(--shine-top), 0 5px 0 #cbd5e1;
+}
+
+.paint-pot-btn[data-mix-color="nero"] {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 5px 0 #0f172a;
+}
+
+.paint-pot-btn[data-mix-color="verde"] {
+  background: var(--col-verde-tint);
+  border-color: var(--col-verde);
+  box-shadow: var(--shine-top), 0 5px 0 var(--col-verde-dark);
+}
+
+.paint-pot-btn[data-mix-color="viola"] {
+  background: var(--col-viola-tint);
+  border-color: var(--col-viola);
+  box-shadow: var(--shine-top), 0 5px 0 var(--col-viola-dark);
+}
+
+.mix-result-card.is-magic-pop {
+  animation: mixMagicPop 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes mixMagicPop {
+  0% { transform: scale(0.86) rotate(-2deg); }
+  45% { transform: scale(1.06) rotate(1.5deg); }
+  75% { transform: scale(0.98) rotate(-0.6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.mix-magic-orb {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  border: 5px solid #ffffff;
+  box-shadow: inset 0 6px 14px rgba(255, 255, 255, 0.45), 0 10px 22px rgba(40, 30, 15, 0.2);
+  animation: dinoIdleFloat 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1030,6 +1030,63 @@ function renderInteractiveChips(containerEl, itemsList) {
    ATTIVITÀ 1: Esplora i Colori con i Dinosauri
    ========================================================================== */
 
+function playDinoCharacterSfx(colorKey) {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+
+  const tone = (type, f0, f1, delay, dur, vol = 0.24) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t + delay);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + delay + dur);
+    g.gain.setValueAtTime(vol, t + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t + delay);
+    osc.stop(t + delay + dur + 0.02);
+  };
+
+  if (colorKey === 'verde') {
+    // Bruno il Brontosauro: verso caldo e gentile + fruscio foglioline
+    tone('triangle', 175, 130, 0, 0.34, 0.3);
+    tone('sine', 220, 260, 0.14, 0.22, 0.2);
+  } else if (colorKey === 'rosso') {
+    // Tito il Triceratopo: due passetti buffi + cip allegro
+    tone('sine', 150, 75, 0, 0.12, 0.34);
+    tone('sine', 165, 82, 0.14, 0.12, 0.34);
+    tone('triangle', 520, 780, 0.26, 0.16, 0.22);
+  } else if (colorKey === 'giallo') {
+    // Stella lo Stegosauro: trillo solare allegro
+    [587.33, 739.99, 880, 1174.66].forEach((f, i) => tone('sine', f, f * 1.03, i * 0.07, 0.18, 0.2));
+  } else if (colorKey === 'blu') {
+    // Pipo il Parasaurolofo: trombetta musicale dalla cresta!
+    tone('sawtooth', 392, 415, 0, 0.13, 0.14);
+    tone('sawtooth', 523.25, 587.33, 0.15, 0.26, 0.16);
+  } else if (colorKey === 'arancione') {
+    // Nino l'Anchilosauro: simpatico toc-toc sul guscio + saltello
+    tone('triangle', 260, 140, 0, 0.1, 0.32);
+    tone('triangle', 310, 170, 0.12, 0.1, 0.32);
+    tone('sine', 440, 660, 0.24, 0.18, 0.22);
+  } else if (colorKey === 'viola') {
+    // Lilli lo Pterodattilo: battito d'ali arioso + cinguettio dolce
+    tone('sine', 420, 920, 0, 0.18, 0.22);
+    tone('sine', 920, 680, 0.19, 0.16, 0.2);
+    tone('sine', 780, 1080, 0.33, 0.18, 0.2);
+  }
+}
+
+const DINO_SPARKLE_EMOJIS = {
+  verde: ['🦕', '🌿', '🍏'],
+  rosso: ['🦖', '🍓', '🌺'],
+  giallo: ['🦕', '☀️', '🌻'],
+  blu: ['🦕', '💧', '🎵'],
+  arancione: ['🦕', '🍊', '🎃'],
+  viola: ['🦋', '🍇', '✨']
+};
+
 function selectExplorerColor(colorKey, announce = true) {
   const data = DINO_DATA[colorKey];
   if (!data) return;
@@ -1041,6 +1098,9 @@ function selectExplorerColor(colorKey, announce = true) {
 
   const showcase = document.getElementById('dino-showcase-card');
   showcase.style.backgroundColor = data.tint;
+
+  const box = document.getElementById('dino-illustration-box');
+  if (box) box.dataset.dinoMotion = colorKey;
 
   const img = document.getElementById('dino-main-image');
   img.src = data.image;
@@ -1056,8 +1116,8 @@ function selectExplorerColor(colorKey, announce = true) {
 
   triggerDinoWave(false);
   playMelody(data.melody);
-
   if (announce) {
+    playDinoCharacterSfx(colorKey);
     speakItalian(data.speech);
   }
 }
@@ -1070,55 +1130,99 @@ function triggerDinoWave(withSound = true) {
 
   if (withSound) {
     const data = DINO_DATA[currentExplorerColor];
+    playDinoCharacterSfx(currentExplorerColor);
     playMelody(data.melody);
     speakItalian(`Ciao! Io sono ${data.dinoName}!`);
     const rect = box.getBoundingClientRect();
-    spawnSparkle(rect.left + rect.width / 2, rect.top + rect.height / 3, '🦕');
+    const icons = DINO_SPARKLE_EMOJIS[currentExplorerColor] || ['🦕', '✨', '⭐'];
+    spawnSparkle(rect.left + rect.width * 0.35, rect.top + rect.height * 0.32, icons[0]);
+    spawnSparkle(rect.left + rect.width * 0.65, rect.top + rect.height * 0.28, icons[1]);
+    spawnSparkle(rect.left + rect.width * 0.50, rect.top + rect.height * 0.20, icons[2]);
   }
 }
 
 /* ==========================================================================
-   ATTIVITÀ 2: Laboratorio Mescola i Colori Primari
+   ATTIVITÀ 2: Laboratorio Mescola i Colori (7 Vasetti • 28 Combinazioni Magiche!)
    ========================================================================== */
 
-const COLOR_MIX_RULES = {
-  'giallo+rosso': {
-    resultKey: 'arancione',
-    title: 'È nato l’ARANCIONE! 🍊',
-    desc: 'Rosso e Giallo insieme creano il caldo Arancione di Nino l’Anchilosauro!',
-    speech: 'Magia! Rosso più Giallo fa Arancione! Ecco Nino l’Anchilosauro!'
-  },
-  'blu+giallo': {
-    resultKey: 'verde',
-    title: 'È nato il VERDE! 🌿',
-    desc: 'Giallo e Blu insieme creano il bel Verde brillante di Bruno il Brontosauro!',
-    speech: 'Magia! Giallo più Blu fa Verde! Ecco Bruno il Brontosauro!'
-  },
-  'blu+rosso': {
-    resultKey: 'viola',
-    title: 'È nato il VIOLA! 🍇',
-    desc: 'Rosso e Blu insieme creano il dolce Viola di Lilli lo Pterodattilo!',
-    speech: 'Magia! Rosso più Blu fa Viola! Ecco Lilli nel cielo viola!'
-  },
-  'rosso+rosso': {
-    resultKey: 'rosso',
-    title: 'Super ROSSO! 🍓',
-    desc: 'Due gocce di Rosso fanno un Rosso ancora più intenso per Tito il Triceratopo!',
-    speech: 'Rosso più Rosso fa un bellissimo Super Rosso!'
-  },
-  'giallo+giallo': {
-    resultKey: 'giallo',
-    title: 'Super GIALLO! 🌻',
-    desc: 'Due gocce di Giallo brillano come il sole per Stella lo Stegosauro!',
-    speech: 'Giallo più Giallo brilla come il sole!'
-  },
-  'blu+blu': {
-    resultKey: 'blu',
-    title: 'Super BLU! 💧',
-    desc: 'Due gocce di Blu creano un laghetto azzurro per Pipo il Parasaurolofo!',
-    speech: 'Blu più Blu fa il colore del mare e del laghetto!'
-  }
+const MIX_POTS = {
+  rosso:  { label: 'ROSSO',  hex: '#E85349', lightText: true,  note: 523.25 },
+  giallo: { label: 'GIALLO', hex: '#F9C74F', lightText: false, note: 587.33 },
+  blu:    { label: 'BLU',    hex: '#3298DC', lightText: true,  note: 659.25 },
+  bianco: { label: 'BIANCO', hex: '#F8FAFC', lightText: false, note: 783.99 },
+  nero:   { label: 'NERO',   hex: '#1E293B', lightText: true,  note: 392.00 },
+  verde:  { label: 'VERDE',  hex: '#43AA65', lightText: true,  note: 698.46 },
+  viola:  { label: 'VIOLA',  hex: '#9B5DE5', lightText: true,  note: 880.00 }
 };
+
+const COLOR_MIX_RULES = {
+  // Primari + Primari (con Dinosauri!)
+  'giallo+rosso':  { resultKey: 'arancione', title: 'È nato l’ARANCIONE! 🍊', desc: 'Rosso e Giallo insieme creano il caldo Arancione di Nino l’Anchilosauro!', speech: 'Magia! Rosso più Giallo fa Arancione!', sparkles: ['🍊', '✨', '🎃'] },
+  'blu+giallo':    { resultKey: 'verde',     title: 'È nato il VERDE! 🌿', desc: 'Giallo e Blu insieme creano il bel Verde brillante di Bruno il Brontosauro!', speech: 'Magia! Giallo più Blu fa Verde!', sparkles: ['🌿', '✨', '🐸'] },
+  'blu+rosso':     { resultKey: 'viola',     title: 'È nato il VIOLA! 🍇', desc: 'Rosso e Blu insieme creano il dolce Viola di Lilli lo Pterodattilo!', speech: 'Magia! Rosso più Blu fa Viola!', sparkles: ['🍇', '✨', '🦋'] },
+  'rosso+rosso':   { resultKey: 'rosso',     title: 'Super ROSSO! 🍓', desc: 'Due gocce di Rosso fanno un Rosso super brillante per Tito il Triceratopo!', speech: 'Rosso più Rosso fa un bellissimo Super Rosso!', sparkles: ['🍓', '❤️', '✨'] },
+  'giallo+giallo': { resultKey: 'giallo',    title: 'Super GIALLO! 🌻', desc: 'Due gocce di Giallo brillano come il sole per Stella lo Stegosauro!', speech: 'Giallo più Giallo brilla come il sole!', sparkles: ['☀️', '🌻', '⭐'] },
+  'blu+blu':       { resultKey: 'blu',       title: 'Super BLU! 💧', desc: 'Due gocce di Blu creano un laghetto azzurro per Pipo il Parasaurolofo!', speech: 'Blu più Blu fa il colore del mare!', sparkles: ['💧', '🌊', '✨'] },
+  'verde+verde':   { resultKey: 'verde',     title: 'Super VERDE! 🦕', desc: 'Due gocce di Verde creano una giungla morbida per Bruno il Brontosauro!', speech: 'Verde più Verde fa una giungla bellissima!', sparkles: ['🌿', '🦕', '✨'] },
+  'viola+viola':   { resultKey: 'viola',     title: 'Super VIOLA! 🪻', desc: 'Due gocce di Viola creano un campo di lavanda profumato per Lilli!', speech: 'Viola più Viola è super magico!', sparkles: ['🪻', '🍇', '✨'] },
+
+  // Combinazioni Pastello (+ Bianco)
+  'bianco+rosso':  { hex: '#F472B6', tint: '#FDF2F8', emoji: '🌸', title: 'È nato il ROSA CONFETTO! 🌸', desc: 'Rosso e Bianco si abbracciano e creano un dolcissimo Rosa zucchero filato!', speech: 'Magia! Rosso più Bianco fa Rosa Confetto!', sparkles: ['🌸', '🎀', '💖'] },
+  'bianco+blu':    { hex: '#38BDF8', tint: '#F0F9FF', emoji: '☁️', title: 'È nato l’AZZURRO CIELO! ☁️', desc: 'Blu e Bianco diventano leggeri come il cielo di primavera con le nuvolette!', speech: 'Magia! Blu più Bianco fa Azzurro Cielo!', sparkles: ['☁️', '🩵', '✨'] },
+  'bianco+giallo': { hex: '#FEF08A', tint: '#FEFCE8', emoji: '🍦', title: 'È nato il GIALLO CREMA! 🍦', desc: 'Giallo e Bianco insieme sembrano un morbido gelato alla vaniglia!', speech: 'Magia! Giallo più Bianco fa Giallo Crema come il gelato!', sparkles: ['🍦', '⭐', '✨'] },
+  'bianco+verde':  { hex: '#6EE7B7', tint: '#ECFDF5', emoji: '🍃', title: 'È nato il VERDE MENTA! 🍃', desc: 'Verde e Bianco creano un freschissimo Verde Menta come la rugiada!', speech: 'Magia! Verde più Bianco fa Verde Menta!', sparkles: ['🍃', '💚', '✨'] },
+  'bianco+viola':  { hex: '#D8B4FE', tint: '#FAF5FF', emoji: '🧚', title: 'È nato il LILLA FATATO! 🧚', desc: 'Viola e Bianco creano un Lilla soffice come le ali di una fatina!', speech: 'Magia! Viola più Bianco fa Lilla Fatato!', sparkles: ['🧚', '🪻', '✨'] },
+  'bianco+nero':   { hex: '#94A3B8', tint: '#F1F5F9', emoji: '🐘', title: 'È nato il GRIGIO NUVOLA! 🐘', desc: 'Bianco e Nero mescolati insieme fanno il simpatico Grigio dell’elefantino!', speech: 'Magia! Bianco più Nero fa Grigio!', sparkles: ['🐘', '☁️', '✨'] },
+  'bianco+bianco': { hex: '#E2E8F0', tint: '#F8FAFC', emoji: '⛄', title: 'BIANCO NEVE! ⛄', desc: 'Due gocce di Bianco creano un soffice pupazzo di neve!', speech: 'Bianco più Bianco fa un pupazzo di neve!', sparkles: ['⛄', '❄️', '✨'] },
+
+  // Combinazioni Golose, Tropicali & Spaziali
+  'rosso+verde':   { hex: '#8B5A2B', tint: '#FEF3C7', emoji: '🍫', title: 'È nato il MARRONE CIOCCOLATO! 🍫', desc: 'Rosso e Verde insieme diventano un goloso Marrone come la torta al cioccolato!', speech: 'Magia! Rosso più Verde fa Marrone Cioccolato!', sparkles: ['🍫', '🍪', '✨'] },
+  'rosso+viola':   { hex: '#DB2777', tint: '#FDF2F8', emoji: '🌺', title: 'È nato il MAGENTA FRAGOLA! 🌺', desc: 'Rosso e Viola creano un Magenta super allegro come un fiore tropicale!', speech: 'Magia! Rosso più Viola fa Magenta!', sparkles: ['🌺', '🍓', '💖'] },
+  'blu+verde':     { hex: '#14B8A6', tint: '#F0FDFA', emoji: '🐬', title: 'È nato il TURCHESE OCEANO! 🐬', desc: 'Blu e Verde insieme creano il meraviglioso Turchese dove nuotano i delfini!', speech: 'Magia! Blu più Verde fa Turchese Oceano!', sparkles: ['🐬', '🌊', '✨'] },
+  'giallo+verde':  { hex: '#84CC16', tint: '#F7FEE7', emoji: '🍋', title: 'È nato il VERDE LIME! 🍋', desc: 'Giallo e Verde creano un frizzante Verde Lime pieno di energia!', speech: 'Magia! Giallo più Verde fa Verde Lime!', sparkles: ['🍋', '🍏', '✨'] },
+  'blu+viola':     { hex: '#4F46E5', tint: '#EEF2FF', emoji: '🌌', title: 'È nato l’INDACO STELLARE! 🌌', desc: 'Blu e Viola creano il magico cielo Indaco pieno di stelle lucenti!', speech: 'Magia! Blu più Viola fa Indaco Stellare!', sparkles: ['🌌', '⭐', '🌙'] },
+  'giallo+viola':  { hex: '#CA8A04', tint: '#FEF9C3', emoji: '🍪', title: 'È nato l’ORO BISCOTTO! 🍪', desc: 'Giallo e Viola insieme creano un caldo color Biscotto dorato!', speech: 'Magia! Giallo più Viola fa Oro Biscotto!', sparkles: ['🍪', '⭐', '✨'] },
+  'verde+viola':   { hex: '#64748B', tint: '#F1F5F9', emoji: '🦉', title: 'È nato il GRIGIO BOSCO! 🦉', desc: 'Verde e Viola si trasformano nel morbido colore delle piume di un gufetto!', speech: 'Magia! Verde più Viola fa Grigio Bosco!', sparkles: ['🦉', '🌲', '✨'] },
+
+  // Combinazioni Profonde (+ Nero)
+  'nero+rosso':    { hex: '#991B1B', tint: '#FEF2F2', emoji: '🍒', title: 'È nato il ROSSO CILIEGIA! 🍒', desc: 'Rosso e Nero creano un goloso Rosso Ciliegia scuro!', speech: 'Magia! Rosso più Nero fa Rosso Ciliegia!', sparkles: ['🍒', '✨', '❤️'] },
+  'blu+nero':      { hex: '#1E3A8A', tint: '#EFF6FF', emoji: '🌙', title: 'È nato il BLU NOTTE! 🌙', desc: 'Blu e Nero diventano il cielo della buonanotte con la luna!', speech: 'Magia! Blu più Nero fa Blu Notte!', sparkles: ['🌙', '⭐', '✨'] },
+  'giallo+nero':   { hex: '#65A30D', tint: '#F7FEE7', emoji: '🫒', title: 'È nato il VERDE OLIVA! 🫒', desc: 'Giallo e Nero insieme creano un simpatico Verde Oliva del bosco!', speech: 'Magia! Giallo più Nero fa Verde Oliva!', sparkles: ['🫒', '🌿', '✨'] },
+  'nero+verde':    { hex: '#14532D', tint: '#F0FDF4', emoji: '🌲', title: 'È nato il VERDE PINO! 🌲', desc: 'Verde e Nero creano il colore degli alberi alti della montagna!', speech: 'Magia! Verde più Nero fa Verde Pino!', sparkles: ['🌲', '⭐', '✨'] },
+  'nero+viola':    { hex: '#4C1D95', tint: '#F5F3FF', emoji: '🪐', title: 'È nato il VIOLA GALASSIA! 🪐', desc: 'Viola e Nero aprono un viaggio magico tra i pianeti della galassia!', speech: 'Magia! Viola più Nero fa Viola Galassia!', sparkles: ['🪐', '🚀', '⭐'] },
+  'nero+nero':     { hex: '#0F172A', tint: '#E2E8F0', emoji: '🚀', title: 'NERO SPAZIO! 🚀', desc: 'Due gocce di Nero creano lo spazio profondo dove volano i razzi!', speech: 'Nero più Nero fa lo spazio con i razzi!', sparkles: ['🚀', '🌟', '🪐'] }
+};
+
+function playColorMixMagicSfx() {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  // Bollicine del pentolone + arpa scintillante!
+  [260, 340, 440].forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t + i * 0.065);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.9, t + i * 0.065 + 0.08);
+    g.gain.setValueAtTime(0.24, t + i * 0.065);
+    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.1);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t + i * 0.065);
+    osc.stop(t + i * 0.065 + 0.12);
+  });
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t + 0.2 + i * 0.055);
+    g.gain.setValueAtTime(0.2, t + 0.2 + i * 0.055);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2 + i * 0.055 + 0.26);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t + 0.2 + i * 0.055);
+    osc.stop(t + 0.2 + i * 0.055 + 0.28);
+  });
+}
 
 function renderMixerState() {
   const slot1El = document.getElementById('mix-slot-1');
@@ -1133,11 +1237,11 @@ function renderMixerState() {
       slotEl.style.color = 'var(--ink-muted)';
       labelEl.textContent = emptyLabel;
     } else {
-      const info = DINO_DATA[colorKey];
+      const pot = MIX_POTS[colorKey] || { label: colorKey.toUpperCase(), hex: '#3298DC', lightText: true };
       slotEl.classList.add('filled');
-      slotEl.style.backgroundColor = info.hex;
-      slotEl.style.color = colorKey === 'giallo' ? '#2c2219' : '#ffffff';
-      labelEl.textContent = info.colorLabel;
+      slotEl.style.backgroundColor = pot.hex;
+      slotEl.style.color = pot.lightText ? '#ffffff' : '#2c2219';
+      labelEl.textContent = pot.label;
     }
   };
 
@@ -1154,20 +1258,36 @@ function renderMixerState() {
   if (mixSlot1 && mixSlot2) {
     const sortedPair = [mixSlot1, mixSlot2].sort().join('+');
     const mixOutcome = COLOR_MIX_RULES[sortedPair];
-    const dinoInfo = DINO_DATA[mixOutcome.resultKey];
 
-    cardEl.style.backgroundColor = dinoInfo.tint;
-    cardEl.style.borderColor = dinoInfo.hex;
-    previewEl.innerHTML = `<img src="${dinoInfo.image}" alt="${dinoInfo.dinoName}" />`;
-    titleEl.textContent = mixOutcome.title;
-    descEl.textContent = mixOutcome.desc;
+    cardEl.classList.remove('is-magic-pop');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('is-magic-pop');
 
-    playMelody([523.25, 659.25, 783.99, 1046.5]);
-    speakItalian(mixOutcome.speech);
-    addStar(1);
+    if (mixOutcome && mixOutcome.resultKey && DINO_DATA[mixOutcome.resultKey]) {
+      const dinoInfo = DINO_DATA[mixOutcome.resultKey];
+      cardEl.style.backgroundColor = dinoInfo.tint;
+      cardEl.style.borderColor = dinoInfo.hex;
+      previewEl.innerHTML = `<img src="${dinoInfo.image}" alt="${dinoInfo.dinoName}" />`;
+    } else if (mixOutcome) {
+      cardEl.style.backgroundColor = mixOutcome.tint;
+      cardEl.style.borderColor = mixOutcome.hex;
+      previewEl.innerHTML = `<div class="mix-magic-orb" style="background:${mixOutcome.hex}">${mixOutcome.emoji}</div>`;
+    }
 
-    const rect = cardEl.getBoundingClientRect();
-    spawnSparkle(rect.left + rect.width / 2, rect.top + 20, '🌟');
+    if (mixOutcome) {
+      titleEl.textContent = mixOutcome.title;
+      descEl.textContent = mixOutcome.desc;
+      playColorMixMagicSfx();
+      playMelody([523.25, 659.25, 783.99, 1046.5]);
+      speakItalian(mixOutcome.speech);
+      addStar(1);
+
+      const rect = cardEl.getBoundingClientRect();
+      const sp = mixOutcome.sparkles || ['🌟', '✨', '🎨'];
+      spawnSparkle(rect.left + rect.width * 0.28, rect.top + 24, sp[0]);
+      spawnSparkle(rect.left + rect.width * 0.50, rect.top + 10, sp[1]);
+      spawnSparkle(rect.left + rect.width * 0.72, rect.top + 24, sp[2]);
+    }
   } else {
     cardEl.style.backgroundColor = '#ffffff';
     cardEl.style.borderColor = 'var(--border-warm)';
@@ -1175,7 +1295,7 @@ function renderMixerState() {
     titleEl.textContent = mixSlot1 ? 'Scegli il 2° colore!' : 'Pronto per la magia!';
     descEl.textContent = mixSlot1
       ? 'Tocca un altro vasetto di tempera per vedere cosa succede!'
-      : 'Tocca due colori qui sopra per mescolarli insieme.';
+      : 'Tocca due colori tra i 7 vasetti qui sopra per mescolarli insieme.';
   }
 }
 
@@ -1189,9 +1309,11 @@ function pickPrimaryForMix(colorKey) {
     mixSlot2 = colorKey;
   }
 
-  playMarimbaNote(colorKey === 'rosso' ? 523.25 : colorKey === 'giallo' ? 659.25 : 783.99);
+  const pot = MIX_POTS[colorKey] || MIX_POTS.rosso;
+  playMarimbaNote(pot.note);
+  playSfxTone(pot.note, 0, 0.14);
   if (!mixSlot2) {
-    speakItalian(DINO_DATA[colorKey].colorLabel);
+    speakItalian(pot.label);
   }
   renderMixerState();
 }
