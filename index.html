@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=38" />
+  <link rel="stylesheet" href="index.css?v=39" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -549,6 +549,9 @@
             <button type="button" class="template-pill cartoon-photo-toggle-btn" id="btn-spidey-toggle-photos" aria-pressed="false" title="Passa tra disegni SVG e foto scaricate">
               🖼️ Mostra Foto
             </button>
+            <button type="button" class="template-pill is-active" id="btn-spidey-toggle-3d" aria-pressed="true" title="Passa tra Statuetta 3D WebGL e Vista 2D">
+              🧊 Vista 3D
+            </button>
           </div>
 
           <div class="animal-progress-pill" id="spidey-missions-badge" aria-live="polite">
@@ -583,10 +586,13 @@
             <button type="button" class="showcase-slide-arrow is-prev" id="btn-spidey-card-prev" aria-label="Personaggio precedente" title="Precedente">◀</button>
             <button type="button" class="showcase-slide-arrow is-next" id="btn-spidey-card-next" aria-label="Personaggio successivo" title="Successivo">▶</button>
             <div class="spidey-portrait-stage" id="spidey-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
-              <div id="spidey-svg-holder" class="spidey-svg-holder">
+              <div class="cartoon-3d-wrap" id="spidey-3d-wrap">
+                <canvas id="spidey-3d-canvas" width="340" height="340"></canvas>
+              </div>
+              <div id="spidey-svg-holder" class="spidey-svg-holder" hidden>
                 <!-- Ritratto SVG amichevole generato da app.js -->
               </div>
-              <span class="tap-hint-pill" id="spidey-tap-hint">🕸️ Toccami per la ragnatela!</span>
+              <span class="tap-hint-pill" id="spidey-tap-hint">🧊 Trascina 360° o tocca per il super potere!</span>
             </div>
 
             <div class="dino-story-content">
@@ -702,6 +708,9 @@
             <button type="button" class="template-pill cartoon-photo-toggle-btn" id="btn-cartoon-toggle-photos" aria-pressed="false" title="Passa tra disegni SVG e foto scaricate">
               🖼️ Mostra Foto
             </button>
+            <button type="button" class="template-pill is-active" id="btn-cartoon-toggle-3d" aria-pressed="true" title="Passa tra Statuetta 3D WebGL e Vista 2D">
+              🧊 Vista 3D
+            </button>
           </div>
 
           <div class="animal-progress-pill" id="cartoon-missions-badge" aria-live="polite">
@@ -724,10 +733,13 @@
             <button type="button" class="showcase-slide-arrow is-prev" id="btn-cartoon-card-prev" aria-label="Personaggio precedente" title="Precedente">◀</button>
             <button type="button" class="showcase-slide-arrow is-next" id="btn-cartoon-card-next" aria-label="Personaggio successivo" title="Successivo">▶</button>
             <div class="spidey-portrait-stage" id="cartoon-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
-              <div id="cartoon-svg-holder" class="spidey-svg-holder">
+              <div class="cartoon-3d-wrap" id="cartoon-3d-wrap">
+                <canvas id="cartoon-3d-canvas" width="340" height="340"></canvas>
+              </div>
+              <div id="cartoon-svg-holder" class="spidey-svg-holder" hidden>
                 <!-- Ritratto SVG amichevole generato da app.js -->
               </div>
-              <span class="tap-hint-pill" id="cartoon-tap-hint">⚡ Toccami per il super potere!</span>
+              <span class="tap-hint-pill" id="cartoon-tap-hint">🧊 Trascina 360° o tocca per il super potere!</span>
             </div>
 
             <div class="dino-story-content">
@@ -2294,6 +2306,6 @@
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/three.min.js"></script>
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>

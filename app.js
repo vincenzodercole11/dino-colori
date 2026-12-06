@@ -6606,6 +6606,12 @@ let cartoonUseRealPhotos = false;
 
 function setRealCartoonVisual(holderEl, hero, fallbackSvg, isMini = false) {
   if (!holderEl || !hero) return;
+  if (!isMini && (holderEl.id === 'spidey-svg-holder' || holderEl.id === 'cartoon-svg-holder')) {
+    const stageKey = holderEl.id === 'spidey-svg-holder' ? 'spidey' : 'cartoon';
+    if (typeof updateCartoon3DStage === 'function') {
+      updateCartoon3DStage(stageKey, hero, fallbackSvg);
+    }
+  }
   if (!cartoonUseRealPhotos) {
     holderEl.innerHTML = fallbackSvg || '';
     return;
@@ -7235,10 +7241,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCartoonMissions = document.getElementById('btn-cartoon-mode-missions');
   const btnCartoonTogglePhotos = document.getElementById('btn-cartoon-toggle-photos');
   const btnSpideyTogglePhotos = document.getElementById('btn-spidey-toggle-photos');
+  const btnCartoonToggle3D = document.getElementById('btn-cartoon-toggle-3d');
+  const btnSpideyToggle3D = document.getElementById('btn-spidey-toggle-3d');
   if (btnCartoonTeam) btnCartoonTeam.addEventListener('click', () => setCartoonSubmode('team'));
   if (btnCartoonMissions) btnCartoonMissions.addEventListener('click', () => setCartoonSubmode('missions'));
   if (btnCartoonTogglePhotos) btnCartoonTogglePhotos.addEventListener('click', toggleCartoonPhotoMode);
   if (btnSpideyTogglePhotos) btnSpideyTogglePhotos.addEventListener('click', toggleCartoonPhotoMode);
+  if (btnCartoonToggle3D) btnCartoonToggle3D.addEventListener('click', toggleCartoon3DMode);
+  if (btnSpideyToggle3D) btnSpideyToggle3D.addEventListener('click', toggleCartoon3DMode);
 
   const cartoonBarEl = document.getElementById('cartoon-heroes-bar');
   const btnCartoonPrev = document.getElementById('btn-cartoon-scroll-prev');
@@ -7357,6 +7367,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDinoParkGames();
   initGarageWorkshop();
   initBasket3DGame();
+  initCartoon3DStages();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -27123,5 +27134,331 @@ function initBasket3DGame() {
 
   startBasketLoop();
 }
+
+// ============================================================================
+// STATUETTE 3D DA COLLEZIONE PER TUTTI I 130+ PERSONAGGI DEI CARTONI (Three.js)
+// Pedana Neon • Placca Cristallo 3D • Sfere Energia Orbitanti • Rotazione 360°
+// ============================================================================
+
+let cartoon3DEnabled = true;
+const cartoon3DStages = {}; // key: 'spidey' | 'cartoon'
+const cartoon3DLastData = {}; // memorizza ultimo { hero, fallbackSvg } per ogni stage
+
+function buildCartoonCardCanvasTexture(hero, fallbackSvg, onReady) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  const drawBackdropAndFrame = (imgObj) => {
+    const col1 = hero.dot1 || '#38bdf8';
+    const col2 = hero.dot2 || '#facc15';
+    // Sfondo radiale luminoso da vetrina da collezione
+    const bg = ctx.createRadialGradient(256, 230, 30, 256, 256, 290);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.55, '#f1f5f9');
+    bg.addColorStop(0.85, col1);
+    bg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // Disegna l'immagine (foto o SVG) ben centrata senza tagli
+    if (imgObj && imgObj.width && imgObj.height) {
+      const pad = 28;
+      const maxW = size - pad * 2;
+      const maxH = size - pad * 2 - 42;
+      const scale = Math.min(maxW / imgObj.width, maxH / imgObj.height);
+      const dw = imgObj.width * scale;
+      const dh = imgObj.height * scale;
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 10;
+      ctx.drawImage(imgObj, (size - dw) / 2, pad + (maxH - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    // Targhetta nome metallizzata in basso
+    const barGrad = ctx.createLinearGradient(0, size - 68, 0, size);
+    barGrad.addColorStop(0, 'rgba(15, 23, 42, 0.88)');
+    barGrad.addColorStop(1, 'rgba(2, 6, 23, 0.98)');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(0, size - 66, size, 66);
+
+    ctx.fillStyle = col2;
+    ctx.fillRect(0, size - 68, size, 4);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px Fredoka, Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const label = `${hero.emoji || '⭐'} ${hero.shortName || hero.title || ''}`.trim();
+    ctx.fillText(label.slice(0, 22), 256, size - 32);
+
+    // Riflesso diagonale vetro lucido
+    const gloss = ctx.createLinearGradient(0, 0, size, size);
+    gloss.addColorStop(0, 'rgba(255,255,255,0.22)');
+    gloss.addColorStop(0.32, 'rgba(255,255,255,0.04)');
+    gloss.addColorStop(0.5, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gloss;
+    ctx.fillRect(0, 0, size, size);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    onReady(tex);
+  };
+
+  const renderSvgFallback = () => {
+    if (!fallbackSvg) {
+      drawBackdropAndFrame(null);
+      return;
+    }
+    const svgStr = fallbackSvg.includes('xmlns=')
+      ? fallbackSvg
+      : fallbackSvg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      drawBackdropAndFrame(img);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      drawBackdropAndFrame(null);
+    };
+    img.src = url;
+  };
+
+  if (cartoonUseRealPhotos && hero.id) {
+    const img = new Image();
+    img.onload = () => drawBackdropAndFrame(img);
+    img.onerror = () => renderSvgFallback();
+    img.src = `assets/cartoons/${hero.id}.webp`;
+  } else {
+    renderSvgFallback();
+  }
+}
+
+function createCartoon3DStage(stageKey, canvasId, panelId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof THREE === 'undefined' || cartoon3DStages[stageKey]) return;
+  try {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvas.clientWidth || 310, canvas.clientHeight || 310, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
+    camera.position.set(0, 0.45, 4.35);
+    camera.lookAt(0, 0.12, 0);
+
+    // Luci studio da vetrina da collezione
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.72));
+    const key = new THREE.DirectionalLight(0xffffff, 1.35);
+    key.position.set(3, 5, 5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 1.05);
+    rim.position.set(-4, 2, -4);
+    scene.add(rim);
+
+    // Pedana girevole da collezione con doppio anello neon
+    const pedana = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.12, 1.28, 0.22, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x0b1220, metalness: 0.85, roughness: 0.18, clearcoat: 1.0 })
+    );
+    pedana.position.y = -1.26;
+    scene.add(pedana);
+
+    const ringOuterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.036, 12, 56), ringOuterMat);
+    ringOuter.rotation.x = Math.PI / 2;
+    ringOuter.position.y = -1.14;
+    scene.add(ringOuter);
+
+    const ringInnerMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.024, 10, 48), ringInnerMat);
+    ringInner.rotation.x = Math.PI / 2;
+    ringInner.position.y = -1.13;
+    scene.add(ringInner);
+
+    // Gruppo Statuetta 3D (placca cristallo spessa + cornice metallizzata + aura posteriore + sfere energia!)
+    const figGroup = new THREE.Group();
+    scene.add(figGroup);
+
+    const sideFrameMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      metalness: 0.78,
+      roughness: 0.2,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06
+    });
+    const faceMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.18,
+      metalness: 0.05,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08
+    });
+
+    const plaque = new THREE.Mesh(
+      new THREE.BoxGeometry(1.86, 1.86, 0.18),
+      [sideFrameMat, sideFrameMat, sideFrameMat, sideFrameMat, faceMat, faceMat]
+    );
+    plaque.position.y = 0.08;
+    figGroup.add(plaque);
+
+    // Anello olografico luminoso dietro la statuetta
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending });
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.03, 10, 56), haloMat);
+    halo.position.set(0, 0.08, -0.2);
+    figGroup.add(halo);
+
+    // 10 Sfere energia / stelle orbitanti in 3D
+    const orbs = [];
+    for (let i = 0; i < 10; i++) {
+      const orbMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xfacc15 });
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), orbMat);
+      figGroup.add(orb);
+      orbs.push({ mesh: orb, mat: orbMat, angle: (i / 10) * Math.PI * 2, yOff: (i % 3 - 1) * 0.45, rad: 1.25 + (i % 2) * 0.22 });
+    }
+
+    const st = {
+      renderer, scene, camera, figGroup, faceMat, sideFrameMat, ringOuterMat, ringInnerMat, haloMat, orbs,
+      rotY: 0, drag: false, dragMoved: false, downX: 0, lastX: 0, spinBoost: 0, time: 0, panelId, canvas
+    };
+
+    // Drag 360° & Tap Power Spin!
+    canvas.addEventListener('pointerdown', (e) => {
+      st.drag = true;
+      st.dragMoved = false;
+      st.downX = e.clientX;
+      st.lastX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!st.drag) return;
+      const dx = e.clientX - st.lastX;
+      if (Math.abs(e.clientX - st.downX) > 10) st.dragMoved = true;
+      st.rotY += dx * 0.015;
+      st.lastX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => {
+      if (st.drag && !st.dragMoved) {
+        st.spinBoost = 1.0;
+      }
+      st.drag = false;
+    });
+
+    cartoon3DStages[stageKey] = st;
+
+    const tick = () => {
+      requestAnimationFrame(tick);
+      if (!cartoon3DEnabled) return;
+      const panel = document.getElementById(panelId);
+      if (!panel || !panel.classList.contains('is-visible')) return;
+
+      st.time += 0.016;
+      const cw = canvas.clientWidth || 310;
+      const ch = canvas.clientHeight || 310;
+      if (canvas.width !== Math.round(cw * renderer.getPixelRatio()) || canvas.height !== Math.round(ch * renderer.getPixelRatio())) {
+        renderer.setSize(cw, ch, false);
+        camera.aspect = cw / ch;
+        camera.updateProjectionMatrix();
+      }
+
+      if (st.spinBoost > 0) {
+        st.spinBoost = Math.max(0, st.spinBoost - 0.025);
+        figGroup.position.y = Math.sin(st.spinBoost * Math.PI) * 0.28;
+      } else {
+        figGroup.position.y = Math.sin(st.time * 2.1) * 0.07;
+      }
+
+      const spinAngle = st.spinBoost * Math.PI * 2;
+      if (!st.drag) {
+        figGroup.rotation.y = st.rotY + spinAngle + Math.sin(st.time * 0.9) * 0.22;
+      } else {
+        figGroup.rotation.y = st.rotY;
+      }
+
+      halo.rotation.z = st.time * 0.7;
+      orbs.forEach((o, idx) => {
+        const a = o.angle + st.time * (idx % 2 === 0 ? 1.15 : -0.95);
+        o.mesh.position.set(Math.cos(a) * o.rad, o.yOff + Math.sin(st.time * 2 + idx) * 0.16, Math.sin(a) * o.rad * 0.65);
+        o.mesh.rotation.y += 0.06;
+        o.mesh.rotation.x += 0.04;
+      });
+
+      renderer.render(scene, camera);
+    };
+    tick();
+  } catch (err) {
+    console.warn('Cartoon 3D stage fallback:', err);
+  }
+}
+
+function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
+  cartoon3DLastData[stageKey] = { hero, fallbackSvg };
+  const st = cartoon3DStages[stageKey];
+  if (!st || !hero) return;
+
+  const col1 = new THREE.Color(hero.dot1 || '#38bdf8');
+  const col2 = new THREE.Color(hero.dot2 || '#facc15');
+  st.sideFrameMat.color.copy(col1);
+  st.ringOuterMat.color.copy(col1);
+  st.haloMat.color.copy(col1);
+  st.ringInnerMat.color.copy(col2);
+  st.orbs.forEach((o, i) => o.mat.color.copy(i % 2 === 0 ? col1 : col2));
+  st.rotY = 0;
+  st.spinBoost = 1.0; // piroetta completa 360° con atterraggio frontale!
+
+  buildCartoonCardCanvasTexture(hero, fallbackSvg, (tex) => {
+    if (st.faceMat.map) st.faceMat.map.dispose();
+    st.faceMat.map = tex;
+    st.faceMat.needsUpdate = true;
+  });
+}
+
+function toggleCartoon3DMode() {
+  cartoon3DEnabled = !cartoon3DEnabled;
+  ['btn-cartoon-toggle-3d', 'btn-spidey-toggle-3d'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('is-active', cartoon3DEnabled);
+    btn.setAttribute('aria-pressed', String(cartoon3DEnabled));
+    btn.textContent = cartoon3DEnabled ? '🧊 Vista 3D' : '🎨 Vista 2D';
+  });
+  [
+    ['spidey-3d-wrap', 'spidey-svg-holder'],
+    ['cartoon-3d-wrap', 'cartoon-svg-holder']
+  ].forEach(([w3Id, w2Id]) => {
+    const w3 = document.getElementById(w3Id);
+    const w2 = document.getElementById(w2Id);
+    if (w3) w3.hidden = !cartoon3DEnabled;
+    if (w2) w2.hidden = cartoon3DEnabled;
+  });
+  if (cartoon3DEnabled) {
+    ['spidey', 'cartoon'].forEach((k) => {
+      if (cartoon3DLastData[k]) updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
+    });
+  }
+  playMarimbaNote(cartoon3DEnabled ? 783.99 : 523.25, 0, 0.16);
+  showDinoToast(cartoon3DEnabled ? '🧊 Statuette 3D da collezione attivate!' : '🎨 Vista 2D classica attivata!');
+}
+
+function initCartoon3DStages() {
+  createCartoon3DStage('spidey', 'spidey-3d-canvas', 'panel-spidey');
+  createCartoon3DStage('cartoon', 'cartoon-3d-canvas', 'panel-cartoni');
+  // Applica subito i personaggi già inizializzati prima di initCartoon3DStages
+  ['spidey', 'cartoon'].forEach((k) => {
+    if (cartoon3DLastData[k]) {
+      updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
+    }
+  });
+}
+
 
 

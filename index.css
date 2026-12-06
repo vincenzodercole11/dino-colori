@@ -9215,6 +9215,38 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* Personaggi Cartoni & Spidey 3D Collectible Stage (Three.js) */
+.cartoon-3d-wrap {
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #172554 0%, #090e1d 68%, #030712 100%);
+  border: 2.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 18px 38px -10px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cartoon-3d-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cartoon-3d-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.spidey-svg-holder[hidden],
+.cartoon-3d-wrap[hidden] {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
