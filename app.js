@@ -22018,58 +22018,106 @@ function initWorldGlobe3D() {
     );
     wgEarthGroup.add(atmo);
 
-    // 18 Pin luminosi interattivi per tutte le nazioni
+    // 18 Pin luminosi interattivi per tutte le nazioni (con hitbox generosa!)
     wgPinMeshes = [];
     WORLD_COUNTRIES.forEach((country) => {
       const { lat, lon } = svgXYToLatLon(country.x, country.y);
-      const pos = latLonToVec3(lat, lon, 1.645);
+      const pos = latLonToVec3(lat, lon, 1.65);
       const pin = new THREE.Mesh(
-        new THREE.SphereGeometry(0.052, 14, 12),
+        new THREE.SphereGeometry(0.068, 16, 14),
         new THREE.MeshStandardMaterial({
           color: 0xfef08a,
           emissive: 0x38bdf8,
-          emissiveIntensity: 1.5,
-          roughness: 0.2
+          emissiveIntensity: 1.65,
+          roughness: 0.18
         })
       );
       pin.position.copy(pos);
       pin.userData.countryId = country.id;
+      pin.userData.continentId = country.continent;
+      pin.userData.countryLabel = `${country.flag} ${country.name}`;
       wgEarthGroup.add(pin);
       wgPinMeshes.push(pin);
     });
 
     wgScene.add(wgEarthGroup);
 
-    // Drag 360° + Raycast click sui pin
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
+    // Helper: trova il pin frontale più vicino al punto cliccato/toccato (preciso su Desktop e Mobile!)
+    const tempWorldPos = new THREE.Vector3();
+    const tempProj = new THREE.Vector3();
+    const findNearestVisiblePin = (clientX, clientY, maxDistPx = 48) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      if (localX < 0 || localY < 0 || localX > rect.width || localY > rect.height) return null;
+
+      wgEarthGroup.updateMatrixWorld(true);
+      wgCamera.updateMatrixWorld(true);
+
+      let bestPin = null;
+      let bestDist = maxDistPx;
+      for (let i = 0; i < wgPinMeshes.length; i++) {
+        const pin = wgPinMeshes[i];
+        pin.getWorldPosition(tempWorldPos);
+        // Solo pin sull'emisfero rivolto verso la camera (z > 0.15 rispetto al centro globo)
+        if (tempWorldPos.z < 0.12) continue;
+        tempProj.copy(tempWorldPos).project(wgCamera);
+        const sx = (tempProj.x * 0.5 + 0.5) * rect.width;
+        const sy = (-tempProj.y * 0.5 + 0.5) * rect.height;
+        const d = Math.hypot(localX - sx, localY - sy);
+        if (d < bestDist) {
+          bestDist = d;
+          bestPin = pin;
+        }
+      }
+      return bestPin;
+    };
+
+    // Drag 360° + Tap/Click affidabile sui pin
+    let wgDownX = 0;
+    let wgDownY = 0;
+    const hintEl = document.querySelector('#world-globe-3d-wrap .world-globe-3d-hint');
+    const defaultHintText = '🌍 Trascina per ruotare la Terra 3D • Tocca i pin luminosi!';
+
     const startDrag = (x, y) => {
       wgDrag = true;
       wgDragMoved = false;
+      wgDownX = x;
+      wgDownY = y;
       wgLastX = x;
       wgLastY = y;
       wgTargetRotY = null;
       wgTargetRotX = null;
     };
     const moveDrag = (x, y) => {
-      if (!wgDrag) return;
-      const dx = x - wgLastX;
-      const dy = y - wgLastY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wgDragMoved = true;
-      wgRotY += dx * 0.008;
-      wgRotX = Math.max(-1.05, Math.min(1.05, wgRotX + dy * 0.006));
-      wgLastX = x;
-      wgLastY = y;
+      if (wgDrag) {
+        const dx = x - wgLastX;
+        const dy = y - wgLastY;
+        if (Math.hypot(x - wgDownX, y - wgDownY) > 14) wgDragMoved = true;
+        wgRotY += dx * 0.008;
+        wgRotX = Math.max(-1.05, Math.min(1.05, wgRotX + dy * 0.006));
+        wgLastX = x;
+        wgLastY = y;
+      } else {
+        const hoverPin = findNearestVisiblePin(x, y, 36);
+        canvas.style.cursor = hoverPin ? 'pointer' : 'grab';
+        if (hintEl) {
+          hintEl.textContent = hoverPin
+            ? `${hoverPin.userData.countryLabel} — Clicca per scoprire!`
+            : defaultHintText;
+        }
+      }
     };
     const endDrag = (clientX, clientY) => {
       if (wgDrag && !wgDragMoved && clientX != null && clientY != null) {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, wgCamera);
-        const hits = raycaster.intersectObjects(wgPinMeshes, false);
-        if (hits.length && hits[0].object.userData.countryId) {
-          handleWorldCountryClick(hits[0].object.userData.countryId);
+        const hitPin = findNearestVisiblePin(clientX, clientY, 52);
+        if (hitPin && hitPin.userData.countryId) {
+          if (worldMapState.mode === 'continents' && hitPin.userData.continentId) {
+            handleWorldContinentClick(hitPin.userData.continentId);
+          } else {
+            handleWorldCountryClick(hitPin.userData.countryId);
+          }
         }
       }
       wgDrag = false;
@@ -22078,6 +22126,9 @@ function initWorldGlobe3D() {
     canvas.addEventListener('pointerdown', (e) => startDrag(e.clientX, e.clientY));
     window.addEventListener('pointermove', (e) => moveDrag(e.clientX, e.clientY));
     window.addEventListener('pointerup', (e) => endDrag(e.clientX, e.clientY));
+    canvas.addEventListener('pointerleave', () => {
+      if (hintEl && !wgDrag) hintEl.textContent = defaultHintText;
+    });
 
     const renderLoop = () => {
       wgRaf = requestAnimationFrame(renderLoop);
