@@ -17384,7 +17384,7 @@ function addMagnetPieceToBoard(pieceId, customX = null, customY = null, silent =
 
 function getMagnetiCanvasPoint(e, canvas) {
   if (typeof getElementLocalUV === 'function') {
-    const { u, v } = getElementLocalUV(e.clientX, e.clientY, canvas);
+    const { u, v } = getElementLocalUV(canvas, e);
     return { x: u * canvas.width, y: v * canvas.height };
   }
   const rect = canvas.getBoundingClientRect();
