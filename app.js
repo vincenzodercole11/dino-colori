@@ -526,6 +526,7 @@ const MENU_WORLDS = {
         badge: '3 Giochi • Ruggiti',
         panel: 'dinopark',
         onActivate: (announce) => {
+          preloadDinoParkAudio();
           startDinoParkLoop();
           if (announce) speakItalian('Benvenuto al Parco Dinosauri! Tocca i dinosauri per ruggiti, vulcano, pappa e scavo fossili!');
         }
@@ -22870,161 +22871,123 @@ let dinoDigPct = 0;
 let dinoDigSolved = false;
 let dinoDigLastSoundMs = 0;
 
+const dinoAudioBufferCache = {};
+
+const DINO_PARK_SOUND_RECIPES = {
+  trex: [
+    { file: 'sounds/fh_dino.mp3', rate: 0.88, gain: 1.0, delay: 0 },
+    { file: 'sounds/tigre.mp3', rate: 0.72, gain: 0.75, delay: 0.06, lowpass: 900 },
+    { file: 'sounds/elefante.mp3', rate: 0.76, gain: 0.42, delay: 0.12, lowpass: 1100 }
+  ],
+  bronto: [
+    { file: 'sounds/balena.mp3', rate: 0.68, gain: 0.95, delay: 0, lowpass: 720 },
+    { file: 'sounds/elefante.mp3', rate: 0.58, gain: 0.58, delay: 0.18, lowpass: 540 }
+  ],
+  tricera: [
+    { file: 'sounds/ippopotamo.mp3', rate: 0.82, gain: 0.98, delay: 0 },
+    { file: 'sounds/orso.mp3', rate: 0.78, gain: 0.68, delay: 0.08, lowpass: 920 }
+  ],
+  ptero: [
+    { file: 'sounds/aquila.mp3', rate: 1.18, gain: 1.0, delay: 0 },
+    { file: 'sounds/pappagallo.mp3', rate: 0.86, gain: 0.36, delay: 0.1, highpass: 750 }
+  ],
+  stego: [
+    { file: 'sounds/leone.mp3', rate: 0.74, gain: 0.88, delay: 0, lowpass: 860 },
+    { file: 'sounds/coccodrillo.mp3', rate: 0.92, gain: 0.76, delay: 0.1 }
+  ],
+  spino: [
+    { file: 'sounds/coccodrillo.mp3', rate: 0.72, gain: 1.0, delay: 0 },
+    { file: 'sounds/splash.mp3', rate: 0.88, gain: 0.8, delay: 0.05 },
+    { file: 'sounds/fh_dino.mp3', rate: 0.76, gain: 0.58, delay: 0.14, lowpass: 820 }
+  ],
+  volcano: [
+    { file: 'sounds/fh_firework.mp3', rate: 0.52, gain: 1.0, delay: 0, lowpass: 620 },
+    { file: 'sounds/bowling_strike.mp3', rate: 0.45, gain: 0.85, delay: 0.14, lowpass: 420 },
+    { file: 'sounds/fh_dino.mp3', rate: 0.94, gain: 0.52, delay: 0.42 }
+  ],
+  crunch: [
+    { file: 'sounds/fh_splat.mp3', rate: 1.35, gain: 0.75, delay: 0 },
+    { file: 'sounds/puzzle_drop.mp3', rate: 1.45, gain: 0.65, delay: 0.11 }
+  ],
+  dig: [
+    { file: 'sounds/puzzle_slide.mp3', rate: 1.15, gain: 0.48, delay: 0, highpass: 550 }
+  ]
+};
+
+function loadDinoAudioBuffer(file) {
+  if (dinoAudioBufferCache[file]) return Promise.resolve(dinoAudioBufferCache[file]);
+  const ctx = ensureAudioContext();
+  if (!ctx) return Promise.resolve(null);
+  return fetch(file)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+    .then((buf) => {
+      if (buf) dinoAudioBufferCache[file] = buf;
+      return buf;
+    })
+    .catch(() => null);
+}
+
+function preloadDinoParkAudio() {
+  const uniqueFiles = new Set();
+  Object.values(DINO_PARK_SOUND_RECIPES).forEach((layers) => {
+    layers.forEach((l) => uniqueFiles.add(l.file));
+  });
+  uniqueFiles.forEach((f) => { loadDinoAudioBuffer(f); });
+}
+
 function playDinoParkSound(type) {
   if (!sfxEnabled) return;
+  const layers = DINO_PARK_SOUND_RECIPES[type];
+  if (!layers || !layers.length) return;
+
   try {
     const ctx = ensureAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const makeNoise = (dur, filterType, freqStart, freqEnd, gainPeak) => {
-      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = filterType;
-      filt.frequency.setValueAtTime(freqStart, now);
-      filt.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(gainPeak, now + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(filt).connect(g).connect(ctx.destination);
-      src.start(now);
-      src.stop(now + dur + 0.02);
-    };
-
-    if (type === 'trex') {
-      // Ruggito profondo T-Rex (oscillatore sawtooth + sub + growl)
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const filt = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      osc1.type = 'sawtooth';
-      osc2.type = 'triangle';
-      osc1.frequency.setValueAtTime(165, now);
-      osc1.frequency.exponentialRampToValueAtTime(68, now + 0.72);
-      osc2.frequency.setValueAtTime(84, now);
-      osc2.frequency.exponentialRampToValueAtTime(38, now + 0.72);
-      filt.type = 'lowpass';
-      filt.frequency.setValueAtTime(780, now);
-      filt.frequency.exponentialRampToValueAtTime(220, now + 0.72);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.28, now + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-      osc1.connect(filt);
-      osc2.connect(filt);
-      filt.connect(g).connect(ctx.destination);
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 0.78);
-      osc2.stop(now + 0.78);
-      makeNoise(0.62, 'bandpass', 520, 180, 0.22);
-    } else if (type === 'bronto') {
-      // Passo gigante + richiamo caldo da Brontosauro
-      const stomp = ctx.createOscillator();
-      const sg = ctx.createGain();
-      stomp.type = 'sine';
-      stomp.frequency.setValueAtTime(105, now);
-      stomp.frequency.exponentialRampToValueAtTime(34, now + 0.32);
-      sg.gain.setValueAtTime(0.35, now);
-      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-      stomp.connect(sg).connect(ctx.destination);
-      stomp.start(now);
-      stomp.stop(now + 0.36);
-
-      const horn = ctx.createOscillator();
-      const hg = ctx.createGain();
-      horn.type = 'triangle';
-      horn.frequency.setValueAtTime(140, now + 0.14);
-      horn.frequency.linearRampToValueAtTime(195, now + 0.42);
-      horn.frequency.exponentialRampToValueAtTime(125, now + 0.85);
-      hg.gain.setValueAtTime(0.001, now + 0.14);
-      hg.gain.linearRampToValueAtTime(0.22, now + 0.28);
-      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
-      horn.connect(hg).connect(ctx.destination);
-      horn.start(now + 0.14);
-      horn.stop(now + 0.9);
-    } else if (type === 'tricera') {
-      // Carica con doppio richiamo potente
-      [0, 0.22].forEach((off, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(190 + idx * 35, now + off);
-        osc.frequency.exponentialRampToValueAtTime(110, now + off + 0.24);
-        const f = ctx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.setValueAtTime(680, now + off);
-        g.gain.setValueAtTime(0.001, now + off);
-        g.gain.linearRampToValueAtTime(0.22, now + off + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.26);
-        osc.connect(f).connect(g).connect(ctx.destination);
-        osc.start(now + off);
-        osc.stop(now + off + 0.28);
-      });
-    } else if (type === 'ptero') {
-      // Verso acuto da Pterodattilo in volo
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(1350, now);
-      osc.frequency.exponentialRampToValueAtTime(760, now + 0.18);
-      osc.frequency.exponentialRampToValueAtTime(1280, now + 0.36);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.56);
-      const f = ctx.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.setValueAtTime(1100, now);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.18, now + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-      osc.connect(f).connect(g).connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    } else if (type === 'stego') {
-      // Frustata energetica + scintille dorsali
-      [440, 587.33, 783.99, 1046.5].forEach((freq, i) => {
-        playSfxTone(freq, i * 0.055, 0.16);
-      });
-      makeNoise(0.28, 'highpass', 1600, 420, 0.14);
-    } else if (type === 'spino') {
-      // Splash acquatico + ruggito gutturale
-      makeNoise(0.45, 'bandpass', 950, 260, 0.24);
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, now + 0.08);
-      osc.frequency.exponentialRampToValueAtTime(62, now + 0.6);
-      g.gain.setValueAtTime(0.001, now + 0.08);
-      g.gain.linearRampToValueAtTime(0.22, now + 0.15);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
-      osc.connect(g).connect(ctx.destination);
-      osc.start(now + 0.08);
-      osc.stop(now + 0.64);
-    } else if (type === 'volcano') {
-      // Boato sismico + lapilli scoppiettanti
-      makeNoise(1.05, 'lowpass', 240, 65, 0.34);
-      [0.12, 0.28, 0.45, 0.65].forEach((t) => {
-        const pop = ctx.createOscillator();
-        const pg = ctx.createGain();
-        pop.type = 'triangle';
-        pop.frequency.setValueAtTime(220 + Math.random() * 240, now + t);
-        pop.frequency.exponentialRampToValueAtTime(75, now + t + 0.16);
-        pg.gain.setValueAtTime(0.18, now + t);
-        pg.gain.exponentialRampToValueAtTime(0.001, now + t + 0.18);
-        pop.connect(pg).connect(ctx.destination);
-        pop.start(now + t);
-        pop.stop(now + t + 0.2);
-      });
-    } else if (type === 'crunch') {
-      makeNoise(0.14, 'bandpass', 1400, 480, 0.2);
-      setTimeout(() => makeNoise(0.12, 'bandpass', 1100, 380, 0.18), 110);
-    } else if (type === 'dig') {
-      makeNoise(0.08, 'highpass', 1800, 900, 0.09);
+    if (!ctx) {
+      const fallback = new Audio(layers[0].file);
+      fallback.volume = 0.85;
+      fallback.play().catch(() => {});
+      return;
     }
+
+    layers.forEach((layer) => {
+      const playBuf = (buf) => {
+        if (!buf) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = layer.rate || 1.0;
+
+        let node = src;
+        if (layer.lowpass) {
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = layer.lowpass;
+          node.connect(lp);
+          node = lp;
+        }
+        if (layer.highpass) {
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = layer.highpass;
+          node.connect(hp);
+          node = hp;
+        }
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = (layer.gain != null ? layer.gain : 0.85) * 0.9;
+        node.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        src.start(ctx.currentTime + (layer.delay || 0));
+      };
+
+      if (dinoAudioBufferCache[layer.file]) {
+        playBuf(dinoAudioBufferCache[layer.file]);
+      } else {
+        loadDinoAudioBuffer(layer.file).then((buf) => {
+          if (buf) playBuf(buf);
+        });
+      }
+    });
   } catch (_) {}
 }
 
