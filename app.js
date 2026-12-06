@@ -23689,7 +23689,8 @@ function initDinoParkGames() {
 
 
 // ============================================================================
-// OFFICINA & CARROZZERIA 360° — 12 Veicoli (Auto, Moto, Aerei) + Test Drive
+// OFFICINA & CARROZZERIA 360° — MOTORE 3D WEBGL FOTOREALISTICO (Three.js PBR)
+// 12 Veicoli (4 Auto, 4 Moto, 4 Aerei) • Clearcoat Metallizzato • Test Drive 3D
 // ============================================================================
 
 const GARAGE_VEHICLES = [
@@ -23711,36 +23712,60 @@ const GARAGE_VEHICLES = [
 ];
 
 const GARAGE_COLORS = [
-  { id: 'red', name: 'Rosso Corsa', hex: '#EF4444', dark: '#991B1B', glow: '#FCA5A5' },
+  { id: 'red', name: 'Rosso Corsa', hex: '#DC2626', dark: '#7F1D1D', glow: '#FCA5A5' },
   { id: 'blue', name: 'Blu Elettrico', hex: '#2563EB', dark: '#1E3A8A', glow: '#60A5FA' },
-  { id: 'green', name: 'Verde Neon', hex: '#22C55E', dark: '#14532D', glow: '#86EFAC' },
-  { id: 'yellow', name: 'Giallo Turbo', hex: '#FACC15', dark: '#A16207', glow: '#FEF08A' },
-  { id: 'orange', name: 'Arancione Fuoco', hex: '#F97316', dark: '#9A3412', glow: '#FDBA74' },
-  { id: 'purple', name: 'Viola Plasma', hex: '#9333EA', dark: '#581C87', glow: '#D8B4FE' },
-  { id: 'cyan', name: 'Turchese Cyber', hex: '#06B6D4', dark: '#155E75', glow: '#67E8F9' },
-  { id: 'pink', name: 'Rosa Pop', hex: '#EC4899', dark: '#9D174D', glow: '#F9A8D4' },
-  { id: 'white', name: 'Bianco Perla', hex: '#F1F5F9', dark: '#64748B', glow: '#FFFFFF' },
-  { id: 'black', name: 'Nero Carbonio', hex: '#334155', dark: '#0F172A', glow: '#38BDF8' }
+  { id: 'green', name: 'Verde Smeraldo', hex: '#16A34A', dark: '#14532D', glow: '#86EFAC' },
+  { id: 'yellow', name: 'Giallo Modena', hex: '#EAB308', dark: '#854D0E', glow: '#FEF08A' },
+  { id: 'orange', name: 'Arancione McLaren', hex: '#EA580C', dark: '#7C2D12', glow: '#FDBA74' },
+  { id: 'purple', name: 'Viola Plasma', hex: '#9333EA', dark: '#4C1D95', glow: '#D8B4FE' },
+  { id: 'cyan', name: 'Turchese Cyber', hex: '#06B6D4', dark: '#164E63', glow: '#67E8F9' },
+  { id: 'pink', name: 'Rosa Metallizzato', hex: '#DB2777', dark: '#831843', glow: '#F9A8D4' },
+  { id: 'white', name: 'Bianco Perla', hex: '#F1F5F9', dark: '#475569', glow: '#FFFFFF' },
+  { id: 'black', name: 'Nero Carbonio', hex: '#1E293B', dark: '#020617', glow: '#38BDF8' }
 ];
 
 let garageCanvas = null;
-let garageCtx = null;
 let garageRaf = null;
 let garageCatFilter = 'tutti';
 let garageVehicleId = 'supercar';
-let garageBodyStyle = 'classic'; // 'classic' | 'sport' | 'armored' | 'future'
+let garageBodyStyle = 'classic';
 let garageColorObj = GARAGE_COLORS[0];
-let garageFx = 'neon'; // 'none' | 'neon' | 'flames' | 'lightning' | 'rainbow' | 'holo'
-let garageMode = '360'; // '360' | 'drive'
+let garageFx = 'neon';
+let garageMode = '360';
 let garageAuto360 = true;
-let garageAngle = 0.35; // radianti 0..2PI
+let garageAngle = 0.65;
+let garagePitch = 0.28;
 let garageDragActive = false;
 let garageDragLastX = 0;
+let garageDragLastY = 0;
 let garageTime = 0;
 let garageTurboTimer = 0;
-let garageDriveOffset = 0;
-let garageParticles = [];
 let garageHornWave = 0;
+
+// Oggetti Three.js
+let g3Renderer = null;
+let g3Scene = null;
+let g3Camera = null;
+let g3VehicleRoot = null;
+let g3ShowroomGroup = null;
+let g3RoadGroup = null;
+let g3SkyGroup = null;
+let g3SpinParts = [];
+let g3PaintMaterials = [];
+let g3AccentMaterials = [];
+let g3UnderglowLight = null;
+let g3UnderglowRing = null;
+let g3FlameGroup = null;
+let g3LightningGroup = null;
+let g3HoloScanPlane = null;
+let g3HoloWireGroup = null;
+let g3RainbowRings = [];
+let g3RoadDashes = [];
+let g3RoadArches = [];
+let g3SkyRings = [];
+let g3SkyClouds = [];
+let g3TurntableRing = null;
+let g3ExhaustPoints = [];
 
 function getActiveGarageVehicle() {
   return GARAGE_VEHICLES.find((v) => v.id === garageVehicleId) || GARAGE_VEHICLES[0];
@@ -23764,7 +23789,6 @@ function playGarageTechSound(type) {
     const now = ctx.currentTime;
 
     if (type === 'select') {
-      // Blip olografico futuristico
       [660, 990].forEach((f, idx) => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
@@ -23778,7 +23802,6 @@ function playGarageTechSound(type) {
         o.stop(now + idx * 0.055 + 0.16);
       });
     } else if (type === 'paint') {
-      // Spray pneumatico + chime cristallino
       const len = Math.floor(ctx.sampleRate * 0.18);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = buf.getChannelData(0);
@@ -23806,7 +23829,6 @@ function playGarageTechSound(type) {
       chime.start(now + 0.06);
       chime.stop(now + 0.26);
     } else if (type === 'body') {
-      // Servo robotico + aggancio meccanico
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = 'sawtooth';
@@ -23822,7 +23844,6 @@ function playGarageTechSound(type) {
       o.start(now);
       o.stop(now + 0.28);
     } else if (type === 'fx') {
-      // Power-up laser / plasma
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = 'sine';
@@ -23834,7 +23855,6 @@ function playGarageTechSound(type) {
       o.start(now);
       o.stop(now + 0.3);
     } else if (type === 'turbo' || type === 'start') {
-      // Afterburner turbo tecnologico
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = 'sawtooth';
@@ -23853,584 +23873,1000 @@ function playGarageTechSound(type) {
   } catch (_) {}
 }
 
-function spawnGarageParticles(x, y, colors, count = 16, vxBias = 0) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 2 + Math.random() * 4.5;
-    garageParticles.push({
-      x,
-      y,
-      vx: Math.cos(a) * sp + vxBias,
-      vy: Math.sin(a) * sp * 0.7 - 0.8,
-      r: 3 + Math.random() * 6,
-      col: colors[i % colors.length],
-      life: 1.0,
-      decay: 0.024 + Math.random() * 0.02
-    });
-  }
+// Crea una stanza HDR fotografica (stile studio Porsche/Ferrari) con strisce softbox strette per riflessi nitidi sulla vernice!
+function buildStudioEnvMap(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x050811);
+
+  // 3 strisce LED softbox strette sul soffitto (riflessi automobilistici netti)
+  [-3.2, 0, 3.2].forEach((z, idx) => {
+    const strip = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, idx === 1 ? 1.4 : 0.7),
+      new THREE.MeshBasicMaterial({ color: idx === 1 ? 0xf8fafc : 0xcbd5e1, side: THREE.DoubleSide })
+    );
+    strip.position.set(0, 9, z);
+    strip.rotation.x = Math.PI / 2;
+    envScene.add(strip);
+  });
+
+  // Rim-light stretta azzurro ghiaccio a sinistra
+  const leftStrip = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 1.1),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+  );
+  leftStrip.position.set(-11, 3.2, 0);
+  leftStrip.rotation.y = Math.PI / 2;
+  envScene.add(leftStrip);
+
+  // Rim-light stretta calda ambrata a destra
+  const rightStrip = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 1.0),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
+  );
+  rightStrip.position.set(11, 2.8, 0);
+  rightStrip.rotation.y = -Math.PI / 2;
+  envScene.add(rightStrip);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
 }
 
-// Disegna il veicolo scelto con proiezione fluida 360° (profilo, frontale, posteriore)
-function drawGarageVehicle(ctx, vehicle, cx, cy, angleRad, wheelSpin) {
-  const cosA = Math.cos(angleRad);
-  const sinA = Math.sin(angleRad);
-  const facingDir = cosA >= 0 ? 1 : -1;
-  // Proiezione prospettica orizzontale (si restringe in vista frontale/posteriore senza sparire)
-  const sideScaleX = Math.max(0.36, Math.abs(cosA)) * facingDir;
-  const frontFactor = Math.abs(sinA); // 0 = profilo, 1 = frontale o posteriore
-  const isFrontView = sinA > 0.25;
-  const isRearView = sinA < -0.25;
+function createShowroomFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+  grad.addColorStop(0, '#1e293b');
+  grad.addColorStop(0.42, '#0f172a');
+  grad.addColorStop(0.78, '#070c17');
+  grad.addColorStop(1, '#03060d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
 
-  const col = garageColorObj.hex;
-  const dark = garageColorObj.dark;
-  const glow = garageColorObj.glow;
+  // Sottili anelli concentrici spazzolati da showroom di lusso
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+  ctx.lineWidth = 1.5;
+  for (let r = 36; r < 248; r += 22) {
+    ctx.beginPath();
+    ctx.arc(256, 256, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+
+function createGarageMaterials() {
+  const paint = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(garageColorObj.hex),
+    metalness: 0.78,
+    roughness: 0.19,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.35
+  });
+  const accent = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(garageColorObj.dark),
+    metalness: 0.82,
+    roughness: 0.24,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.07,
+    envMapIntensity: 1.25
+  });
+  const carbon = new THREE.MeshPhysicalMaterial({
+    color: 0x0b0f17,
+    metalness: 0.35,
+    roughness: 0.38,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.18
+  });
+  const chrome = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    metalness: 0.98,
+    roughness: 0.08,
+    envMapIntensity: 1.5
+  });
+  const gunmetal = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    metalness: 0.88,
+    roughness: 0.24,
+    envMapIntensity: 1.3
+  });
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: 0x060b14,
+    metalness: 0.15,
+    roughness: 0.03,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    transparent: true,
+    opacity: 0.88,
+    envMapIntensity: 1.9
+  });
+  const rubber = new THREE.MeshStandardMaterial({
+    color: 0x101216,
+    metalness: 0.04,
+    roughness: 0.92
+  });
+  const caliperMat = new THREE.MeshStandardMaterial({
+    color: 0xdc2626,
+    metalness: 0.5,
+    roughness: 0.28
+  });
+  const headLed = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xe0f2fe,
+    emissiveIntensity: 1.9,
+    roughness: 0.1
+  });
+  const tailLed = new THREE.MeshStandardMaterial({
+    color: 0xb91c1c,
+    emissive: 0xff0a24,
+    emissiveIntensity: 1.55,
+    roughness: 0.12
+  });
+  const neonMat = new THREE.MeshStandardMaterial({
+    color: 0x0ea5e9,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 1.85,
+    roughness: 0.15
+  });
+  g3PaintMaterials.push(paint);
+  g3AccentMaterials.push(accent);
+  return { paint, accent, carbon, chrome, gunmetal, glass, rubber, caliperMat, headLed, tailLed, neonMat };
+}
+
+function buildDetailedWheel(radius, width, mats, isNeonRim = false) {
+  const wheel = new THREE.Group();
+  // Pneumatico ribassato ad alto realismo
+  const tire = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, width, 36),
+    mats.rubber
+  );
+  tire.rotation.x = Math.PI / 2;
+  tire.castShadow = true;
+  wheel.add(tire);
+
+  // Spalla arrotondata esterna & interna
+  const sidewall = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.82, radius * 0.18, 16, 36),
+    mats.rubber
+  );
+  sidewall.position.z = width * 0.34;
+  wheel.add(sidewall);
+  const sidewallBack = sidewall.clone();
+  sidewallBack.position.z = -width * 0.34;
+  wheel.add(sidewallBack);
+
+  // Canale interno scuro del cerchio
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.67, radius * 0.67, width * 0.94, 28),
+    mats.carbon
+  );
+  barrel.rotation.x = Math.PI / 2;
+  wheel.add(barrel);
+
+  // Bordo esterno cerchio in lega (o anello neon)
+  const rimLip = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.66, radius * 0.045, 12, 32),
+    isNeonRim ? mats.neonMat : mats.chrome
+  );
+  rimLip.position.z = width * 0.48;
+  wheel.add(rimLip);
+  const rimLipBack = rimLip.clone();
+  rimLipBack.position.z = -width * 0.48;
+  wheel.add(rimLipBack);
+
+  // Disco freno metallico forato + pinza freno Brembo rossa
+  const rotor = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.48, radius * 0.48, width * 0.35, 24),
+    mats.gunmetal
+  );
+  rotor.rotation.x = Math.PI / 2;
+  wheel.add(rotor);
+
+  const caliper = new THREE.Mesh(
+    new THREE.BoxGeometry(radius * 0.22, radius * 0.34, width * 0.46),
+    mats.caliperMat
+  );
+  caliper.position.set(radius * 0.34, radius * 0.12, 0);
+  wheel.add(caliper);
+
+  // 5 doppie razze sportive a Y in lega gunmetal/cromo
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    [-0.14, 0.14].forEach((off) => {
+      const spoke = new THREE.Mesh(
+        new THREE.BoxGeometry(radius * 0.64, radius * 0.065, width * 0.16),
+        i % 2 === 0 ? mats.chrome : mats.gunmetal
+      );
+      spoke.rotation.z = a + off;
+      spoke.position.set(Math.cos(a + off) * radius * 0.32, Math.sin(a + off) * radius * 0.32, width * 0.42);
+      wheel.add(spoke);
+      const spokeBack = spoke.clone();
+      spokeBack.position.z = -width * 0.42;
+      wheel.add(spokeBack);
+    });
+  }
+
+  // Mozzo centrale
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.15, radius * 0.15, width * 1.04, 18),
+    mats.chrome
+  );
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+
+  g3SpinParts.push({ obj: wheel, axis: 'z' });
+  return wheel;
+}
+
+function addShadowMesh(group, mesh) {
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+function rebuildGarage3DVehicle() {
+  if (!g3VehicleRoot) return;
+  while (g3VehicleRoot.children.length) {
+    g3VehicleRoot.remove(g3VehicleRoot.children[0]);
+  }
+  g3SpinParts = [];
+  g3PaintMaterials = [];
+  g3AccentMaterials = [];
+  g3ExhaustPoints = [];
+
+  const v = getActiveGarageVehicle();
+  const mats = createGarageMaterials();
   const body = garageBodyStyle;
-  const isTurbo = garageTurboTimer > 0;
+  const g = new THREE.Group();
 
-  ctx.save();
-  const hoverY = vehicle.cat === 'aereo'
-    ? Math.sin(garageTime * 3.4) * 12 - 22
-    : Math.sin(garageTime * (garageMode === 'drive' ? 18 : 2.5)) * (garageMode === 'drive' ? 3 : 1.5);
-  ctx.translate(cx, cy + hoverY);
+  if (v.cat === 'auto') {
+    const isF1 = v.id === 'f1';
+    const isMonster = v.id === 'monster';
+    const isCyber = v.id === 'cyber';
+    const liftY = isMonster ? 0.85 : isF1 ? 0.34 : 0.36;
+    const wheelR = isMonster || body === 'armored' ? 0.68 : isF1 ? 0.44 : 0.46;
+    const wheelW = isMonster ? 0.46 : isF1 ? 0.44 : 0.34;
 
-  // Effetto NEON sottoscocca
-  if (garageFx === 'neon' || body === 'future') {
-    ctx.save();
-    const ng = ctx.createRadialGradient(0, 68, 12, 0, 68, 190);
-    ng.addColorStop(0, glow);
-    ng.addColorStop(0.5, col);
-    ng.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.55 + Math.sin(garageTime * 6) * 0.2;
-    ctx.fillStyle = ng;
-    ctx.beginPath();
-    ctx.ellipse(0, 68, 185, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+    if (isF1) {
+      // Formula 1 scocca aerodinamica 3D
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.6, 20), mats.paint);
+      nose.rotation.z = -Math.PI / 2;
+      nose.position.set(1.1, liftY + 0.15, 0);
+      addShadowMesh(g, nose);
 
-  // Effetto ARCOBALENO dietro al mezzo
-  if (garageFx === 'rainbow') {
-    ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#38BDF8', '#A855F7'].forEach((rc, idx) => {
-      ctx.save();
-      ctx.strokeStyle = rc;
-      ctx.lineWidth = 7;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      ctx.arc(0, 12, 165 - idx * 9, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.stroke();
-      ctx.restore();
-    });
-  }
+      const mono = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.48, 0.92), mats.paint);
+      mono.position.set(-0.25, liftY + 0.26, 0);
+      addShadowMesh(g, mono);
 
-  // Onda clacson / radar
-  if (garageHornWave > 0) {
-    ctx.save();
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 5;
-    ctx.globalAlpha = garageHornWave;
-    ctx.beginPath();
-    ctx.arc(0, 0, 120 + (1 - garageHornWave) * 140, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
+      // Sidepods scolpiti
+      [-0.74, 0.74].forEach((z) => {
+        const pod = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.44, 0.56), mats.paint);
+        pod.position.set(-0.32, liftY + 0.22, z);
+        addShadowMesh(g, pod);
+      });
 
-  ctx.save();
-  ctx.scale(sideScaleX, 1);
+      // Alettone anteriore + posteriore in carbonio
+      const fWing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 2.05), mats.carbon);
+      fWing.position.set(2.25, liftY - 0.04, 0);
+      addShadowMesh(g, fWing);
 
-  // Effetto FIAMME / TURBO dagli scarichi
-  if (garageFx === 'flames' || isTurbo) {
-    const flen = isTurbo ? 115 + Math.random() * 45 : 68 + Math.random() * 24;
-    const fx = vehicle.cat === 'aereo' ? -150 : -140;
-    const fy = vehicle.cat === 'aereo' ? 8 : 26;
-    ctx.save();
-    const fg = ctx.createLinearGradient(fx, fy, fx - flen, fy);
-    fg.addColorStop(0, '#FEF08A');
-    fg.addColorStop(0.45, '#F97316');
-    fg.addColorStop(1, 'rgba(239,68,68,0)');
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy - 18);
-    ctx.lineTo(fx - flen, fy);
-    ctx.lineTo(fx, fy + 18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
+      const rWing = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 1.85), mats.accent);
+      rWing.position.set(-1.95, liftY + 0.96, 0);
+      addShadowMesh(g, rWing);
 
-  // === DISEGNO PER CATEGORIA E MODELLO ===
-  const bodyGrad = ctx.createLinearGradient(0, -65, 0, 55);
-  bodyGrad.addColorStop(0, glow);
-  bodyGrad.addColorStop(0.35, col);
-  bodyGrad.addColorStop(1, dark);
+      const cock = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 16), mats.glass);
+      cock.scale.set(1.6, 0.8, 0.9);
+      cock.position.set(-0.1, liftY + 0.54, 0);
+      g.add(cock);
 
-  if (vehicle.cat === 'auto') {
-    const isMonster = vehicle.id === 'monster';
-    const isF1 = vehicle.id === 'f1';
-    const isCyber = vehicle.id === 'cyber';
-    const wheelR = isMonster || body === 'armored' ? 48 : isF1 ? 34 : 36;
-    const chassisY = isMonster ? -18 : 6;
-
-    // Alettone posteriore (Sport / F1 / Future)
-    if (body === 'sport' || body === 'future' || isF1) {
-      ctx.fillStyle = dark;
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-148, chassisY - 8);
-      ctx.lineTo(-168, chassisY - 52);
-      ctx.lineTo(-124, chassisY - 46);
-      ctx.lineTo(-122, chassisY - 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Scocca principale
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    if (isCyber || body === 'future') {
-      ctx.moveTo(-158, chassisY + 26);
-      ctx.lineTo(-132, chassisY - 26);
-      ctx.lineTo(14, chassisY - 56);
-      ctx.lineTo(156, chassisY - 8);
-      ctx.lineTo(164, chassisY + 26);
-    } else if (isF1) {
-      ctx.moveTo(-166, chassisY + 22);
-      ctx.lineTo(-144, chassisY - 22);
-      ctx.lineTo(-22, chassisY - 38);
-      ctx.lineTo(168, chassisY + 4);
-      ctx.lineTo(168, chassisY + 26);
+      g3ExhaustPoints.push(new THREE.Vector3(-1.85, liftY + 0.28, 0));
     } else if (isMonster) {
-      ctx.roundRect(-146, chassisY - 48, 292, 74, 18);
+      // Monster Truck con sospensioni cromate
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 1.95), mats.paint);
+      cab.position.set(0, liftY + 0.42, 0);
+      addShadowMesh(g, cab);
+
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 1.78), mats.paint);
+      top.position.set(0.2, liftY + 1.1, 0);
+      addShadowMesh(g, top);
+
+      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.56, 1.66), mats.glass);
+      wind.position.set(0.24, liftY + 1.12, 0);
+      g.add(wind);
+
+      [-0.55, -0.18, 0.18, 0.55].forEach((z) => {
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.14, 14), mats.headLed);
+        lamp.rotation.z = Math.PI / 2;
+        lamp.position.set(0.82, liftY + 1.56, z);
+        g.add(lamp);
+      });
+
+      [[-1.25, -0.88], [-1.25, 0.88], [1.25, -0.88], [1.25, 0.88]].forEach(([x, z]) => {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.78, 12), mats.chrome);
+        strut.position.set(x, liftY - 0.05, z * 0.75);
+        g.add(strut);
+      });
+      g3ExhaustPoints.push(new THREE.Vector3(-1.75, liftY + 0.25, -0.5), new THREE.Vector3(-1.75, liftY + 0.25, 0.5));
     } else {
-      ctx.moveTo(-155, chassisY + 26);
-      ctx.quadraticCurveTo(-152, chassisY - 22, -92, chassisY - 26);
-      ctx.quadraticCurveTo(-24, chassisY - 68, 56, chassisY - 48);
-      ctx.quadraticCurveTo(132, chassisY - 30, 162, chassisY + 4);
-      ctx.lineTo(162, chassisY + 26);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+      // Supercar / Cyber Auto scolpita multi-livello (carrozzeria bassa, passaruota muscolosi, abitacolo a goccia!)
+      const lowerShape = new THREE.Shape();
+      if (isCyber || body === 'future') {
+        lowerShape.moveTo(-2.3, 0.06);
+        lowerShape.lineTo(-2.18, 0.64);
+        lowerShape.lineTo(-0.35, 0.72);
+        lowerShape.lineTo(1.85, 0.54);
+        lowerShape.lineTo(2.38, 0.2);
+        lowerShape.lineTo(2.26, 0.02);
+        lowerShape.lineTo(-2.3, 0.02);
+      } else {
+        lowerShape.moveTo(-2.28, 0.08);
+        lowerShape.quadraticCurveTo(-2.26, 0.66, -1.45, 0.72);
+        lowerShape.quadraticCurveTo(-0.2, 0.76, 0.95, 0.66);
+        lowerShape.quadraticCurveTo(1.85, 0.56, 2.34, 0.26);
+        lowerShape.quadraticCurveTo(2.42, 0.1, 2.24, 0.02);
+        lowerShape.lineTo(-2.28, 0.04);
+      }
+      const lowerGeo = new THREE.ExtrudeGeometry(lowerShape, {
+        depth: 1.66,
+        bevelEnabled: true,
+        bevelThickness: 0.16,
+        bevelSize: 0.12,
+        bevelSegments: 6
+      });
+      lowerGeo.translate(0, 0, -0.83);
+      const chassis = new THREE.Mesh(lowerGeo, mats.paint);
+      chassis.position.y = liftY;
+      addShadowMesh(g, chassis);
 
-    // Striscia racing per carrozzeria Sportiva
-    if (body === 'sport') {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(-130, chassisY + 2, 265, 11);
-      ctx.globalAlpha = 1;
+      // 4 Passaruota muscolosi scolpiti (fender flares)
+      [[-1.36, -0.86], [-1.36, 0.86], [1.38, -0.84], [1.38, 0.84]].forEach(([fx, fz]) => {
+        const fender = new THREE.Mesh(new THREE.SphereGeometry(0.62, 22, 16), mats.paint);
+        fender.scale.set(1.22, 0.62, 0.44);
+        fender.position.set(fx, liftY + 0.44, fz);
+        addShadowMesh(g, fender);
+      });
+
+      // Abitacolo filante in vetro fumé + tetto verniciato
+      const cabinShape = new THREE.Shape();
+      cabinShape.moveTo(-1.35, 0.64);
+      cabinShape.quadraticCurveTo(-0.75, 1.18, 0.18, 1.16);
+      cabinShape.quadraticCurveTo(0.88, 1.06, 1.32, 0.62);
+      cabinShape.lineTo(-1.35, 0.64);
+      const cabinGeo = new THREE.ExtrudeGeometry(cabinShape, {
+        depth: 1.14,
+        bevelEnabled: true,
+        bevelThickness: 0.14,
+        bevelSize: 0.1,
+        bevelSegments: 5
+      });
+      cabinGeo.translate(0, 0, -0.57);
+      const cabinGlass = new THREE.Mesh(cabinGeo, mats.glass);
+      cabinGlass.position.y = liftY;
+      addShadowMesh(g, cabinGlass);
+
+      // Tetto centrale verniciato + feritoie cofano motore posteriore
+      const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.08, 1.04), mats.paint);
+      roofCap.position.set(-0.22, liftY + 1.19, 0);
+      addShadowMesh(g, roofCap);
+
+      for (let s = 0; s < 4; s++) {
+        const louver = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.86), mats.carbon);
+        louver.position.set(-1.12 - s * 0.22, liftY + 0.78 - s * 0.02, 0);
+        louver.rotation.z = 0.22;
+        g.add(louver);
+      }
+
+      // Specchietti retrovisori aerodinamici + prese d'aria laterali in carbonio
+      [-1.08, 1.08].forEach((sz) => {
+        const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.18), mats.paint);
+        mirror.position.set(0.55, liftY + 0.76, sz);
+        g.add(mirror);
+        const intake = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.28, 0.14), mats.carbon);
+        intake.position.set(-0.32, liftY + 0.34, sz * 0.91);
+        g.add(intake);
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.14), mats.carbon);
+        skirt.position.set(0, liftY + 0.04, sz * 0.92);
+        g.add(skirt);
+      });
+
+      // Splitter anteriore in carbonio
+      const splitter = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 1.98), mats.carbon);
+      splitter.position.set(2.34, liftY + 0.03, 0);
+      g.add(splitter);
+
+      // Diffusore posteriore in carbonio con 4 pinne verticali
+      const diff = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 1.88), mats.carbon);
+      diff.position.set(-2.22, liftY + 0.1, 0);
+      g.add(diff);
+      [-0.62, -0.22, 0.22, 0.62].forEach((fz) => {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.04), mats.carbon);
+        fin.position.set(-2.34, liftY + 0.08, fz);
+        g.add(fin);
+      });
+
+      // 4 Scarichi sportivi cromati (doppio sinistro + doppio destro)
+      [-0.56, -0.38, 0.38, 0.56].forEach((z, idx) => {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.078, 0.28, 18), mats.chrome);
+        pipe.rotation.z = Math.PI / 2;
+        pipe.position.set(-2.42, liftY + 0.14, z);
+        g.add(pipe);
+        const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.3, 14), mats.carbon);
+        bore.rotation.z = Math.PI / 2;
+        bore.position.set(-2.43, liftY + 0.14, z);
+        g.add(bore);
+        if (idx === 0 || idx === 3) {
+          g3ExhaustPoints.push(new THREE.Vector3(-2.54, liftY + 0.14, z > 0 ? 0.47 : -0.47));
+        }
+      });
     }
 
-    // Paraurti rinforzati per carrozzeria Corazzata
+    // Fari LED anteriori & doppie lame LED posteriori
+    const frontX = isF1 ? 2.1 : isMonster ? 1.72 : 2.38;
+    const rearX = isF1 ? -1.85 : isMonster ? -1.72 : -2.42;
+    [-0.66, 0.66].forEach((z) => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.42), mats.headLed);
+      hl.position.set(frontX, liftY + 0.34, z);
+      g.add(hl);
+    });
+    if (isF1 || isMonster) {
+      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.5), mats.tailLed);
+      tailBar.position.set(rearX, liftY + 0.46, 0);
+      g.add(tailBar);
+    } else {
+      [-0.64, 0.64].forEach((z) => {
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.54), mats.tailLed);
+        tl.position.set(rearX, liftY + 0.52, z);
+        g.add(tl);
+      });
+      const centerStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 1.72), mats.tailLed);
+      centerStrip.position.set(rearX, liftY + 0.52, 0);
+      g.add(centerStrip);
+    }
+
+    // 4 Ruote 3D dettagliate
+    const wx = isF1 ? 1.55 : isMonster ? 1.32 : 1.38;
+    const wz = isMonster ? 1.12 : 0.96;
+    [[-wx, -wz], [-wx, wz], [wx, -wz], [wx, wz]].forEach(([x, z]) => {
+      const w = buildDetailedWheel(wheelR, wheelW, mats, body === 'future' || garageFx === 'neon');
+      w.position.set(x, wheelR, z);
+      g.add(w);
+    });
+
+    // Kit Carrozzeria extra (Sport / Corazzata / Futuristica)
+    if (body === 'sport' || body === 'future') {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 2.02), body === 'future' ? mats.neonMat : mats.carbon);
+      wing.position.set(-2.14, liftY + 1.14, 0);
+      wing.rotation.z = 0.08;
+      addShadowMesh(g, wing);
+      // Endplates laterali dell'alettone
+      [-1.02, 1.02].forEach((ez) => {
+        const ep = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.28, 0.05), mats.carbon);
+        ep.position.set(-2.14, liftY + 1.12, ez);
+        g.add(ep);
+      });
+      [-0.58, 0.58].forEach((z) => {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.52, 0.06), mats.carbon);
+        strut.position.set(-2.08, liftY + 0.88, z);
+        strut.rotation.z = -0.18;
+        g.add(strut);
+      });
+    }
     if (body === 'armored') {
-      ctx.fillStyle = '#475569';
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(142, chassisY - 8, 28, 38, 8);
-      ctx.roundRect(-168, chassisY - 6, 26, 36, 8);
-      ctx.fill();
-      ctx.stroke();
+      const bullbar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, 2.05), mats.chrome);
+      bullbar.position.set(frontX + 0.16, liftY + 0.26, 0);
+      addShadowMesh(g, bullbar);
     }
+  } else if (v.cat === 'moto') {
+    const isTron = v.id === 'cybermoto' || body === 'future';
+    const isChopper = v.id === 'chopper';
+    const wheelR = v.id === 'cross' || body === 'armored' ? 0.56 : 0.52;
 
-    // Vetro / Cupolino
-    ctx.fillStyle = body === 'future' ? '#38BDF8' : '#BAE6FD';
-    ctx.beginPath();
-    ctx.moveTo(-62, chassisY - 22);
-    ctx.quadraticCurveTo(0, chassisY - 56, 66, chassisY - 22);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Fari anteriori / fanali posteriori
-    ctx.fillStyle = '#FEF08A';
-    ctx.beginPath();
-    ctx.ellipse(152, chassisY + 6, 12, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#EF4444';
-    ctx.beginPath();
-    ctx.ellipse(-148, chassisY + 8, 10, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ruote girevoli
-    [-92, 96].forEach((wx) => {
-      const wy = chassisY + 34;
-      ctx.save();
-      ctx.translate(wx, wy);
-      ctx.rotate(wheelSpin);
-      ctx.fillStyle = '#0F172A';
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = body === 'future' ? '#38BDF8' : '#E2E8F0';
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR * 0.54, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = dark;
-      ctx.lineWidth = 4;
-      for (let s = 0; s < 4; s++) {
-        const sa = (s * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(sa) * -wheelR * 0.48, Math.sin(sa) * -wheelR * 0.48);
-        ctx.lineTo(Math.cos(sa) * wheelR * 0.48, Math.sin(sa) * wheelR * 0.48);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
-  } else if (vehicle.cat === 'moto') {
-    const isTron = vehicle.id === 'cybermoto' || body === 'future';
-    const isChopper = vehicle.id === 'chopper';
-    const wheelR = vehicle.id === 'cross' || body === 'armored' ? 42 : 38;
-
-    // Ruote moto
-    [-96, 102].forEach((wx) => {
-      ctx.save();
-      ctx.translate(wx, 34);
-      ctx.rotate(wheelSpin);
-      ctx.fillStyle = '#0F172A';
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = isTron ? '#38BDF8' : '#CBD5E1';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR * 0.66, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+    [-1.28, 1.34].forEach((x) => {
+      const w = buildDetailedWheel(wheelR, 0.28, mats, isTron);
+      w.position.set(x, wheelR, 0);
+      g.add(w);
     });
 
-    // Telaio e carena moto
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    if (isChopper) {
-      ctx.moveTo(-110, 20);
-      ctx.lineTo(-22, -6);
-      ctx.lineTo(66, -42);
-      ctx.lineTo(106, 26);
-      ctx.lineTo(10, 32);
-    } else {
-      ctx.moveTo(-124, 6);
-      ctx.quadraticCurveTo(-55, -24, 18, -32);
-      ctx.quadraticCurveTo(96, -40, 128, 8);
-      ctx.quadraticCurveTo(54, 34, -44, 34);
+    [-0.18, 0.18].forEach((z) => {
+      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, isChopper ? 1.55 : 1.22, 14), mats.chrome);
+      fork.position.set(isChopper ? 0.92 : 1.05, 0.96, z);
+      fork.rotation.z = isChopper ? 0.55 : 0.34;
+      g.add(fork);
+    });
+
+    const engine = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.58, 0.56), mats.gunmetal);
+    engine.position.set(-0.08, 0.68, 0);
+    addShadowMesh(g, engine);
+
+    const fairing = new THREE.Mesh(new THREE.SphereGeometry(0.75, 28, 20), mats.paint);
+    fairing.scale.set(1.85, 0.65, 0.62);
+    fairing.position.set(0.22, 1.08, 0);
+    addShadowMesh(g, fairing);
+
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.46), mats.carbon);
+    seat.position.set(-0.78, 1.08, 0);
+    seat.rotation.z = -0.14;
+    g.add(seat);
+
+    const screen = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 16), mats.glass);
+    screen.scale.set(1.2, 0.85, 0.72);
+    screen.position.set(0.86, 1.42, 0);
+    g.add(screen);
+
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), mats.headLed);
+    hl.position.set(1.48, 1.14, 0);
+    g.add(hl);
+
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.12, 12), mats.chrome);
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(0.72, 1.42, 0);
+    g.add(bar);
+
+    [-0.26, 0.26].forEach((z) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 1.15, 16), mats.chrome);
+      pipe.rotation.z = Math.PI / 2 - 0.16;
+      pipe.position.set(-1.05, 0.62, z);
+      g.add(pipe);
+      g3ExhaustPoints.push(new THREE.Vector3(-1.62, 0.72, z));
+    });
+
+    if (isTron || body === 'sport') {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.52), mats.neonMat);
+      strip.position.set(0.1, 1.04, 0);
+      g.add(strip);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Manubrio e parabrezza
-    ctx.fillStyle = '#38BDF8';
-    ctx.beginPath();
-    ctx.moveTo(46, -32);
-    ctx.quadraticCurveTo(88, -62, 112, -16);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Faro laser frontale
-    ctx.fillStyle = '#FEF08A';
-    ctx.beginPath();
-    ctx.arc(118, -4, 10, 0, Math.PI * 2);
-    ctx.fill();
   } else {
-    // AEREI & NAVICELLA
-    const isShuttle = vehicle.id === 'shuttle';
-    const isBiplano = vehicle.id === 'biplano';
+    // AEREI & NAVICELLA SPAZIALE 3D
+    const isShuttle = v.id === 'shuttle';
+    const isBiplano = v.id === 'biplano';
+    const isJumbo = v.id === 'jumbo';
+    const flyY = 1.42;
 
-    // Ala posteriore verticale (coda)
-    ctx.fillStyle = dark;
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-132, 0);
-    ctx.lineTo(-164, -74);
-    ctx.lineTo(-104, -70);
-    ctx.lineTo(-82, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const fuse = new THREE.Mesh(
+      new THREE.CylinderGeometry(isJumbo || isShuttle ? 0.48 : 0.34, isJumbo ? 0.44 : 0.26, 4.1, 32),
+      mats.paint
+    );
+    fuse.rotation.z = Math.PI / 2;
+    fuse.position.set(0, flyY, 0);
+    addShadowMesh(g, fuse);
 
-    // Fusoliera
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    if (isShuttle || body === 'future') {
-      ctx.moveTo(-152, 24);
-      ctx.lineTo(-136, -24);
-      ctx.quadraticCurveTo(44, -44, 174, 4);
-      ctx.quadraticCurveTo(44, 38, -152, 24);
-    } else {
-      ctx.ellipse(6, 4, 158, 34, 0, 0, Math.PI * 2);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const nose = new THREE.Mesh(
+      new THREE.ConeGeometry(isJumbo || isShuttle ? 0.48 : 0.34, 1.25, 32),
+      isShuttle ? mats.carbon : mats.paint
+    );
+    nose.rotation.z = -Math.PI / 2;
+    nose.position.set(2.65, flyY, 0);
+    addShadowMesh(g, nose);
 
-    // Ali principali
-    ctx.fillStyle = body === 'sport' ? '#FACC15' : col;
-    ctx.beginPath();
-    ctx.moveTo(-36, 12);
-    ctx.lineTo(-82, 74);
-    ctx.lineTo(18, 72);
-    ctx.lineTo(54, 12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), mats.glass);
+    cockpit.scale.set(1.75, 0.75, 0.78);
+    cockpit.position.set(1.38, flyY + 0.28, 0);
+    g.add(cockpit);
+
+    const wingSpan = isJumbo ? 5.2 : isShuttle ? 3.8 : 4.4;
+    const wingGeo = new THREE.BoxGeometry(isShuttle ? 1.9 : 1.05, 0.1, wingSpan);
+    const wings = new THREE.Mesh(wingGeo, body === 'sport' ? mats.accent : mats.paint);
+    wings.position.set(isShuttle ? -0.45 : 0.15, flyY - 0.04, 0);
+    addShadowMesh(g, wings);
 
     if (isBiplano) {
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.roundRect(-42, -58, 92, 16, 8);
-      ctx.fill();
-      ctx.stroke();
+      const topWing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.09, 4.3), mats.paint);
+      topWing.position.set(0.35, flyY + 0.78, 0);
+      addShadowMesh(g, topWing);
+      const propGroup = new THREE.Group();
+      propGroup.position.set(3.26, flyY, 0);
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.45, 0.14), mats.chrome);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.45), mats.chrome);
+      propGroup.add(blade1, blade2);
+      g.add(propGroup);
+      g3SpinParts.push({ obj: propGroup, axis: 'x' });
     }
 
-    // Cabina pilota
-    ctx.fillStyle = '#7DD3FC';
-    ctx.beginPath();
-    ctx.ellipse(84, -12, 36, 16, 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.1), mats.accent);
+    tailFin.position.set(-1.75, flyY + 0.65, 0);
+    tailFin.rotation.z = 0.25;
+    addShadowMesh(g, tailFin);
 
-    // Elica per biplano
-    if (isBiplano) {
-      ctx.strokeStyle = '#F8FAFC';
-      ctx.lineWidth = 6;
-      const pH = 38 + Math.sin(garageTime * 42) * 14;
-      ctx.beginPath();
-      ctx.moveTo(168, -pH);
-      ctx.lineTo(168, pH);
-      ctx.stroke();
+    const hTail = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 1.85), mats.paint);
+    hTail.position.set(-1.82, flyY + 0.08, 0);
+    addShadowMesh(g, hTail);
+
+    const engineOffsets = isJumbo ? [-1.5, -0.75, 0.75, 1.5] : isShuttle ? [-0.34, 0, 0.34] : [-0.32, 0.32];
+    engineOffsets.forEach((z) => {
+      const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.75, 18), mats.chrome);
+      eng.rotation.z = Math.PI / 2;
+      eng.position.set(isJumbo ? 0.2 : -2.15, isJumbo ? flyY - 0.24 : flyY, z);
+      g.add(eng);
+      g3ExhaustPoints.push(new THREE.Vector3(isJumbo ? -0.22 : -2.56, isJumbo ? flyY - 0.24 : flyY, z));
+    });
+
+    if (body === 'future') {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.05, 12, 28), mats.neonMat);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(-1.2, flyY, 0);
+      g.add(ring);
     }
   }
 
-  ctx.restore();
+  // === EFFETTI 3D SPECIALI AGGANCIATI AL VEICOLO ===
+  // 1) Fiamme / Postbruciatori volumetrici additivi 3D (nucleo blu-bianco + arancio + alone rosso)
+  g3FlameGroup = new THREE.Group();
+  const flameHaloMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false });
+  const flameMidMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false });
+  const flameCoreMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  (g3ExhaustPoints.length ? g3ExhaustPoints : [new THREE.Vector3(-2.3, 0.55, 0)]).forEach((pt) => {
+    const halo = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.55, 16, 1, true), flameHaloMat);
+    halo.rotation.z = Math.PI / 2;
+    halo.position.set(pt.x - 0.78, pt.y, pt.z);
+    const mid = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.15, 16, 1, true), flameMidMat);
+    mid.rotation.z = Math.PI / 2;
+    mid.position.set(pt.x - 0.58, pt.y, pt.z);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.65, 14), flameCoreMat);
+    core.rotation.z = Math.PI / 2;
+    core.position.set(pt.x - 0.32, pt.y, pt.z);
+    g3FlameGroup.add(halo, mid, core);
+  });
+  g.add(g3FlameGroup);
 
-  // Indicatore prospettiva 360° (fari accesi quando ruota frontalmente, fanali dietro)
-  if (garageMode === '360' && frontFactor > 0.35) {
-    ctx.save();
-    ctx.globalAlpha = frontFactor * 0.72;
-    if (isFrontView) {
-      const hg = ctx.createRadialGradient(0, 12, 8, 0, 12, 110);
-      hg.addColorStop(0, '#FEF9C3');
-      hg.addColorStop(1, 'rgba(254, 249, 195, 0)');
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.arc(-44, 12, 46, 0, Math.PI * 2);
-      ctx.arc(44, 12, 46, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (isRearView) {
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.65)';
-      ctx.beginPath();
-      ctx.arc(-42, 12, 22, 0, Math.PI * 2);
-      ctx.arc(42, 12, 22, 0, Math.PI * 2);
-      ctx.fill();
+  // 2) Ologramma wireframe overlay
+  g3HoloWireGroup = new THREE.Group();
+  const holoWire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.65, 1),
+    new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  holoWire.position.set(0, 1.2, 0);
+  g3HoloWireGroup.add(holoWire);
+  g.add(g3HoloWireGroup);
+
+  // 3) Fulmini 3D
+  g3LightningGroup = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const pts = [];
+    for (let s = 0; s < 7; s++) {
+      pts.push(new THREE.Vector3(-2.1 + s * 0.7, 0.5 + Math.random() * 1.4, (Math.random() - 0.5) * 2.2));
     }
-    ctx.restore();
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+    g3LightningGroup.add(line);
   }
+  g.add(g3LightningGroup);
 
-  // Effetto FULMINI intorno al veicolo
-  if (garageFx === 'lightning') {
-    ctx.save();
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 3.5;
-    for (let b = 0; b < 3; b++) {
-      ctx.beginPath();
-      let lx = -130 + b * 110;
-      let ly = -64 + Math.random() * 120;
-      ctx.moveTo(lx, ly);
-      for (let s = 0; s < 4; s++) {
-        lx += (Math.random() - 0.5) * 44;
-        ly += (Math.random() - 0.5) * 34;
-        ctx.lineTo(lx, ly);
-      }
-      ctx.stroke();
+  // 4) Anelli Arcobaleno 3D
+  g3RainbowRings = [];
+  const rbCols = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x38bdf8, 0xa855f7];
+  rbCols.forEach((rc, idx) => {
+    const rMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(2.1 + idx * 0.16, 0.032, 10, 48),
+      new THREE.MeshBasicMaterial({ color: rc, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    rMesh.position.set(0, 1.15, 0);
+    rMesh.rotation.y = Math.PI / 2;
+    g.add(rMesh);
+    g3RainbowRings.push(rMesh);
+  });
+
+  g3VehicleRoot.add(g);
+  updateGarage3DFxVisibility();
+}
+
+function updateGarage3DFxVisibility() {
+  const showNeon = garageFx === 'neon' || garageBodyStyle === 'future';
+  if (g3UnderglowLight) {
+    g3UnderglowLight.visible = showNeon;
+    g3UnderglowLight.color.set(garageColorObj.hex);
+  }
+  if (g3UnderglowRing) {
+    g3UnderglowRing.visible = showNeon;
+    g3UnderglowRing.material.color.set(garageColorObj.glow);
+  }
+  if (g3FlameGroup) g3FlameGroup.visible = garageFx === 'flames' || garageTurboTimer > 0;
+  if (g3LightningGroup) g3LightningGroup.visible = garageFx === 'lightning';
+  if (g3HoloWireGroup) g3HoloWireGroup.visible = garageFx === 'holo';
+  if (g3HoloScanPlane) g3HoloScanPlane.visible = garageFx === 'holo';
+  g3RainbowRings.forEach((r) => { r.visible = garageFx === 'rainbow'; });
+}
+
+function initGarageThreeScene() {
+  if (!garageCanvas || typeof THREE === 'undefined' || g3Renderer) return;
+  try {
+    g3Renderer = new THREE.WebGLRenderer({ canvas: garageCanvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    g3Renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    g3Renderer.setSize(garageCanvas.clientWidth || 920, garageCanvas.clientHeight || 470, false);
+    g3Renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    g3Renderer.toneMappingExposure = 1.02;
+    g3Renderer.outputEncoding = THREE.sRGBEncoding;
+    g3Renderer.shadowMap.enabled = true;
+    g3Renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    g3Scene = new THREE.Scene();
+    g3Scene.background = new THREE.Color(0x050811);
+    g3Scene.fog = new THREE.FogExp2(0x050811, 0.044);
+    g3Scene.environment = buildStudioEnvMap(g3Renderer);
+
+    g3Camera = new THREE.PerspectiveCamera(42, 920 / 470, 0.1, 140);
+    g3Camera.position.set(5.2, 2.3, 5.2);
+
+    // Illuminazione fotografica da salone auto di lusso (contrasto ricco, zero sovraesposizione)
+    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x050811, 0.42);
+    g3Scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
+    keyLight.position.set(6, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 28;
+    keyLight.shadow.bias = -0.0005;
+    const d = 6.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    g3Scene.add(keyLight);
+
+    const rimCyan = new THREE.DirectionalLight(0x38bdf8, 0.95);
+    rimCyan.position.set(-8, 4.5, -6);
+    g3Scene.add(rimCyan);
+
+    const rimWarm = new THREE.DirectionalLight(0xf59e0b, 0.55);
+    rimWarm.position.set(7, 3.2, -7);
+    g3Scene.add(rimWarm);
+
+    // === 1) SHOWROOM 360° DI LUSSO ===
+    g3ShowroomGroup = new THREE.Group();
+    const floorTex = createShowroomFloorTexture();
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(36, 64),
+      new THREE.MeshPhysicalMaterial({
+        map: floorTex,
+        color: 0xffffff,
+        metalness: 0.35,
+        roughness: 0.28,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.18
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    g3ShowroomGroup.add(floor);
+
+    const pedana = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.45, 3.68, 0.12, 64),
+      new THREE.MeshPhysicalMaterial({ color: 0x0b101d, metalness: 0.72, roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 })
+    );
+    pedana.position.y = -0.06;
+    pedana.receiveShadow = true;
+    g3ShowroomGroup.add(pedana);
+
+    g3TurntableRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.52, 0.036, 14, 72),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    g3TurntableRing.rotation.x = Math.PI / 2;
+    g3TurntableRing.position.y = 0.015;
+    g3ShowroomGroup.add(g3TurntableRing);
+
+    // Archi luminosi architettonici sullo sfondo dello showroom
+    [-7, 0, 7].forEach((zOff) => {
+      const studioArch = new THREE.Mesh(
+        new THREE.TorusGeometry(11.5, 0.06, 10, 48, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.45 })
+      );
+      studioArch.position.set(0, -0.2, zOff - 5);
+      g3ShowroomGroup.add(studioArch);
+    });
+    g3Scene.add(g3ShowroomGroup);
+
+    // === 2) PISTA TEST DRIVE 3D (Auto & Moto) ===
+    g3RoadGroup = new THREE.Group();
+    const roadMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 140),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.3, roughness: 0.55 })
+    );
+    roadMesh.rotation.x = -Math.PI / 2;
+    roadMesh.rotation.z = Math.PI / 2;
+    roadMesh.receiveShadow = true;
+    g3RoadGroup.add(roadMesh);
+
+    g3RoadDashes = [];
+    for (let i = 0; i < 16; i++) {
+      const dash = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.02, 0.22),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      dash.position.set(-40 + i * 6.5, 0.02, 0);
+      g3RoadGroup.add(dash);
+      g3RoadDashes.push(dash);
     }
-    ctx.restore();
-  }
+    g3RoadArches = [];
+    for (let a = 0; a < 8; a++) {
+      const arch = new THREE.Mesh(
+        new THREE.TorusGeometry(5.8, 0.11, 10, 36, Math.PI),
+        new THREE.MeshBasicMaterial({ color: a % 2 === 0 ? 0x38bdf8 : 0xec4899 })
+      );
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(-35 + a * 12, 0, 0);
+      g3RoadGroup.add(arch);
+      g3RoadArches.push(arch);
+    }
+    g3RoadGroup.visible = false;
+    g3Scene.add(g3RoadGroup);
 
-  // Effetto OLOGRAMMA SCI-FI (linee scan laser)
-  if (garageFx === 'holo') {
-    const scanY = -80 + ((garageTime * 95) % 165);
-    ctx.save();
-    ctx.strokeStyle = '#22D3EE';
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.78;
-    ctx.beginPath();
-    ctx.moveTo(-175, scanY);
-    ctx.lineTo(175, scanY);
-    ctx.stroke();
-    ctx.restore();
-  }
+    // === 3) CIELO TEST DRIVE 3D (Aerei) ===
+    g3SkyGroup = new THREE.Group();
+    g3SkyRings = [];
+    for (let r = 0; r < 6; r++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.8, 0.14, 14, 40),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(10 + r * 14, 1.5, (r % 2 === 0 ? 1 : -1) * 0.6);
+      g3SkyGroup.add(ring);
+      g3SkyRings.push(ring);
+    }
+    g3SkyClouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+    for (let c = 0; c < 14; c++) {
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(1.4 + (c % 3) * 0.6, 12, 10), cloudMat);
+      cl.scale.set(2.2, 0.7, 1.3);
+      cl.position.set(-30 + c * 9, -2.5 + (c % 4) * 2.8, (c % 2 === 0 ? 1 : -1) * (5 + (c % 4) * 2));
+      g3SkyGroup.add(cl);
+      g3SkyClouds.push(cl);
+    }
+    g3SkyGroup.visible = false;
+    g3Scene.add(g3SkyGroup);
 
-  ctx.restore();
+    // Underglow Neon & Piano Scanner Ologramma
+    g3UnderglowLight = new THREE.PointLight(0xef4444, 3.2, 7.5);
+    g3UnderglowLight.position.set(0, 0.35, 0);
+    g3Scene.add(g3UnderglowLight);
+
+    g3UnderglowRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 2.35, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, side: THREE.DoubleSide })
+    );
+    g3UnderglowRing.rotation.x = -Math.PI / 2;
+    g3UnderglowRing.position.y = 0.03;
+    g3Scene.add(g3UnderglowRing);
+
+    g3HoloScanPlane = new THREE.Mesh(
+      new THREE.RingGeometry(0.1, 3.1, 48),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+    );
+    g3HoloScanPlane.rotation.x = -Math.PI / 2;
+    g3HoloScanPlane.position.y = 1.0;
+    g3Scene.add(g3HoloScanPlane);
+
+    g3VehicleRoot = new THREE.Group();
+    g3Scene.add(g3VehicleRoot);
+    rebuildGarage3DVehicle();
+  } catch (err) {
+    console.warn('WebGL fallback:', err);
+  }
 }
 
 function renderGarageFrame() {
-  if (!garageCtx || !garageCanvas) return;
-  const ctx = garageCtx;
+  if (!g3Renderer || !g3Scene || !g3Camera) return;
   const vehicle = getActiveGarageVehicle();
   garageTime += 0.016;
   if (garageTurboTimer > 0) garageTurboTimer = Math.max(0, garageTurboTimer - 0.016);
   if (garageHornWave > 0) garageHornWave = Math.max(0, garageHornWave - 0.03);
 
-  const hudEl = document.getElementById('garage-hud-badge');
+  // Sync canvas dimensions cleanly
+  const w = garageCanvas.clientWidth || 920;
+  const h = garageCanvas.clientHeight || 470;
+  if (garageCanvas.width !== Math.round(w * g3Renderer.getPixelRatio()) || garageCanvas.height !== Math.round(h * g3Renderer.getPixelRatio())) {
+    g3Renderer.setSize(w, h, false);
+    g3Camera.aspect = w / h;
+    g3Camera.updateProjectionMatrix();
+  }
 
-  if (garageMode === '360') {
+  const hudEl = document.getElementById('garage-hud-badge');
+  const isDrive = garageMode === 'drive';
+  const isAir = vehicle.cat === 'aereo';
+
+  if (g3ShowroomGroup) g3ShowroomGroup.visible = !isDrive;
+  if (g3RoadGroup) g3RoadGroup.visible = isDrive && !isAir;
+  if (g3SkyGroup) g3SkyGroup.visible = isDrive && isAir;
+
+  if (isDrive) {
+    g3Scene.background.setHex(isAir ? 0x0284c7 : 0x09061a);
+    g3Scene.fog.color.setHex(isAir ? 0x38bdf8 : 0x09061a);
+    const speedFactor = garageTurboTimer > 0 ? 1.55 : 1.0;
+    const speedKmh = Math.round(vehicle.maxSpeed * (0.78 + Math.sin(garageTime * 2.5) * 0.05) * speedFactor);
+    if (hudEl) hudEl.textContent = `🏁 TEST DRIVE 3D • ${speedKmh} km/h • ${vehicle.icon} ${vehicle.name}`;
+
+    const moveStep = garageTurboTimer > 0 ? 1.35 : 0.65;
+    if (!isAir) {
+      g3RoadDashes.forEach((d) => {
+        d.position.x -= moveStep;
+        if (d.position.x < -42) d.position.x += 104;
+      });
+      g3RoadArches.forEach((a) => {
+        a.position.x -= moveStep;
+        if (a.position.x < -38) a.position.x += 96;
+      });
+    } else {
+      g3SkyRings.forEach((r) => {
+        r.position.x -= moveStep * 1.15;
+        if (r.position.x < -18) r.position.x += 84;
+      });
+      g3SkyClouds.forEach((c) => {
+        c.position.x -= moveStep * 0.65;
+        if (c.position.x < -40) c.position.x += 126;
+      });
+    }
+
+    // Dynamic chase camera + FOV speed rush during Turbo!
+    const targetFov = garageTurboTimer > 0 ? 60 : 46;
+    g3Camera.fov += (targetFov - g3Camera.fov) * 0.1;
+    g3Camera.updateProjectionMatrix();
+    const shake = garageTurboTimer > 0 ? (Math.random() - 0.5) * 0.08 : 0;
+    g3Camera.position.set(-5.6 + shake, 2.35 + shake, 3.1 + Math.sin(garageTime * 1.2) * 0.45);
+    g3Camera.lookAt(1.2, isAir ? 1.45 : 0.85, 0);
+    g3VehicleRoot.position.y = isAir ? Math.sin(garageTime * 3.5) * 0.22 : Math.sin(garageTime * 24) * 0.025;
+    g3VehicleRoot.rotation.z = isAir ? Math.sin(garageTime * 2.2) * 0.08 : 0;
+  } else {
+    g3Scene.background.setHex(0x060b16);
+    g3Scene.fog.color.setHex(0x060b16);
     if (garageAuto360 && !garageDragActive) {
-      garageAngle = (garageAngle + 0.014) % (Math.PI * 2);
+      garageAngle = (garageAngle + 0.009) % (Math.PI * 2);
     }
     const deg = Math.round(((garageAngle * 180) / Math.PI + 360) % 360);
-    if (hudEl) hudEl.textContent = `🔄 360° • ${deg}° • ${vehicle.icon} ${vehicle.name}`;
+    if (hudEl) hudEl.textContent = `🔄 3D 360° • ${deg}° • ${vehicle.icon} ${vehicle.name}`;
 
-    // Showroom tecnologico scuro con riflettori
-    const bg = ctx.createLinearGradient(0, 0, 0, 470);
-    bg.addColorStop(0, '#020617');
-    bg.addColorStop(0.55, '#0F172A');
-    bg.addColorStop(1, '#1E293B');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 920, 470);
-
-    // Riflettori showroom
-    [220, 460, 700].forEach((sx) => {
-      const sg = ctx.createRadialGradient(sx, 0, 10, sx, 160, 260);
-      sg.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
-      sg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, 0, 920, 470);
-    });
-
-    // Pedana girevole 360° olografica
-    ctx.save();
-    const pg = ctx.createRadialGradient(460, 345, 25, 460, 345, 295);
-    pg.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-    pg.addColorStop(0.7, 'rgba(30, 41, 59, 0.92)');
-    pg.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
-    ctx.fillStyle = pg;
-    ctx.beginPath();
-    ctx.ellipse(460, 345, 300, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-
-    // Tacche rotanti sulla pedana
-    for (let t = 0; t < 12; t++) {
-      const ta = garageAngle + (t / 12) * Math.PI * 2;
-      const tx = 460 + Math.cos(ta) * 268;
-      const ty = 345 + Math.sin(ta) * 52;
-      ctx.fillStyle = '#7DD3FC';
-      ctx.beginPath();
-      ctx.arc(tx, ty, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    drawGarageVehicle(ctx, vehicle, 460, 268, garageAngle, garageTime * 2);
-  } else {
-    // === MODALITÀ TEST DRIVE! ===
-    const speedFactor = garageTurboTimer > 0 ? 1.45 : 1.0;
-    const speedKmh = Math.round(vehicle.maxSpeed * (0.76 + Math.sin(garageTime * 2.2) * 0.06) * speedFactor);
-    garageDriveOffset += (garageTurboTimer > 0 ? 28 : 15);
-    if (hudEl) hudEl.textContent = `🏁 TEST DRIVE • ${speedKmh} km/h • ${vehicle.icon} ${vehicle.name}`;
-
-    if (vehicle.cat === 'aereo') {
-      // Cielo supersonico con anelli turbo!
-      const sky = ctx.createLinearGradient(0, 0, 0, 470);
-      sky.addColorStop(0, '#0284C7');
-      sky.addColorStop(0.65, '#38BDF8');
-      sky.addColorStop(1, '#BAE6FD');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, 920, 470);
-
-      // Nuvole e scie velocità
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      for (let c = 0; c < 6; c++) {
-        const cx = 980 - ((garageDriveOffset * 0.8 + c * 210) % 1120);
-        const cy = 70 + (c % 3) * 130;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 74, 24, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Anelli turbo dorati
-      for (let r = 0; r < 3; r++) {
-        const rx = 980 - ((garageDriveOffset * 1.15 + r * 360) % 1150);
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.ellipse(rx, 245, 22, 84, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    } else {
-      // Autostrada futuristica neon!
-      const sky = ctx.createLinearGradient(0, 0, 0, 260);
-      sky.addColorStop(0, '#0F172A');
-      sky.addColorStop(0.65, '#312E81');
-      sky.addColorStop(1, '#EC4899');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, 920, 260);
-
-      // Sole synthwave
-      ctx.fillStyle = '#FACC15';
-      ctx.beginPath();
-      ctx.arc(720, 175, 58, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Asfalto scorrevole
-      ctx.fillStyle = '#1E293B';
-      ctx.fillRect(0, 255, 920, 215);
-      ctx.fillStyle = '#38BDF8';
-      ctx.fillRect(0, 255, 920, 6);
-
-      // Strisce stradali veloci
-      ctx.fillStyle = '#FEF08A';
-      for (let s = 0; s < 10; s++) {
-        const sx = 960 - ((garageDriveOffset * 1.4 + s * 130) % 1080);
-        ctx.fillRect(sx, 360, 68, 12);
-      }
-    }
-
-    // Linee velocità Turbo
-    if (garageTurboTimer > 0) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
-      ctx.lineWidth = 3;
-      for (let l = 0; l < 12; l++) {
-        const ly = (l * 41 + garageTime * 120) % 460;
-        const lx = 920 - ((garageDriveOffset * 2.4 + l * 173) % 1020);
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx - 90, ly);
-        ctx.stroke();
-      }
-    }
-
-    drawGarageVehicle(ctx, vehicle, 440, vehicle.cat === 'aereo' ? 248 : 282, 0, garageTime * (garageTurboTimer > 0 ? 22 : 12));
+    g3Camera.fov += (42 - g3Camera.fov) * 0.12;
+    g3Camera.updateProjectionMatrix();
+    const dist = 6.5;
+    g3Camera.position.set(
+      Math.cos(garageAngle) * Math.cos(garagePitch) * dist,
+      1.15 + Math.sin(garagePitch) * dist,
+      Math.sin(garageAngle) * Math.cos(garagePitch) * dist
+    );
+    g3Camera.lookAt(0, isAir ? 1.35 : 0.85, 0);
+    g3VehicleRoot.position.y = isAir ? Math.sin(garageTime * 2.6) * 0.12 : 0;
+    g3VehicleRoot.rotation.z = 0;
   }
 
-  // Particelle FX (fiamme, scintille, spray vernice)
-  for (let i = garageParticles.length - 1; i >= 0; i--) {
-    const p = garageParticles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.life -= p.decay;
-    if (p.life <= 0) {
-      garageParticles.splice(i, 1);
-      continue;
-    }
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.col;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  // Ruote & eliche rotanti
+  const spinSpeed = isDrive ? (garageTurboTimer > 0 ? -0.55 : -0.28) : -0.04;
+  g3SpinParts.forEach((sp) => {
+    if (sp.axis === 'x') sp.obj.rotation.x += spinSpeed * 2.2;
+    else sp.obj.rotation.z += spinSpeed;
+  });
+
+  // Animazioni effetti 3D
+  updateGarage3DFxVisibility();
+  if (g3FlameGroup && g3FlameGroup.visible) {
+    const fScale = (garageTurboTimer > 0 ? 1.65 : 1.0) + Math.random() * 0.35;
+    g3FlameGroup.scale.set(fScale, 1, 1);
   }
+  if (g3HoloScanPlane && g3HoloScanPlane.visible) {
+    g3HoloScanPlane.position.y = 0.2 + ((garageTime * 1.4) % 2.4);
+  }
+  if (g3HoloWireGroup && g3HoloWireGroup.visible) {
+    g3HoloWireGroup.rotation.y += 0.015;
+  }
+  if (g3LightningGroup && g3LightningGroup.visible) {
+    g3LightningGroup.rotation.y = Math.random() * Math.PI * 2;
+  }
+  g3RainbowRings.forEach((r, idx) => {
+    if (r.visible) r.rotation.x = garageTime * (0.8 + idx * 0.12);
+  });
+
+  g3Renderer.render(g3Scene, g3Camera);
 }
 
 function startGarageLoop() {
+  initGarageThreeScene();
   if (garageRaf) return;
   const tick = () => {
     const panel = document.getElementById('panel-carrozzeria');
@@ -24458,7 +24894,7 @@ function renderGarageVehiclesStrip() {
     btn.addEventListener('click', () => {
       garageVehicleId = v.id;
       playGarageTechSound('select');
-      spawnGarageParticles(460, 260, [garageColorObj.hex, '#38BDF8', '#FFFFFF'], 22);
+      rebuildGarage3DVehicle();
       renderGarageVehiclesStrip();
       speakItalian(`${v.name}!`);
     });
@@ -24480,7 +24916,9 @@ function renderGarageColorSwatches() {
     btn.addEventListener('click', () => {
       garageColorObj = c;
       playGarageTechSound('paint');
-      spawnGarageParticles(460, 250, [c.hex, c.glow, '#FFFFFF'], 26);
+      g3PaintMaterials.forEach((m) => m.color.set(c.hex));
+      g3AccentMaterials.forEach((m) => m.color.set(c.dark));
+      updateGarage3DFxVisibility();
       renderGarageColorSwatches();
     });
     row.appendChild(btn);
@@ -24497,10 +24935,10 @@ function setGarageMode(mode) {
   if (btnAuto) btnAuto.hidden = mode !== '360';
 
   if (mode === 'drive') {
-    garageTurboTimer = 1.1;
+    garageTurboTimer = 1.2;
     playGarageTechSound('start');
     const v = getActiveGarageVehicle();
-    speakItalian(`Test Drive lanciato con ${v.name}! Premi Turbo per volare!`);
+    speakItalian(`Test Drive 3D lanciato con ${v.name}! Premi Turbo per accelerare!`);
   } else {
     playGarageTechSound('select');
   }
@@ -24510,7 +24948,6 @@ function setGarageMode(mode) {
 function initGarageWorkshop() {
   garageCanvas = document.getElementById('garage-canvas');
   if (!garageCanvas) return;
-  garageCtx = garageCanvas.getContext('2d');
 
   renderGarageVehiclesStrip();
   renderGarageColorSwatches();
@@ -24528,6 +24965,7 @@ function initGarageWorkshop() {
         garageVehicleId = matching[0].id;
       }
       playGarageTechSound('select');
+      rebuildGarage3DVehicle();
       renderGarageVehiclesStrip();
     });
   });
@@ -24539,7 +24977,7 @@ function initGarageWorkshop() {
         b.classList.toggle('is-active', b.dataset.garageBody === garageBodyStyle);
       });
       playGarageTechSound('body');
-      spawnGarageParticles(460, 260, ['#38BDF8', '#FACC15', '#FFFFFF'], 22);
+      rebuildGarage3DVehicle();
     });
   });
 
@@ -24550,7 +24988,7 @@ function initGarageWorkshop() {
         b.classList.toggle('is-active', b.dataset.garageFx === garageFx);
       });
       playGarageTechSound('fx');
-      spawnGarageParticles(460, 260, ['#38BDF8', '#EC4899', '#FACC15'], 24);
+      updateGarage3DFxVisibility();
     });
   });
 
@@ -24571,9 +25009,8 @@ function initGarageWorkshop() {
   }
   if (btnTurbo) {
     btnTurbo.addEventListener('click', () => {
-      garageTurboTimer = 1.8;
+      garageTurboTimer = 1.9;
       playGarageTechSound('turbo');
-      spawnGarageParticles(340, 285, ['#FEF08A', '#F97316', '#EF4444'], 34, -5);
     });
   }
   if (btnHorn) {
@@ -24583,24 +25020,28 @@ function initGarageWorkshop() {
     });
   }
 
-  // Trascina per ruotare manualmente a 360°!
   garageCanvas.addEventListener('pointerdown', (ev) => {
     if (garageMode === '360') {
       garageDragActive = true;
       garageDragLastX = ev.clientX;
+      garageDragLastY = ev.clientY;
     } else {
-      garageTurboTimer = 1.4;
+      garageTurboTimer = 1.5;
       playGarageTechSound('turbo');
     }
   });
   garageCanvas.addEventListener('pointermove', (ev) => {
     if (garageMode === '360' && garageDragActive) {
       const dx = ev.clientX - garageDragLastX;
+      const dy = ev.clientY - garageDragLastY;
       garageDragLastX = ev.clientX;
-      garageAngle = (garageAngle + dx * 0.015) % (Math.PI * 2);
+      garageDragLastY = ev.clientY;
+      garageAngle = (garageAngle + dx * 0.012) % (Math.PI * 2);
+      garagePitch = Math.max(0.06, Math.min(0.85, garagePitch + dy * 0.006));
     }
   });
   window.addEventListener('pointerup', () => { garageDragActive = false; });
 
   startGarageLoop();
 }
+

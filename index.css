@@ -8975,6 +8975,73 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   POTENZIAMENTO GRAFICA 2D FOTOREALISTICA (Luci Studio, Profondità & Riflessi)
+   ========================================================================== */
+
+.activity-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 42px -12px rgba(15, 23, 42, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.garage-stage-wrap {
+  border: 3px solid #0ea5e9;
+  box-shadow:
+    0 24px 52px -14px rgba(2, 6, 23, 0.62),
+    0 0 0 1px rgba(56, 189, 248, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: radial-gradient(circle at 50% 25%, #0f172a 0%, #050811 72%, #02040a 100%);
+}
+
+.garage-hud-bar {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(2, 6, 23, 0.96) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.garage-color-swatch {
+  background-image: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(0, 0, 0, 0.26) 100%);
+}
+
+/* Profondità fotografica su illustrazioni 2D, dinosauri, animali, cartoni e puzzle */
+.dino-illustration-box img,
+.dino-illustration-box svg,
+.spidey-portrait-stage img,
+.spidey-portrait-stage svg,
+.animal-card-emoji,
+.animal-stage-img,
+.dinopark-stage svg,
+.dinopark-stage img,
+.corpo-svg-wrap svg {
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.24)) contrast(1.04) saturate(1.08);
+}
+
+.dinopark-stage,
+.spidey-portrait-stage,
+.dino-story-card,
+.corpo-card,
+.citta-card,
+.city-monument-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 30px -10px rgba(15, 23, 42, 0.16),
+    0 3px 8px rgba(15, 23, 42, 0.08);
+}
+
+.city-monument-card img,
+.citta-card img {
+  filter: contrast(1.04) saturate(1.07);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.city-monument-card:hover img,
+.citta-card:hover img {
+  filter: contrast(1.08) saturate(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
