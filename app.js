@@ -21705,6 +21705,7 @@ function handleWorldContinentClick(continentId) {
   const countriesInCont = WORLD_COUNTRIES.filter((n) => n.continent === cont.id).length;
   updateWorldInfoCard(cont.emoji, cont.name, `${countriesInCont} nazioni da esplorare sul mappamondo`, cont.desc);
   speakItalian(`${cont.name}! ${cont.desc}`);
+  if (typeof focusWorldGlobe3D === 'function') focusWorldGlobe3D(cont.labelX, cont.labelY);
   renderMappamondoSvg();
   renderWorldChoices();
 }
@@ -21717,6 +21718,7 @@ function handleWorldCountryClick(countryId) {
   worldMapState.selectedCountryId = country.id;
   worldMapState.selectedContinentId = country.continent;
   worldMapState.discovered.add(country.id);
+  if (typeof focusWorldGlobe3D === 'function') focusWorldGlobe3D(country.x, country.y);
 
   if (worldMapState.mode === 'countries' && worldMapState.quizTargetCountry) {
     if (country.id === worldMapState.quizTargetCountry.id) {
@@ -21771,21 +21773,365 @@ function setWorldMode(mode) {
   }
 }
 
+// === GLOBO TERRESTRE 3D WEBGL FOTOREALISTICO (Three.js) ===
+let worldGlobe3DEnabled = true;
+let wgRenderer = null;
+let wgScene = null;
+let wgCamera = null;
+let wgEarthGroup = null;
+let wgCloudsMesh = null;
+let wgPinMeshes = [];
+let wgRotY = -0.35;
+let wgRotX = 0.28;
+let wgTargetRotY = null;
+let wgTargetRotX = null;
+let wgDrag = false;
+let wgDragMoved = false;
+let wgLastX = 0;
+let wgLastY = 0;
+let wgRaf = null;
+
+function svgXYToLatLon(x, y) {
+  const lon = ((x / 820) - 0.5) * Math.PI * 2;
+  const lat = (0.5 - (y / 440)) * Math.PI;
+  return { lat, lon };
+}
+
+function latLonToVec3(lat, lon, r) {
+  const phi = Math.PI / 2 - lat;
+  const theta = lon + Math.PI;
+  return new THREE.Vector3(
+    -r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
+function focusWorldGlobe3D(svgX, svgY) {
+  const { lat, lon } = svgXYToLatLon(svgX, svgY);
+  wgTargetRotY = -lon - Math.PI / 2;
+  wgTargetRotX = Math.max(-0.85, Math.min(0.85, lat * 0.72));
+  wgPinMeshes.forEach((p) => {
+    const isSel = p.userData.countryId === worldMapState.selectedCountryId;
+    p.scale.setScalar(isSel ? 1.55 : 1.0);
+    if (p.material && p.material.emissive) {
+      p.material.emissive.setHex(isSel ? 0xfacc15 : 0x38bdf8);
+    }
+  });
+}
+
+function buildEarthTextures() {
+  const w = 1024;
+  const h = 512;
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = w;
+  colCanvas.height = h;
+  const ctx = colCanvas.getContext('2d');
+
+  // Oceano profondo con gradiente batimetrico
+  const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
+  oceanGrad.addColorStop(0, '#0c4a6e');
+  oceanGrad.addColorStop(0.2, '#0369a1');
+  oceanGrad.addColorStop(0.5, '#075985');
+  oceanGrad.addColorStop(0.8, '#0369a1');
+  oceanGrad.addColorStop(1, '#0c4a6e');
+  ctx.fillStyle = oceanGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Calotte polari ghiacciate
+  const iceTop = ctx.createLinearGradient(0, 0, 0, 56);
+  iceTop.addColorStop(0, '#f8fafc');
+  iceTop.addColorStop(0.65, '#e2e8f0');
+  iceTop.addColorStop(1, 'rgba(226,232,240,0)');
+  ctx.fillStyle = iceTop;
+  ctx.fillRect(0, 0, w, 56);
+
+  const iceBot = ctx.createLinearGradient(0, h - 54, 0, h);
+  iceBot.addColorStop(0, 'rgba(226,232,240,0)');
+  iceBot.addColorStop(0.45, '#e2e8f0');
+  iceBot.addColorStop(1, '#f8fafc');
+  ctx.fillStyle = iceBot;
+  ctx.fillRect(0, h - 54, w, 54);
+
+  // Roughness canvas (oceano lucido scuro, terra opaca chiara)
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = w;
+  roughCanvas.height = h;
+  const rctx = roughCanvas.getContext('2d');
+  rctx.fillStyle = '#383838'; // oceano riflettente
+  rctx.fillRect(0, 0, w, h);
+
+  const sx = w / 820;
+  const sy = h / 440;
+  const landPalettes = {
+    europa: ['#22c55e', '#15803d', '#86efac'],
+    africa: ['#eab308', '#ca8a04', '#65a30d'],
+    asia: ['#16a34a', '#a16207', '#4ade80'],
+    nordamerica: ['#15803d', '#22c55e', '#a3e635'],
+    sudamerica: ['#059669', '#10b981', '#84cc16'],
+    oceania: ['#d97706', '#65a30d', '#f59e0b']
+  };
+
+  WORLD_CONTINENTS.forEach((c) => {
+    ctx.save();
+    ctx.scale(sx, sy);
+    const p2d = new Path2D(c.path);
+    // Acque costiere turchesi
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+    ctx.stroke(p2d);
+
+    const pal = landPalettes[c.id] || ['#22c55e', '#15803d', '#86efac'];
+    const lg = ctx.createLinearGradient(c.labelX - 90, c.labelY - 70, c.labelX + 90, c.labelY + 70);
+    lg.addColorStop(0, pal[0]);
+    lg.addColorStop(0.55, pal[1]);
+    lg.addColorStop(1, pal[2]);
+    ctx.fillStyle = lg;
+    ctx.fill(p2d);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(254, 249, 195, 0.45)';
+    ctx.stroke(p2d);
+    ctx.restore();
+
+    rctx.save();
+    rctx.scale(sx, sy);
+    rctx.fillStyle = '#d8d8d8'; // continenti opachi
+    rctx.fill(p2d);
+    rctx.restore();
+  });
+
+  // Nuvole procedurali leggere
+  const cloudCanvas = document.createElement('canvas');
+  cloudCanvas.width = 512;
+  cloudCanvas.height = 256;
+  const cctx = cloudCanvas.getContext('2d');
+  cctx.clearRect(0, 0, 512, 256);
+  for (let i = 0; i < 65; i++) {
+    const cx = Math.random() * 512;
+    const cy = 24 + Math.random() * 208;
+    const rx = 18 + Math.random() * 44;
+    const ry = 5 + Math.random() * 14;
+    const cg = cctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
+    cg.addColorStop(0, 'rgba(255,255,255,0.62)');
+    cg.addColorStop(0.6, 'rgba(241,245,249,0.22)');
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    cctx.fillStyle = cg;
+    cctx.save();
+    cctx.translate(cx, cy);
+    cctx.scale(1, ry / rx);
+    cctx.beginPath();
+    cctx.arc(0, 0, rx, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.restore();
+  }
+
+  const mapTex = new THREE.CanvasTexture(colCanvas);
+  mapTex.encoding = THREE.sRGBEncoding;
+  const roughTex = new THREE.CanvasTexture(roughCanvas);
+  const cloudTex = new THREE.CanvasTexture(cloudCanvas);
+  return { mapTex, roughTex, cloudTex };
+}
+
+function initWorldGlobe3D() {
+  const canvas = document.getElementById('world-globe-3d-canvas');
+  if (!canvas || typeof THREE === 'undefined' || wgRenderer) return;
+  try {
+    wgRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    wgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    wgRenderer.setSize(canvas.clientWidth || 900, canvas.clientHeight || 440, false);
+    wgRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    wgRenderer.toneMappingExposure = 1.08;
+    wgRenderer.outputEncoding = THREE.sRGBEncoding;
+
+    wgScene = new THREE.Scene();
+    wgCamera = new THREE.PerspectiveCamera(40, 900 / 440, 0.1, 100);
+    wgCamera.position.set(0, 0.08, 5.25);
+
+    // Luce solare orbitale + rim azzurro atmosferico
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    sun.position.set(6, 3.5, 5);
+    wgScene.add(sun);
+    wgScene.add(new THREE.AmbientLight(0x38bdf8, 0.34));
+    const backRim = new THREE.DirectionalLight(0x0ea5e9, 0.75);
+    backRim.position.set(-6, -2, -4);
+    wgScene.add(backRim);
+
+    // Campo stellare 3D
+    const starPts = [];
+    for (let s = 0; s < 420; s++) {
+      const r = 16 + Math.random() * 18;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      starPts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+    wgScene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.08, transparent: true, opacity: 0.85 })));
+
+    wgEarthGroup = new THREE.Group();
+    const { mapTex, roughTex, cloudTex } = buildEarthTextures();
+
+    const earthMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.6, 56, 42),
+      new THREE.MeshPhysicalMaterial({
+        map: mapTex,
+        roughnessMap: roughTex,
+        metalness: 0.08,
+        roughness: 0.85,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.25
+      })
+    );
+    wgEarthGroup.add(earthMesh);
+
+    wgCloudsMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.635, 44, 32),
+      new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, opacity: 0.72, depthWrite: false, roughness: 0.9 })
+    );
+    wgEarthGroup.add(wgCloudsMesh);
+
+    // Alone atmosferico blu orbitale
+    const atmo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.73, 40, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    wgEarthGroup.add(atmo);
+
+    // 18 Pin luminosi interattivi per tutte le nazioni
+    wgPinMeshes = [];
+    WORLD_COUNTRIES.forEach((country) => {
+      const { lat, lon } = svgXYToLatLon(country.x, country.y);
+      const pos = latLonToVec3(lat, lon, 1.645);
+      const pin = new THREE.Mesh(
+        new THREE.SphereGeometry(0.052, 14, 12),
+        new THREE.MeshStandardMaterial({
+          color: 0xfef08a,
+          emissive: 0x38bdf8,
+          emissiveIntensity: 1.5,
+          roughness: 0.2
+        })
+      );
+      pin.position.copy(pos);
+      pin.userData.countryId = country.id;
+      wgEarthGroup.add(pin);
+      wgPinMeshes.push(pin);
+    });
+
+    wgScene.add(wgEarthGroup);
+
+    // Drag 360° + Raycast click sui pin
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const startDrag = (x, y) => {
+      wgDrag = true;
+      wgDragMoved = false;
+      wgLastX = x;
+      wgLastY = y;
+      wgTargetRotY = null;
+      wgTargetRotX = null;
+    };
+    const moveDrag = (x, y) => {
+      if (!wgDrag) return;
+      const dx = x - wgLastX;
+      const dy = y - wgLastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wgDragMoved = true;
+      wgRotY += dx * 0.008;
+      wgRotX = Math.max(-1.05, Math.min(1.05, wgRotX + dy * 0.006));
+      wgLastX = x;
+      wgLastY = y;
+    };
+    const endDrag = (clientX, clientY) => {
+      if (wgDrag && !wgDragMoved && clientX != null && clientY != null) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, wgCamera);
+        const hits = raycaster.intersectObjects(wgPinMeshes, false);
+        if (hits.length && hits[0].object.userData.countryId) {
+          handleWorldCountryClick(hits[0].object.userData.countryId);
+        }
+      }
+      wgDrag = false;
+    };
+
+    canvas.addEventListener('pointerdown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('pointermove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('pointerup', (e) => endDrag(e.clientX, e.clientY));
+
+    const renderLoop = () => {
+      wgRaf = requestAnimationFrame(renderLoop);
+      const panel = document.getElementById('panel-mappamondo');
+      if (!panel || !panel.classList.contains('is-visible') || !worldGlobe3DEnabled) return;
+
+      const cw = canvas.clientWidth || 900;
+      const ch = canvas.clientHeight || 440;
+      if (canvas.width !== Math.round(cw * wgRenderer.getPixelRatio()) || canvas.height !== Math.round(ch * wgRenderer.getPixelRatio())) {
+        wgRenderer.setSize(cw, ch, false);
+        wgCamera.aspect = cw / ch;
+        wgCamera.updateProjectionMatrix();
+      }
+
+      if (wgTargetRotY !== null) {
+        wgRotY += (wgTargetRotY - wgRotY) * 0.08;
+        wgRotX += (wgTargetRotX - wgRotX) * 0.08;
+        if (Math.abs(wgTargetRotY - wgRotY) < 0.01) wgTargetRotY = null;
+      } else if (!wgDrag) {
+        wgRotY += 0.0028;
+      }
+
+      wgEarthGroup.rotation.y = wgRotY;
+      wgEarthGroup.rotation.x = wgRotX;
+      if (wgCloudsMesh) wgCloudsMesh.rotation.y += 0.0007;
+      wgRenderer.render(wgScene, wgCamera);
+    };
+    if (!wgRaf) renderLoop();
+  } catch (err) {
+    console.warn('World Globe 3D fallback:', err);
+    worldGlobe3DEnabled = false;
+    const gWrap = document.getElementById('world-globe-3d-wrap');
+    const sWrap = document.getElementById('mappamondo-svg-wrap');
+    if (gWrap) gWrap.hidden = true;
+    if (sWrap) sWrap.hidden = false;
+  }
+}
+
 function initMappamondoGame() {
   if (!document.getElementById('mappamondo-svg-wrap')) return;
 
   renderMappamondoSvg();
   renderWorldChoices();
+  initWorldGlobe3D();
 
   const expBtn = document.getElementById('btn-world-mode-explore');
   const contBtn = document.getElementById('btn-world-mode-continents');
   const counBtn = document.getElementById('btn-world-mode-countries');
+  const toggle3dBtn = document.getElementById('btn-world-toggle-3d');
   const repeatBtn = document.getElementById('btn-world-quiz-repeat');
   const speakBtn = document.getElementById('btn-world-speak');
 
   if (expBtn) expBtn.addEventListener('click', () => setWorldMode('explore'));
   if (contBtn) contBtn.addEventListener('click', () => setWorldMode('continents'));
   if (counBtn) counBtn.addEventListener('click', () => setWorldMode('countries'));
+  if (toggle3dBtn) {
+    toggle3dBtn.addEventListener('click', () => {
+      worldGlobe3DEnabled = !worldGlobe3DEnabled;
+      const gWrap = document.getElementById('world-globe-3d-wrap');
+      const sWrap = document.getElementById('mappamondo-svg-wrap');
+      if (gWrap) gWrap.hidden = !worldGlobe3DEnabled;
+      if (sWrap) sWrap.hidden = worldGlobe3DEnabled;
+      toggle3dBtn.classList.toggle('is-active', worldGlobe3DEnabled);
+      toggle3dBtn.setAttribute('aria-pressed', String(worldGlobe3DEnabled));
+      toggle3dBtn.textContent = worldGlobe3DEnabled ? '🌍 Globo 3D' : '🗺️ Mappa 2D';
+      if (worldGlobe3DEnabled && !wgRenderer) initWorldGlobe3D();
+    });
+  }
   if (repeatBtn) {
     repeatBtn.addEventListener('click', () => {
       if (worldMapState.mode === 'continents' && worldMapState.quizTargetContinent) {
@@ -23914,6 +24260,71 @@ function buildStudioEnvMap(renderer) {
   return rt.texture;
 }
 
+let g3CarbonTexCache = null;
+let g3AsphaltTexCache = null;
+
+function createCarbonWeaveTexture() {
+  if (g3CarbonTexCache) return g3CarbonTexCache;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#090d14';
+  ctx.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 64; y += 8) {
+    for (let x = 0; x < 64; x += 8) {
+      const diag = ((x + y) / 8) % 2 === 0;
+      const g = ctx.createLinearGradient(x, y, x + 8, y + 8);
+      if (diag) {
+        g.addColorStop(0, '#1e293b');
+        g.addColorStop(0.5, '#0f172a');
+        g.addColorStop(1, '#05080f');
+      } else {
+        g.addColorStop(0, '#05080f');
+        g.addColorStop(0.5, '#172033');
+        g.addColorStop(1, '#090d14');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, 7, 7);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.encoding = THREE.sRGBEncoding;
+  g3CarbonTexCache = tex;
+  return tex;
+}
+
+function createAsphaltTexture() {
+  if (g3AsphaltTexCache) return g3AsphaltTexCache;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0d1321';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3200; i++) {
+    const px = Math.random() * 256;
+    const py = Math.random() * 256;
+    const v = 14 + Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgb(${v},${v + 4},${v + 12})`;
+    ctx.fillRect(px, py, 2, 2);
+  }
+  // Bande laterali luminose della carreggiata
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+  ctx.fillRect(10, 0, 5, 256);
+  ctx.fillRect(241, 0, 5, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 16);
+  tex.encoding = THREE.sRGBEncoding;
+  g3AsphaltTexCache = tex;
+  return tex;
+}
+
 function createShowroomFloorTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -23941,6 +24352,7 @@ function createShowroomFloorTexture() {
 }
 
 function createGarageMaterials() {
+  const carbonTex = createCarbonWeaveTexture();
   const paint = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(garageColorObj.hex),
     metalness: 0.78,
@@ -23958,11 +24370,14 @@ function createGarageMaterials() {
     envMapIntensity: 1.25
   });
   const carbon = new THREE.MeshPhysicalMaterial({
-    color: 0x0b0f17,
+    map: carbonTex,
+    bumpMap: carbonTex,
+    bumpScale: 0.015,
+    color: 0xffffff,
     metalness: 0.35,
-    roughness: 0.38,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.18
+    roughness: 0.36,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.14
   });
   const chrome = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
@@ -24130,70 +24545,165 @@ function rebuildGarage3DVehicle() {
     const isF1 = v.id === 'f1';
     const isMonster = v.id === 'monster';
     const isCyber = v.id === 'cyber';
-    const liftY = isMonster ? 0.85 : isF1 ? 0.34 : 0.36;
+    const liftY = isMonster ? 0.85 : isF1 ? 0.32 : 0.36;
     const wheelR = isMonster || body === 'armored' ? 0.68 : isF1 ? 0.44 : 0.46;
     const wheelW = isMonster ? 0.46 : isF1 ? 0.44 : 0.34;
 
     if (isF1) {
-      // Formula 1 scocca aerodinamica 3D
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.6, 20), mats.paint);
+      // Formula 1 scocca aerodinamica ad alta precisione
+      const floorPlank = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.06, 1.48), mats.carbon);
+      floorPlank.position.set(-0.2, liftY - 0.02, 0);
+      addShadowMesh(g, floorPlank);
+
+      const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.34, 2.3, 22), mats.paint);
       nose.rotation.z = -Math.PI / 2;
-      nose.position.set(1.1, liftY + 0.15, 0);
+      nose.scale.set(1, 1, 0.72);
+      nose.position.set(1.25, liftY + 0.19, 0);
       addShadowMesh(g, nose);
 
-      const mono = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.48, 0.92), mats.paint);
-      mono.position.set(-0.25, liftY + 0.26, 0);
+      const mono = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.48, 0.78), mats.paint);
+      mono.position.set(-0.35, liftY + 0.28, 0);
       addShadowMesh(g, mono);
 
-      // Sidepods scolpiti
-      [-0.74, 0.74].forEach((z) => {
-        const pod = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.44, 0.56), mats.paint);
-        pod.position.set(-0.32, liftY + 0.22, z);
+      // Airbox superiore + pinna dorsale (Shark Fin)
+      const airbox = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.9, 18), mats.paint);
+      airbox.rotation.z = Math.PI / 2;
+      airbox.position.set(-0.62, liftY + 0.68, 0);
+      addShadowMesh(g, airbox);
+      const sharkFin = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.38, 0.05), mats.accent);
+      sharkFin.position.set(-1.18, liftY + 0.66, 0);
+      addShadowMesh(g, sharkFin);
+
+      // Sidepods scolpiti con prese d'aria radiatori
+      [-0.62, 0.62].forEach((z) => {
+        const pod = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.4, 0.5), mats.paint);
+        pod.position.set(-0.42, liftY + 0.22, z);
         addShadowMesh(g, pod);
+        const radIntake = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.4), mats.carbon);
+        radIntake.position.set(0.41, liftY + 0.22, z);
+        g.add(radIntake);
       });
 
-      // Alettone anteriore + posteriore in carbonio
-      const fWing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 2.05), mats.carbon);
-      fWing.position.set(2.25, liftY - 0.04, 0);
-      addShadowMesh(g, fWing);
+      // Bracci sospensione in carbonio (wishbones)
+      [-1.55, 1.55].forEach((ax) => {
+        [-0.55, 0.55].forEach((az) => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.9), mats.carbon);
+          arm.position.set(ax, liftY + 0.14, az);
+          g.add(arm);
+        });
+      });
 
-      const rWing = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 1.85), mats.accent);
-      rWing.position.set(-1.95, liftY + 0.96, 0);
+      // Alettone anteriore multi-profilo con endplates
+      const fWingMain = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 2.08), mats.carbon);
+      fWingMain.position.set(2.26, liftY - 0.04, 0);
+      addShadowMesh(g, fWingMain);
+      const fWingFlap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 1.98), mats.paint);
+      fWingFlap.position.set(2.12, liftY + 0.05, 0);
+      fWingFlap.rotation.z = 0.18;
+      g.add(fWingFlap);
+      [-1.04, 1.04].forEach((ez) => {
+        const fep = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.26, 0.05), mats.paint);
+        fep.position.set(2.24, liftY + 0.06, ez);
+        g.add(fep);
+      });
+
+      // Alettone posteriore DRS biplano con endplates + luce pioggia FIA
+      const rWing = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 1.68), mats.carbon);
+      rWing.position.set(-1.98, liftY + 0.94, 0);
+      rWing.rotation.z = 0.12;
       addShadowMesh(g, rWing);
+      const rWingTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 1.66), mats.paint);
+      rWingTop.position.set(-2.06, liftY + 1.08, 0);
+      rWingTop.rotation.z = 0.22;
+      g.add(rWingTop);
+      [-0.84, 0.84].forEach((ez) => {
+        const rep = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.05), mats.accent);
+        rep.position.set(-1.98, liftY + 0.76, ez);
+        g.add(rep);
+      });
+      const rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.12), mats.tailLed);
+      rainLight.position.set(-2.08, liftY + 0.22, 0);
+      g.add(rainLight);
 
-      const cock = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 16), mats.glass);
-      cock.scale.set(1.6, 0.8, 0.9);
-      cock.position.set(-0.1, liftY + 0.54, 0);
-      g.add(cock);
+      // Abitacolo + Casco pilota + Barra di sicurezza Halo
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.2, 22, 16), mats.chrome);
+      helmet.position.set(-0.08, liftY + 0.62, 0);
+      g.add(helmet);
+      const visor = new THREE.Mesh(new THREE.SphereGeometry(0.205, 18, 12, -0.8, 1.6, 1.1, 0.55), mats.glass);
+      visor.position.set(-0.08, liftY + 0.62, 0);
+      g.add(visor);
+      const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.036, 10, 24, Math.PI), mats.carbon);
+      haloRing.rotation.x = Math.PI / 2;
+      haloRing.rotation.z = -Math.PI / 2;
+      haloRing.position.set(-0.04, liftY + 0.72, 0);
+      g.add(haloRing);
+      const haloPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.34, 10), mats.carbon);
+      haloPillar.position.set(0.24, liftY + 0.6, 0);
+      haloPillar.rotation.z = -0.35;
+      g.add(haloPillar);
 
-      g3ExhaustPoints.push(new THREE.Vector3(-1.85, liftY + 0.28, 0));
+      g3ExhaustPoints.push(new THREE.Vector3(-2.12, liftY + 0.34, 0));
     } else if (isMonster) {
-      // Monster Truck con sospensioni cromate
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 1.95), mats.paint);
-      cab.position.set(0, liftY + 0.42, 0);
-      addShadowMesh(g, cab);
+      // Monster Truck Pickup scolpito con cassone, griglia cromata e molle elicoidali
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.64, 1.98), mats.paint);
+      lowerBody.position.set(0, liftY + 0.38, 0);
+      addShadowMesh(g, lowerBody);
 
-      const top = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 1.78), mats.paint);
-      top.position.set(0.2, liftY + 1.1, 0);
+      // Passaruota rinforzati
+      [[-1.32, -0.96], [-1.32, 0.96], [1.32, -0.96], [1.32, 0.96]].forEach(([fx, fz]) => {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 10, 20, Math.PI), mats.carbon);
+        arch.position.set(fx, liftY + 0.24, fz);
+        g.add(arch);
+      });
+
+      // Cabina pickup + parabrezza inclinato
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.74, 1.82), mats.paint);
+      top.position.set(0.18, liftY + 1.06, 0);
       addShadowMesh(g, top);
-
-      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.56, 1.66), mats.glass);
-      wind.position.set(0.24, liftY + 1.12, 0);
+      const wind = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.56, 1.72), mats.glass);
+      wind.position.set(0.22, liftY + 1.08, 0);
       g.add(wind);
 
+      // Griglia frontale cromata + paraurti offroad
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 1.38), mats.chrome);
+      grille.position.set(1.83, liftY + 0.42, 0);
+      g.add(grille);
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 2.12), mats.gunmetal);
+      bumper.position.set(1.9, liftY + 0.12, 0);
+      addShadowMesh(g, bumper);
+
+      // Rollbar cromato nel cassone + 4 faretti LED sul tetto
+      const rollbar = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.06, 10, 24, Math.PI), mats.chrome);
+      rollbar.rotation.y = Math.PI / 2;
+      rollbar.position.set(-0.62, liftY + 0.74, 0);
+      g.add(rollbar);
       [-0.55, -0.18, 0.18, 0.55].forEach((z) => {
-        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.14, 14), mats.headLed);
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 14), mats.headLed);
         lamp.rotation.z = Math.PI / 2;
-        lamp.position.set(0.82, liftY + 1.56, z);
+        lamp.position.set(0.84, liftY + 1.52, z);
         g.add(lamp);
       });
 
-      [[-1.25, -0.88], [-1.25, 0.88], [1.25, -0.88], [1.25, 0.88]].forEach(([x, z]) => {
-        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.78, 12), mats.chrome);
-        strut.position.set(x, liftY - 0.05, z * 0.75);
+      // Sospensioni rialzate con ammortizzatori cromati + molle elicoidali colorate
+      [[-1.28, -0.82], [-1.28, 0.82], [1.28, -0.82], [1.28, 0.82]].forEach(([x, z]) => {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.82, 12), mats.chrome);
+        strut.position.set(x, liftY - 0.04, z * 0.85);
         g.add(strut);
+        for (let c = 0; c < 5; c++) {
+          const coil = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 16), mats.caliperMat);
+          coil.rotation.x = Math.PI / 2;
+          coil.position.set(x, liftY - 0.28 + c * 0.12, z * 0.85);
+          g.add(coil);
+        }
       });
-      g3ExhaustPoints.push(new THREE.Vector3(-1.75, liftY + 0.25, -0.5), new THREE.Vector3(-1.75, liftY + 0.25, 0.5));
+
+      // Doppi scarichi cromati verticali dietro cabina
+      [-0.78, 0.78].forEach((z) => {
+        const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.35, 14), mats.chrome);
+        stack.position.set(-0.72, liftY + 1.05, z);
+        g.add(stack);
+      });
+      g3ExhaustPoints.push(new THREE.Vector3(-1.86, liftY + 0.2, -0.52), new THREE.Vector3(-1.86, liftY + 0.2, 0.52));
     } else {
       // Supercar / Cyber Auto scolpita multi-livello (carrozzeria bassa, passaruota muscolosi, abitacolo a goccia!)
       const lowerShape = new THREE.Shape();
@@ -24233,7 +24743,7 @@ function rebuildGarage3DVehicle() {
         addShadowMesh(g, fender);
       });
 
-      // Abitacolo filante in vetro fumé + tetto verniciato
+      // Abitacolo filante in vetro fumé + sedili interni visibili + tetto verniciato
       const cabinShape = new THREE.Shape();
       cabinShape.moveTo(-1.35, 0.64);
       cabinShape.quadraticCurveTo(-0.75, 1.18, 0.18, 1.16);
@@ -24251,7 +24761,14 @@ function rebuildGarage3DVehicle() {
       cabinGlass.position.y = liftY;
       addShadowMesh(g, cabinGlass);
 
-      // Tetto centrale verniciato + feritoie cofano motore posteriore
+      // Sedili sportivi interni
+      [-0.3, 0.3].forEach((sz) => {
+        const seatIn = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.34), mats.carbon);
+        seatIn.position.set(-0.25, liftY + 0.78, sz);
+        seatIn.rotation.z = 0.2;
+        g.add(seatIn);
+      });
+
       const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.08, 1.04), mats.paint);
       roofCap.position.set(-0.22, liftY + 1.19, 0);
       addShadowMesh(g, roofCap);
@@ -24308,18 +24825,20 @@ function rebuildGarage3DVehicle() {
     }
 
     // Fari LED anteriori & doppie lame LED posteriori
-    const frontX = isF1 ? 2.1 : isMonster ? 1.72 : 2.38;
-    const rearX = isF1 ? -1.85 : isMonster ? -1.72 : -2.42;
-    [-0.66, 0.66].forEach((z) => {
-      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.42), mats.headLed);
-      hl.position.set(frontX, liftY + 0.34, z);
-      g.add(hl);
-    });
-    if (isF1 || isMonster) {
-      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1.5), mats.tailLed);
+    const frontX = isF1 ? 2.1 : isMonster ? 1.84 : 2.38;
+    const rearX = isF1 ? -1.85 : isMonster ? -1.84 : -2.42;
+    if (!isF1) {
+      [-0.66, 0.66].forEach((z) => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.42), mats.headLed);
+        hl.position.set(frontX, liftY + 0.34, z);
+        g.add(hl);
+      });
+    }
+    if (isMonster) {
+      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 1.62), mats.tailLed);
       tailBar.position.set(rearX, liftY + 0.46, 0);
       g.add(tailBar);
-    } else {
+    } else if (!isF1) {
       [-0.64, 0.64].forEach((z) => {
         const tl = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.54), mats.tailLed);
         tl.position.set(rearX, liftY + 0.52, z);
@@ -24340,12 +24859,11 @@ function rebuildGarage3DVehicle() {
     });
 
     // Kit Carrozzeria extra (Sport / Corazzata / Futuristica)
-    if (body === 'sport' || body === 'future') {
+    if ((body === 'sport' || body === 'future') && !isF1) {
       const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 2.02), body === 'future' ? mats.neonMat : mats.carbon);
       wing.position.set(-2.14, liftY + 1.14, 0);
       wing.rotation.z = 0.08;
       addShadowMesh(g, wing);
-      // Endplates laterali dell'alettone
       [-1.02, 1.02].forEach((ez) => {
         const ep = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.28, 0.05), mats.carbon);
         ep.position.set(-2.14, liftY + 1.12, ez);
@@ -24364,133 +24882,287 @@ function rebuildGarage3DVehicle() {
       addShadowMesh(g, bullbar);
     }
   } else if (v.cat === 'moto') {
+    // 4 MOTO SCOLPITE (Moto GP, Cross, Chopper, Moto Laser Tron)
     const isTron = v.id === 'cybermoto' || body === 'future';
     const isChopper = v.id === 'chopper';
-    const wheelR = v.id === 'cross' || body === 'armored' ? 0.56 : 0.52;
+    const isCross = v.id === 'cross';
+    const wheelR = isCross || body === 'armored' ? 0.58 : 0.52;
 
-    [-1.28, 1.34].forEach((x) => {
-      const w = buildDetailedWheel(wheelR, 0.28, mats, isTron);
+    [-1.32, 1.38].forEach((x) => {
+      const w = buildDetailedWheel(wheelR, isTron ? 0.38 : 0.28, mats, isTron);
       w.position.set(x, wheelR, 0);
       g.add(w);
     });
 
-    [-0.18, 0.18].forEach((z) => {
-      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, isChopper ? 1.55 : 1.22, 14), mats.chrome);
-      fork.position.set(isChopper ? 0.92 : 1.05, 0.96, z);
-      fork.rotation.z = isChopper ? 0.55 : 0.34;
+    // Forcellone posteriore + mono-ammortizzatore rosso
+    [-0.19, 0.19].forEach((z) => {
+      const swing = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.11, 0.06), mats.gunmetal);
+      swing.position.set(-0.72, 0.58, z);
+      swing.rotation.z = -0.08;
+      g.add(swing);
+    });
+    const monoShock = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 12), mats.caliperMat);
+    monoShock.position.set(-0.52, 0.84, 0);
+    monoShock.rotation.z = 0.45;
+    g.add(monoShock);
+
+    // Forcelle anteriori a steli rovesciati + piastra sterzo
+    [-0.19, 0.19].forEach((z) => {
+      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, isChopper ? 1.62 : 1.24, 16), mats.chrome);
+      fork.position.set(isChopper ? 0.96 : 1.1, 0.96, z);
+      fork.rotation.z = isChopper ? 0.58 : 0.34;
       g.add(fork);
     });
 
-    const engine = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.58, 0.56), mats.gunmetal);
-    engine.position.set(-0.08, 0.68, 0);
+    // Blocco motore bicilindrico/4 cilindri + alette raffreddamento
+    const engine = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.6, 0.52), mats.gunmetal);
+    engine.position.set(-0.04, 0.66, 0);
     addShadowMesh(g, engine);
+    for (let f = 0; f < 4; f++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.03, 0.58), mats.chrome);
+      fin.position.set(-0.04, 0.52 + f * 0.11, 0);
+      g.add(fin);
+    }
 
-    const fairing = new THREE.Mesh(new THREE.SphereGeometry(0.75, 28, 20), mats.paint);
-    fairing.scale.set(1.85, 0.65, 0.62);
-    fairing.position.set(0.22, 1.08, 0);
+    // Carena scolpita con ExtrudeGeometry aerodinamica
+    const motoShape = new THREE.Shape();
+    if (isChopper) {
+      motoShape.moveTo(-1.1, 0.72);
+      motoShape.quadraticCurveTo(-0.35, 0.68, 0.1, 1.05);
+      motoShape.quadraticCurveTo(0.55, 1.28, 0.95, 1.1);
+      motoShape.lineTo(0.8, 0.82);
+      motoShape.lineTo(-1.1, 0.72);
+    } else {
+      motoShape.moveTo(-1.42, 1.12);
+      motoShape.lineTo(-0.55, 0.96);
+      motoShape.quadraticCurveTo(0.1, 1.32, 0.78, 1.26);
+      motoShape.quadraticCurveTo(1.36, 1.18, 1.56, 0.94);
+      motoShape.lineTo(0.92, 0.58);
+      motoShape.lineTo(-0.45, 0.62);
+      motoShape.lineTo(-1.42, 1.12);
+    }
+    const fairingGeo = new THREE.ExtrudeGeometry(motoShape, {
+      depth: 0.42,
+      bevelEnabled: true,
+      bevelThickness: 0.1,
+      bevelSize: 0.08,
+      bevelSegments: 5
+    });
+    fairingGeo.translate(0, 0, -0.21);
+    const fairing = new THREE.Mesh(fairingGeo, mats.paint);
     addShadowMesh(g, fairing);
 
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.46), mats.carbon);
-    seat.position.set(-0.78, 1.08, 0);
-    seat.rotation.z = -0.14;
+    // Sella pilota in carbonio/pelle nera + fanale LED posteriore
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.14, 0.4), mats.carbon);
+    seat.position.set(-0.58, isChopper ? 0.86 : 1.05, 0);
+    seat.rotation.z = isChopper ? 0.08 : -0.1;
     g.add(seat);
+    const tailLed = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.28), mats.tailLed);
+    tailLed.position.set(-1.46, 1.14, 0);
+    g.add(tailLed);
 
-    const screen = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 16), mats.glass);
-    screen.scale.set(1.2, 0.85, 0.72);
-    screen.position.set(0.86, 1.42, 0);
-    g.add(screen);
-
-    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), mats.headLed);
-    hl.position.set(1.48, 1.14, 0);
+    // Cupolino vetro fumé + Faro LED anteriore
+    if (!isCross) {
+      const screen = new THREE.Mesh(new THREE.SphereGeometry(0.4, 22, 16), mats.glass);
+      screen.scale.set(1.3, 0.78, 0.68);
+      screen.position.set(0.96, 1.38, 0);
+      g.add(screen);
+    }
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.34), mats.headLed);
+    hl.position.set(isChopper ? 1.28 : 1.56, 1.06, 0);
     g.add(hl);
 
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.12, 12), mats.chrome);
+    // Manubrio con manopole
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.16, 12), mats.chrome);
     bar.rotation.x = Math.PI / 2;
-    bar.position.set(0.72, 1.42, 0);
+    bar.position.set(0.76, isChopper ? 1.48 : 1.36, 0);
     g.add(bar);
+    [-0.54, 0.54].forEach((gz) => {
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.22, 12), mats.rubber);
+      grip.rotation.x = Math.PI / 2;
+      grip.position.set(0.76, isChopper ? 1.48 : 1.36, gz);
+      g.add(grip);
+    });
 
-    [-0.26, 0.26].forEach((z) => {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 1.15, 16), mats.chrome);
-      pipe.rotation.z = Math.PI / 2 - 0.16;
-      pipe.position.set(-1.05, 0.62, z);
+    // Doppio terminale di scarico sportivo cromato
+    [-0.27, 0.27].forEach((z) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.092, 1.22, 18), mats.chrome);
+      pipe.rotation.z = Math.PI / 2 - 0.18;
+      pipe.position.set(-1.02, 0.66, z);
       g.add(pipe);
-      g3ExhaustPoints.push(new THREE.Vector3(-1.62, 0.72, z));
+      g3ExhaustPoints.push(new THREE.Vector3(-1.66, 0.78, z));
     });
 
     if (isTron || body === 'sport') {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.52), mats.neonMat);
-      strip.position.set(0.1, 1.04, 0);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.54), mats.neonMat);
+      strip.position.set(0.12, 1.02, 0);
       g.add(strip);
     }
   } else {
-    // AEREI & NAVICELLA SPAZIALE 3D
+    // 4 AEREI & NAVICELLA SPAZIALE 3D CON ALI A FRECCIA SCOLPITE!
     const isShuttle = v.id === 'shuttle';
     const isBiplano = v.id === 'biplano';
     const isJumbo = v.id === 'jumbo';
-    const flyY = 1.42;
+    const flyY = 1.45;
 
+    // Fusoliera aerodinamica affusolata
     const fuse = new THREE.Mesh(
-      new THREE.CylinderGeometry(isJumbo || isShuttle ? 0.48 : 0.34, isJumbo ? 0.44 : 0.26, 4.1, 32),
+      new THREE.CylinderGeometry(isJumbo || isShuttle ? 0.46 : 0.32, isJumbo ? 0.42 : 0.24, 4.2, 32),
       mats.paint
     );
     fuse.rotation.z = Math.PI / 2;
     fuse.position.set(0, flyY, 0);
     addShadowMesh(g, fuse);
 
+    // Muso ogivale aerodinamico
     const nose = new THREE.Mesh(
-      new THREE.ConeGeometry(isJumbo || isShuttle ? 0.48 : 0.34, 1.25, 32),
+      new THREE.ConeGeometry(isJumbo || isShuttle ? 0.46 : 0.32, 1.45, 32),
       isShuttle ? mats.carbon : mats.paint
     );
     nose.rotation.z = -Math.PI / 2;
-    nose.position.set(2.65, flyY, 0);
+    nose.position.set(2.82, flyY, 0);
     addShadowMesh(g, nose);
 
-    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), mats.glass);
-    cockpit.scale.set(1.75, 0.75, 0.78);
-    cockpit.position.set(1.38, flyY + 0.28, 0);
+    // Cabina pilota in vetro fumé con riflessi studio
+    const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 18), mats.glass);
+    cockpit.scale.set(1.85, 0.74, 0.76);
+    cockpit.position.set(1.42, flyY + 0.28, 0);
     g.add(cockpit);
 
-    const wingSpan = isJumbo ? 5.2 : isShuttle ? 3.8 : 4.4;
-    const wingGeo = new THREE.BoxGeometry(isShuttle ? 1.9 : 1.05, 0.1, wingSpan);
+    // Ali scolpite a freccia / delta con ExtrudeGeometry!
+    const wingShape = new THREE.Shape();
+    if (isShuttle) {
+      wingShape.moveTo(1.2, 0);
+      wingShape.lineTo(-1.8, -2.35);
+      wingShape.lineTo(-2.15, -2.15);
+      wingShape.lineTo(-2.0, 2.15);
+      wingShape.lineTo(-1.8, 2.35);
+      wingShape.lineTo(1.2, 0);
+    } else if (isBiplano) {
+      wingShape.moveTo(0.65, -2.3);
+      wingShape.lineTo(-0.35, -2.3);
+      wingShape.lineTo(-0.35, 2.3);
+      wingShape.lineTo(0.65, 2.3);
+      wingShape.lineTo(0.65, -2.3);
+    } else {
+      const span = isJumbo ? 2.95 : 2.35;
+      wingShape.moveTo(0.95, 0);
+      wingShape.lineTo(-0.75, -span);
+      wingShape.lineTo(-1.35, -span);
+      wingShape.lineTo(-0.55, 0);
+      wingShape.lineTo(-1.35, span);
+      wingShape.lineTo(-0.75, span);
+      wingShape.lineTo(0.95, 0);
+    }
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+      depth: 0.08,
+      bevelEnabled: true,
+      bevelThickness: 0.025,
+      bevelSize: 0.03,
+      bevelSegments: 3
+    });
+    wingGeo.rotateX(Math.PI / 2);
     const wings = new THREE.Mesh(wingGeo, body === 'sport' ? mats.accent : mats.paint);
-    wings.position.set(isShuttle ? -0.45 : 0.15, flyY - 0.04, 0);
+    wings.position.set(isShuttle ? 0.1 : 0.15, flyY - 0.02, 0);
     addShadowMesh(g, wings);
 
+    // Luci di navigazione alari (rossa sinistra, verde destra)
+    const navSpan = isJumbo ? 2.95 : isShuttle ? 2.28 : 2.32;
+    const navX = isBiplano ? 0.2 : isShuttle ? -1.85 : -0.92;
+    const navRed = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), mats.tailLed);
+    navRed.position.set(navX, flyY - 0.02, -navSpan);
+    g.add(navRed);
+    const navGreenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.8 });
+    const navGreen = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), navGreenMat);
+    navGreen.position.set(navX, flyY - 0.02, navSpan);
+    g.add(navGreen);
+
     if (isBiplano) {
-      const topWing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.09, 4.3), mats.paint);
-      topWing.position.set(0.35, flyY + 0.78, 0);
+      const topWing = wings.clone();
+      topWing.position.set(0.32, flyY + 0.84, 0);
       addShadowMesh(g, topWing);
+      // Montanti interalari cromati
+      [-1.55, -0.75, 0.75, 1.55].forEach((sz) => {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.88, 10), mats.chrome);
+        strut.position.set(0.24, flyY + 0.42, sz);
+        g.add(strut);
+      });
+      // Elica cromata rotante
       const propGroup = new THREE.Group();
-      propGroup.position.set(3.26, flyY, 0);
-      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.45, 0.14), mats.chrome);
-      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.45), mats.chrome);
-      propGroup.add(blade1, blade2);
+      propGroup.position.set(3.56, flyY, 0);
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 16), mats.chrome);
+      spinner.rotation.z = -Math.PI / 2;
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.55, 0.13), mats.gunmetal);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 1.55), mats.gunmetal);
+      propGroup.add(spinner, blade1, blade2);
       g.add(propGroup);
       g3SpinParts.push({ obj: propGroup, axis: 'x' });
+    } else if (isJumbo) {
+      // Fascia finestrini passeggeri illuminati + winglets
+      [-0.45, 0.45].forEach((wz) => {
+        for (let w = 0; w < 9; w++) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.04), mats.headLed);
+          win.position.set(1.1 - w * 0.34, flyY + 0.14, wz);
+          g.add(win);
+        }
+      });
+      [-2.95, 2.95].forEach((wz) => {
+        const winglet = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.05), mats.accent);
+        winglet.position.set(-1.05, flyY + 0.18, wz);
+        winglet.rotation.x = wz > 0 ? -0.25 : 0.25;
+        g.add(winglet);
+      });
+    } else if (isShuttle) {
+      // Scudo termico nero in carbonio sotto la pancia
+      const heatShield = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 0.78), mats.carbon);
+      heatShield.position.set(-0.1, flyY - 0.44, 0);
+      g.add(heatShield);
+    } else {
+      // Jet Supersonico: doppia deriva inclinata a V + prese d'aria laterali
+      [-0.4, 0.4].forEach((iz) => {
+        const intake = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 0.26), mats.carbon);
+        intake.position.set(0.35, flyY - 0.08, iz);
+        g.add(intake);
+      });
     }
 
-    const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.1), mats.accent);
-    tailFin.position.set(-1.75, flyY + 0.65, 0);
-    tailFin.rotation.z = 0.25;
-    addShadowMesh(g, tailFin);
+    // Impennaggi di coda
+    if (v.id === 'jet') {
+      [-0.36, 0.36].forEach((tz) => {
+        const vFin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.08, 0.07), mats.accent);
+        vFin.position.set(-1.78, flyY + 0.56, tz);
+        vFin.rotation.z = 0.28;
+        vFin.rotation.x = tz > 0 ? 0.3 : -0.3;
+        addShadowMesh(g, vFin);
+      });
+    } else {
+      const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.18, 0.08), mats.accent);
+      tailFin.position.set(-1.82, flyY + 0.64, 0);
+      tailFin.rotation.z = 0.28;
+      addShadowMesh(g, tailFin);
+    }
 
-    const hTail = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 1.85), mats.paint);
-    hTail.position.set(-1.82, flyY + 0.08, 0);
+    const hTail = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.07, 1.92), mats.paint);
+    hTail.position.set(-1.9, flyY + 0.06, 0);
     addShadowMesh(g, hTail);
 
-    const engineOffsets = isJumbo ? [-1.5, -0.75, 0.75, 1.5] : isShuttle ? [-0.34, 0, 0.34] : [-0.32, 0.32];
+    // Motori Jet / Turbofan / Razzi posteriori
+    const engineOffsets = isJumbo ? [-1.65, -0.82, 0.82, 1.65] : isShuttle ? [-0.34, 0, 0.34] : [-0.28, 0.28];
     engineOffsets.forEach((z) => {
-      const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.75, 18), mats.chrome);
+      const eng = new THREE.Mesh(
+        new THREE.CylinderGeometry(isShuttle ? 0.16 : 0.19, isShuttle ? 0.26 : 0.22, 0.82, 20),
+        mats.gunmetal
+      );
       eng.rotation.z = Math.PI / 2;
-      eng.position.set(isJumbo ? 0.2 : -2.15, isJumbo ? flyY - 0.24 : flyY, z);
+      eng.position.set(isJumbo ? -0.15 : -2.2, isJumbo ? flyY - 0.28 : flyY, z);
       g.add(eng);
-      g3ExhaustPoints.push(new THREE.Vector3(isJumbo ? -0.22 : -2.56, isJumbo ? flyY - 0.24 : flyY, z));
+      g3ExhaustPoints.push(new THREE.Vector3(isJumbo ? -0.58 : -2.64, isJumbo ? flyY - 0.28 : flyY, z));
     });
 
     if (body === 'future') {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.05, 12, 28), mats.neonMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.048, 12, 32), mats.neonMat);
       ring.rotation.y = Math.PI / 2;
-      ring.position.set(-1.2, flyY, 0);
+      ring.position.set(-1.15, flyY, 0);
       g.add(ring);
     }
   }
@@ -24664,21 +25336,39 @@ function initGarageThreeScene() {
     });
     g3Scene.add(g3ShowroomGroup);
 
-    // === 2) PISTA TEST DRIVE 3D (Auto & Moto) ===
+    // === 2) PISTA TEST DRIVE 3D (Auto & Moto — Asfalto PBR + Guardrail Neon) ===
     g3RoadGroup = new THREE.Group();
+    const asphaltTex = createAsphaltTexture();
     const roadMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 140),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.3, roughness: 0.55 })
+      new THREE.PlaneGeometry(14, 150),
+      new THREE.MeshPhysicalMaterial({
+        map: asphaltTex,
+        color: 0xffffff,
+        metalness: 0.22,
+        roughness: 0.44,
+        clearcoat: 0.4,
+        clearcoatRoughness: 0.35
+      })
     );
     roadMesh.rotation.x = -Math.PI / 2;
     roadMesh.rotation.z = Math.PI / 2;
     roadMesh.receiveShadow = true;
     g3RoadGroup.add(roadMesh);
 
+    // Guardrail luminosi laterali
+    [-6.6, 6.6].forEach((gz, gi) => {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(150, 0.14, 0.14),
+        new THREE.MeshBasicMaterial({ color: gi === 0 ? 0x38bdf8 : 0xf43f5e })
+      );
+      rail.position.set(0, 0.42, gz);
+      g3RoadGroup.add(rail);
+    });
+
     g3RoadDashes = [];
     for (let i = 0; i < 16; i++) {
       const dash = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 0.02, 0.22),
+        new THREE.BoxGeometry(2.5, 0.02, 0.2),
         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
       );
       dash.position.set(-40 + i * 6.5, 0.02, 0);
@@ -24688,7 +25378,7 @@ function initGarageThreeScene() {
     g3RoadArches = [];
     for (let a = 0; a < 8; a++) {
       const arch = new THREE.Mesh(
-        new THREE.TorusGeometry(5.8, 0.11, 10, 36, Math.PI),
+        new THREE.TorusGeometry(6.2, 0.1, 10, 40, Math.PI),
         new THREE.MeshBasicMaterial({ color: a % 2 === 0 ? 0x38bdf8 : 0xec4899 })
       );
       arch.rotation.y = Math.PI / 2;
@@ -24699,27 +25389,41 @@ function initGarageThreeScene() {
     g3RoadGroup.visible = false;
     g3Scene.add(g3RoadGroup);
 
-    // === 3) CIELO TEST DRIVE 3D (Aerei) ===
+    // === 3) CIELO TEST DRIVE 3D (Aerei — Nuvole Volumetriche + Anelli Boost Dorati) ===
     g3SkyGroup = new THREE.Group();
     g3SkyRings = [];
     for (let r = 0; r < 6; r++) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(2.8, 0.14, 14, 40),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      const ringGrp = new THREE.Group();
+      const outerR = new THREE.Mesh(
+        new THREE.TorusGeometry(2.9, 0.14, 14, 44),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.2, metalness: 0.7, roughness: 0.2 })
       );
-      ring.rotation.y = Math.PI / 2;
-      ring.position.set(10 + r * 14, 1.5, (r % 2 === 0 ? 1 : -1) * 0.6);
-      g3SkyGroup.add(ring);
-      g3SkyRings.push(ring);
+      const innerR = new THREE.Mesh(
+        new THREE.TorusGeometry(2.55, 0.045, 10, 40),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending })
+      );
+      ringGrp.add(outerR, innerR);
+      ringGrp.rotation.y = Math.PI / 2;
+      ringGrp.position.set(10 + r * 14, 1.5, (r % 2 === 0 ? 1 : -1) * 0.6);
+      g3SkyGroup.add(ringGrp);
+      g3SkyRings.push(ringGrp);
     }
     g3SkyClouds = [];
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92, metalness: 0.02 });
     for (let c = 0; c < 14; c++) {
-      const cl = new THREE.Mesh(new THREE.SphereGeometry(1.4 + (c % 3) * 0.6, 12, 10), cloudMat);
-      cl.scale.set(2.2, 0.7, 1.3);
-      cl.position.set(-30 + c * 9, -2.5 + (c % 4) * 2.8, (c % 2 === 0 ? 1 : -1) * (5 + (c % 4) * 2));
-      g3SkyGroup.add(cl);
-      g3SkyClouds.push(cl);
+      const clGrp = new THREE.Group();
+      const p1 = new THREE.Mesh(new THREE.SphereGeometry(1.35 + (c % 3) * 0.35, 12, 10), cloudMat);
+      p1.scale.set(1.8, 0.7, 1.1);
+      const p2 = new THREE.Mesh(new THREE.SphereGeometry(1.0 + (c % 2) * 0.3, 12, 10), cloudMat);
+      p2.position.set(1.1, 0.25, 0.3);
+      p2.scale.set(1.4, 0.75, 1.0);
+      const p3 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), cloudMat);
+      p3.position.set(-1.05, 0.18, -0.25);
+      p3.scale.set(1.3, 0.68, 1.0);
+      clGrp.add(p1, p2, p3);
+      clGrp.position.set(-30 + c * 9, -2.5 + (c % 4) * 2.8, (c % 2 === 0 ? 1 : -1) * (5.5 + (c % 4) * 2));
+      g3SkyGroup.add(clGrp);
+      g3SkyClouds.push(clGrp);
     }
     g3SkyGroup.visible = false;
     g3Scene.add(g3SkyGroup);

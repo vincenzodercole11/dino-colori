@@ -9042,6 +9042,66 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   filter: contrast(1.08) saturate(1.12);
 }
 
+/* Globo Terrestre 3D WebGL (Mappamondo) */
+.world-globe-3d-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0c1936 0%, #050a18 65%, #02040a 100%);
+  border: 2.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 20px 44px -12px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+#world-globe-3d-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 440;
+  max-height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#world-globe-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.world-globe-3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e0f2fe;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  #world-globe-3d-canvas {
+    aspect-ratio: 4 / 3;
+    max-height: 330px;
+  }
+  .world-globe-3d-hint {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
