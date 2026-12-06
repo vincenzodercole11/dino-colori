@@ -11140,7 +11140,6 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-spidey',
     'panel-grafia',
     'panel-soundboard',
-    'panel-pianoforte',
     'panel-sport-avatar',
     'panel-magneti',
     'panel-animali',
@@ -11162,7 +11161,9 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     hud.hidden = false;
   }
 
-  const reqFs = panel.requestFullscreen || panel.webkitRequestFullscreen;
+  const isPortraitViewport = window.innerHeight > window.innerWidth;
+  const preferCssLandscapeFs = panel.id === 'panel-pianoforte' && isPortraitViewport;
+  const reqFs = preferCssLandscapeFs ? null : (panel.requestFullscreen || panel.webkitRequestFullscreen);
   if (reqFs) {
     try {
       const p = reqFs.call(panel, { navigationUI: 'hide' });

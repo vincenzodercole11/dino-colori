@@ -7096,25 +7096,133 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   color: #ffffff;
 }
 
-/* Fullscreen per Solo Pianoforte */
-#panel-pianoforte.is-game-fullscreen {
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  padding-top: 56px !important;
+/* Fullscreen Orizzontale per Solo Pianoforte — TUTTI i 37 tasti subito in vista! */
+#panel-pianoforte.is-game-fullscreen,
+#panel-pianoforte:fullscreen {
+  overflow: hidden !important;
+  padding: 46px 6px 6px !important;
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%) !important;
 }
 
 #panel-pianoforte.is-game-fullscreen .storybook-shell,
 #panel-pianoforte:fullscreen .storybook-shell {
-  flex: 0 0 auto !important;
-  height: auto !important;
-  max-width: 1220px !important;
-  margin: 0 auto !important;
-  justify-content: flex-start !important;
-  padding: 4px 10px 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-#panel-pianoforte.is-game-fullscreen .piano-keyboard {
-  height: 250px;
+#panel-pianoforte.is-game-fullscreen .section-intro,
+#panel-pianoforte:fullscreen .section-intro,
+#panel-pianoforte.is-game-fullscreen .piano-fx-grid,
+#panel-pianoforte:fullscreen .piano-fx-grid,
+#panel-pianoforte.is-game-fullscreen .piano-octave-bar,
+#panel-pianoforte:fullscreen .piano-octave-bar {
+  display: none !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-fx-console,
+#panel-pianoforte:fullscreen .piano-fx-console {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  border-radius: 14px !important;
+  border-width: 2px !important;
+  gap: 6px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-fx-top,
+#panel-pianoforte:fullscreen .piano-fx-top {
+  gap: 6px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-note-display,
+#panel-pianoforte:fullscreen .piano-note-display {
+  padding: 3px 10px !important;
+  font-size: 0.82rem !important;
+  min-width: 120px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-fx-badge,
+#panel-pianoforte:fullscreen .piano-fx-badge {
+  padding: 3px 9px !important;
+  font-size: 0.76rem !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-preset-btn,
+#panel-pianoforte:fullscreen .piano-preset-btn {
+  padding: 3px 9px !important;
+  font-size: 0.74rem !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-morph-row,
+#panel-pianoforte:fullscreen .piano-morph-row {
+  padding: 4px 8px !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-morph-label,
+#panel-pianoforte:fullscreen .piano-morph-label {
+  font-size: 0.76rem !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-stage-card,
+#panel-pianoforte:fullscreen .piano-stage-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 4px !important;
+  border-radius: 16px !important;
+  border-width: 2px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-keyboard-scroll,
+#panel-pianoforte:fullscreen .piano-keyboard-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  overflow: hidden !important;
+  padding: 4px 2px 4px !important;
+  border-top-width: 4px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-keyboard,
+#panel-pianoforte:fullscreen .piano-keyboard {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-key-white,
+#panel-pianoforte:fullscreen .piano-key-white {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  margin: 0 0.5px !important;
+  padding: 0 1px 6px !important;
+  border-radius: 0 0 6px 6px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-key-white .piano-key-label,
+#panel-pianoforte:fullscreen .piano-key-white .piano-key-label {
+  font-size: clamp(0.48rem, 1.05vw, 0.72rem) !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-key-white .piano-key-hint,
+#panel-pianoforte:fullscreen .piano-key-white .piano-key-hint,
+#panel-pianoforte.is-game-fullscreen .piano-key-black .piano-key-label,
+#panel-pianoforte:fullscreen .piano-key-black .piano-key-label {
+  display: none !important;
 }
 
 @media (max-width: 960px) {
