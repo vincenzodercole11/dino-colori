@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=16" />
+  <link rel="stylesheet" href="index.css?v=17" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -70,39 +70,31 @@
     </div>
   </header>
 
-  <!-- MENU PRINCIPALE: 8 Grandi Mondi Tematici (Barra superiore su PC, Dock a 8 schede su Cellulare) -->
+  <!-- MENU PRINCIPALE: 6 Grandi Mondi Ottimizzati (Spazioso su PC, Dock a 6 schede super leggibile su Cellulare) -->
   <nav class="activity-nav" aria-label="Menu principale categorie">
     <button type="button" class="nav-card-btn is-active" id="world-btn-dinosauri" data-world="dinosauri">
       <span class="nav-emoji" aria-hidden="true">🦕</span>
-      <span class="nav-label"><span class="nav-label-full">Dinosauri</span><span class="nav-label-short">Dino</span></span>
+      <span class="nav-label"><span class="nav-label-full">Scopri &amp; Animali</span><span class="nav-label-short">Scopri</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-arte" data-world="arte">
       <span class="nav-emoji" aria-hidden="true">🎨</span>
-      <span class="nav-label"><span class="nav-label-full">Colori &amp; Arte</span><span class="nav-label-short">Arte</span></span>
+      <span class="nav-label"><span class="nav-label-full">Crea &amp; Grafia</span><span class="nav-label-short">Crea</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-puzzle" data-world="puzzle">
-      <span class="nav-emoji" aria-hidden="true">🧩</span>
-      <span class="nav-label"><span class="nav-label-full">Puzzle</span><span class="nav-label-short">Puzzle</span></span>
+      <span class="nav-emoji" aria-hidden="true">🧲</span>
+      <span class="nav-label"><span class="nav-label-full">Magneti &amp; Puzzle</span><span class="nav-label-short">Giochi</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-canzoni" data-world="canzoni">
       <span class="nav-emoji" aria-hidden="true">🎵</span>
-      <span class="nav-label"><span class="nav-label-full">Canzoni</span><span class="nav-label-short">Canzoni</span></span>
-    </button>
-    <button type="button" class="nav-card-btn" id="world-btn-animali" data-world="animali">
-      <span class="nav-emoji" aria-hidden="true">🐾</span>
-      <span class="nav-label"><span class="nav-label-full">40 Animali</span><span class="nav-label-short">Animali</span></span>
+      <span class="nav-label"><span class="nav-label-full">Musica &amp; DJ</span><span class="nav-label-short">Musica</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-cartoni" data-world="cartoni">
       <span class="nav-emoji" aria-hidden="true">📺</span>
       <span class="nav-label"><span class="nav-label-full">Cartoni</span><span class="nav-label-short">Cartoni</span></span>
     </button>
-    <button type="button" class="nav-card-btn" id="world-btn-avventure" data-world="avventure">
-      <span class="nav-emoji" aria-hidden="true">🚀</span>
-      <span class="nav-label"><span class="nav-label-full">Motori</span><span class="nav-label-short">Motori</span></span>
-    </button>
     <button type="button" class="nav-card-btn" id="world-btn-sport" data-world="sport">
       <span class="nav-emoji" aria-hidden="true">🏆</span>
-      <span class="nav-label"><span class="nav-label-full">Sala Sport</span><span class="nav-label-short">Sport</span></span>
+      <span class="nav-label"><span class="nav-label-full">Sport &amp; Motori</span><span class="nav-label-short">Sport</span></span>
     </button>
   </nav>
 
@@ -1425,6 +1417,57 @@
       </div>
     </section>
 
+    <!-- ATTIVITÀ 10C: Lavagna Magnetica — 30 Pezzi Magnetici Colorati con Suoni Clic! -->
+    <section class="activity-panel" id="panel-magneti" aria-labelledby="heading-magneti">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-magneti">🧲 Lavagna Magnetica — 30 Pezzi Colorati!</h2>
+          <p>Tocca un magnete per attaccarlo con un bel CLIC, trascinalo dove vuoi per costruire case, razzi e castelli!</p>
+        </div>
+
+        <div class="magneti-toolbar">
+          <div class="magneti-bg-pills" role="group" aria-label="Sfondo lavagna magnetica">
+            <button type="button" class="template-pill is-active" id="btn-mag-bg-frigo" data-mag-bg="frigo">⬜ Lavagna</button>
+            <button type="button" class="template-pill" id="btn-mag-bg-prato" data-mag-bg="prato">☀️ Cielo &amp; Prato</button>
+            <button type="button" class="template-pill" id="btn-mag-bg-notte" data-mag-bg="notte">🌙 Spazio</button>
+          </div>
+          <div class="magneti-action-btns">
+            <button type="button" class="tactile-btn primary-blue magneti-tool-btn" id="btn-mag-rotate" title="Ruota il magnete selezionato di 45 gradi">
+              <span>🔄</span><span>Ruota</span>
+            </button>
+            <button type="button" class="tactile-btn primary-orange magneti-tool-btn" id="btn-mag-delete" title="Togli il magnete selezionato">
+              <span>🗑️</span><span>Togli</span>
+            </button>
+            <button type="button" class="tactile-btn magneti-tool-btn" id="btn-mag-clear" title="Svuota tutta la lavagna">
+              <span>🧹</span><span>Svuota</span>
+            </button>
+            <button type="button" class="tactile-btn primary-green magneti-tool-btn" id="btn-mag-save" title="Salva il disegno magnetico in PNG">
+              <span>💾</span><span>Salva</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="magneti-board-wrap" id="magneti-board-wrap">
+          <canvas
+            id="magneti-canvas"
+            width="920"
+            height="460"
+            role="img"
+            aria-label="Lavagna magnetica interattiva: trascina e incastra i magneti colorati"
+          ></canvas>
+        </div>
+
+        <div class="magneti-tray-header">
+          <span>🧲 <strong>30 Magneti Colorati</strong> — Tocca un pezzo per aggiungerlo sulla lavagna!</span>
+          <span class="animal-progress-pill" id="magneti-count-badge"><span>Sulla lavagna:</span> <strong id="magneti-placed-count">0</strong></span>
+        </div>
+
+        <div class="magneti-tray-grid" id="magneti-tray-grid" role="group" aria-label="Scegli tra i 30 magneti colorati">
+          <!-- 30 pulsanti magnete colorati generati da app.js -->
+        </div>
+      </div>
+    </section>
+
     <!-- ATTIVITÀ 11: Puzzle Magico a Mano (6, 12, 24, 36 Pezzi • Incastri, Rettangoli, Triangoli, Poligoni • Animali e Forme Bimbi) -->
     <section class="activity-panel" id="panel-puzzle" aria-labelledby="heading-puzzle">
       <div class="storybook-shell">
@@ -1614,6 +1657,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

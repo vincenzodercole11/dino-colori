@@ -466,45 +466,67 @@ const MENU_WORLDS = {
   dinosauri: {
     key: 'dinosauri',
     icon: '🦕',
-    title: 'Mondo Dinosauri',
+    title: 'Scopri: Dinosauri e 40 Animali',
     items: [
       { key: 'esplora', icon: '🦕', label: 'Amici Dinosauri', badge: '6 Colori', panel: 'esplora' },
-      { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Dolce', panel: 'uova' }
+      { key: 'uova', icon: '🥚', label: "Trova l'Uovo", badge: 'Quiz Colori', panel: 'uova' },
+      {
+        key: 'animali-quiz',
+        icon: '🐾',
+        label: 'Quiz 40 Animali',
+        badge: 'Versi Veri',
+        panel: 'animali',
+        onActivate: (announce) => applyAnimalModeFromSubmenu('quiz', false, announce)
+      },
+      {
+        key: 'animali-atlante',
+        icon: '📖',
+        label: 'Atlante Animali',
+        badge: '5 Ambienti',
+        panel: 'animali',
+        onActivate: (announce) => applyAnimalModeFromSubmenu('atlas', false, announce)
+      }
     ],
     quickChips: [
-      { label: '🌿 Verde', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('verde', true); } },
-      { label: '🍓 Rosso', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('rosso', true); } },
-      { label: '🌻 Giallo', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('giallo', true); } },
-      { label: '💧 Blu', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('blu', true); } }
+      { label: '🌿 Bruno Verde', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('verde', true); } },
+      { label: '🍓 Tito Rosso', run: () => { selectSubmenuItem('dinosauri', 'esplora', false); selectExplorerColor('rosso', true); } },
+      { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
+      { label: '🦁 Savana & Mare (12)', run: () => { selectSubmenuItem('dinosauri', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
     ]
   },
   arte: {
     key: 'arte',
     icon: '🎨',
-    title: 'Colori, Pittura e Prima Grafia',
+    title: 'Crea: Colori, Pittura e Prima Grafia',
     items: [
-      { key: 'mescola', icon: '🧪', label: 'Mescola i Colori', badge: 'Primari', panel: 'mescola' },
+      { key: 'mescola', icon: '🧪', label: 'Mescola Colori', badge: '7 Vasetti • 28 Mix', panel: 'mescola' },
       { key: 'colora', icon: '🖌️', label: 'Colora il Dino', badge: 'Pastelli', panel: 'colora' },
-      { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti + 20 Sfondi', panel: 'libera' },
+      { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti', panel: 'libera' },
       { key: 'grafia', icon: '✍️', label: 'Prima Grafia', badge: 'A–Z • 0–9', panel: 'grafia' }
     ],
     quickChips: [
       { label: '🔤 Lettere A–Z', run: () => { selectSubmenuItem('arte', 'grafia', false); if (typeof setGrafiaMode === 'function') setGrafiaMode('letters', true); } },
       { label: '🔢 Numeri 0–9', run: () => { selectSubmenuItem('arte', 'grafia', false); if (typeof setGrafiaMode === 'function') setGrafiaMode('numbers', true); } },
-      { label: '✨ 10 Effetti', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('effects', false); } },
-      { label: '🖼️ 20 Sfondi', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('bgs', false); } },
-      { label: '⛶ Schermo Intero', run: () => { selectSubmenuItem('arte', 'libera', false); enterFreehandFullscreen(); } }
+      { label: '🧪 28 Mix Colori', run: () => { selectSubmenuItem('arte', 'mescola', true); } },
+      { label: '⛶ Mano Libera Fullscreen', run: () => { selectSubmenuItem('arte', 'libera', false); enterFreehandFullscreen(); } }
     ]
   },
   puzzle: {
     key: 'puzzle',
-    icon: '🧩',
-    title: 'Puzzle e Forme (6 • 12 • 24 • 36 Pezzi)',
+    icon: '🧲',
+    title: 'Magneti (30 Pezzi) e Puzzle Magico',
     items: [
+      {
+        key: 'magneti',
+        icon: '🧲',
+        label: 'Magneti 30 Pezzi',
+        badge: 'Clic Magnetico',
+        panel: 'magneti'
+      },
       {
         key: 'puzzle-tutti',
         icon: '🧩',
-        label: 'Tutte le 12 Forme',
+        label: 'Puzzle Magico',
         badge: '6•12•24•36',
         panel: 'puzzle',
         onActivate: (announce) => applyPuzzleCategoryFromSubmenu('tutti', announce)
@@ -512,8 +534,8 @@ const MENU_WORLDS = {
       {
         key: 'puzzle-geom',
         icon: '📐',
-        label: 'Forme Geometriche',
-        badge: 'Quadri/Triangoli',
+        label: 'Forme',
+        badge: 'Geometriche',
         panel: 'puzzle',
         onActivate: (announce) => applyPuzzleCategoryFromSubmenu('geom', announce)
       },
@@ -524,61 +546,27 @@ const MENU_WORLDS = {
         badge: 'Dino/Leone/Mare',
         panel: 'puzzle',
         onActivate: (announce) => applyPuzzleCategoryFromSubmenu('animali', announce)
-      },
-      {
-        key: 'puzzle-bimbi',
-        icon: '🎈',
-        label: 'Forme Bambini',
-        badge: 'Cuore/Razzo/Auto',
-        panel: 'puzzle',
-        onActivate: (announce) => applyPuzzleCategoryFromSubmenu('bimbi', announce)
       }
     ],
     quickChips: [
-      { label: '🔢 6 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(6, true); } },
-      { label: '🔢 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } },
-      { label: '🔢 24 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(24, true); } },
-      { label: '🔢 36 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(36, true); } },
-      { label: '🔺 Triangoli', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzleCutStyle('tri', true); } },
-      { label: '🟦 Rettangoli', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzleCutStyle('rect', true); } }
+      { label: '🧲 Lavagna 30 Magneti', run: () => { selectSubmenuItem('puzzle', 'magneti', true); } },
+      { label: '🔢 Puzzle 6 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(6, true); } },
+      { label: '🔢 Puzzle 12 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(12, true); } },
+      { label: '🔢 Puzzle 24 Pezzi', run: () => { selectSubmenuItem('puzzle', 'puzzle-tutti', false); setPuzzlePieceCount(24, true); } }
     ]
   },
   canzoni: {
     key: 'canzoni',
     icon: '🎵',
-    title: 'Canzoni dei Bambini (Clic & Play)',
+    title: 'Musica: 12 Canzoni e Pulsantiera DJ',
     items: [
       {
         key: 'canzoni-tutte',
         icon: '🎵',
-        label: 'Tutte le 12 Canzoni',
+        label: '12 Canzoni',
         badge: 'Clic & Play',
         panel: 'canzoni',
         onActivate: (announce) => applyKidsSongsCategory('tutte', announce)
-      },
-      {
-        key: 'canzoni-fattoria',
-        icon: '🏡',
-        label: 'Fattoria e Animali',
-        badge: '5 Canzoni',
-        panel: 'canzoni',
-        onActivate: (announce) => applyKidsSongsCategory('fattoria', announce)
-      },
-      {
-        key: 'canzoni-allegre',
-        icon: '🍉',
-        label: 'Allegre e Balli',
-        badge: '4 Canzoni',
-        panel: 'canzoni',
-        onActivate: (announce) => applyKidsSongsCategory('allegre', announce)
-      },
-      {
-        key: 'canzoni-dolci',
-        icon: '🌙',
-        label: 'Dolci e Ninne',
-        badge: '3 Canzoni',
-        panel: 'canzoni',
-        onActivate: (announce) => applyKidsSongsCategory('dolci', announce)
       },
       {
         key: 'canzoni-pulsantiera',
@@ -586,54 +574,29 @@ const MENU_WORLDS = {
         label: 'Pulsantiera DJ',
         badge: '32 Suoni + 5 Beat',
         panel: 'soundboard'
+      },
+      {
+        key: 'canzoni-fattoria',
+        icon: '🏡',
+        label: 'Fattoria',
+        badge: '5 Canzoni',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('fattoria', announce)
+      },
+      {
+        key: 'canzoni-dolci',
+        icon: '🌙',
+        label: 'Ninne Nanne',
+        badge: '3 Canzoni',
+        panel: 'canzoni',
+        onActivate: (announce) => applyKidsSongsCategory('dolci', announce)
       }
     ],
     quickChips: [
       { label: '🎛️ Pulsantiera DJ (32 Suoni)', run: () => { selectSubmenuItem('canzoni', 'canzoni-pulsantiera', true); } },
       { label: '🏡 Vecchia Fattoria', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('fattoria', true); } },
       { label: '🍉 Cocomero Tondo', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('cocomero', true); } },
-      { label: '🔔 Fra Martino', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('framartino', true); } },
-      { label: '⭐ Brilla Stellina', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('stellina', true); } },
-      { label: '🚌 Ruote del Bus', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('ruotebus', true); } },
       { label: '🦈 Squalo Bebè', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('squalo', true); } }
-    ]
-  },
-  animali: {
-    key: 'animali',
-    icon: '🐾',
-    title: 'Mondo Animali',
-    items: [
-      {
-        key: 'animali-quiz',
-        icon: '🎯',
-        label: 'Indovina dal Verso',
-        badge: 'Versi Veri',
-        panel: 'animali',
-        onActivate: (announce) => applyAnimalModeFromSubmenu('quiz', false, announce)
-      },
-      {
-        key: 'animali-sfida',
-        icon: '🧩',
-        label: 'Sfida Indovinello',
-        badge: 'Senza Nomi',
-        panel: 'animali',
-        onActivate: (announce) => applyAnimalModeFromSubmenu('quiz', true, announce)
-      },
-      {
-        key: 'animali-atlante',
-        icon: '📖',
-        label: 'Atlante 40 Animali',
-        badge: '5 Ambienti',
-        panel: 'animali',
-        onActivate: (announce) => applyAnimalModeFromSubmenu('atlas', false, announce)
-      }
-    ],
-    quickChips: [
-      { label: '🌍 Tutti (40)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('tutti', false); } },
-      { label: '🏡 Fattoria (13)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('fattoria', false); } },
-      { label: '🌲 Bosco e Monti (10)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('bosco', false); } },
-      { label: '🌿 Prato e Stagno (5)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('stagno', false); } },
-      { label: '🦁 Savana e Mare (12)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
     ]
   },
   cartoni: {
@@ -678,75 +641,26 @@ const MENU_WORLDS = {
       { label: '🕷️ Spidey (24)', run: () => { selectSubmenuItem('cartoni', 'cartoni-spidey', false); setSpideyGroupFilter('tutti', false); } },
       { label: '🔥 Blaze', run: () => { selectSubmenuItem('cartoni', 'cartoni-blaze', false); selectCartoonHero('blaze', true, true); } },
       { label: '🐾 Chase', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('chase', true, true); } },
-      { label: '🚒 Marshall', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('marshall', true, true); } },
-      { label: '🚁 Skye', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('skye', true, true); } },
-      { label: '🐱 Gattoboy', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gattoboy', true, true); } },
-      { label: '🦉 Gufetta', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gufetta', true, true); } },
-      { label: '🦎 Geco', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('geco', true, true); } }
-    ]
-  },
-  avventure: {
-    key: 'avventure',
-    icon: '🚀',
-    title: 'Motori: Corsa 3 Corsie',
-    items: [
-      {
-        key: 'corsa-moto',
-        icon: '🏍️',
-        label: 'Moto',
-        badge: 'Sprint',
-        panel: 'corsa',
-        onActivate: (announce) => selectRunnerVehicle('moto', announce)
-      },
-      {
-        key: 'corsa-auto',
-        icon: '🚗',
-        label: 'Auto',
-        badge: 'Turbo',
-        panel: 'corsa',
-        onActivate: (announce) => selectRunnerVehicle('auto', announce)
-      },
-      {
-        key: 'corsa-bus',
-        icon: '🚌',
-        label: 'Bus',
-        badge: 'Gita',
-        panel: 'corsa',
-        onActivate: (announce) => selectRunnerVehicle('bus', announce)
-      },
-      {
-        key: 'corsa-aereo',
-        icon: '✈️',
-        label: 'Aereo',
-        badge: 'Cielo',
-        panel: 'corsa',
-        onActivate: (announce) => selectRunnerVehicle('aereo', announce)
-      }
-    ],
-    quickChips: [
-      { label: '🏍️ Moto Rossa', run: () => { selectSubmenuItem('avventure', 'corsa-moto', true); } },
-      { label: '🚗 Auto Sportiva', run: () => { selectSubmenuItem('avventure', 'corsa-auto', true); } },
-      { label: '🚌 Scuolabus Giallo', run: () => { selectSubmenuItem('avventure', 'corsa-bus', true); } },
-      { label: '✈️ Aereo Blu', run: () => { selectSubmenuItem('avventure', 'corsa-aereo', true); } }
+      { label: '🐱 Gattoboy', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gattoboy', true, true); } }
     ]
   },
   sport: {
     key: 'sport',
     icon: '🏆',
-    title: 'Sport: Bowling, Biliardo e Calcio',
+    title: 'Sport & Motori: Bowling, Biliardo, Rigori, Corsa e Campione',
     items: [
       {
         key: 'sport-bowling',
         icon: '🎳',
-        label: 'Bowling 10 Birilli',
-        badge: 'Strike Vero',
+        label: 'Bowling',
+        badge: '10 Birilli',
         panel: 'bowling',
         onActivate: (announce) => activateBowlingPanel(announce)
       },
       {
         key: 'sport-biliardo',
         icon: '🎱',
-        label: 'Biliardo Realistico',
+        label: 'Biliardo',
         badge: '15 Bilie',
         panel: 'biliardo',
         onActivate: (announce) => activateBiliardoPanel(announce)
@@ -754,14 +668,22 @@ const MENU_WORLDS = {
       {
         key: 'sport-rigori',
         icon: '⚽',
-        label: 'Calcio di Rigore',
+        label: 'Rigori',
         badge: 'Stadio + OLA!',
         panel: 'rigori'
       },
       {
+        key: 'sport-corsa',
+        icon: '🚗',
+        label: 'Motori',
+        badge: '4 Mezzi',
+        panel: 'corsa',
+        onActivate: (announce) => selectRunnerVehicle('moto', announce)
+      },
+      {
         key: 'sport-avatar',
         icon: '👕',
-        label: 'Crea il Campione',
+        label: 'Crea Campione',
         badge: 'Calcio • Basket • Volley',
         panel: 'sport-avatar'
       }
@@ -769,9 +691,9 @@ const MENU_WORLDS = {
     quickChips: [
       { label: '👕 Crea il Campione', run: () => { selectSubmenuItem('sport', 'sport-avatar', true); } },
       { label: '🎳 Bowling', run: () => { selectSubmenuItem('sport', 'sport-bowling', true); } },
-      { label: '🎱 Biliardo 15 Bilie', run: () => { selectSubmenuItem('sport', 'sport-biliardo', true); } },
-      { label: '⚽ Calcio di Rigore', run: () => { selectSubmenuItem('sport', 'sport-rigori', true); } },
-      { label: '🌊 Ola dello Stadio!', run: () => { selectSubmenuItem('sport', 'sport-rigori', false); triggerStadiumOlaWave(true); } }
+      { label: '🎱 Biliardo', run: () => { selectSubmenuItem('sport', 'sport-biliardo', true); } },
+      { label: '⚽ Rigori', run: () => { selectSubmenuItem('sport', 'sport-rigori', true); } },
+      { label: '🏍️ Corsa Motori', run: () => { selectSubmenuItem('sport', 'sport-corsa', true); } }
     ]
   }
 };
@@ -781,11 +703,9 @@ let currentSubItemKey = 'esplora';
 const lastSubItemByWorld = {
   dinosauri: 'esplora',
   arte: 'mescola',
-  puzzle: 'puzzle-tutti',
+  puzzle: 'magneti',
   canzoni: 'canzoni-tutte',
-  animali: 'animali-quiz',
   cartoni: 'cartoni-spidey',
-  avventure: 'corsa-moto',
   sport: 'sport-bowling'
 };
 
@@ -839,6 +759,9 @@ function announcePanelIntro(panelId) {
     if (typeof drawRigoriScene === 'function') drawRigoriScene();
     playSportSound('calcio_whistle', 0.85, 1.0);
     speakItalian('Calcio di rigore! Tocca un angolo della porta per segnare e far partire la Ola dello stadio!');
+  } else if (panelId === 'magneti') {
+    if (typeof drawMagnetiBoard === 'function') drawMagnetiBoard();
+    speakItalian('Lavagna magnetica! Scegli tra trenta magneti colorati e attaccali con un bel clic!');
   }
 }
 
@@ -904,6 +827,10 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   } else if (item.panel === 'grafia') {
     setTimeout(() => {
       if (typeof drawGrafiaScene === 'function') drawGrafiaScene();
+    }, 30);
+  } else if (item.panel === 'magneti') {
+    setTimeout(() => {
+      if (typeof drawMagnetiBoard === 'function') drawMagnetiBoard();
     }, 30);
   } else if (item.panel === 'corsa') {
     drawRunnerSceneFrame();
@@ -2495,10 +2422,10 @@ function applyAnimalModeFromSubmenu(mode, forceRiddleOnly = false, announce = tr
 
 function setAnimalSubmode(mode) {
   const isQuiz = mode === 'quiz';
-  const mappedSubKey = !isQuiz ? 'animali-atlante' : riddleOnlyMode ? 'animali-sfida' : 'animali-quiz';
-  if (currentWorldKey === 'animali') {
+  const mappedSubKey = !isQuiz ? 'animali-atlante' : 'animali-quiz';
+  if (currentWorldKey === 'dinosauri') {
     currentSubItemKey = mappedSubKey;
-    lastSubItemByWorld.animali = mappedSubKey;
+    lastSubItemByWorld.dinosauri = mappedSubKey;
     renderContextualSubmenu();
   }
   playMarimbaNote(587.33, 0, 0.22);
@@ -5360,9 +5287,9 @@ document.addEventListener('DOMContentLoaded', () => {
   riddleBtn.addEventListener('click', () => {
     riddleOnlyMode = !riddleOnlyMode;
     syncRiddleToggleButtonUI();
-    if (currentWorldKey === 'animali' && document.getElementById('animal-atlas-view').hidden) {
-      currentSubItemKey = riddleOnlyMode ? 'animali-sfida' : 'animali-quiz';
-      lastSubItemByWorld.animali = currentSubItemKey;
+    if (currentWorldKey === 'dinosauri' && document.getElementById('animal-atlas-view').hidden) {
+      currentSubItemKey = 'animali-quiz';
+      lastSubItemByWorld.dinosauri = currentSubItemKey;
       renderContextualSubmenu();
     }
     playMarimbaNote(659.25, 0, 0.22);
@@ -5617,6 +5544,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initKidsSongsJukebox();
   initSoundboardGame();
   initSportAvatarCreator();
+  initMagnetiBoardGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi!
   initUniversalGameFullscreen();
@@ -11197,6 +11125,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-grafia',
     'panel-soundboard',
     'panel-sport-avatar',
+    'panel-magneti',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -16825,5 +16754,899 @@ function initSportAvatarCreator() {
   renderSportAvatarPreview();
 }
 
+/* ==========================================================================
+   ATTIVITÀ 15: 🧲 Lavagna Magnetica — 30 Pezzi Colorati con Effetti Clic!
+   ========================================================================== */
 
+const MAGNET_PIECES = [
+  // 12 forme geometriche stile Magna-Tiles (12 colori diversi)
+  { id: 'quadrato',    name: 'Quadrato',   emoji: '🟥', shape: 'square',     color: '#EF4444', border: '#B91C1C', w: 78, h: 78 },
+  { id: 'triangolo',   name: 'Triangolo',  emoji: '🔺', shape: 'triangle',   color: '#F97316', border: '#C2410C', w: 82, h: 74 },
+  { id: 'rettangolo',  name: 'Rettangolo', emoji: '🟦', shape: 'rect',       color: '#2563EB', border: '#1D4ED8', w: 108, h: 58 },
+  { id: 'cerchio',     name: 'Cerchio',    emoji: '🟡', shape: 'circle',     color: '#FACC15', border: '#CA8A04', w: 76, h: 76 },
+  { id: 'stella',      name: 'Stella',     emoji: '⭐', shape: 'star5',      color: '#F59E0B', border: '#B45309', w: 84, h: 84 },
+  { id: 'cuore',       name: 'Cuore',      emoji: '💖', shape: 'heart',      color: '#EC4899', border: '#BE185D', w: 80, h: 76 },
+  { id: 'diamante',    name: 'Diamante',   emoji: '💠', shape: 'diamond',    color: '#06B6D4', border: '#0E7490', w: 76, h: 84 },
+  { id: 'esagono',     name: 'Esagono',    emoji: '🟣', shape: 'hexagon',    color: '#8B5CF6', border: '#6D28D9', w: 82, h: 78 },
+  { id: 'semicerchio', name: 'Mezzaluna',  emoji: '🌈', shape: 'semicircle', color: '#10B981', border: '#047857', w: 92, h: 54 },
+  { id: 'trapezio',    name: 'Trapezio',   emoji: '🔶', shape: 'trapezoid',  color: '#FB7185', border: '#E11D48', w: 98, h: 60 },
+  { id: 'ottagono',    name: 'Scudo',      emoji: '🛡️', shape: 'octagon',    color: '#6366F1', border: '#4338CA', w: 78, h: 78 },
+  { id: 'ovale',       name: 'Ovale',      emoji: '🥚', shape: 'oval',       color: '#84CC16', border: '#4D7C0F', w: 92, h: 64 },
 
+  // 8 pezzi architettura & costruzioni (8 colori diversi)
+  { id: 'tetto',       name: 'Tetto',      emoji: '🏠', shape: 'roof',       color: '#DC2626', border: '#991B1B', w: 108, h: 64 },
+  { id: 'finestra',    name: 'Finestra',   emoji: '🪟', shape: 'window',     color: '#38BDF8', border: '#0284C7', w: 72, h: 72 },
+  { id: 'porta',       name: 'Porta',      emoji: '🚪', shape: 'door',       color: '#B45309', border: '#78350F', w: 62, h: 92 },
+  { id: 'arco',        name: 'Arco',       emoji: '🌉', shape: 'arch',       color: '#D946EF', border: '#A21CAF', w: 96, h: 72 },
+  { id: 'torre',       name: 'Torre',      emoji: '🏰', shape: 'tower',      color: '#7C3AED', border: '#5B21B6', w: 64, h: 100 },
+  { id: 'ponte',       name: 'Ponte',      emoji: '🧱', shape: 'bridge',     color: '#EA580C', border: '#9A3412', w: 112, h: 52 },
+  { id: 'ruota',       name: 'Ruota',      emoji: '🛞', shape: 'wheel',      color: '#334155', border: '#0F172A', w: 74, h: 74 },
+  { id: 'bandiera',    name: 'Bandiera',   emoji: '🚩', shape: 'flag',       color: '#14B8A6', border: '#0F766E', w: 72, h: 82 },
+
+  // 10 magneti natura, spazio & amici (10 colori diversi)
+  { id: 'sole',        name: 'Sole',       emoji: '☀️', shape: 'badge',      color: '#FBBF24', border: '#D97706', w: 78, h: 78 },
+  { id: 'nuvola',      name: 'Nuvola',     emoji: '☁️', shape: 'badge',      color: '#60A5FA', border: '#2563EB', w: 84, h: 68 },
+  { id: 'albero',      name: 'Albero',     emoji: '🌳', shape: 'badge',      color: '#22C55E', border: '#15803D', w: 78, h: 82 },
+  { id: 'fiore',       name: 'Fiore',      emoji: '🌸', shape: 'badge',      color: '#F472B6', border: '#DB2777', w: 76, h: 76 },
+  { id: 'arcobaleno',  name: 'Arcobaleno', emoji: '🌈', shape: 'badge',      color: '#A855F7', border: '#7E22CE', w: 86, h: 70 },
+  { id: 'razzo',       name: 'Razzo',      emoji: '🚀', shape: 'badge',      color: '#F43F5E', border: '#BE123C', w: 78, h: 84 },
+  { id: 'luna',        name: 'Luna',       emoji: '🌙', shape: 'badge',      color: '#4F46E5', border: '#312E81', w: 76, h: 76 },
+  { id: 'dino',        name: 'Dino',       emoji: '🦕', shape: 'badge',      color: '#16A34A', border: '#166534', w: 82, h: 78 },
+  { id: 'farfalla',    name: 'Farfalla',   emoji: '🦋', shape: 'badge',      color: '#0EA5E9', border: '#0369A1', w: 80, h: 74 },
+  { id: 'corona',      name: 'Corona',     emoji: '👑', shape: 'badge',      color: '#EAB308', border: '#A16207', w: 82, h: 72 }
+];
+
+const magnetiState = {
+  bg: 'frigo',
+  pieces: [],
+  selectedUid: null,
+  nextUid: 1,
+  draggingUid: null,
+  dragOffsetX: 0,
+  dragOffsetY: 0,
+  lastSnapKey: '',
+  sparks: [],
+  rafId: null,
+  lastTapTime: 0,
+  lastTapUid: null
+};
+
+function playMagnetClickSfx(kind = 'add') {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+
+    const playTransientClick = (time, freqHz, qVal, dur, gainPeak) => {
+      const sampleLen = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, sampleLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < sampleLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleLen * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(freqHz, time);
+      filter.Q.setValueAtTime(qVal, time);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gainPeak, time);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
+      noise.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      noise.start(time);
+      noise.stop(time + dur + 0.01);
+    };
+
+    const playToneClick = (time, fStart, fEnd, dur, type, gainPeak) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(fStart, time);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), time + dur);
+      g.gain.setValueAtTime(gainPeak, time);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.01);
+    };
+
+    if (kind === 'snap') {
+      // Doppio CLIK-CLAK magnetico super soddisfacente!
+      playTransientClick(now, 3600, 2.2, 0.018, 0.28);
+      playToneClick(now, 1320, 560, 0.032, 'triangle', 0.16);
+      playTransientClick(now + 0.026, 4600, 2.6, 0.02, 0.34);
+      playToneClick(now + 0.026, 1860, 880, 0.045, 'sine', 0.18);
+    } else if (kind === 'pick') {
+      playTransientClick(now, 2600, 1.8, 0.014, 0.18);
+      playToneClick(now, 640, 980, 0.04, 'sine', 0.12);
+    } else if (kind === 'rotate') {
+      playTransientClick(now, 4100, 3.0, 0.015, 0.24);
+      playToneClick(now, 1480, 960, 0.035, 'triangle', 0.14);
+    } else if (kind === 'delete') {
+      playToneClick(now, 540, 220, 0.085, 'sine', 0.15);
+      playTransientClick(now, 1800, 1.5, 0.02, 0.12);
+    } else if (kind === 'drop') {
+      playTransientClick(now, 3000, 2.0, 0.016, 0.22);
+      playToneClick(now, 880, 380, 0.04, 'triangle', 0.15);
+    } else {
+      // 'add': CLAC magnetico nitido sulla lavagna
+      playTransientClick(now, 3500, 2.4, 0.02, 0.3);
+      playToneClick(now, 1180, 440, 0.045, 'triangle', 0.18);
+      playToneClick(now + 0.012, 1680, 1240, 0.055, 'sine', 0.1);
+    }
+  } catch (_) {}
+}
+
+function updateMagnetiCountBadge() {
+  const el = document.getElementById('magneti-placed-count');
+  if (el) el.textContent = String(magnetiState.pieces.length);
+}
+
+function addMagnetSpark(x, y, color = '#FBBF24') {
+  magnetiState.sparks.push({ x, y, color, t: 0, maxT: 18 });
+  if (!magnetiState.rafId) {
+    const tick = () => {
+      magnetiState.sparks.forEach((s) => { s.t += 1; });
+      magnetiState.sparks = magnetiState.sparks.filter((s) => s.t < s.maxT);
+      drawMagnetiBoard();
+      if (magnetiState.sparks.length > 0) {
+        magnetiState.rafId = requestAnimationFrame(tick);
+      } else {
+        magnetiState.rafId = null;
+      }
+    };
+    magnetiState.rafId = requestAnimationFrame(tick);
+  }
+}
+
+function drawMagnetiBackground(ctx, w, h) {
+  if (magnetiState.bg === 'prato') {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#BAE6FD');
+    sky.addColorStop(0.68, '#E0F2FE');
+    sky.addColorStop(1, '#DCFCE7');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Nuvole morbide sullo sfondo
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    const clouds = [
+      [150, 74, 34], [182, 66, 42], [216, 76, 30],
+      [680, 86, 30], [712, 78, 38], [744, 88, 28]
+    ];
+    clouds.forEach(([cx, cy, r]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Collina verde
+    ctx.fillStyle = '#86EFAC';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.76);
+    ctx.quadraticCurveTo(w * 0.28, h * 0.66, w * 0.56, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.81, w, h * 0.7);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#4ADE80';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.84);
+    ctx.quadraticCurveTo(w * 0.45, h * 0.75, w, h * 0.86);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+  } else if (magnetiState.bg === 'notte') {
+    const space = ctx.createLinearGradient(0, 0, w, h);
+    space.addColorStop(0, '#0F172A');
+    space.addColorStop(0.55, '#1E1B4B');
+    space.addColorStop(1, '#312E81');
+    ctx.fillStyle = space;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stelline fisse
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % (w - 40)) + 20;
+      const sy = ((i * 113 + 29) % (h - 40)) + 20;
+      const sr = (i % 3 === 0) ? 2.4 : 1.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pianeta lontano decorativo
+    ctx.fillStyle = 'rgba(167, 139, 250, 0.28)';
+    ctx.beginPath();
+    ctx.arc(w - 110, 92, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(w - 110, 92, 54, 13, -0.22, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // Lavagna magnetica bianca stile frigo con puntini magnetici sottili
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#FFFFFF');
+    bg.addColorStop(1, '#F1F5F9');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.32)';
+    for (let gx = 40; gx < w; gx += 40) {
+      for (let gy = 40; gy < h; gy += 40) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+function drawMagnetRivet(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSingleMagnetPiece(ctx, placed, isSelected) {
+  const def = MAGNET_PIECES.find((p) => p.id === placed.pieceId);
+  if (!def) return;
+
+  const hw = def.w / 2;
+  const hh = def.h / 2;
+
+  ctx.save();
+  ctx.translate(placed.x, placed.y);
+  ctx.rotate((placed.rot * Math.PI) / 180);
+
+  // Ombra magnetica 3D
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';
+  ctx.shadowBlur = isSelected ? 16 : 9;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = isSelected ? 6 : 4;
+
+  const fillGrad = ctx.createLinearGradient(-hw, -hh, hw, hh);
+  fillGrad.addColorStop(0, def.color);
+  fillGrad.addColorStop(1, def.border);
+
+  ctx.fillStyle = fillGrad;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 4;
+  ctx.lineJoin = 'round';
+
+  const s = def.shape;
+
+  if (s === 'square' || s === 'rect') {
+    drawRoundedRectPath(ctx, -hw, -hh, def.w, def.h, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    // Cornice interna stile Magna-Tile
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2.5;
+    drawRoundedRectPath(ctx, -hw + 9, -hh + 9, def.w - 18, def.h - 18, 6);
+    ctx.stroke();
+    drawMagnetRivet(ctx, -hw + 12, -hh + 12);
+    drawMagnetRivet(ctx, hw - 12, -hh + 12);
+    drawMagnetRivet(ctx, -hw + 12, hh - 12);
+    drawMagnetRivet(ctx, hw - 12, hh - 12);
+  } else if (s === 'triangle' || s === 'roof') {
+    ctx.beginPath();
+    ctx.moveTo(0, -hh);
+    ctx.lineTo(hw, hh);
+    ctx.lineTo(-hw, hh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -hh + 14);
+    ctx.lineTo(hw - 14, hh - 9);
+    ctx.lineTo(-hw + 14, hh - 9);
+    ctx.closePath();
+    ctx.stroke();
+    drawMagnetRivet(ctx, 0, -hh + 14);
+    drawMagnetRivet(ctx, hw - 16, hh - 10);
+    drawMagnetRivet(ctx, -hw + 16, hh - 10);
+  } else if (s === 'circle') {
+    ctx.beginPath();
+    ctx.arc(0, 0, hw, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, hw - 10, 0, Math.PI * 2);
+    ctx.stroke();
+    drawMagnetRivet(ctx, 0, -hw + 10);
+    drawMagnetRivet(ctx, 0, hw - 10);
+  } else if (s === 'oval') {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, hw - 10, hh - 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (s === 'star5') {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 2;
+      const r = i % 2 === 0 ? hw : hw * 0.44;
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    drawMagnetRivet(ctx, 0, 0);
+  } else if (s === 'heart') {
+    ctx.beginPath();
+    ctx.moveTo(0, hh * 0.85);
+    ctx.bezierCurveTo(-hw * 1.15, hh * 0.15, -hw * 1.0, -hh * 0.95, 0, -hh * 0.35);
+    ctx.bezierCurveTo(hw * 1.0, -hh * 0.95, hw * 1.15, hh * 0.15, 0, hh * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (s === 'diamond') {
+    ctx.beginPath();
+    ctx.moveTo(0, -hh);
+    ctx.lineTo(hw, 0);
+    ctx.lineTo(0, hh);
+    ctx.lineTo(-hw, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    drawMagnetRivet(ctx, 0, -hh + 13);
+    drawMagnetRivet(ctx, 0, hh - 13);
+  } else if (s === 'hexagon' || s === 'octagon') {
+    const sides = s === 'hexagon' ? 6 : 8;
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const ang = (i * Math.PI * 2) / sides - Math.PI / 2;
+      const px = Math.cos(ang) * hw;
+      const py = Math.sin(ang) * hh;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    drawMagnetRivet(ctx, 0, 0);
+  } else if (s === 'semicircle') {
+    ctx.beginPath();
+    ctx.arc(0, hh * 0.72, hw, Math.PI, 0, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (s === 'trapezoid') {
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.62, -hh);
+    ctx.lineTo(hw * 0.62, -hh);
+    ctx.lineTo(hw, hh);
+    ctx.lineTo(-hw, hh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (s === 'window') {
+    drawRoundedRectPath(ctx, -hw, -hh, def.w, def.h, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    const gap = 8;
+    const pw = (def.w - gap * 3) / 2;
+    const ph = (def.h - gap * 3) / 2;
+    ctx.fillRect(-hw + gap, -hh + gap, pw, ph);
+    ctx.fillRect(gap / 2, -hh + gap, pw, ph);
+    ctx.fillRect(-hw + gap, gap / 2, pw, ph);
+    ctx.fillRect(gap / 2, gap / 2, pw, ph);
+  } else if (s === 'door') {
+    ctx.beginPath();
+    ctx.moveTo(-hw, hh);
+    ctx.lineTo(-hw, -hh + 24);
+    ctx.arc(0, -hh + 24, hw, Math.PI, 0, false);
+    ctx.lineTo(hw, hh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(hw - 14, 6, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (s === 'arch') {
+    ctx.beginPath();
+    ctx.moveTo(-hw, hh);
+    ctx.lineTo(-hw, -hh + 14);
+    ctx.lineTo(hw, -hh + 14);
+    ctx.lineTo(hw, hh);
+    ctx.lineTo(hw * 0.48, hh);
+    ctx.arc(0, hh, hw * 0.48, 0, Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (s === 'tower') {
+    ctx.beginPath();
+    ctx.moveTo(-hw, hh);
+    ctx.lineTo(-hw, -hh + 12);
+    ctx.lineTo(-hw + 14, -hh + 12);
+    ctx.lineTo(-hw + 14, -hh);
+    ctx.lineTo(-hw + 26, -hh);
+    ctx.lineTo(-hw + 26, -hh + 12);
+    ctx.lineTo(hw - 26, -hh + 12);
+    ctx.lineTo(hw - 26, -hh);
+    ctx.lineTo(hw - 14, -hh);
+    ctx.lineTo(hw - 14, -hh + 12);
+    ctx.lineTo(hw, -hh + 12);
+    ctx.lineTo(hw, hh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.beginPath();
+    ctx.arc(0, -4, 10, Math.PI, 0);
+    ctx.lineTo(10, 14);
+    ctx.lineTo(-10, 14);
+    ctx.closePath();
+    ctx.fill();
+  } else if (s === 'bridge') {
+    drawRoundedRectPath(ctx, -hw, -hh, def.w, def.h, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 6, 0);
+    ctx.lineTo(hw - 6, 0);
+    ctx.moveTo(-hw * 0.35, -hh + 4);
+    ctx.lineTo(-hw * 0.35, 0);
+    ctx.moveTo(hw * 0.35, -hh + 4);
+    ctx.lineTo(hw * 0.35, 0);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, hh - 4);
+    ctx.stroke();
+  } else if (s === 'wheel') {
+    ctx.beginPath();
+    ctx.arc(0, 0, hw, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#E2E8F0';
+    ctx.beginPath();
+    ctx.arc(0, 0, hw * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#64748B';
+    ctx.beginPath();
+    ctx.arc(0, 0, hw * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (s === 'flag') {
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-hw + 14, -hh + 6);
+    ctx.lineTo(-hw + 14, hh - 4);
+    ctx.stroke();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = fillGrad;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 16, -hh + 6);
+    ctx.lineTo(hw - 6, -hh + 22);
+    ctx.lineTo(-hw + 16, -hh + 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // 'badge': magnete figurina lucido con emoji grande e ben leggibile
+    drawRoundedRectPath(ctx, -hw, -hh, def.w, def.h, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    // Riflesso lucido in alto
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    drawRoundedRectPath(ctx, -hw + 8, -hh + 6, def.w - 16, def.h * 0.42, 14);
+    ctx.fill();
+    ctx.font = '38px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(def.emoji, 0, 2);
+  }
+
+  // Evidenziazione magnete selezionato
+  if (isSelected) {
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([7, 5]);
+    drawRoundedRectPath(ctx, -hw - 8, -hh - 8, def.w + 16, def.h + 16, 16);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.restore();
+}
+
+function drawMagnetiBoard() {
+  const canvas = document.getElementById('magneti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  drawMagnetiBackground(ctx, w, h);
+
+  // Disegna tutti i magneti in ordine di pila
+  magnetiState.pieces.forEach((placed) => {
+    drawSingleMagnetPiece(ctx, placed, placed.uid === magnetiState.selectedUid);
+  });
+
+  // Scintille magnetiche di aggancio (CLIC!)
+  magnetiState.sparks.forEach((s) => {
+    const p = s.t / s.maxT;
+    ctx.save();
+    ctx.strokeStyle = s.color;
+    ctx.globalAlpha = Math.max(0, 1 - p);
+    ctx.lineWidth = 4 * (1 - p * 0.6);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 16 + p * 36, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function addMagnetPieceToBoard(pieceId, customX = null, customY = null, silent = false) {
+  const def = MAGNET_PIECES.find((p) => p.id === pieceId);
+  if (!def) return null;
+  const canvas = document.getElementById('magneti-canvas');
+  const w = canvas ? canvas.width : 920;
+  const h = canvas ? canvas.height : 460;
+
+  // Posizione piacevole evitando sovrapposizione totale
+  const offsetIndex = magnetiState.pieces.length % 9;
+  const x = customX !== null ? customX : Math.round(w * 0.25 + (offsetIndex % 5) * 108 + (Math.random() * 20 - 10));
+  const y = customY !== null ? customY : Math.round(h * 0.36 + Math.floor(offsetIndex / 5) * 110 + (Math.random() * 20 - 10));
+
+  const placed = {
+    uid: magnetiState.nextUid++,
+    pieceId: def.id,
+    x: Math.max(60, Math.min(w - 60, x)),
+    y: Math.max(60, Math.min(h - 60, y)),
+    rot: 0
+  };
+  magnetiState.pieces.push(placed);
+  magnetiState.selectedUid = placed.uid;
+  updateMagnetiCountBadge();
+  if (!silent) {
+    playMagnetClickSfx('add');
+    addMagnetSpark(placed.x, placed.y, def.color);
+  }
+  drawMagnetiBoard();
+  return placed;
+}
+
+function getMagnetiCanvasPoint(e, canvas) {
+  if (typeof getElementLocalUV === 'function') {
+    const { u, v } = getElementLocalUV(e.clientX, e.clientY, canvas);
+    return { x: u * canvas.width, y: v * canvas.height };
+  }
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width,
+    y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height
+  };
+}
+
+function hitTestMagnetPiece(x, y) {
+  for (let i = magnetiState.pieces.length - 1; i >= 0; i--) {
+    const p = magnetiState.pieces[i];
+    const def = MAGNET_PIECES.find((d) => d.id === p.pieceId);
+    if (!def) continue;
+    const rad = (-p.rot * Math.PI) / 180;
+    const dx = x - p.x;
+    const dy = y - p.y;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    if (Math.abs(lx) <= def.w / 2 + 8 && Math.abs(ly) <= def.h / 2 + 8) {
+      return p;
+    }
+  }
+  return null;
+}
+
+function applyMagneticSnap(placed, nx, ny) {
+  const def = MAGNET_PIECES.find((d) => d.id === placed.pieceId);
+  if (!def) return { x: nx, y: ny, snapped: false, snapKey: '' };
+
+  let sx = nx;
+  let sy = ny;
+  let snapped = false;
+  let snapKey = '';
+
+  // 1) Aggancio magnetico ai bordi dei magneti vicini
+  for (const other of magnetiState.pieces) {
+    if (other.uid === placed.uid) continue;
+    const oDef = MAGNET_PIECES.find((d) => d.id === other.pieceId);
+    if (!oDef) continue;
+    const dx = nx - other.x;
+    const dy = ny - other.y;
+    const touchX = (def.w + oDef.w) / 2;
+    const touchY = (def.h + oDef.h) / 2;
+
+    if (Math.abs(dy) < Math.max(def.h, oDef.h) * 0.65 && Math.abs(Math.abs(dx) - touchX) < 18) {
+      sx = other.x + Math.sign(dx || 1) * touchX;
+      if (Math.abs(dy) < 18) sy = other.y;
+      snapped = true;
+      snapKey = `edge-x-${other.uid}-${Math.sign(dx || 1)}`;
+      break;
+    }
+    if (Math.abs(dx) < Math.max(def.w, oDef.w) * 0.65 && Math.abs(Math.abs(dy) - touchY) < 18) {
+      sy = other.y + Math.sign(dy || 1) * touchY;
+      if (Math.abs(dx) < 18) sx = other.x;
+      snapped = true;
+      snapKey = `edge-y-${other.uid}-${Math.sign(dy || 1)}`;
+      break;
+    }
+  }
+
+  // 2) Altrimenti leggero aggancio alla griglia magnetica da 40px
+  if (!snapped) {
+    const gx = Math.round(nx / 40) * 40;
+    const gy = Math.round(ny / 40) * 40;
+    if (Math.abs(nx - gx) < 9 && Math.abs(ny - gy) < 9) {
+      sx = gx;
+      sy = gy;
+      snapped = true;
+      snapKey = `grid-${gx}-${gy}`;
+    }
+  }
+
+  return { x: sx, y: sy, snapped, snapKey };
+}
+
+function renderMagnetiTray() {
+  const grid = document.getElementById('magneti-tray-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  MAGNET_PIECES.forEach((piece) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'magnet-piece-btn';
+    btn.dataset.magnetId = piece.id;
+    btn.style.background = `linear-gradient(145deg, ${piece.color}, ${piece.border})`;
+    btn.style.borderColor = '#FFFFFF';
+    btn.title = `Aggiungi magnete ${piece.name}`;
+    btn.setAttribute('aria-label', `Magnete ${piece.name}`);
+    btn.innerHTML = `<span class="magnet-piece-icon" aria-hidden="true">${piece.emoji}</span><span class="magnet-piece-label">${piece.name}</span>`;
+    btn.addEventListener('click', () => {
+      addMagnetPieceToBoard(piece.id);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function initMagnetiBoardGame() {
+  const canvas = document.getElementById('magneti-canvas');
+  if (!canvas) return;
+
+  renderMagnetiTray();
+
+  // 3 magneti iniziali per rendere la lavagna subito viva e invitante
+  if (magnetiState.pieces.length === 0) {
+    addMagnetPieceToBoard('quadrato', 340, 290, true);
+    addMagnetPieceToBoard('tetto', 340, 219, true);
+    addMagnetPieceToBoard('sole', 640, 120, true);
+    magnetiState.selectedUid = magnetiState.pieces[0].uid;
+  }
+
+  // Sfondi lavagna
+  document.querySelectorAll('[data-mag-bg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      magnetiState.bg = btn.dataset.magBg || 'frigo';
+      document.querySelectorAll('[data-mag-bg]').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      playMagnetClickSfx('pick');
+      drawMagnetiBoard();
+    });
+  });
+
+  // Ruota di 45°
+  const rotateBtn = document.getElementById('btn-mag-rotate');
+  if (rotateBtn) {
+    rotateBtn.addEventListener('click', () => {
+      const sel = magnetiState.pieces.find((p) => p.uid === magnetiState.selectedUid) || magnetiState.pieces[magnetiState.pieces.length - 1];
+      if (!sel) return;
+      magnetiState.selectedUid = sel.uid;
+      sel.rot = (sel.rot + 45) % 360;
+      playMagnetClickSfx('rotate');
+      addMagnetSpark(sel.x, sel.y, '#38BDF8');
+      drawMagnetiBoard();
+    });
+  }
+
+  // Togli magnete selezionato
+  const deleteBtn = document.getElementById('btn-mag-delete');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', () => {
+      if (!magnetiState.pieces.length) return;
+      const targetUid = magnetiState.selectedUid || magnetiState.pieces[magnetiState.pieces.length - 1].uid;
+      const idx = magnetiState.pieces.findIndex((p) => p.uid === targetUid);
+      if (idx >= 0) {
+        magnetiState.pieces.splice(idx, 1);
+        magnetiState.selectedUid = magnetiState.pieces.length ? magnetiState.pieces[magnetiState.pieces.length - 1].uid : null;
+        playMagnetClickSfx('delete');
+        updateMagnetiCountBadge();
+        drawMagnetiBoard();
+      }
+    });
+  }
+
+  // Svuota tutta la lavagna
+  const clearBtn = document.getElementById('btn-mag-clear');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      magnetiState.pieces = [];
+      magnetiState.selectedUid = null;
+      playMagnetClickSfx('delete');
+      updateMagnetiCountBadge();
+      drawMagnetiBoard();
+    });
+  }
+
+  // Salva PNG
+  const saveBtn = document.getElementById('btn-mag-save');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const prevSel = magnetiState.selectedUid;
+      magnetiState.selectedUid = null;
+      drawMagnetiBoard();
+      const link = document.createElement('a');
+      link.download = 'lavagna-magnetica-dinocolori.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      magnetiState.selectedUid = prevSel;
+      drawMagnetiBoard();
+      playMelody([523.25, 659.25, 783.99, 1046.5]);
+      speakItalian('Fantastico! Il tuo quadro magnetico è stato salvato!');
+    });
+  }
+
+  // Drag & Drop magnetico sul canvas
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = getMagnetiCanvasPoint(e, canvas);
+    const hit = hitTestMagnetPiece(pt.x, pt.y);
+    if (!hit) {
+      magnetiState.selectedUid = null;
+      drawMagnetiBoard();
+      return;
+    }
+
+    // Porta il magnete in primo piano
+    const idx = magnetiState.pieces.indexOf(hit);
+    if (idx >= 0) {
+      magnetiState.pieces.splice(idx, 1);
+      magnetiState.pieces.push(hit);
+    }
+
+    // Doppio tocco rapido = ruota 45°!
+    const nowMs = Date.now();
+    if (magnetiState.lastTapUid === hit.uid && nowMs - magnetiState.lastTapTime < 340) {
+      hit.rot = (hit.rot + 45) % 360;
+      magnetiState.lastTapTime = 0;
+      magnetiState.lastTapUid = null;
+      playMagnetClickSfx('rotate');
+      addMagnetSpark(hit.x, hit.y, '#38BDF8');
+      drawMagnetiBoard();
+      return;
+    }
+    magnetiState.lastTapTime = nowMs;
+    magnetiState.lastTapUid = hit.uid;
+
+    magnetiState.selectedUid = hit.uid;
+    magnetiState.draggingUid = hit.uid;
+    magnetiState.dragOffsetX = hit.x - pt.x;
+    magnetiState.dragOffsetY = hit.y - pt.y;
+    magnetiState.lastSnapKey = '';
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    playMagnetClickSfx('pick');
+    drawMagnetiBoard();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (magnetiState.draggingUid === null) return;
+    const placed = magnetiState.pieces.find((p) => p.uid === magnetiState.draggingUid);
+    if (!placed) return;
+    const pt = getMagnetiCanvasPoint(e, canvas);
+    const rawX = Math.max(42, Math.min(canvas.width - 42, pt.x + magnetiState.dragOffsetX));
+    const rawY = Math.max(42, Math.min(canvas.height - 42, pt.y + magnetiState.dragOffsetY));
+    const snap = applyMagneticSnap(placed, rawX, rawY);
+    placed.x = snap.x;
+    placed.y = snap.y;
+
+    if (snap.snapped && snap.snapKey !== magnetiState.lastSnapKey) {
+      magnetiState.lastSnapKey = snap.snapKey;
+      playMagnetClickSfx('snap');
+      addMagnetSpark(placed.x, placed.y, '#FBBF24');
+    } else if (!snap.snapped) {
+      magnetiState.lastSnapKey = '';
+    }
+    drawMagnetiBoard();
+  });
+
+  const endDrag = (e) => {
+    if (magnetiState.draggingUid === null) return;
+    const placed = magnetiState.pieces.find((p) => p.uid === magnetiState.draggingUid);
+    magnetiState.draggingUid = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (placed && !magnetiState.lastSnapKey) {
+      playMagnetClickSfx('drop');
+    }
+    magnetiState.lastSnapKey = '';
+    drawMagnetiBoard();
+  };
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  updateMagnetiCountBadge();
+  drawMagnetiBoard();
+}
