@@ -20502,181 +20502,181 @@ const WORLD_CITIES_30 = [
   {
     id: 'roma', name: 'Roma', country: 'Italia', flag: '🇮🇹', emoji: '🏟️',
     monument: 'Colosseo', wiki: 'Colosseum',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/640px-Colosseo_2020.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/500px-Colosseo_2020.jpg',
     clue: 'È la capitale dell’Italia ed è famosa per il gigantesco Colosseo!'
   },
   {
     id: 'parigi', name: 'Parigi', country: 'Francia', flag: '🇫🇷', emoji: '🗼',
     monument: 'Torre Eiffel', wiki: 'Paris',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/640px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/500px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg',
     clue: 'È la capitale della Francia e brilla con la sua altissima Torre Eiffel!'
   },
   {
     id: 'newyork', name: 'New York', country: 'Stati Uniti', flag: '🇺🇸', emoji: '🗽',
     monument: 'Statua della Libertà', wiki: 'Statue_of_Liberty',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/640px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/500px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg',
     clue: 'La grande città americana dei grattacieli e della Statua della Libertà!'
   },
   {
     id: 'barcellona', name: 'Barcellona', country: 'Spagna', flag: '🇪🇸', emoji: '⛪',
     monument: 'Sagrada Família', wiki: 'Sagrada_Família',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/640px-SF_maig_2_cropped.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/SF_maig_2_cropped.jpg/500px-SF_maig_2_cropped.jpg',
     clue: 'Città spagnola sul mare famosa per la coloratissima Sagrada Família di Gaudí!'
   },
   {
     id: 'madrid', name: 'Madrid', country: 'Spagna', flag: '🇪🇸', emoji: '👑',
     monument: 'Palazzo Reale', wiki: 'Royal_Palace_of_Madrid',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg/640px-Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg/500px-Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg',
     clue: 'È la capitale della Spagna, celebre per il suo grandissimo Palazzo Reale!'
   },
   {
     id: 'berlino', name: 'Berlino', country: 'Germania', flag: '🇩🇪', emoji: '🏛️',
     monument: 'Porta di Brandeburgo', wiki: 'Brandenburg_Gate',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Brandenburger_Tor_abends.jpg/640px-Brandenburger_Tor_abends.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Brandenburger_Tor_abends.jpg/500px-Brandenburger_Tor_abends.jpg',
     clue: 'È la capitale della Germania, riconoscibile dalla maestosa Porta di Brandeburgo!'
   },
   {
     id: 'sydney', name: 'Sydney', country: 'Australia', flag: '🇦🇺', emoji: '🎭',
     monument: 'Sydney Opera House', wiki: 'Sydney_Opera_House',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/640px-Sydney_Opera_House_2026.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/500px-Sydney_Opera_House_2026.jpg',
     clue: 'Splendida città dell’Australia con il famoso teatro sul mare a forma di vele bianche!'
   },
   {
     id: 'sharm', name: 'Sharm el-Sheikh', country: 'Egitto', flag: '🇪🇬', emoji: '🐠',
     monument: 'Baia del Mar Rosso', wiki: 'Sharm_El_Sheikh',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sharm_El_Sheikh_-_panoramio_%2815%29.jpg/640px-Sharm_El_Sheikh_-_panoramio_%2815%29.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sharm_El_Sheikh_-_panoramio_%2815%29.jpg/500px-Sharm_El_Sheikh_-_panoramio_%2815%29.jpg',
     clue: 'Famosa località di mare in Egitto sul Mar Rosso, piena di pesci colorati e coralli!'
   },
   {
     id: 'londra', name: 'Londra', country: 'Regno Unito', flag: '🇬🇧', emoji: '🕰️',
     monument: 'Big Ben', wiki: 'Big_Ben',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/640px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/500px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg',
     clue: 'Capitale del Regno Unito, celebre per la torre dell’orologio Big Ben e i bus rossi!'
   },
   {
     id: 'venezia', name: 'Venezia', country: 'Italia', flag: '🇮🇹', emoji: '🚣',
     monument: 'Canal Grande', wiki: 'Grand_Canal_(Venice)',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg/640px-View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg/500px-View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg',
     clue: 'Città italiana costruita sull’acqua dove si naviga in gondola sul Canal Grande!'
   },
   {
     id: 'pisa', name: 'Pisa', country: 'Italia', flag: '🇮🇹', emoji: '🗼',
     monument: 'Torre di Pisa', wiki: 'Leaning_Tower_of_Pisa',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/640px-Italy_-_Pisa_-_Leaning_Tower.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Italy_-_Pisa_-_Leaning_Tower.jpg/500px-Italy_-_Pisa_-_Leaning_Tower.jpg',
     clue: 'Città della Toscana famosa in tutto il mondo per la sua torre bianca pendente!'
   },
   {
     id: 'milano', name: 'Milano', country: 'Italia', flag: '🇮🇹', emoji: '⛪',
     monument: 'Duomo di Milano', wiki: 'Milan_Cathedral',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/640px-Milan_Cathedral_from_Piazza_del_Duomo.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/500px-Milan_Cathedral_from_Piazza_del_Duomo.jpg',
     clue: 'Grande città del nord Italia con lo splendido Duomo bianco pieno di guglie!'
   },
   {
     id: 'firenze', name: 'Firenze', country: 'Italia', flag: '🇮🇹', emoji: '🎨',
     monument: 'Duomo di Firenze', wiki: 'Florence_Cathedral',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg/640px-Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg/500px-Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg',
     clue: 'Città d’arte in Toscana famosa per la grande cupola rossa del suo Duomo!'
   },
   {
     id: 'atene', name: 'Atene', country: 'Grecia', flag: '🇬🇷', emoji: '🏛️',
     monument: 'Partenone', wiki: 'Parthenon',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Parthenon_in_Athens.jpg/640px-The_Parthenon_in_Athens.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Parthenon_in_Athens.jpg/500px-The_Parthenon_in_Athens.jpg',
     clue: 'Capitale della Grecia con l’antico tempio del Partenone in cima all’Acropoli!'
   },
   {
     id: 'amsterdam', name: 'Amsterdam', country: 'Paesi Bassi', flag: '🇳🇱', emoji: '🚲',
     monument: 'Canali di Amsterdam', wiki: 'Amsterdam',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png/500px-Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png',
     clue: 'Città dei Paesi Bassi piena di biciclette, ponticelli, tulipani e casette sui canali!'
   },
   {
     id: 'praga', name: 'Praga', country: 'Rep. Ceca', flag: '🇨🇿', emoji: '🌉',
     monument: 'Ponte Carlo', wiki: 'Charles_Bridge',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg/640px-Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg/500px-Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg',
     clue: 'Città da fiaba in Repubblica Ceca con torri antiche e il bellissimo Ponte Carlo!'
   },
   {
     id: 'lisbona', name: 'Lisbona', country: 'Portogallo', flag: '🇵🇹', emoji: '🏰',
     monument: 'Torre di Belém', wiki: 'Belém_Tower',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Torre_Bel%C3%A9m_April_2009-4a.jpg/640px-Torre_Bel%C3%A9m_April_2009-4a.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Torre_Bel%C3%A9m_April_2009-4a.jpg/500px-Torre_Bel%C3%A9m_April_2009-4a.jpg',
     clue: 'Capitale del Portogallo famosa per i tram gialli e la Torre di Belém sul fiume!'
   },
   {
     id: 'istanbul', name: 'Istanbul', country: 'Turchia', flag: '🇹🇷', emoji: '🕌',
     monument: 'Santa Sofia', wiki: 'Hagia_Sophia',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Hagia_Sophia_%28228968325%29.jpeg/500px-Hagia_Sophia_%28228968325%29.jpeg',
     clue: 'Città della Turchia tra Europa e Asia, famosa per le grandi cupole di Santa Sofia!'
   },
   {
     id: 'cairo', name: 'Il Cairo', country: 'Egitto', flag: '🇪🇬', emoji: '🔺',
     monument: 'Piramidi di Giza', wiki: 'Great_Pyramid_of_Giza',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/640px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/500px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg',
     clue: 'Capitale dell’Egitto vicino alle enormi Piramidi antiche nel deserto!'
   },
   {
     id: 'dubai', name: 'Dubai', country: 'Emirati Arabi', flag: '🇦🇪', emoji: '🏙️',
     monument: 'Burj Khalifa', wiki: 'Burj_Khalifa',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/500px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg',
     clue: 'Città futuristica nel deserto con il Burj Khalifa, il grattacielo più alto del mondo!'
   },
   {
     id: 'tokyo', name: 'Tokyo', country: 'Giappone', flag: '🇯🇵', emoji: '🗼',
     monument: 'Tokyo Tower', wiki: 'Tokyo_Tower',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Tokyo_Tower_2023.jpg/500px-Tokyo_Tower_2023.jpg',
     clue: 'Capitale del Giappone, famosa per la Tokyo Tower rossa e bianca e i ciliegi in fiore!'
   },
   {
     id: 'pechino', name: 'Pechino', country: 'Cina', flag: '🇨🇳', emoji: '🏯',
     monument: 'Grande Muraglia', wiki: 'Great_Wall_of_China',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/500px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg',
     clue: 'Capitale della Cina, vicina alla lunghissima Grande Muraglia Cinese sulle montagne!'
   },
   {
     id: 'agra', name: 'Agra', country: 'India', flag: '🇮🇳', emoji: '🕌',
     monument: 'Taj Mahal', wiki: 'Taj_Mahal',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/640px-Taj_Mahal_%28Edited%29.jpeg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/500px-Taj_Mahal_%28Edited%29.jpeg',
     clue: 'Città dell’India celebre per il meraviglioso palazzo di marmo bianco Taj Mahal!'
   },
   {
     id: 'rio', name: 'Rio de Janeiro', country: 'Brasile', flag: '🇧🇷', emoji: '⛰️',
     monument: 'Cristo Redentore', wiki: 'Christ_the_Redeemer_(statue)',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/500px-Christ_the_Redeemer_-_Cristo_Redentor.jpg',
     clue: 'Allegra città del Brasile con la grande statua sul monte Corcovado e spiagge dorate!'
   },
   {
     id: 'sanfrancisco', name: 'San Francisco', country: 'Stati Uniti', flag: '🇺🇸', emoji: '🌉',
     monument: 'Golden Gate Bridge', wiki: 'Golden_Gate_Bridge',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/500px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg',
     clue: 'Città della California riconoscibile dal gigantesco ponte rosso Golden Gate!'
   },
   {
     id: 'toronto', name: 'Toronto', country: 'Canada', flag: '🇨🇦', emoji: '🗼',
     monument: 'CN Tower', wiki: 'CN_Tower',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/CN_Tower_logo.svg/500px-CN_Tower_logo.svg.png',
     clue: 'Grande città del Canada famosa per la sua altissima torre panoramica CN Tower!'
   },
   {
     id: 'messico', name: 'Città del Messico', country: 'Messico', flag: '🇲🇽', emoji: '🦅',
     monument: 'Angelo dell’Indipendenza', wiki: 'Angel_of_Independence',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Angel_de_la_independencia170409.jpg/500px-Angel_de_la_independencia170409.jpg',
     clue: 'Capitale del Messico, piena di colori, musica mariachi e il monumento d’oro dell’Angelo!'
   },
   {
     id: 'cusco', name: 'Cusco', country: 'Perù', flag: '🇵🇪', emoji: '🦙',
     monument: 'Machu Picchu', wiki: 'Machu_Picchu',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/640px-Machu_Picchu%2C_2023_%28012%29.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/500px-Machu_Picchu%2C_2023_%28012%29.jpg',
     clue: 'Antica città del Perù sulle Ande, porta d’accesso alla magica Machu Picchu!'
   },
   {
     id: 'mosca', name: 'Mosca', country: 'Russia', flag: '🇷🇺', emoji: '🏰',
     monument: 'Cattedrale di San Basilio', wiki: 'Saint_Basil%27s_Cathedral',
-    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/640px-Saint_Basil%27s_Cathedral_in_Moscow.jpg',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/500px-Saint_Basil%27s_Cathedral_in_Moscow.jpg',
     clue: 'Capitale della Russia famosa per le cupole coloratissime della Cattedrale di San Basilio!'
   },
   {
     id: 'capetown', name: 'Città del Capo', country: 'Sudafrica', flag: '🇿🇦', emoji: '🏔️',
     monument: 'Table Mountain', wiki: 'Table_Mountain',
-    photo: '',
+    photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Table_Mountain_DanieVDM.jpg/500px-Table_Mountain_DanieVDM.jpg',
     clue: 'Città del Sudafrica sovrastata dalla montagna piatta chiamata Table Mountain!'
   }
 ];
@@ -20698,7 +20698,7 @@ function ensureMissingCityPhotosLoaded() {
   if (!missing.length) return;
 
   const titles = missing.map((c) => decodeURIComponent(c.wiki)).join('|');
-  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&pithumbsize=640&redirects=1&titles=${encodeURIComponent(titles)}`;
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&pithumbsize=500&redirects=1&titles=${encodeURIComponent(titles)}`;
 
   fetch(url)
     .then((r) => (r.ok ? r.json() : null))
@@ -20741,6 +20741,10 @@ function renderCittaQuizPhoto(city) {
     img.style.opacity = '1';
     img.alt = `Foto del monumento famoso (${city.monument})`;
     img.onerror = () => {
+      if (img.src.includes('/500px-')) {
+        img.src = img.src.replace('/500px-', '/330px-');
+        return;
+      }
       img.style.opacity = '0';
       fb.hidden = false;
     };
