@@ -662,6 +662,30 @@ const MENU_WORLDS = {
         onActivate: (announce) => selectCartoonShow('bing', announce)
       },
       {
+        key: 'cartoni-onepiece',
+        icon: '🏴‍☠️',
+        label: 'One Piece',
+        badge: '20 Pirati',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('onepiece', announce)
+      },
+      {
+        key: 'cartoni-dragonball',
+        icon: '🐉',
+        label: 'Dragon Ball',
+        badge: '12 Guerrieri',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('dragonball', announce)
+      },
+      {
+        key: 'cartoni-simpson',
+        icon: '🍩',
+        label: 'I Simpson',
+        badge: '10 Springfield',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('simpson', announce)
+      },
+      {
         key: 'cartoni-blaze',
         icon: '🔥',
         label: 'Blaze',
@@ -687,10 +711,11 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
+      { label: '🏴‍☠️ Luffy & One Piece', run: () => { selectSubmenuItem('cartoni', 'cartoni-onepiece', false); selectCartoonHero('luffy', true, true); } },
+      { label: '🐉 Goku & Dragon Ball', run: () => { selectSubmenuItem('cartoni', 'cartoni-dragonball', false); selectCartoonHero('goku', true, true); } },
+      { label: '🍩 Homer & I Simpson', run: () => { selectSubmenuItem('cartoni', 'cartoni-simpson', false); selectCartoonHero('homer', true, true); } },
       { label: '🐭 Topolino & Topolina', run: () => { selectSubmenuItem('cartoni', 'cartoni-topolino', false); selectCartoonHero('topolino', true, true); } },
-      { label: '👑 Elsa & Principesse', run: () => { selectSubmenuItem('cartoni', 'cartoni-principesse', false); selectCartoonHero('elsa', true, true); } },
-      { label: '🐶 Bluey & Bingo', run: () => { selectSubmenuItem('cartoni', 'cartoni-bluey', false); selectCartoonHero('bluey', true, true); } },
-      { label: '🐰 Bing & Flop', run: () => { selectSubmenuItem('cartoni', 'cartoni-bing', false); selectCartoonHero('bing', true, true); } }
+      { label: '👑 Elsa & Principesse', run: () => { selectSubmenuItem('cartoni', 'cartoni-principesse', false); selectCartoonHero('elsa', true, true); } }
     ]
   },
   sport: {
@@ -4125,6 +4150,36 @@ const CARTOON_SHOWS = {
     callerColor: '#EF4444',
     callerShadow: '#B91C1C',
     teamCheer: 'Bravissimo, è una cosa da Bing!'
+  },
+  onepiece: {
+    key: 'onepiece',
+    icon: '🏴‍☠️',
+    title: 'One Piece — Ciurma di Cappello di Paglia',
+    subtitle: 'Salpa sulla Thousand Sunny con Rufy, Zoro, Nami, Chopper e 20 mitici pirati alla ricerca del tesoro One Piece!',
+    callerBadge: '⚓ Thousand Sunny!',
+    callerColor: '#DC2626',
+    callerShadow: '#991B1B',
+    teamCheer: 'Evviva la Ciurma di Cappello di Paglia!'
+  },
+  dragonball: {
+    key: 'dragonball',
+    icon: '🐉',
+    title: 'Dragon Ball — Guerrieri Z',
+    subtitle: 'Kamehameha! Scopri Goku, Vegeta, Gohan, Piccolo, Bulma e tutti gli eroi alla ricerca delle 7 Sfere del Drago!',
+    callerBadge: '🟠 7 Sfere del Drago!',
+    callerColor: '#EA580C',
+    callerShadow: '#9A3412',
+    teamCheer: 'Potenza Super Saiyan al massimo!'
+  },
+  simpson: {
+    key: 'simpson',
+    icon: '🍩',
+    title: 'I Simpson — Famiglia di Springfield',
+    subtitle: 'D’oh! Scopri Homer, Marge, Bart, Lisa, Maggie e i simpatici vicini di Springfield tra ciambelle e risate!',
+    callerBadge: '🍩 Springfield chiama!',
+    callerColor: '#EAB308',
+    callerShadow: '#A16207',
+    teamCheer: 'Evviva la famiglia Simpson!'
   }
 };
 
@@ -4132,6 +4187,94 @@ function buildCartoonSvg(c) {
   const bg = c.bgGradient || ['#FEF3C7', '#FDE68A'];
   const p = c.dot1;
   const s = c.dot2;
+
+  if (c.svgType === 'onepiece') {
+    const hair = c.hairColor || '#1E293B';
+    const skin = c.skinColor || '#FDE2C4';
+    const hatSvg = c.id === 'luffy'
+      ? `<ellipse cx="120" cy="78" rx="60" ry="15" fill="#FACC15" stroke="#2B2118" stroke-width="4"/>
+         <path d="M84 78 Q120 34 156 78 Z" fill="#FDE047" stroke="#2B2118" stroke-width="4"/>
+         <path d="M88 73 Q120 67 152 73" fill="none" stroke="#DC2626" stroke-width="7"/>`
+      : c.id === 'chopper'
+      ? `<path d="M74 84 L82 44 Q120 34 158 44 L166 84 Z" fill="#EC4899" stroke="#2B2118" stroke-width="4"/>
+         <line x1="112" y1="54" x2="128" y2="70" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+         <line x1="128" y1="54" x2="112" y2="70" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>`
+      : c.id === 'law'
+      ? `<path d="M78 86 Q120 42 162 86 Z" fill="#FFFFFF" stroke="#2B2118" stroke-width="4"/>
+         <circle cx="102" cy="70" r="5" fill="#1E293B"/><circle cx="126" cy="64" r="5" fill="#1E293B"/><circle cx="142" cy="74" r="4.5" fill="#1E293B"/>`
+      : c.id === 'ace' || c.id === 'sabo'
+      ? `<ellipse cx="120" cy="78" rx="58" ry="13" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+         <path d="M86 78 L94 46 Q120 38 146 46 L154 78 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>`
+      : '';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M58 212 Q78 158 120 158 Q162 158 182 212 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M98 164 L120 190 L142 164" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+        <text x="120" y="204" text-anchor="middle" font-size="18">${c.emoji}</text>
+        <circle cx="120" cy="116" r="44" fill="${skin}" stroke="#2B2118" stroke-width="4.5"/>
+        <path d="M76 112 Q84 68 120 72 Q156 68 164 112 L152 94 L134 102 L120 88 L106 102 L88 94 Z" fill="${hair}" stroke="#2B2118" stroke-width="3.5" stroke-linejoin="round"/>
+        ${hatSvg}
+        <circle cx="104" cy="118" r="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="118" r="4" fill="#1E293B"/>
+        <circle cx="136" cy="118" r="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="118" r="4" fill="#1E293B"/>
+        <path d="M100 136 Q120 154 140 136" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'dragonball') {
+    const hair = c.hairColor || '#1E293B';
+    const skin = c.skinColor || '#FDE2C4';
+    const spikyHair = c.bald
+      ? ''
+      : `<path d="M72 114 L58 84 L84 88 L78 52 L106 72 L120 38 L134 72 L162 52 L156 88 L182 84 L168 114 Q146 92 120 96 Q94 92 72 114 Z" fill="${hair}" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`;
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="120" cy="120" r="96" fill="none" stroke="${s}" stroke-width="4" stroke-dasharray="10 8" opacity="0.7"/>
+        <path d="M60 212 Q78 158 120 158 Q162 158 180 212 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M96 160 L120 186 L144 160" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+        <text x="120" y="204" text-anchor="middle" font-size="18">${c.emoji}</text>
+        <circle cx="120" cy="120" r="42" fill="${skin}" stroke="#2B2118" stroke-width="4.5"/>
+        ${spikyHair}
+        <path d="M92 108 L112 114" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+        <path d="M148 108 L128 114" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="104" cy="122" r="7" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="122" r="3.8" fill="#1E293B"/>
+        <circle cx="136" cy="122" r="7" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="122" r="3.8" fill="#1E293B"/>
+        <path d="M104 140 Q120 152 136 140" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'simpson') {
+    const hairSvg = c.id === 'marge'
+      ? `<rect x="86" y="24" width="68" height="72" rx="32" fill="#2563EB" stroke="#2B2118" stroke-width="4.5"/>`
+      : c.id === 'bart'
+      ? `<path d="M84 96 L86 64 L98 78 L108 58 L120 76 L132 58 L142 78 L154 64 L156 96 Z" fill="#FACC15" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`
+      : c.id === 'lisa' || c.id === 'maggie'
+      ? `<path d="M74 114 L64 92 L82 86 L82 64 L102 74 L120 56 L138 74 L158 64 L158 86 L176 92 L166 114 Z" fill="#FACC15" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`
+      : c.id === 'krusty'
+      ? `<circle cx="74" cy="96" r="22" fill="#14B8A6" stroke="#2B2118" stroke-width="4"/><circle cx="166" cy="96" r="22" fill="#14B8A6" stroke="#2B2118" stroke-width="4"/>`
+      : `<path d="M106 76 Q114 60 120 74 Q126 60 134 76" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>`;
+    const beardSvg = c.id === 'homer'
+      ? `<ellipse cx="120" cy="144" rx="34" ry="22" fill="#D4A373" stroke="#2B2118" stroke-width="3.5"/>`
+      : c.id === 'ned'
+      ? `<path d="M98 136 Q120 128 142 136 L138 146 Q120 142 102 146 Z" fill="#92400E" stroke="#2B2118" stroke-width="3"/>`
+      : '';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M62 212 Q78 162 120 162 Q162 162 178 212 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <text x="120" y="204" text-anchor="middle" font-size="18">${c.emoji}</text>
+        ${hairSvg}
+        <ellipse cx="120" cy="122" rx="40" ry="44" fill="#FACC15" stroke="#2B2118" stroke-width="4.5"/>
+        ${beardSvg}
+        <circle cx="106" cy="112" r="12" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/><circle cx="107" cy="112" r="3.5" fill="#1E293B"/>
+        <circle cx="134" cy="112" r="12" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/><circle cx="133" cy="112" r="3.5" fill="#1E293B"/>
+        <path d="M104 142 Q120 154 136 142" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
 
   if (c.svgType === 'mouse') {
     const isMinnie = c.id === 'topolina';
@@ -5816,6 +5959,557 @@ const CARTOON_CHARACTERS = {
     sparkle1: '💙', sparkle2: '⭐', sfxNotes: [587.33, 659.25, 783.99],
     missionPrompt: 'Chi è il piccolo coniglietto BIANCO con la tutina AZZURRA fratellino di Coco?',
     missionSpeech: 'Parco di Bing! Trova il piccolo Charlie!'
+  },
+  // ==================== ONE PIECE (20 PERSONAGGI) ====================
+  luffy: {
+    id: 'luffy', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Capitano Gomma',
+    emoji: '👒', shortName: 'Luffy', title: 'Monkey D. Rufy (Luffy) — Re dei Pirati!',
+    dot1: '#DC2626', dot2: '#FACC15', bgGradient: ['#FEF3C7', '#FCA5A5'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & GIALLO PAGLIA', colorsShort: 'Rosso e Giallo',
+    desc: 'Rufy indossa sempre il suo amato Cappello di Paglia e può allungare braccia e gambe come gomma con il frutto Gom Gom!',
+    speech: 'Gom Gom! Sono Monkey D. Rufy e diventerò il Re dei Pirati!',
+    gadgets: ['👒 Cappello di Paglia', '👊 Pugno Gom Gom', '🍖 Carne Arrosto'],
+    tapHint: '👒 Tocca Luffy per un super pugno elastico!', actionIcon: '👊', actionLabel: 'Gom Gom!',
+    sparkle1: '👒', sparkle2: '⚡', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è il capitano in ROSSO con il mitico CAPPELLO DI PAGLIA giallo?',
+    missionSpeech: 'Thousand Sunny! Trova il capitano Rufy col cappello di paglia!'
+  },
+  zoro: {
+    id: 'zoro', show: 'onepiece', svgType: 'onepiece', hairColor: '#16A34A', role: 'eroe', tagLabel: 'Spadaccino a 3 Spade',
+    emoji: '⚔️', shortName: 'Zoro', title: 'Roronoa Zoro — Il Grande Spadaccino!',
+    dot1: '#15803D', dot2: '#1E293B', bgGradient: ['#DCFCE7', '#86EFAC'], cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & NERO', colorsShort: 'Verde e Nero',
+    desc: 'Zoro ha i capelli verdi e combatte con ben tre spade per diventare lo spadaccino più forte del mondo, anche se perde sempre la strada!',
+    speech: 'Sono Roronoa Zoro! Con le mie tre spade proteggo tutta la ciurma!',
+    gadgets: ['⚔️ Tre Katane', '💚 Capelli Verdi', '🧭 Senso Orientamento Buffo'],
+    tapHint: '⚔️ Tocca Zoro per un vortice di spade!', actionIcon: '⚔️', actionLabel: 'Tre Spade!',
+    sparkle1: '⚔️', sparkle2: '💚', sfxNotes: [392.0, 493.88, 587.33],
+    missionPrompt: 'Chi è lo spadaccino con i capelli VERDI che usa tre spade?',
+    missionSpeech: 'Thousand Sunny! Trova Roronoa Zoro dai capelli verdi!'
+  },
+  nami: {
+    id: 'nami', show: 'onepiece', svgType: 'onepiece', hairColor: '#F97316', role: 'eroe', tagLabel: 'Navigatrice della Ciurma',
+    emoji: '🧭', shortName: 'Nami', title: 'Nami — La Navigatrice del Mare!',
+    dot1: '#F97316', dot2: '#38BDF8', bgGradient: ['#FFEDD5', '#BAE6FD'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & AZZURRO', colorsShort: 'Arancione e Azzurro',
+    desc: 'Nami disegna la mappa di tutto il mondo, guida la nave tra le onde e comanda nuvole e fulmini col suo bastone Clima-Tact!',
+    speech: 'Ciao! Sono Nami, la navigatrice! Seguite la mia bussola verso il tesoro!',
+    gadgets: ['🧭 Bussola Log Pose', '⛈️ Clima-Tact', '🍊 Mandarini'],
+    tapHint: '🧭 Tocca Nami per creare una nuvoletta magica!', actionIcon: '⛈️', actionLabel: 'Clima-Tact!',
+    sparkle1: '🍊', sparkle2: '⚡', sfxNotes: [587.33, 659.25, 880.0],
+    missionPrompt: 'Chi è la navigatrice dai capelli ARANCIONI che disegna le mappe del mare?',
+    missionSpeech: 'Thousand Sunny! Trova la navigatrice Nami!'
+  },
+  usopp: {
+    id: 'usopp', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Cecchino Inventore',
+    emoji: '🎯', shortName: 'Usopp', title: 'Usopp — Il Grande Cecchino!',
+    dot1: '#CA8A04', dot2: '#16A34A', bgGradient: ['#FEF9C3', '#BBF7D0'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO & VERDE', colorsShort: 'Giallo e Verde',
+    desc: 'Usopp ha una mira infallibile con la sua grande fionda Kabuto, inventa gadget incredibili e racconta storie divertentissime!',
+    speech: 'Sono il coraggioso capitano Usopp! Con la mia fionda non sbaglio mai un colpo!',
+    gadgets: ['🎯 Fionda Kabuto', '🌱 Semi Magici', '🥽 Occhialoni da Cecchino'],
+    tapHint: '🎯 Tocca Usopp per un colpo perfetto!', actionIcon: '🎯', actionLabel: 'Centro!',
+    sparkle1: '🎯', sparkle2: '⭐', sfxNotes: [440.0, 554.37, 659.25],
+    missionPrompt: 'Chi è il simpatico cecchino inventore con gli occhialoni e la fionda?',
+    missionSpeech: 'Thousand Sunny! Trova il cecchino Usopp!'
+  },
+  sanji: {
+    id: 'sanji', show: 'onepiece', svgType: 'onepiece', hairColor: '#FACC15', role: 'eroe', tagLabel: 'Cuoco della Ciurma',
+    emoji: '🍳', shortName: 'Sanji', title: 'Sanji — Il Super Cuoco!',
+    dot1: '#1E293B', dot2: '#FACC15', bgGradient: ['#FEF08A', '#CBD5E1'], cardTint: '#FEFCE8',
+    colorsLabel: 'NERO & BIONDO', colorsShort: 'Nero e Giallo',
+    desc: 'Sanji prepara piatti deliziosi per tutta la ciurma e combatte solo con calci velocissimi infuocati per proteggere le sue mani da chef!',
+    speech: 'Buon appetito! Sono Sanji, il cuoco della Thousand Sunny!',
+    gadgets: ['🍳 Cucina Stellata', '🔥 Calcio Infuocato', '🤵 Giacca Elegante'],
+    tapHint: '🍳 Tocca Sanji per un piatto speciale!', actionIcon: '🔥', actionLabel: 'Calcio Turbo!',
+    sparkle1: '🍳', sparkle2: '🔥', sfxNotes: [493.88, 587.33, 739.99],
+    missionPrompt: 'Chi è il cuoco BIONDO in giacca NERA che cucina per tutta la ciurma?',
+    missionSpeech: 'Thousand Sunny! Trova il super cuoco Sanji!'
+  },
+  chopper: {
+    id: 'chopper', show: 'onepiece', svgType: 'onepiece', hairColor: '#92400E', skinColor: '#D99B66', role: 'eroe', tagLabel: 'Dottore Renna',
+    emoji: '🦌', shortName: 'Chopper', title: 'Tony Tony Chopper — Il Dottore Renna!',
+    dot1: '#EC4899', dot2: '#38BDF8', bgGradient: ['#FCE7F3', '#BAE6FD'], cardTint: '#FDF2F8',
+    colorsLabel: 'ROSA & AZZURRO', colorsShort: 'Rosa e Azzurro',
+    desc: 'Chopper è una dolcissima renna dal nasino blu che ama lo zucchero filato e cura tutti gli amici con le sue medicine!',
+    speech: 'Ciao! Sono Chopper, il dottore della ciurma! Vuoi un po’ di zucchero filato?',
+    gadgets: ['🩺 Borsa da Dottore', '🍬 Zucchero Filato', '🎩 Cappello Rosa'],
+    tapHint: '🦌 Tocca Chopper per una danza felice!', actionIcon: '🍬', actionLabel: 'Zucchero Filato!',
+    sparkle1: '💖', sparkle2: '🩺', sfxNotes: [659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è la tenera renna dottore col cappello ROSA e il nasino blu?',
+    missionSpeech: 'Thousand Sunny! Trova il dottore Chopper!'
+  },
+  robin: {
+    id: 'robin', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Archeologa dei Fiori',
+    emoji: '🌸', shortName: 'Robin', title: 'Nico Robin — L’Archeologa dei Fiori!',
+    dot1: '#7C3AED', dot2: '#F472B6', bgGradient: ['#EDE9FE', '#FBCFE8'], cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA & ROSA', colorsShort: 'Viola e Rosa',
+    desc: 'Nico Robin legge antiche pietre misteriose e fa sbocciare petali di fiori ovunque grazie al suo frutto Fior Fior!',
+    speech: 'Ciao! Sono Nico Robin. Scopriamo insieme i segreti della storia!',
+    gadgets: ['📚 Libri Antichi', '🌸 Petali Magici', '🕶️ Occhiali da Sole'],
+    tapHint: '🌸 Tocca Robin per far sbocciare i fiori!', actionIcon: '🌸', actionLabel: 'Fior Fior!',
+    sparkle1: '🌸', sparkle2: '✨', sfxNotes: [523.25, 622.25, 783.99],
+    missionPrompt: 'Chi è l’archeologa in VIOLA che fa sbocciare petali di fiori?',
+    missionSpeech: 'Thousand Sunny! Trova l’archeologa Nico Robin!'
+  },
+  franky: {
+    id: 'franky', show: 'onepiece', svgType: 'onepiece', hairColor: '#06B6D4', role: 'eroe', tagLabel: 'Carpentiere Cyborg',
+    emoji: '🤖', shortName: 'Franky', title: 'Franky — Il Super Carpentiere!',
+    dot1: '#06B6D4', dot2: '#EF4444', bgGradient: ['#CFFAFE', '#FECACA'], cardTint: '#ECFEFF',
+    colorsLabel: 'CELESTE & ROSSO', colorsShort: 'Celeste e Rosso',
+    desc: 'Franky ha costruito la nave Thousand Sunny! Va a cola, fa pose buffissime e urla sempre SUPER!',
+    speech: 'SUUUPER! Sono Franky, il carpentiere che ha costruito la Thousand Sunny!',
+    gadgets: ['🔨 Martello Super', '🥤 Energia a Cola', '⭐ Stelle sulle Braccia'],
+    tapHint: '🤖 Tocca Franky per una posa SUPER!', actionIcon: '⭐', actionLabel: 'SUUUPER!',
+    sparkle1: '⭐', sparkle2: '🤖', sfxNotes: [349.23, 440.0, 523.25, 698.46],
+    missionPrompt: 'Chi è il carpentiere cyborg dai capelli CELESTI che grida sempre SUPER?',
+    missionSpeech: 'Thousand Sunny! Trova il super carpentiere Franky!'
+  },
+  brook: {
+    id: 'brook', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', skinColor: '#F8FAFC', role: 'eroe', tagLabel: 'Musicista Scheletro',
+    emoji: '🎻', shortName: 'Brook', title: 'Brook — Il Musicista Allegro!',
+    dot1: '#1E293B', dot2: '#F59E0B', bgGradient: ['#F1F5F9', '#FDE68A'], cardTint: '#F8FAFC',
+    colorsLabel: 'BIANCO, NERO & ORO', colorsShort: 'Bianco e Nero',
+    desc: 'Brook è uno scheletro gentilissimo con una chioma afro e un violino! Ride sempre “Yohohoho!” e suona canzoni allegre!',
+    speech: 'Yohohoho! Sono Brook, il musicista della ciurma! Suoniamo una canzone!',
+    gadgets: ['🎻 Violino Magico', '🎩 Cilindro Elegante', '🎵 Note Musicali'],
+    tapHint: '🎻 Tocca Brook per una melodia allegra!', actionIcon: '🎵', actionLabel: 'Yohohoho!',
+    sparkle1: '🎵', sparkle2: '🎻', sfxNotes: [523.25, 659.25, 783.99, 659.25],
+    missionPrompt: 'Chi è il simpatico musicista scheletro che suona il violino e ride Yohohoho?',
+    missionSpeech: 'Thousand Sunny! Trova il musicista Brook!'
+  },
+  jinbe: {
+    id: 'jinbe', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', skinColor: '#38BDF8', role: 'eroe', tagLabel: 'Timoniere del Mare',
+    emoji: '🦈', shortName: 'Jinbe', title: 'Jinbe — Il Saggio Timoniere!',
+    dot1: '#0284C7', dot2: '#F59E0B', bgGradient: ['#BAE6FD', '#FEF3C7'], cardTint: '#F0F9FF',
+    colorsLabel: 'BLU OCEANO & ORO', colorsShort: 'Blu e Oro',
+    desc: 'Jinbe è un uomo-pesce saggio e fortissimo che guida il timone della nave anche tra le onde più alte!',
+    speech: 'Sono Jinbe, il timoniere! Con il karate degli uomini-pesce domiamo ogni onda!',
+    gadgets: ['☸️ Timone della Nave', '🌊 Onda d’Acqua', '🥋 Karate Marino'],
+    tapHint: '🦈 Tocca Jinbe per cavalcare le onde!', actionIcon: '🌊', actionLabel: 'Onda Blu!',
+    sparkle1: '🌊', sparkle2: '⚓', sfxNotes: [293.66, 369.99, 440.0],
+    missionPrompt: 'Chi è il saggio timoniere BLU esperto di karate marino?',
+    missionSpeech: 'Thousand Sunny! Trova il timoniere Jinbe!'
+  },
+  shanks: {
+    id: 'shanks', show: 'onepiece', svgType: 'onepiece', hairColor: '#DC2626', role: 'eroe', tagLabel: 'Imperatore Rosso',
+    emoji: '🚩', shortName: 'Shanks', title: 'Shanks il Rosso — Il Mentore di Rufy!',
+    dot1: '#B91C1C', dot2: '#1E293B', bgGradient: ['#FEE2E2', '#CBD5E1'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & NERO', colorsShort: 'Rosso e Nero',
+    desc: 'Shanks il Rosso è un pirata leggendario e generoso: è stato proprio lui a regalare il famoso Cappello di Paglia a Rufy!',
+    speech: 'Ciao piccolo pirata! Sono Shanks il Rosso: proteggi sempre i tuoi amici!',
+    gadgets: ['🗡️ Spada Gryphon', '🧥 Mantello Nero', '👒 Promessa del Cappello'],
+    tapHint: '🚩 Tocca Shanks per un grande brindisi!', actionIcon: '🚩', actionLabel: 'Avanti Ciurma!',
+    sparkle1: '🔥', sparkle2: '⭐', sfxNotes: [392.0, 493.88, 659.25],
+    missionPrompt: 'Chi è il pirata dai capelli ROSSI che ha regalato il cappello di paglia a Rufy?',
+    missionSpeech: 'Thousand Sunny! Trova Shanks il Rosso!'
+  },
+  ace: {
+    id: 'ace', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Pugno di Fuoco',
+    emoji: '🔥', shortName: 'Ace', title: 'Portgas D. Ace — Pugno di Fuoco!',
+    dot1: '#EA580C', dot2: '#FACC15', bgGradient: ['#FFEDD5', '#FDE047'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & FUOCO', colorsShort: 'Arancione e Giallo',
+    desc: 'Ace è il fratello maggiore di Rufy! Porta un cappello arancione con due faccine e controlla le fiamme del frutto Foco Foco!',
+    speech: 'Pugno di Fuoco! Sono Ace, il fratello maggiore di Rufy!',
+    gadgets: ['🔥 Fiamme Foco Foco', '🤠 Cappello Arancione', '📿 Collana Rossa'],
+    tapHint: '🔥 Tocca Ace per accendere una fiamma luminosa!', actionIcon: '🔥', actionLabel: 'Pugno di Fuoco!',
+    sparkle1: '🔥', sparkle2: '✨', sfxNotes: [440.0, 554.37, 739.99],
+    missionPrompt: 'Chi è il fratello di Rufy col cappello ARANCIONE che controlla il fuoco?',
+    missionSpeech: 'Thousand Sunny! Trova Portgas D. Ace!'
+  },
+  sabo: {
+    id: 'sabo', show: 'onepiece', svgType: 'onepiece', hairColor: '#FACC15', role: 'eroe', tagLabel: 'Fratello Coraggioso',
+    emoji: '🎩', shortName: 'Sabo', title: 'Sabo — Il Fratello dal Cilindro!',
+    dot1: '#1D4ED8', dot2: '#F97316', bgGradient: ['#DBEAFE', '#FFEDD5'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & ARANCIONE', colorsShort: 'Blu e Arancione',
+    desc: 'Sabo è il fratello biondo di Rufy e Ace! Indossa un elegante cilindro con occhialoni azzurri e aiuta sempre chi è in difficoltà!',
+    speech: 'Ciao! Sono Sabo! Con il mio cilindro e la mia fiamma proteggo i miei fratelli!',
+    gadgets: ['🎩 Cilindro con Occhialoni', '🔥 Fiamma del Drago', '💙 Giacca Blu'],
+    tapHint: '🎩 Tocca Sabo per un saluto da eroe!', actionIcon: '🎩', actionLabel: 'Artiglio del Drago!',
+    sparkle1: '🔥', sparkle2: '💙', sfxNotes: [493.88, 659.25, 783.99],
+    missionPrompt: 'Chi è il fratello biondo di Rufy in giacca BLU con il cilindro e gli occhialoni?',
+    missionSpeech: 'Thousand Sunny! Trova il coraggioso Sabo!'
+  },
+  law: {
+    id: 'law', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Chirurgo della Morte',
+    emoji: '💛', shortName: 'Law', title: 'Trafalgar Law — Il Capitano Stratega!',
+    dot1: '#FACC15', dot2: '#1E293B', bgGradient: ['#FEF9C3', '#CBD5E1'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO, BIANCO & NERO', colorsShort: 'Giallo e Nero',
+    desc: 'Trafalgar Law è un dottore e capitano geniale col cappello bianco a macchie nere! Crea una bolla magica chiamata ROOM!',
+    speech: 'ROOM! Sono Trafalgar Law, alleato della ciurma di Rufy!',
+    gadgets: ['🫧 Bolla Magica ROOM', '🎩 Cappello a Macchie', '🚢 Sottomarino Giallo'],
+    tapHint: '💛 Tocca Law per aprire la bolla ROOM!', actionIcon: '🫧', actionLabel: 'ROOM!',
+    sparkle1: '🫧', sparkle2: '💛', sfxNotes: [392.0, 523.25, 659.25],
+    missionPrompt: 'Chi è il capitano dottore in GIALLO e NERO col cappello bianco a macchie?',
+    missionSpeech: 'Thousand Sunny! Trova Trafalgar Law!'
+  },
+  vivi: {
+    id: 'vivi', show: 'onepiece', svgType: 'onepiece', hairColor: '#38BDF8', role: 'eroe', tagLabel: 'Principessa di Alabasta',
+    emoji: '👑', shortName: 'Bibi (Vivi)', title: 'Principessa Bibi — Amica per Sempre!',
+    dot1: '#0284C7', dot2: '#FACC15', bgGradient: ['#E0F2FE', '#FEF08A'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO & ORO', colorsShort: 'Azzurro e Oro',
+    desc: 'La Principessa Bibi ha lunghi capelli azzurri, un papero velocissimo chiamato Karl e una grande amicizia con tutta la ciurma!',
+    speech: 'Ciao! Sono la Principessa Bibi! Il segno dell’amicizia ci unisce per sempre!',
+    gadgets: ['👑 Regno di Alabasta', '🦆 Papero Karl', '💙 Capelli Azzurri'],
+    tapHint: '👑 Tocca Bibi per il saluto dell’amicizia!', actionIcon: '🤝', actionLabel: 'Amici per Sempre!',
+    sparkle1: '👑', sparkle2: '💙', sfxNotes: [587.33, 739.99, 880.0],
+    missionPrompt: 'Chi è la principessa dai capelli AZZURRI amica della ciurma?',
+    missionSpeech: 'Thousand Sunny! Trova la Principessa Bibi!'
+  },
+  yamato: {
+    id: 'yamato', show: 'onepiece', svgType: 'onepiece', hairColor: '#F8FAFC', role: 'eroe', tagLabel: 'Guardiano di Wano',
+    emoji: '🐺', shortName: 'Yamato', title: 'Yamato — Lo Spirito Libero di Wano!',
+    dot1: '#DC2626', dot2: '#14B8A6', bgGradient: ['#F8FAFC', '#99F6E4'], cardTint: '#F0FDFA',
+    colorsLabel: 'BIANCO, ROSSO & TURCHESE', colorsShort: 'Bianco e Rosso',
+    desc: 'Yamato sogna di viaggiare per tutti i mari del mondo! Ha lunghi capelli bianchi con punte turchesi e un grande cuore coraggioso!',
+    speech: 'Ciao! Sono Yamato! Voglio salpare per il mare e vivere mille avventure!',
+    gadgets: ['❄️ Potere del Lupo', '🎀 Corda Viola', '📖 Diario di Avventure'],
+    tapHint: '🐺 Tocca Yamato per un ruggito coraggioso!', actionIcon: '❄️', actionLabel: 'Avventura!',
+    sparkle1: '❄️', sparkle2: '✨', sfxNotes: [440.0, 587.33, 783.99],
+    missionPrompt: 'Chi è il guerriero coraggioso di Wano con i capelli BIANCHI e TURCHESI?',
+    missionSpeech: 'Thousand Sunny! Trova Yamato!'
+  },
+  boa: {
+    id: 'boa', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Imperatrice Pirata',
+    emoji: '💖', shortName: 'Boa Hancock', title: 'Boa Hancock — L’Imperatrice Pirata!',
+    dot1: '#E11D48', dot2: '#FACC15', bgGradient: ['#FFE4E6', '#FEF08A'], cardTint: '#FFF1F2',
+    colorsLabel: 'ROSSO & ORO', colorsShort: 'Rosso e Oro',
+    desc: 'Boa Hancock è la regina dell’isola delle Amazzoni e grande amica di Rufy! Ha sempre con sé il suo serpente Salome!',
+    speech: 'Ciao! Sono Boa Hancock, l’Imperatrice Pirata!',
+    gadgets: ['💖 Cuore Magico', '🐍 Serpente Salome', '👑 Corona d’Oro'],
+    tapHint: '💖 Tocca Boa Hancock per un raggio di cuoricini!', actionIcon: '💖', actionLabel: 'Mero Mero!',
+    sparkle1: '💖', sparkle2: '✨', sfxNotes: [587.33, 698.46, 880.0],
+    missionPrompt: 'Chi è l’Imperatrice Pirata in ROSSO e ORO che lancia cuoricini magici?',
+    missionSpeech: 'Thousand Sunny! Trova Boa Hancock!'
+  },
+  buggy: {
+    id: 'buggy', show: 'onepiece', svgType: 'onepiece', hairColor: '#2563EB', role: 'birbante', tagLabel: 'Pirata Clown Buffo',
+    emoji: '🤡', shortName: 'Bagy (Buggy)', title: 'Bagy il Clown — Il Pirata Scomponibile!',
+    dot1: '#EF4444', dot2: '#2563EB', bgGradient: ['#FEE2E2', '#BFDBFE'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & BLU CLOWN', colorsShort: 'Rosso e Blu',
+    desc: 'Bagy ha il naso rosso da clown, i capelli blu e può separare le mani e i piedi che volano in aria facendo scherzi buffissimi!',
+    speech: 'Ahahaha! Sono il grande Capitan Bagy il Clown! Non guardare il mio naso rosso!',
+    gadgets: ['🤡 Naso Rosso Buffo', '✋ Mani Volanti', '🎪 Circo Pirata'],
+    tapHint: '🤡 Tocca Bagy per uno scherzo da clown!', actionIcon: '🤡', actionLabel: 'Puzzle Puzzle!',
+    sparkle1: '🤡', sparkle2: '⭐', sfxNotes: [392.0, 440.0, 349.23],
+    missionPrompt: 'Chi è il pirata clown buffo con il naso ROSSO e i capelli BLU?',
+    missionSpeech: 'Thousand Sunny! Trova Bagy il Clown!'
+  },
+  barbanera: {
+    id: 'barbanera', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'birbante', tagLabel: 'Pirata Rivale',
+    emoji: '🏴‍☠️', shortName: 'Barbanera', title: 'Barbanera — Il Pirata della Risata!',
+    dot1: '#1E293B', dot2: '#DC2626', bgGradient: ['#CBD5E1', '#FCA5A5'], cardTint: '#F8FAFC',
+    colorsLabel: 'NERO & ROSSO', colorsShort: 'Nero e Rosso',
+    desc: 'Barbanera è un famoso pirata rivale con una lunga barba nera che ride sempre “Zehahaha!” e adora la torta di ciliegie!',
+    speech: 'Zehahaha! Sono Barbanera! I sogni delle persone non finiscono mai!',
+    gadgets: ['🥧 Torta di Ciliegie', '🏴‍☠️ Bandiera Pirata', '🌑 Vortice Misterioso'],
+    tapHint: '🏴‍☠️ Tocca Barbanera per la sua risata buffa!', actionIcon: '🏴‍☠️', actionLabel: 'Zehahaha!',
+    sparkle1: '🏴‍☠️', sparkle2: '⚡', sfxNotes: [261.63, 293.66, 329.63],
+    missionPrompt: 'Chi è il pirata rivale con la grande barba NERA che ride Zehahaha?',
+    missionSpeech: 'Thousand Sunny! Trova il pirata Barbanera!'
+  },
+  kaido: {
+    id: 'kaido', show: 'onepiece', svgType: 'onepiece', hairColor: '#1E293B', role: 'birbante', tagLabel: 'Drago Gigante',
+    emoji: '🐲', shortName: 'Kaido', title: 'Kaido — Il Grande Drago Azzurro!',
+    dot1: '#7C3AED', dot2: '#06B6D4', bgGradient: ['#EDE9FE', '#A5F3FC'], cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA & DRAGO AZZURRO', colorsShort: 'Viola e Azzurro',
+    desc: 'Kaido è un gigantesco pirata con grandi corna che può trasformarsi in un enorme drago azzurro che vola tra le nuvole!',
+    speech: 'Worororo! Sono Kaido e posso trasformarmi in un drago gigante tra le nuvole!',
+    gadgets: ['🐲 Trasformazione Drago', '☁️ Nuvole di Fuoco', '⚡ Tuono'],
+    tapHint: '🐲 Tocca Kaido per un ruggito da drago!', actionIcon: '🐲', actionLabel: 'Drago Volante!',
+    sparkle1: '🐲', sparkle2: '⚡', sfxNotes: [220.0, 261.63, 329.63],
+    missionPrompt: 'Chi è il pirata gigante VIOLA che si trasforma in un drago azzurro?',
+    missionSpeech: 'Thousand Sunny! Trova il drago Kaido!'
+  },
+
+  // ==================== DRAGON BALL (12 PERSONAGGI) ====================
+  goku: {
+    id: 'goku', show: 'dragonball', svgType: 'dragonball', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Eroe Super Saiyan',
+    emoji: '🟠', shortName: 'Goku', title: 'Son Goku — L’Eroe della Kamehameha!',
+    dot1: '#EA580C', dot2: '#2563EB', bgGradient: ['#FFEDD5', '#BFDBFE'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & BLU', colorsShort: 'Arancione e Blu',
+    desc: 'Goku è allegro, golosissimo e ha un cuore d’oro! Vola sulla Nuvola Speedy e lancia la leggendaria onda Kamehameha!',
+    speech: 'Ciao, sono Goku! Kamehameha! Cerchiamo insieme le sette Sfere del Drago!',
+    gadgets: ['☁️ Nuvola Speedy', '💥 Onda Kamehameha', '🟠 Sfera a 4 Stelle'],
+    tapHint: '🟠 Tocca Goku per lanciare la Kamehameha!', actionIcon: '💥', actionLabel: 'Kamehameha!',
+    sparkle1: '⚡', sparkle2: '🟠', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è l’eroe con la tuta ARANCIONE e BLU che vola sulla Nuvola Speedy?',
+    missionSpeech: 'Sfere del Drago! Trova Son Goku!'
+  },
+  vegeta: {
+    id: 'vegeta', show: 'dragonball', svgType: 'dragonball', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Principe dei Saiyan',
+    emoji: '⚡', shortName: 'Vegeta', title: 'Vegeta — Il Principe dei Saiyan!',
+    dot1: '#1D4ED8', dot2: '#FACC15', bgGradient: ['#DBEAFE', '#FEF08A'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU, BIANCO & ORO', colorsShort: 'Blu e Giallo',
+    desc: 'Vegeta è il fiero Principe dei Saiyan! Si allena ogni giorno per superare Goku e protegge sempre la sua famiglia!',
+    speech: 'Sono Vegeta, il Principe dei Saiyan! Guarda la potenza del mio Final Flash!',
+    gadgets: ['⚡ Final Flash', '🛡️ Armatura Saiyan', '✨ Aura Super Saiyan'],
+    tapHint: '⚡ Tocca Vegeta per caricare l’aura dorata!', actionIcon: '⚡', actionLabel: 'Final Flash!',
+    sparkle1: '⚡', sparkle2: '💙', sfxNotes: [392.0, 493.88, 659.25, 783.99],
+    missionPrompt: 'Chi è il Principe dei Saiyan con la tuta BLU e l’armatura bianca?',
+    missionSpeech: 'Sfere del Drago! Trova il Principe Vegeta!'
+  },
+  gohan: {
+    id: 'gohan', show: 'dragonball', svgType: 'dragonball', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Studioso & Guerriero',
+    emoji: '📚', shortName: 'Gohan', title: 'Son Gohan — Il Figlio di Goku!',
+    dot1: '#7C3AED', dot2: '#EF4444', bgGradient: ['#EDE9FE', '#FECACA'], cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA & ROSSO', colorsShort: 'Viola e Rosso',
+    desc: 'Gohan è il figlio gentile di Goku: ama studiare i libri ma quando serve sa trasformarsi in un guerriero potentissimo!',
+    speech: 'Ciao! Sono Gohan! Amo studiare e difendere tutti gli amici della Terra!',
+    gadgets: ['📚 Libri di Scienza', '💥 Masenko', '🦸 Great Saiyaman'],
+    tapHint: '📚 Tocca Gohan per scatenare il Masenko!', actionIcon: '✨', actionLabel: 'Masenko!',
+    sparkle1: '✨', sparkle2: '💜', sfxNotes: [493.88, 587.33, 783.99],
+    missionPrompt: 'Chi è il figlio di Goku vestito di VIOLA che ama i libri e le arti marziali?',
+    missionSpeech: 'Sfere del Drago! Trova Son Gohan!'
+  },
+  piccolo: {
+    id: 'piccolo', show: 'dragonball', svgType: 'dragonball', skinColor: '#4ADE80', bald: true, role: 'eroe', tagLabel: 'Maestro Namecciano',
+    emoji: '🟢', shortName: 'Piccolo', title: 'Piccolo (Junior) — Il Saggio Maestro!',
+    dot1: '#16A34A', dot2: '#7C3AED', bgGradient: ['#DCFCE7', '#DDD6FE'], cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE, BIANCO & VIOLA', colorsShort: 'Verde e Viola',
+    desc: 'Piccolo viene dal pianeta Namecc, ha la pelle verde, un mantello bianco e ha allenato Gohan con grande saggezza!',
+    speech: 'Sono Piccolo! Concentrazione e calma rendono ogni guerriero imbattibile!',
+    gadgets: ['🧣 Mantello Bianco', '🧘 Meditazione', '✨ Raggio Speciale'],
+    tapHint: '🟢 Tocca Piccolo per caricare l’energia!', actionIcon: '⚡', actionLabel: 'Energia Verde!',
+    sparkle1: '💚', sparkle2: '⚡', sfxNotes: [329.63, 440.0, 523.25],
+    missionPrompt: 'Chi è il saggio maestro VERDE di Namecc con il mantello bianco e la tuta VIOLA?',
+    missionSpeech: 'Sfere del Drago! Trova Piccolo!'
+  },
+  crilin: {
+    id: 'crilin', show: 'dragonball', svgType: 'dragonball', bald: true, role: 'eroe', tagLabel: 'Migliore Amico di Goku',
+    emoji: '☀️', shortName: 'Crilin', title: 'Crilin — Il Migliore Amico di Goku!',
+    dot1: '#F97316', dot2: '#FACC15', bgGradient: ['#FFEDD5', '#FEF08A'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & GIALLO', colorsShort: 'Arancione e Giallo',
+    desc: 'Crilin è il migliore amico di Goku fin da quando erano bambini! È coraggiosissimo e crea il luminoso Disco Tagliente!',
+    speech: 'Ciao! Sono Crilin! Insieme a Goku non abbiamo paura di nessuna avventura!',
+    gadgets: ['☀️ Colpo del Sole', '💛 Disco Luminoso', '🥋 Tuta Arancione'],
+    tapHint: '☀️ Tocca Crilin per un lampo di luce!', actionIcon: '☀️', actionLabel: 'Colpo del Sole!',
+    sparkle1: '☀️', sparkle2: '✨', sfxNotes: [523.25, 587.33, 659.25],
+    missionPrompt: 'Chi è il migliore amico di Goku in tuta ARANCIONE che lancia il Colpo del Sole?',
+    missionSpeech: 'Sfere del Drago! Trova Crilin!'
+  },
+  bulma: {
+    id: 'bulma', show: 'dragonball', svgType: 'princess', hairColor: '#06B6D4', noCrown: true, role: 'eroe', tagLabel: 'Scienziata Geniale',
+    emoji: '📡', shortName: 'Bulma', title: 'Bulma — La Geniale Inventrice!',
+    dot1: '#06B6D4', dot2: '#EC4899', bgGradient: ['#CFFAFE', '#FCE7F3'], cardTint: '#ECFEFF',
+    colorsLabel: 'TURCHESE & ROSA', colorsShort: 'Turchese e Rosa',
+    desc: 'Bulma ha inventato il Radar Cercasfere e le Capsule Hoi-Poi che contengono auto, aerei e persino casette intere!',
+    speech: 'Ciao! Sono Bulma! Con il mio Radar troviamo subito tutte le Sfere del Drago!',
+    gadgets: ['📡 Radar Cercasfere', '💊 Capsule Hoi-Poi', '🔧 Genio Capsule Corp'],
+    tapHint: '📡 Tocca Bulma per accendere il Radar!', actionIcon: '📡', actionLabel: 'Bip Bip Radar!',
+    sparkle1: '📡', sparkle2: '✨', sfxNotes: [659.25, 783.99, 880.0],
+    missionPrompt: 'Chi è la geniale inventrice dai capelli TURCHESI che ha creato il Radar Cercasfere?',
+    missionSpeech: 'Sfere del Drago! Trova la scienziata Bulma!'
+  },
+  trunks: {
+    id: 'trunks', show: 'dragonball', svgType: 'dragonball', hairColor: '#A855F7', role: 'eroe', tagLabel: 'Viaggiatore del Tempo',
+    emoji: '🗡️', shortName: 'Trunks', title: 'Trunks — Il Ragazzo dal Futuro!',
+    dot1: '#6366F1', dot2: '#A855F7', bgGradient: ['#E0E7FF', '#F3E8FF'], cardTint: '#EEF2FF',
+    colorsLabel: 'BLU & VIOLA LILLA', colorsShort: 'Blu e Viola',
+    desc: 'Trunks è il figlio di Vegeta e Bulma! Ha i capelli lilla, una spada leggendaria e sa viaggiare nella macchina del tempo!',
+    speech: 'Ciao! Sono Trunks! Con la mia spada e la macchina del tempo difendo il futuro!',
+    gadgets: ['🗡️ Spada del Futuro', '⏱️ Macchina del Tempo', '💜 Capelli Lilla'],
+    tapHint: '🗡️ Tocca Trunks per un lampo del futuro!', actionIcon: '🗡️', actionLabel: 'Super Trunks!',
+    sparkle1: '⚡', sparkle2: '💜', sfxNotes: [523.25, 659.25, 880.0],
+    missionPrompt: 'Chi è il guerriero dai capelli LILLA con la spada e la macchina del tempo?',
+    missionSpeech: 'Sfere del Drago! Trova Trunks!'
+  },
+  goten: {
+    id: 'goten', show: 'dragonball', svgType: 'dragonball', hairColor: '#1E293B', role: 'eroe', tagLabel: 'Piccolo Super Saiyan',
+    emoji: '🌟', shortName: 'Goten', title: 'Son Goten — Il Piccolo Saiyan!',
+    dot1: '#EA580C', dot2: '#FACC15', bgGradient: ['#FFEDD5', '#FEF08A'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & ORO', colorsShort: 'Arancione e Oro',
+    desc: 'Goten è il fratellino di Gohan e migliore amico di Trunks! È identico a papà Goku da piccolo e fa la divertentissima danza della Fusione!',
+    speech: 'Ciao! Sono Goten! Facciamo insieme la danza della Fusione con Trunks!',
+    gadgets: ['🕺 Danza Fusione', '🌟 Energia Super', '🟠 Mini Tuta'],
+    tapHint: '🌟 Tocca Goten per una capriola volante!', actionIcon: '🌟', actionLabel: 'Fu-sio-ne!',
+    sparkle1: '🌟', sparkle2: '⚡', sfxNotes: [587.33, 739.99, 987.77],
+    missionPrompt: 'Chi è il piccolo figlio di Goku che fa la danza della Fusione con Trunks?',
+    missionSpeech: 'Sfere del Drago! Trova il piccolo Goten!'
+  },
+  muten: {
+    id: 'muten', show: 'dragonball', svgType: 'dragonball', bald: true, role: 'eroe', tagLabel: 'Genio delle Tartarughe',
+    emoji: '🐢', shortName: 'Maestro Muten', title: 'Maestro Muten — Il Genio delle Tartarughe!',
+    dot1: '#EF4444', dot2: '#16A34A', bgGradient: ['#FEE2E2', '#BBF7D0'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & VERDE TARTARUGA', colorsShort: 'Rosso e Verde',
+    desc: 'Il Maestro Muten vive sulla Kame House in mezzo al mare, porta un guscio di tartaruga sulla schiena e ha insegnato la Kamehameha a Goku!',
+    speech: 'Hohoho! Sono il Maestro Muten! Allenati bene, mangia bene e riposa bene!',
+    gadgets: ['🐢 Guscio di Tartaruga', '🕶️ Occhiali da Sole', '🏝️ Isola Kame House'],
+    tapHint: '🐢 Tocca il Maestro Muten per un consiglio saggio!', actionIcon: '🐢', actionLabel: 'Kame House!',
+    sparkle1: '🐢', sparkle2: '☀️', sfxNotes: [349.23, 440.0, 523.25],
+    missionPrompt: 'Chi è il simpatico maestro con gli occhiali da sole e il guscio di TARTARUGA?',
+    missionSpeech: 'Sfere del Drago! Trova il Maestro Muten!'
+  },
+  freezer: {
+    id: 'freezer', show: 'dragonball', svgType: 'dragonball', skinColor: '#F8FAFC', bald: true, role: 'birbante', tagLabel: 'Rivale Spaziale',
+    emoji: '👾', shortName: 'Freezer', title: 'Freezer — L’Imperatore Galattico!',
+    dot1: '#9333EA', dot2: '#F8FAFC', bgGradient: ['#F3E8FF', '#E2E8F0'], cardTint: '#FAF5FF',
+    colorsLabel: 'BIANCO & VIOLA', colorsShort: 'Bianco e Viola',
+    desc: 'Freezer viaggia nello spazio sulla sua navicella fluttuante e può persino diventare tutto dorato nella forma Golden Freezer!',
+    speech: 'Ohohoho! Sono Freezer! Nessuno nell’universo è veloce quanto la mia navicella!',
+    gadgets: ['🛸 Navicella Fluttuante', '💜 Raggio Viola', '✨ Forma Dorata'],
+    tapHint: '👾 Tocca Freezer per un bagliore spaziale!', actionIcon: '💜', actionLabel: 'Ohohoho!',
+    sparkle1: '💜', sparkle2: '✨', sfxNotes: [311.13, 392.0, 466.16],
+    missionPrompt: 'Chi è il famoso rivale spaziale BIANCO e VIOLA che vola sulla navicella?',
+    missionSpeech: 'Sfere del Drago! Trova Freezer!'
+  },
+  majinbu: {
+    id: 'majinbu', show: 'dragonball', svgType: 'dragonball', skinColor: '#F472B6', bald: true, role: 'birbante', tagLabel: 'Golosone di Dolci',
+    emoji: '🍬', shortName: 'Majin Bu', title: 'Majin Bu — Il Buffo Amante dei Dolci!',
+    dot1: '#EC4899', dot2: '#FACC15', bgGradient: ['#FCE7F3', '#FEF08A'], cardTint: '#FDF2F8',
+    colorsLabel: 'ROSA & GIALLO', colorsShort: 'Rosa e Giallo',
+    desc: 'Majin Bu è tutto rosa e gommoso, adora i cioccolatini e i budini e diventa un grande amico del simpatico Mr. Satan!',
+    speech: 'Bu ha fame! Dammi cioccolatini e budini buonissimi!',
+    gadgets: ['🍫 Cioccolatini', '🍮 Budini Giganti', '💖 Mantello Viola'],
+    tapHint: '🍬 Tocca Majin Bu per trasformare tutto in caramelle!', actionIcon: '🍬', actionLabel: 'Dolcetti!',
+    sparkle1: '🍬', sparkle2: '💖', sfxNotes: [440.0, 523.25, 659.25],
+    missionPrompt: 'Chi è il personaggio tutto ROSA e gommoso che adora cioccolatini e budini?',
+    missionSpeech: 'Sfere del Drago! Trova Majin Bu!'
+  },
+  beerus: {
+    id: 'beerus', show: 'dragonball', svgType: 'dragonball', skinColor: '#A855F7', bald: true, role: 'eroe', tagLabel: 'Gatto Cosmico Goloso',
+    emoji: '🐱', shortName: 'Beerus', title: 'Beerus — Il Gatto Cosmico!',
+    dot1: '#7C3AED', dot2: '#38BDF8', bgGradient: ['#EDE9FE', '#BAE6FD'], cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA & AZZURRO', colorsShort: 'Viola e Azzurro',
+    desc: 'Beerus sembra un gatto viola con grandi orecchie a punta: adora fare lunghissimi pisolini e assaggiare i piatti più buoni della Terra!',
+    speech: 'Miao cosmico! Sono Beerus! Avete preparato un budino speciale per me?',
+    gadgets: ['🍮 Passione Budino', '😴 Super Pisolino', '✨ Aura Viola'],
+    tapHint: '🐱 Tocca Beerus per risvegliarlo dal pisolino!', actionIcon: '✨', actionLabel: 'Pisolino Cosmico!',
+    sparkle1: '💜', sparkle2: '⭐', sfxNotes: [369.99, 440.0, 554.37],
+    missionPrompt: 'Chi è il gatto cosmico VIOLA che adora dormire e mangiare il budino?',
+    missionSpeech: 'Sfere del Drago! Trova Beerus!'
+  },
+
+  // ==================== I SIMPSON (10 PERSONAGGI) ====================
+  homer: {
+    id: 'homer', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Papà Goloso di Ciambelle',
+    emoji: '🍩', shortName: 'Homer', title: 'Homer Simpson — Evviva le Ciambelle!',
+    dot1: '#38BDF8', dot2: '#EC4899', bgGradient: ['#FEF9C3', '#BAE6FD'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO, BIANCO & BLU', colorsShort: 'Giallo e Blu',
+    desc: 'Homer è il simpatico papà dei Simpson! Adora le ciambelle rosa con gli zuccherini, il divano di casa e grida sempre “D’oh!”!',
+    speech: 'Mmm... ciambelle! D’oh! Ciao, sono Homer Simpson!',
+    gadgets: ['🍩 Ciambella Rosa', '🛋️ Divano di Casa', '😆 Mitico D’oh!'],
+    tapHint: '🍩 Tocca Homer per una ciambella gigante!', actionIcon: '🍩', actionLabel: 'Mmm Ciambelle!',
+    sparkle1: '🍩', sparkle2: '💛', sfxNotes: [392.0, 440.0, 523.25],
+    missionPrompt: 'Chi è il papà GIALLO che adora le ciambelle rosa e dice sempre D’oh?',
+    missionSpeech: 'Springfield! Trova papà Homer Simpson!'
+  },
+  marge: {
+    id: 'marge', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Mamma dai Capelli Blu',
+    emoji: '💙', shortName: 'Marge', title: 'Marge Simpson — La Dolce Mamma!',
+    dot1: '#2563EB', dot2: '#84CC16', bgGradient: ['#DBEAFE', '#ECFCCB'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & VERDE', colorsShort: 'Blu e Verde',
+    desc: 'Marge ha una torre altissima di capelli blu ricci, una collana di perle rosse e si prende cura con tanto amore di tutta la famiglia!',
+    speech: 'Mmmmm! Ciao tesori, sono Marge! Teniamo sempre uniti i nostri cari!',
+    gadgets: ['💙 Capelli Blu Alti', '📿 Perle Rosse', '🥧 Torte fatte in casa'],
+    tapHint: '💙 Tocca Marge per un abbraccio di mamma!', actionIcon: '💖', actionLabel: 'Bravissimi!',
+    sparkle1: '💙', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99],
+    missionPrompt: 'Chi è la mamma con i capelli altissimi BLU e il vestito VERDE?',
+    missionSpeech: 'Springfield! Trova mamma Marge Simpson!'
+  },
+  bart: {
+    id: 'bart', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Campione di Skateboard',
+    emoji: '🛹', shortName: 'Bart', title: 'Bart Simpson — Il Re dello Skateboard!',
+    dot1: '#F97316', dot2: '#2563EB', bgGradient: ['#FFEDD5', '#BFDBFE'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & BLU', colorsShort: 'Arancione e Blu',
+    desc: 'Bart sfreccia per tutta Springfield sul suo skateboard verde, ha i capelli a punta e urla sempre “Ciucciati il calzino!”!',
+    speech: 'Ehi amico! Sono Bart Simpson! Sfrecciamo insieme sullo skateboard!',
+    gadgets: ['🛹 Skateboard Verde', '🎯 Fionda Buffa', '🖍️ Lavagna Scuola'],
+    tapHint: '🛹 Tocca Bart per un salto sullo skateboard!', actionIcon: '🛹', actionLabel: 'Ay Caramba!',
+    sparkle1: '🛹', sparkle2: '⚡', sfxNotes: [587.33, 659.25, 783.99],
+    missionPrompt: 'Chi è il ragazzo con la maglietta ARANCIONE che sfreccia sullo skateboard?',
+    missionSpeech: 'Springfield! Trova Bart Simpson!'
+  },
+  lisa: {
+    id: 'lisa', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Genietto del Sassofono',
+    emoji: '🎷', shortName: 'Lisa', title: 'Lisa Simpson — Musica e Intelligenza!',
+    dot1: '#EF4444', dot2: '#FACC15', bgGradient: ['#FEE2E2', '#FEF08A'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & GIALLO', colorsShort: 'Rosso e Giallo',
+    desc: 'Lisa è bravissima a scuola, ama gli animali e suona melodie jazz dolcissime con il suo sassofono dorato!',
+    speech: 'Ciao! Sono Lisa Simpson! Ascolta una nota del mio sassofono!',
+    gadgets: ['🎷 Sassofono d’Oro', '📚 Libri di Studio', '🐴 Amore per i Pony'],
+    tapHint: '🎷 Tocca Lisa per suonare il sassofono!', actionIcon: '🎷', actionLabel: 'Jazz Magico!',
+    sparkle1: '🎷', sparkle2: '🎵', sfxNotes: [523.25, 622.25, 698.46, 783.99],
+    missionPrompt: 'Chi è la bambina col vestito ROSSO che suona il sassofono dorato?',
+    missionSpeech: 'Springfield! Trova Lisa Simpson!'
+  },
+  maggie: {
+    id: 'maggie', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Piccola col Ciuccio',
+    emoji: '🍼', shortName: 'Maggie', title: 'Maggie Simpson — La Piccola di Casa!',
+    dot1: '#38BDF8', dot2: '#FACC15', bgGradient: ['#E0F2FE', '#FEF08A'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO & GIALLO', colorsShort: 'Azzurro e Giallo',
+    desc: 'Maggie è la sorellina più piccola dei Simpson: porta un fiocchetto azzurro in testa e fa sempre “ciuc ciuc” col suo ciuccio rosso!',
+    speech: 'Ciuc ciuc! Sono la piccola Maggie!',
+    gadgets: ['🎀 Fiocchetto Azzurro', '🔴 Ciuccio Rosso', '🧸 Orsacchiotto'],
+    tapHint: '🍼 Tocca Maggie per sentire il suo ciuccio!', actionIcon: '🎀', actionLabel: 'Ciuc Ciuc!',
+    sparkle1: '🎀', sparkle2: '💙', sfxNotes: [659.25, 783.99, 659.25],
+    missionPrompt: 'Chi è la sorellina più piccola con la tutina AZZURRA e il ciuccio rosso?',
+    missionSpeech: 'Springfield! Trova la piccola Maggie!'
+  },
+  nonnoabe: {
+    id: 'nonnoabe', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Nonno Raccontastorie',
+    emoji: '👴', shortName: 'Nonno Abe', title: 'Nonno Abe — Mille Storie Buffe!',
+    dot1: '#D97706', dot2: '#94A3B8', bgGradient: ['#FEF3C7', '#E2E8F0'], cardTint: '#FFFBEB',
+    colorsLabel: 'ARANCIONE & GRIGIO', colorsShort: 'Arancione e Grigio',
+    desc: 'Nonno Abe è il papà di Homer! Adora raccontare lunghissime storie divertenti di quando era giovane e fa ridere tutta la famiglia!',
+    speech: 'Ai miei tempi...! Ciao nipotini, sono Nonno Abe!',
+    gadgets: ['📖 Storie di una Volta', '👓 Occhialini', '🪑 Poltrona Comoda'],
+    tapHint: '👴 Tocca Nonno Abe per una storia simpatica!', actionIcon: '📖', actionLabel: 'Ai Miei Tempi!',
+    sparkle1: '⭐', sparkle2: '💛', sfxNotes: [349.23, 392.0, 440.0],
+    missionPrompt: 'Chi è il simpatico nonno di Bart e Lisa che racconta mille storie di una volta?',
+    missionSpeech: 'Springfield! Trova Nonno Abe!'
+  },
+  ned: {
+    id: 'ned', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Vicino Gentilissimo',
+    emoji: '👋', shortName: 'Ned Flanders', title: 'Ned Flanders — Il Vicino Salutino!',
+    dot1: '#16A34A', dot2: '#F472B6', bgGradient: ['#DCFCE7', '#FCE7F3'], cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & ROSA', colorsShort: 'Verde e Rosa',
+    desc: 'Ned Flanders è il vicino di casa più gentile del mondo! Porta il maglione verde, i baffoni e saluta tutti dicendo “Salve salvino!”!',
+    speech: 'Salve salvino vicinino! Sono Ned Flanders, sempre pronto ad aiutare!',
+    gadgets: ['🧶 Maglione Verde', '👋 Salve Salvino', '🤓 Occhiali Tondi'],
+    tapHint: '👋 Tocca Ned per un allegro Salve Salvino!', actionIcon: '👋', actionLabel: 'Salve Salvino!',
+    sparkle1: '💚', sparkle2: '✨', sfxNotes: [493.88, 587.33, 659.25],
+    missionPrompt: 'Chi è il vicino gentilissimo col maglione VERDE che dice Salve Salvino?',
+    missionSpeech: 'Springfield! Trova Ned Flanders!'
+  },
+  krusty: {
+    id: 'krusty', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Clown della TV',
+    emoji: '🤡', shortName: 'Krusty', title: 'Krusty il Clown — Risate in TV!',
+    dot1: '#14B8A6', dot2: '#A855F7', bgGradient: ['#CCFBF1', '#F3E8FF'], cardTint: '#F0FDFA',
+    colorsLabel: 'TURCHESE & VIOLA', colorsShort: 'Turchese e Viola',
+    desc: 'Krusty è il clown più famoso della TV di Springfield! Ha i capelli turchesi, il naso rosso e fa ridere tutti i bambini con il suo show!',
+    speech: 'Ehi ehi ragazzi! Sono Krusty il Clown! Pronti a ridere insieme?',
+    gadgets: ['🤡 Naso da Clown', '🍔 Krusty Burger', '📺 Show in TV'],
+    tapHint: '🤡 Tocca Krusty per una grande risata!', actionIcon: '🤡', actionLabel: 'Ehi Ehi!',
+    sparkle1: '🤡', sparkle2: '🎉', sfxNotes: [523.25, 659.25, 587.33, 783.99],
+    missionPrompt: 'Chi è il clown famoso della TV con i capelli TURCHESI e la maglia VIOLA?',
+    missionSpeech: 'Springfield! Trova Krusty il Clown!'
+  },
+  milhouse: {
+    id: 'milhouse', show: 'simpson', svgType: 'simpson', role: 'eroe', tagLabel: 'Migliore Amico di Bart',
+    emoji: '👓', shortName: 'Milhouse', title: 'Milhouse — Il Migliore Amico di Bart!',
+    dot1: '#2563EB', dot2: '#EC4899', bgGradient: ['#DBEAFE', '#FCE7F3'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & ROSA', colorsShort: 'Blu e Rosa',
+    desc: 'Milhouse ha capelli e sopracciglia blu e grandi occhiali rossi! È il migliore amico di Bart e colleziona tanti fumetti!',
+    speech: 'Ciao! Sono Milhouse! Andiamo a leggere fumetti insieme a Bart!',
+    gadgets: ['👓 Occhiali Rossi', '💙 Capelli Blu', '📚 Fumetti'],
+    tapHint: '👓 Tocca Milhouse per un saluto da amico!', actionIcon: '👓', actionLabel: 'Tutto Milhouse!',
+    sparkle1: '💙', sparkle2: '⭐', sfxNotes: [440.0, 523.25, 587.33],
+    missionPrompt: 'Chi è il migliore amico di Bart con i capelli BLU e gli occhiali rossi?',
+    missionSpeech: 'Springfield! Trova Milhouse!'
+  },
+  burns: {
+    id: 'burns', show: 'simpson', svgType: 'simpson', role: 'birbante', tagLabel: 'Capo Buffo di Springfield',
+    emoji: '🎩', shortName: 'Signor Burns', title: 'Signor Burns — “Eccellente!”',
+    dot1: '#0F766E', dot2: '#FACC15', bgGradient: ['#CCFBF1', '#FEF08A'], cardTint: '#F0FDFA',
+    colorsLabel: 'VERDE PETROLIO & ORO', colorsShort: 'Verde e Oro',
+    desc: 'Il Signor Burns è il capo buffo della centrale di Springfield! Unisce le dita e dice sempre la sua parola preferita: “Eccellente!”!',
+    speech: 'Eccellente! Sono il Signor Burns di Springfield!',
+    gadgets: ['🎩 Giacca Elegante', '🐻 Orsetto Bobo', '✨ Parola Eccellente'],
+    tapHint: '🎩 Tocca il Signor Burns per sentirlo dire Eccellente!', actionIcon: '✨', actionLabel: 'Eccellente!',
+    sparkle1: '✨', sparkle2: '🎩', sfxNotes: [293.66, 349.23, 440.0],
+    missionPrompt: 'Chi è il capo buffo di Springfield che dice sempre Eccellente?',
+    missionSpeech: 'Springfield! Trova il Signor Burns!'
   }
 };
 
