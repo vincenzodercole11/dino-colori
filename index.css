@@ -4204,7 +4204,9 @@ body.game-panel-fs-active .site-footer {
 #panel-citta.is-game-fullscreen,
 #panel-citta:fullscreen,
 #panel-dinopark.is-game-fullscreen,
-#panel-dinopark:fullscreen {
+#panel-dinopark:fullscreen,
+#panel-carrozzeria.is-game-fullscreen,
+#panel-carrozzeria:fullscreen {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
@@ -4264,7 +4266,9 @@ body.game-panel-fs-active .site-footer {
 #panel-citta.is-game-fullscreen .storybook-shell,
 #panel-citta:fullscreen .storybook-shell,
 #panel-dinopark.is-game-fullscreen .storybook-shell,
-#panel-dinopark:fullscreen .storybook-shell {
+#panel-dinopark:fullscreen .storybook-shell,
+#panel-carrozzeria.is-game-fullscreen .storybook-shell,
+#panel-carrozzeria:fullscreen .storybook-shell {
   flex: 0 0 auto !important;
   height: auto !important;
   max-width: 1080px !important;
@@ -8751,6 +8755,223 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   .dinopark-food-btn {
     font-size: 0.86rem;
     padding: 9px 8px;
+  }
+}
+
+/* ==========================================================================
+   OFFICINA & CARROZZERIA 360° (12 Auto, Moto, Aerei + Test Drive)
+   ========================================================================== */
+
+.garage-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.garage-cat-pills,
+.garage-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.garage-drive-pill.is-active {
+  background: linear-gradient(135deg, #f97316, #ef4444) !important;
+  color: #ffffff !important;
+  border-color: #ea580c !important;
+}
+
+.garage-stage-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 3.5px solid #38bdf8;
+  background: #020617;
+  box-shadow: 0 14px 32px rgba(2, 132, 199, 0.25);
+  margin-bottom: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#garage-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 920 / 470;
+  cursor: grab;
+  touch-action: none;
+}
+
+#garage-canvas:active {
+  cursor: grabbing;
+}
+
+.garage-stage-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+  border-top: 2px solid rgba(56, 189, 248, 0.35);
+}
+
+.garage-hud-badge {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.garage-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.garage-hud-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 2px solid rgba(125, 211, 252, 0.55);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #e2e8f0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, background 0.12s ease;
+  touch-action: manipulation;
+}
+
+.garage-hud-btn.is-active {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.garage-hud-btn.is-turbo {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+  border-color: #fde047;
+  color: #ffffff;
+}
+
+.garage-hud-btn:active {
+  transform: scale(0.95);
+}
+
+.garage-customizer-dock {
+  background: #ffffff;
+  border: 2.5px solid #bae6fd;
+  border-radius: 22px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.1);
+}
+
+.garage-dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.garage-dock-label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0369a1;
+  min-width: 108px;
+}
+
+.garage-vehicles-strip {
+  flex: 1 1 240px;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.garage-vehicle-chip {
+  flex: 0 0 auto;
+  appearance: none;
+  cursor: pointer;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 7px 11px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  touch-action: manipulation;
+}
+
+.garage-vehicle-chip.is-active {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #075985;
+}
+
+.garage-pills-row {
+  flex: 1 1 240px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.garage-colors-row {
+  flex: 1 1 240px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.garage-color-swatch {
+  appearance: none;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px #cbd5e1, inset 0 3px 5px rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  touch-action: manipulation;
+}
+
+.garage-color-swatch.is-active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px #0284c7, 0 4px 10px rgba(2, 132, 199, 0.4);
+}
+
+@media (max-width: 600px) {
+  .garage-dock-label {
+    min-width: 100%;
+    font-size: 0.84rem;
+  }
+
+  .garage-hud-badge {
+    font-size: 0.76rem;
+  }
+
+  .garage-hud-btn {
+    font-size: 0.76rem;
+    padding: 4px 9px;
   }
 }
 

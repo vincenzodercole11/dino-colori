@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=33" />
+  <link rel="stylesheet" href="index.css?v=34" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -2073,6 +2073,88 @@
         </div>
       </div>
     </section>
+
+    <!-- ATTIVITÀ: Officina & Carrozzeria 360° (12 Veicoli: Macchine, Moto, Aerei + Test Drive) -->
+    <section class="activity-panel" id="panel-carrozzeria" aria-labelledby="heading-carrozzeria">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-carrozzeria">🔧 Carrozzeria 360° — 12 Auto, Moto &amp; Aerei!</h2>
+          <p>Scegli tra 12 mezzi, cambia carrozzeria, vernice ed effetti speciali, ruota la pedana a 360° e lancia il Test Drive con suoni tecnologici!</p>
+        </div>
+
+        <div class="garage-topbar">
+          <div class="garage-cat-pills" role="group" aria-label="Tipo di veicolo">
+            <button type="button" class="template-pill is-active" data-garage-cat="tutti">🌟 Tutti (12)</button>
+            <button type="button" class="template-pill" data-garage-cat="auto">🚗 Auto (4)</button>
+            <button type="button" class="template-pill" data-garage-cat="moto">🏍️ Moto (4)</button>
+            <button type="button" class="template-pill" data-garage-cat="aereo">✈️ Aerei (4)</button>
+          </div>
+          <div class="garage-mode-pills" role="group" aria-label="Modalità visione">
+            <button type="button" class="template-pill is-active" id="btn-garage-mode-360">🔄 Visione 360°</button>
+            <button type="button" class="template-pill garage-drive-pill" id="btn-garage-mode-drive">🏁 Test Drive!</button>
+          </div>
+        </div>
+
+        <div class="garage-stage-wrap" id="garage-stage-wrap">
+          <canvas
+            id="garage-canvas"
+            width="920"
+            height="470"
+            aria-label="Showroom 360 gradi e pista Test Drive interattiva"
+          ></canvas>
+          <div class="garage-stage-hud">
+            <span class="garage-hud-badge" id="garage-hud-badge">🔄 360° • 0° • Trascina per ruotare</span>
+            <div class="garage-stage-actions">
+              <button type="button" class="garage-hud-btn is-active" id="btn-garage-auto360" title="Attiva o ferma la rotazione 360°">🔄 Auto 360°</button>
+              <button type="button" class="garage-hud-btn is-turbo" id="btn-garage-turbo" title="Attiva il Turbo!">🔥 TURBO</button>
+              <button type="button" class="garage-hud-btn" id="btn-garage-horn" title="Suona clacson o radar">📯 Suono</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-customizer-dock">
+          <!-- 1. Scelta Veicolo (12 modelli) -->
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">🚀 Veicolo:</span>
+            <div class="garage-vehicles-strip" id="garage-vehicles-strip" role="group" aria-label="Scegli uno dei 12 veicoli">
+              <!-- Generato da app.js -->
+            </div>
+          </div>
+
+          <!-- 2. Scelta Carrozzeria -->
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">🛠️ Carrozzeria:</span>
+            <div class="garage-pills-row" id="garage-body-pills" role="group" aria-label="Stile carrozzeria">
+              <button type="button" class="template-pill is-active" data-garage-body="classic">✨ Classica</button>
+              <button type="button" class="template-pill" data-garage-body="sport">🏁 Sportiva</button>
+              <button type="button" class="template-pill" data-garage-body="armored">🛡️ Corazzata</button>
+              <button type="button" class="template-pill" data-garage-body="future">🚀 Futuristica</button>
+            </div>
+          </div>
+
+          <!-- 3. Scelta Colore Vernice -->
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">🎨 Colore:</span>
+            <div class="garage-colors-row" id="garage-colors-row" role="group" aria-label="Colore vernice">
+              <!-- 10 swatch generati da app.js -->
+            </div>
+          </div>
+
+          <!-- 4. Effetti Speciali -->
+          <div class="garage-dock-row">
+            <span class="garage-dock-label">⚡ Effetti:</span>
+            <div class="garage-pills-row" id="garage-fx-pills" role="group" aria-label="Effetti speciali">
+              <button type="button" class="template-pill" data-garage-fx="none">⚪ Nessuno</button>
+              <button type="button" class="template-pill is-active" data-garage-fx="neon">💡 Neon</button>
+              <button type="button" class="template-pill" data-garage-fx="flames">🔥 Fiamme</button>
+              <button type="button" class="template-pill" data-garage-fx="lightning">⚡ Fulmini</button>
+              <button type="button" class="template-pill" data-garage-fx="rainbow">🌈 Arcobaleno</button>
+              <button type="button" class="template-pill" data-garage-fx="holo">💎 Ologramma</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -2141,6 +2223,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

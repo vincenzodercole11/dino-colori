@@ -733,8 +733,19 @@ const MENU_WORLDS = {
   sport: {
     key: 'sport',
     icon: '🏆',
-    title: 'Sport & Motori: Bowling, Biliardo, Rigori, Corsa e Campione',
+    title: 'Sport & Motori: Carrozzeria 360°, Bowling, Biliardo, Rigori, Corsa e Campione',
     items: [
+      {
+        key: 'sport-carrozzeria',
+        icon: '🔧',
+        label: 'Carrozzeria 360°',
+        badge: '12 Mezzi • Test Drive',
+        panel: 'carrozzeria',
+        onActivate: (announce) => {
+          startGarageLoop();
+          if (announce) speakItalian('Benvenuto in Carrozzeria 360 gradi! Scegli tra 12 auto, moto e aerei, personalizza colore ed effetti e lancia il Test Drive!');
+        }
+      },
       {
         key: 'sport-bowling',
         icon: '🎳',
@@ -7332,6 +7343,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMappamondoGame();
   initCittaQuizGame();
   initDinoParkGames();
+  initGarageWorkshop();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -12919,6 +12931,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-mappamondo',
     'panel-citta',
     'panel-dinopark',
+    'panel-carrozzeria',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -23672,4 +23685,922 @@ function initDinoParkGames() {
   startNewDinoFeedRound(false);
   startNewDinoDigRound(false);
   startDinoParkLoop();
+}
+
+
+// ============================================================================
+// OFFICINA & CARROZZERIA 360° — 12 Veicoli (Auto, Moto, Aerei) + Test Drive
+// ============================================================================
+
+const GARAGE_VEHICLES = [
+  // 4 MACCHINE
+  { id: 'supercar', cat: 'auto', icon: '🏎️', name: 'Supercar Turbo', maxSpeed: 340, startSfx: 'sounds/auto_start.mp3', hornSfx: 'sounds/auto_horn.mp3' },
+  { id: 'f1', cat: 'auto', icon: '🏁', name: 'Formula 1', maxSpeed: 375, startSfx: 'sounds/auto_start.mp3', hornSfx: 'sounds/auto_horn.mp3' },
+  { id: 'monster', cat: 'auto', icon: '🚙', name: 'Monster Truck', maxSpeed: 210, startSfx: 'sounds/auto_start.mp3', hornSfx: 'sounds/auto_horn.mp3' },
+  { id: 'cyber', cat: 'auto', icon: '⚡', name: 'Cyber Auto', maxSpeed: 360, startSfx: 'sounds/auto_start.mp3', hornSfx: 'sounds/auto_horn.mp3' },
+  // 4 MOTO
+  { id: 'motogp', cat: 'moto', icon: '🏍️', name: 'Moto GP', maxSpeed: 350, startSfx: 'sounds/moto_start.mp3', hornSfx: 'sounds/moto_horn.mp3' },
+  { id: 'cross', cat: 'moto', icon: '🚵', name: 'Moto Cross', maxSpeed: 195, startSfx: 'sounds/moto_start.mp3', hornSfx: 'sounds/moto_horn.mp3' },
+  { id: 'chopper', cat: 'moto', icon: '🛵', name: 'Chopper Custom', maxSpeed: 225, startSfx: 'sounds/moto_start.mp3', hornSfx: 'sounds/moto_horn.mp3' },
+  { id: 'cybermoto', cat: 'moto', icon: '🛸', name: 'Moto Laser Tron', maxSpeed: 390, startSfx: 'sounds/moto_start.mp3', hornSfx: 'sounds/moto_horn.mp3' },
+  // 4 AEREI
+  { id: 'jet', cat: 'aereo', icon: '✈️', name: 'Jet Supersonico', maxSpeed: 1450, startSfx: 'sounds/aereo_start.mp3', hornSfx: 'sounds/aereo_horn.mp3' },
+  { id: 'biplano', cat: 'aereo', icon: '🛩️', name: 'Biplano Acrobatico', maxSpeed: 420, startSfx: 'sounds/aereo_start.mp3', hornSfx: 'sounds/aereo_horn.mp3' },
+  { id: 'jumbo', cat: 'aereo', icon: '🛫', name: 'Aereo Jumbo', maxSpeed: 920, startSfx: 'sounds/aereo_start.mp3', hornSfx: 'sounds/aereo_horn.mp3' },
+  { id: 'shuttle', cat: 'aereo', icon: '🚀', name: 'Navicella Spaziale', maxSpeed: 2800, startSfx: 'sounds/aereo_start.mp3', hornSfx: 'sounds/aereo_horn.mp3' }
+];
+
+const GARAGE_COLORS = [
+  { id: 'red', name: 'Rosso Corsa', hex: '#EF4444', dark: '#991B1B', glow: '#FCA5A5' },
+  { id: 'blue', name: 'Blu Elettrico', hex: '#2563EB', dark: '#1E3A8A', glow: '#60A5FA' },
+  { id: 'green', name: 'Verde Neon', hex: '#22C55E', dark: '#14532D', glow: '#86EFAC' },
+  { id: 'yellow', name: 'Giallo Turbo', hex: '#FACC15', dark: '#A16207', glow: '#FEF08A' },
+  { id: 'orange', name: 'Arancione Fuoco', hex: '#F97316', dark: '#9A3412', glow: '#FDBA74' },
+  { id: 'purple', name: 'Viola Plasma', hex: '#9333EA', dark: '#581C87', glow: '#D8B4FE' },
+  { id: 'cyan', name: 'Turchese Cyber', hex: '#06B6D4', dark: '#155E75', glow: '#67E8F9' },
+  { id: 'pink', name: 'Rosa Pop', hex: '#EC4899', dark: '#9D174D', glow: '#F9A8D4' },
+  { id: 'white', name: 'Bianco Perla', hex: '#F1F5F9', dark: '#64748B', glow: '#FFFFFF' },
+  { id: 'black', name: 'Nero Carbonio', hex: '#334155', dark: '#0F172A', glow: '#38BDF8' }
+];
+
+let garageCanvas = null;
+let garageCtx = null;
+let garageRaf = null;
+let garageCatFilter = 'tutti';
+let garageVehicleId = 'supercar';
+let garageBodyStyle = 'classic'; // 'classic' | 'sport' | 'armored' | 'future'
+let garageColorObj = GARAGE_COLORS[0];
+let garageFx = 'neon'; // 'none' | 'neon' | 'flames' | 'lightning' | 'rainbow' | 'holo'
+let garageMode = '360'; // '360' | 'drive'
+let garageAuto360 = true;
+let garageAngle = 0.35; // radianti 0..2PI
+let garageDragActive = false;
+let garageDragLastX = 0;
+let garageTime = 0;
+let garageTurboTimer = 0;
+let garageDriveOffset = 0;
+let garageParticles = [];
+let garageHornWave = 0;
+
+function getActiveGarageVehicle() {
+  return GARAGE_VEHICLES.find((v) => v.id === garageVehicleId) || GARAGE_VEHICLES[0];
+}
+
+function playGarageTechSound(type) {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    const v = getActiveGarageVehicle();
+
+    if (type === 'start' || type === 'horn') {
+      const file = type === 'start' ? v.startSfx : v.hornSfx;
+      if (file) {
+        const a = new Audio(file);
+        a.volume = 0.72;
+        a.play().catch(() => {});
+      }
+    }
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (type === 'select') {
+      // Blip olografico futuristico
+      [660, 990].forEach((f, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now + idx * 0.055);
+        g.gain.setValueAtTime(0.001, now + idx * 0.055);
+        g.gain.linearRampToValueAtTime(0.14, now + idx * 0.055 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.14);
+        o.connect(g).connect(ctx.destination);
+        o.start(now + idx * 0.055);
+        o.stop(now + idx * 0.055 + 0.16);
+      });
+    } else if (type === 'paint') {
+      // Spray pneumatico + chime cristallino
+      const len = Math.floor(ctx.sampleRate * 0.18);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(2400, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.12, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      src.connect(hp).connect(ng).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.2);
+
+      const chime = ctx.createOscillator();
+      const cg = ctx.createGain();
+      chime.type = 'triangle';
+      chime.frequency.setValueAtTime(880, now + 0.06);
+      chime.frequency.exponentialRampToValueAtTime(1320, now + 0.22);
+      cg.gain.setValueAtTime(0.12, now + 0.06);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      chime.connect(cg).connect(ctx.destination);
+      chime.start(now + 0.06);
+      chime.stop(now + 0.26);
+    } else if (type === 'body') {
+      // Servo robotico + aggancio meccanico
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(180, now);
+      o.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+      o.frequency.exponentialRampToValueAtTime(280, now + 0.24);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1200, now);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      o.connect(lp).connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.28);
+    } else if (type === 'fx') {
+      // Power-up laser / plasma
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(320, now);
+      o.frequency.exponentialRampToValueAtTime(1480, now + 0.26);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.3);
+    } else if (type === 'turbo' || type === 'start') {
+      // Afterburner turbo tecnologico
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(130, now);
+      o.frequency.exponentialRampToValueAtTime(640, now + 0.45);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(500, now);
+      lp.frequency.exponentialRampToValueAtTime(2600, now + 0.45);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      o.connect(lp).connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.58);
+    }
+  } catch (_) {}
+}
+
+function spawnGarageParticles(x, y, colors, count = 16, vxBias = 0) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 2 + Math.random() * 4.5;
+    garageParticles.push({
+      x,
+      y,
+      vx: Math.cos(a) * sp + vxBias,
+      vy: Math.sin(a) * sp * 0.7 - 0.8,
+      r: 3 + Math.random() * 6,
+      col: colors[i % colors.length],
+      life: 1.0,
+      decay: 0.024 + Math.random() * 0.02
+    });
+  }
+}
+
+// Disegna il veicolo scelto con proiezione fluida 360° (profilo, frontale, posteriore)
+function drawGarageVehicle(ctx, vehicle, cx, cy, angleRad, wheelSpin) {
+  const cosA = Math.cos(angleRad);
+  const sinA = Math.sin(angleRad);
+  const facingDir = cosA >= 0 ? 1 : -1;
+  // Proiezione prospettica orizzontale (si restringe in vista frontale/posteriore senza sparire)
+  const sideScaleX = Math.max(0.36, Math.abs(cosA)) * facingDir;
+  const frontFactor = Math.abs(sinA); // 0 = profilo, 1 = frontale o posteriore
+  const isFrontView = sinA > 0.25;
+  const isRearView = sinA < -0.25;
+
+  const col = garageColorObj.hex;
+  const dark = garageColorObj.dark;
+  const glow = garageColorObj.glow;
+  const body = garageBodyStyle;
+  const isTurbo = garageTurboTimer > 0;
+
+  ctx.save();
+  const hoverY = vehicle.cat === 'aereo'
+    ? Math.sin(garageTime * 3.4) * 12 - 22
+    : Math.sin(garageTime * (garageMode === 'drive' ? 18 : 2.5)) * (garageMode === 'drive' ? 3 : 1.5);
+  ctx.translate(cx, cy + hoverY);
+
+  // Effetto NEON sottoscocca
+  if (garageFx === 'neon' || body === 'future') {
+    ctx.save();
+    const ng = ctx.createRadialGradient(0, 68, 12, 0, 68, 190);
+    ng.addColorStop(0, glow);
+    ng.addColorStop(0.5, col);
+    ng.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.55 + Math.sin(garageTime * 6) * 0.2;
+    ctx.fillStyle = ng;
+    ctx.beginPath();
+    ctx.ellipse(0, 68, 185, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Effetto ARCOBALENO dietro al mezzo
+  if (garageFx === 'rainbow') {
+    ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#38BDF8', '#A855F7'].forEach((rc, idx) => {
+      ctx.save();
+      ctx.strokeStyle = rc;
+      ctx.lineWidth = 7;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.arc(0, 12, 165 - idx * 9, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // Onda clacson / radar
+  if (garageHornWave > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 5;
+    ctx.globalAlpha = garageHornWave;
+    ctx.beginPath();
+    ctx.arc(0, 0, 120 + (1 - garageHornWave) * 140, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.scale(sideScaleX, 1);
+
+  // Effetto FIAMME / TURBO dagli scarichi
+  if (garageFx === 'flames' || isTurbo) {
+    const flen = isTurbo ? 115 + Math.random() * 45 : 68 + Math.random() * 24;
+    const fx = vehicle.cat === 'aereo' ? -150 : -140;
+    const fy = vehicle.cat === 'aereo' ? 8 : 26;
+    ctx.save();
+    const fg = ctx.createLinearGradient(fx, fy, fx - flen, fy);
+    fg.addColorStop(0, '#FEF08A');
+    fg.addColorStop(0.45, '#F97316');
+    fg.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - 18);
+    ctx.lineTo(fx - flen, fy);
+    ctx.lineTo(fx, fy + 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // === DISEGNO PER CATEGORIA E MODELLO ===
+  const bodyGrad = ctx.createLinearGradient(0, -65, 0, 55);
+  bodyGrad.addColorStop(0, glow);
+  bodyGrad.addColorStop(0.35, col);
+  bodyGrad.addColorStop(1, dark);
+
+  if (vehicle.cat === 'auto') {
+    const isMonster = vehicle.id === 'monster';
+    const isF1 = vehicle.id === 'f1';
+    const isCyber = vehicle.id === 'cyber';
+    const wheelR = isMonster || body === 'armored' ? 48 : isF1 ? 34 : 36;
+    const chassisY = isMonster ? -18 : 6;
+
+    // Alettone posteriore (Sport / F1 / Future)
+    if (body === 'sport' || body === 'future' || isF1) {
+      ctx.fillStyle = dark;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-148, chassisY - 8);
+      ctx.lineTo(-168, chassisY - 52);
+      ctx.lineTo(-124, chassisY - 46);
+      ctx.lineTo(-122, chassisY - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Scocca principale
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    if (isCyber || body === 'future') {
+      ctx.moveTo(-158, chassisY + 26);
+      ctx.lineTo(-132, chassisY - 26);
+      ctx.lineTo(14, chassisY - 56);
+      ctx.lineTo(156, chassisY - 8);
+      ctx.lineTo(164, chassisY + 26);
+    } else if (isF1) {
+      ctx.moveTo(-166, chassisY + 22);
+      ctx.lineTo(-144, chassisY - 22);
+      ctx.lineTo(-22, chassisY - 38);
+      ctx.lineTo(168, chassisY + 4);
+      ctx.lineTo(168, chassisY + 26);
+    } else if (isMonster) {
+      ctx.roundRect(-146, chassisY - 48, 292, 74, 18);
+    } else {
+      ctx.moveTo(-155, chassisY + 26);
+      ctx.quadraticCurveTo(-152, chassisY - 22, -92, chassisY - 26);
+      ctx.quadraticCurveTo(-24, chassisY - 68, 56, chassisY - 48);
+      ctx.quadraticCurveTo(132, chassisY - 30, 162, chassisY + 4);
+      ctx.lineTo(162, chassisY + 26);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Striscia racing per carrozzeria Sportiva
+    if (body === 'sport') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(-130, chassisY + 2, 265, 11);
+      ctx.globalAlpha = 1;
+    }
+
+    // Paraurti rinforzati per carrozzeria Corazzata
+    if (body === 'armored') {
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(142, chassisY - 8, 28, 38, 8);
+      ctx.roundRect(-168, chassisY - 6, 26, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Vetro / Cupolino
+    ctx.fillStyle = body === 'future' ? '#38BDF8' : '#BAE6FD';
+    ctx.beginPath();
+    ctx.moveTo(-62, chassisY - 22);
+    ctx.quadraticCurveTo(0, chassisY - 56, 66, chassisY - 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Fari anteriori / fanali posteriori
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.ellipse(152, chassisY + 6, 12, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.ellipse(-148, chassisY + 8, 10, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ruote girevoli
+    [-92, 96].forEach((wx) => {
+      const wy = chassisY + 34;
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(wheelSpin);
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = body === 'future' ? '#38BDF8' : '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR * 0.54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 4;
+      for (let s = 0; s < 4; s++) {
+        const sa = (s * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa) * -wheelR * 0.48, Math.sin(sa) * -wheelR * 0.48);
+        ctx.lineTo(Math.cos(sa) * wheelR * 0.48, Math.sin(sa) * wheelR * 0.48);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  } else if (vehicle.cat === 'moto') {
+    const isTron = vehicle.id === 'cybermoto' || body === 'future';
+    const isChopper = vehicle.id === 'chopper';
+    const wheelR = vehicle.id === 'cross' || body === 'armored' ? 42 : 38;
+
+    // Ruote moto
+    [-96, 102].forEach((wx) => {
+      ctx.save();
+      ctx.translate(wx, 34);
+      ctx.rotate(wheelSpin);
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isTron ? '#38BDF8' : '#CBD5E1';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR * 0.66, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Telaio e carena moto
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    if (isChopper) {
+      ctx.moveTo(-110, 20);
+      ctx.lineTo(-22, -6);
+      ctx.lineTo(66, -42);
+      ctx.lineTo(106, 26);
+      ctx.lineTo(10, 32);
+    } else {
+      ctx.moveTo(-124, 6);
+      ctx.quadraticCurveTo(-55, -24, 18, -32);
+      ctx.quadraticCurveTo(96, -40, 128, 8);
+      ctx.quadraticCurveTo(54, 34, -44, 34);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Manubrio e parabrezza
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.moveTo(46, -32);
+    ctx.quadraticCurveTo(88, -62, 112, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Faro laser frontale
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(118, -4, 10, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // AEREI & NAVICELLA
+    const isShuttle = vehicle.id === 'shuttle';
+    const isBiplano = vehicle.id === 'biplano';
+
+    // Ala posteriore verticale (coda)
+    ctx.fillStyle = dark;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-132, 0);
+    ctx.lineTo(-164, -74);
+    ctx.lineTo(-104, -70);
+    ctx.lineTo(-82, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Fusoliera
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    if (isShuttle || body === 'future') {
+      ctx.moveTo(-152, 24);
+      ctx.lineTo(-136, -24);
+      ctx.quadraticCurveTo(44, -44, 174, 4);
+      ctx.quadraticCurveTo(44, 38, -152, 24);
+    } else {
+      ctx.ellipse(6, 4, 158, 34, 0, 0, Math.PI * 2);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ali principali
+    ctx.fillStyle = body === 'sport' ? '#FACC15' : col;
+    ctx.beginPath();
+    ctx.moveTo(-36, 12);
+    ctx.lineTo(-82, 74);
+    ctx.lineTo(18, 72);
+    ctx.lineTo(54, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (isBiplano) {
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.roundRect(-42, -58, 92, 16, 8);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Cabina pilota
+    ctx.fillStyle = '#7DD3FC';
+    ctx.beginPath();
+    ctx.ellipse(84, -12, 36, 16, 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Elica per biplano
+    if (isBiplano) {
+      ctx.strokeStyle = '#F8FAFC';
+      ctx.lineWidth = 6;
+      const pH = 38 + Math.sin(garageTime * 42) * 14;
+      ctx.beginPath();
+      ctx.moveTo(168, -pH);
+      ctx.lineTo(168, pH);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+
+  // Indicatore prospettiva 360° (fari accesi quando ruota frontalmente, fanali dietro)
+  if (garageMode === '360' && frontFactor > 0.35) {
+    ctx.save();
+    ctx.globalAlpha = frontFactor * 0.72;
+    if (isFrontView) {
+      const hg = ctx.createRadialGradient(0, 12, 8, 0, 12, 110);
+      hg.addColorStop(0, '#FEF9C3');
+      hg.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(-44, 12, 46, 0, Math.PI * 2);
+      ctx.arc(44, 12, 46, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isRearView) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.65)';
+      ctx.beginPath();
+      ctx.arc(-42, 12, 22, 0, Math.PI * 2);
+      ctx.arc(42, 12, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Effetto FULMINI intorno al veicolo
+  if (garageFx === 'lightning') {
+    ctx.save();
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 3.5;
+    for (let b = 0; b < 3; b++) {
+      ctx.beginPath();
+      let lx = -130 + b * 110;
+      let ly = -64 + Math.random() * 120;
+      ctx.moveTo(lx, ly);
+      for (let s = 0; s < 4; s++) {
+        lx += (Math.random() - 0.5) * 44;
+        ly += (Math.random() - 0.5) * 34;
+        ctx.lineTo(lx, ly);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Effetto OLOGRAMMA SCI-FI (linee scan laser)
+  if (garageFx === 'holo') {
+    const scanY = -80 + ((garageTime * 95) % 165);
+    ctx.save();
+    ctx.strokeStyle = '#22D3EE';
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    ctx.moveTo(-175, scanY);
+    ctx.lineTo(175, scanY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function renderGarageFrame() {
+  if (!garageCtx || !garageCanvas) return;
+  const ctx = garageCtx;
+  const vehicle = getActiveGarageVehicle();
+  garageTime += 0.016;
+  if (garageTurboTimer > 0) garageTurboTimer = Math.max(0, garageTurboTimer - 0.016);
+  if (garageHornWave > 0) garageHornWave = Math.max(0, garageHornWave - 0.03);
+
+  const hudEl = document.getElementById('garage-hud-badge');
+
+  if (garageMode === '360') {
+    if (garageAuto360 && !garageDragActive) {
+      garageAngle = (garageAngle + 0.014) % (Math.PI * 2);
+    }
+    const deg = Math.round(((garageAngle * 180) / Math.PI + 360) % 360);
+    if (hudEl) hudEl.textContent = `🔄 360° • ${deg}° • ${vehicle.icon} ${vehicle.name}`;
+
+    // Showroom tecnologico scuro con riflettori
+    const bg = ctx.createLinearGradient(0, 0, 0, 470);
+    bg.addColorStop(0, '#020617');
+    bg.addColorStop(0.55, '#0F172A');
+    bg.addColorStop(1, '#1E293B');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 920, 470);
+
+    // Riflettori showroom
+    [220, 460, 700].forEach((sx) => {
+      const sg = ctx.createRadialGradient(sx, 0, 10, sx, 160, 260);
+      sg.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      sg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, 920, 470);
+    });
+
+    // Pedana girevole 360° olografica
+    ctx.save();
+    const pg = ctx.createRadialGradient(460, 345, 25, 460, 345, 295);
+    pg.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+    pg.addColorStop(0.7, 'rgba(30, 41, 59, 0.92)');
+    pg.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.ellipse(460, 345, 300, 62, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Tacche rotanti sulla pedana
+    for (let t = 0; t < 12; t++) {
+      const ta = garageAngle + (t / 12) * Math.PI * 2;
+      const tx = 460 + Math.cos(ta) * 268;
+      const ty = 345 + Math.sin(ta) * 52;
+      ctx.fillStyle = '#7DD3FC';
+      ctx.beginPath();
+      ctx.arc(tx, ty, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    drawGarageVehicle(ctx, vehicle, 460, 268, garageAngle, garageTime * 2);
+  } else {
+    // === MODALITÀ TEST DRIVE! ===
+    const speedFactor = garageTurboTimer > 0 ? 1.45 : 1.0;
+    const speedKmh = Math.round(vehicle.maxSpeed * (0.76 + Math.sin(garageTime * 2.2) * 0.06) * speedFactor);
+    garageDriveOffset += (garageTurboTimer > 0 ? 28 : 15);
+    if (hudEl) hudEl.textContent = `🏁 TEST DRIVE • ${speedKmh} km/h • ${vehicle.icon} ${vehicle.name}`;
+
+    if (vehicle.cat === 'aereo') {
+      // Cielo supersonico con anelli turbo!
+      const sky = ctx.createLinearGradient(0, 0, 0, 470);
+      sky.addColorStop(0, '#0284C7');
+      sky.addColorStop(0.65, '#38BDF8');
+      sky.addColorStop(1, '#BAE6FD');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 920, 470);
+
+      // Nuvole e scie velocità
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      for (let c = 0; c < 6; c++) {
+        const cx = 980 - ((garageDriveOffset * 0.8 + c * 210) % 1120);
+        const cy = 70 + (c % 3) * 130;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 74, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Anelli turbo dorati
+      for (let r = 0; r < 3; r++) {
+        const rx = 980 - ((garageDriveOffset * 1.15 + r * 360) % 1150);
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.ellipse(rx, 245, 22, 84, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      // Autostrada futuristica neon!
+      const sky = ctx.createLinearGradient(0, 0, 0, 260);
+      sky.addColorStop(0, '#0F172A');
+      sky.addColorStop(0.65, '#312E81');
+      sky.addColorStop(1, '#EC4899');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 920, 260);
+
+      // Sole synthwave
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(720, 175, 58, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Asfalto scorrevole
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(0, 255, 920, 215);
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(0, 255, 920, 6);
+
+      // Strisce stradali veloci
+      ctx.fillStyle = '#FEF08A';
+      for (let s = 0; s < 10; s++) {
+        const sx = 960 - ((garageDriveOffset * 1.4 + s * 130) % 1080);
+        ctx.fillRect(sx, 360, 68, 12);
+      }
+    }
+
+    // Linee velocità Turbo
+    if (garageTurboTimer > 0) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.lineWidth = 3;
+      for (let l = 0; l < 12; l++) {
+        const ly = (l * 41 + garageTime * 120) % 460;
+        const lx = 920 - ((garageDriveOffset * 2.4 + l * 173) % 1020);
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx - 90, ly);
+        ctx.stroke();
+      }
+    }
+
+    drawGarageVehicle(ctx, vehicle, 440, vehicle.cat === 'aereo' ? 248 : 282, 0, garageTime * (garageTurboTimer > 0 ? 22 : 12));
+  }
+
+  // Particelle FX (fiamme, scintille, spray vernice)
+  for (let i = garageParticles.length - 1; i >= 0; i--) {
+    const p = garageParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.decay;
+    if (p.life <= 0) {
+      garageParticles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.col;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function startGarageLoop() {
+  if (garageRaf) return;
+  const tick = () => {
+    const panel = document.getElementById('panel-carrozzeria');
+    if (panel && panel.classList.contains('is-visible')) {
+      renderGarageFrame();
+    }
+    garageRaf = requestAnimationFrame(tick);
+  };
+  garageRaf = requestAnimationFrame(tick);
+}
+
+function renderGarageVehiclesStrip() {
+  const strip = document.getElementById('garage-vehicles-strip');
+  if (!strip) return;
+  const list = garageCatFilter === 'tutti'
+    ? GARAGE_VEHICLES
+    : GARAGE_VEHICLES.filter((v) => v.cat === garageCatFilter);
+  strip.innerHTML = '';
+  list.forEach((v) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `garage-vehicle-chip${v.id === garageVehicleId ? ' is-active' : ''}`;
+    btn.id = `btn-garage-veh-${v.id}`;
+    btn.innerHTML = `<span>${v.icon}</span><span>${v.name}</span>`;
+    btn.addEventListener('click', () => {
+      garageVehicleId = v.id;
+      playGarageTechSound('select');
+      spawnGarageParticles(460, 260, [garageColorObj.hex, '#38BDF8', '#FFFFFF'], 22);
+      renderGarageVehiclesStrip();
+      speakItalian(`${v.name}!`);
+    });
+    strip.appendChild(btn);
+  });
+}
+
+function renderGarageColorSwatches() {
+  const row = document.getElementById('garage-colors-row');
+  if (!row) return;
+  row.innerHTML = '';
+  GARAGE_COLORS.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `garage-color-swatch${c.id === garageColorObj.id ? ' is-active' : ''}`;
+    btn.style.background = c.hex;
+    btn.title = c.name;
+    btn.setAttribute('aria-label', c.name);
+    btn.addEventListener('click', () => {
+      garageColorObj = c;
+      playGarageTechSound('paint');
+      spawnGarageParticles(460, 250, [c.hex, c.glow, '#FFFFFF'], 26);
+      renderGarageColorSwatches();
+    });
+    row.appendChild(btn);
+  });
+}
+
+function setGarageMode(mode) {
+  garageMode = mode;
+  const btn360 = document.getElementById('btn-garage-mode-360');
+  const btnDrive = document.getElementById('btn-garage-mode-drive');
+  const btnAuto = document.getElementById('btn-garage-auto360');
+  if (btn360) btn360.classList.toggle('is-active', mode === '360');
+  if (btnDrive) btnDrive.classList.toggle('is-active', mode === 'drive');
+  if (btnAuto) btnAuto.hidden = mode !== '360';
+
+  if (mode === 'drive') {
+    garageTurboTimer = 1.1;
+    playGarageTechSound('start');
+    const v = getActiveGarageVehicle();
+    speakItalian(`Test Drive lanciato con ${v.name}! Premi Turbo per volare!`);
+  } else {
+    playGarageTechSound('select');
+  }
+  startGarageLoop();
+}
+
+function initGarageWorkshop() {
+  garageCanvas = document.getElementById('garage-canvas');
+  if (!garageCanvas) return;
+  garageCtx = garageCanvas.getContext('2d');
+
+  renderGarageVehiclesStrip();
+  renderGarageColorSwatches();
+
+  document.querySelectorAll('[data-garage-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      garageCatFilter = btn.dataset.garageCat;
+      document.querySelectorAll('[data-garage-cat]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.garageCat === garageCatFilter);
+      });
+      const matching = garageCatFilter === 'tutti'
+        ? GARAGE_VEHICLES
+        : GARAGE_VEHICLES.filter((v) => v.cat === garageCatFilter);
+      if (matching.length && !matching.some((v) => v.id === garageVehicleId)) {
+        garageVehicleId = matching[0].id;
+      }
+      playGarageTechSound('select');
+      renderGarageVehiclesStrip();
+    });
+  });
+
+  document.querySelectorAll('[data-garage-body]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      garageBodyStyle = btn.dataset.garageBody;
+      document.querySelectorAll('[data-garage-body]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.garageBody === garageBodyStyle);
+      });
+      playGarageTechSound('body');
+      spawnGarageParticles(460, 260, ['#38BDF8', '#FACC15', '#FFFFFF'], 22);
+    });
+  });
+
+  document.querySelectorAll('[data-garage-fx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      garageFx = btn.dataset.garageFx;
+      document.querySelectorAll('[data-garage-fx]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.garageFx === garageFx);
+      });
+      playGarageTechSound('fx');
+      spawnGarageParticles(460, 260, ['#38BDF8', '#EC4899', '#FACC15'], 24);
+    });
+  });
+
+  const btn360 = document.getElementById('btn-garage-mode-360');
+  const btnDrive = document.getElementById('btn-garage-mode-drive');
+  const btnAuto = document.getElementById('btn-garage-auto360');
+  const btnTurbo = document.getElementById('btn-garage-turbo');
+  const btnHorn = document.getElementById('btn-garage-horn');
+
+  if (btn360) btn360.addEventListener('click', () => setGarageMode('360'));
+  if (btnDrive) btnDrive.addEventListener('click', () => setGarageMode('drive'));
+  if (btnAuto) {
+    btnAuto.addEventListener('click', () => {
+      garageAuto360 = !garageAuto360;
+      btnAuto.classList.toggle('is-active', garageAuto360);
+      playGarageTechSound('select');
+    });
+  }
+  if (btnTurbo) {
+    btnTurbo.addEventListener('click', () => {
+      garageTurboTimer = 1.8;
+      playGarageTechSound('turbo');
+      spawnGarageParticles(340, 285, ['#FEF08A', '#F97316', '#EF4444'], 34, -5);
+    });
+  }
+  if (btnHorn) {
+    btnHorn.addEventListener('click', () => {
+      garageHornWave = 1.0;
+      playGarageTechSound('horn');
+    });
+  }
+
+  // Trascina per ruotare manualmente a 360°!
+  garageCanvas.addEventListener('pointerdown', (ev) => {
+    if (garageMode === '360') {
+      garageDragActive = true;
+      garageDragLastX = ev.clientX;
+    } else {
+      garageTurboTimer = 1.4;
+      playGarageTechSound('turbo');
+    }
+  });
+  garageCanvas.addEventListener('pointermove', (ev) => {
+    if (garageMode === '360' && garageDragActive) {
+      const dx = ev.clientX - garageDragLastX;
+      garageDragLastX = ev.clientX;
+      garageAngle = (garageAngle + dx * 0.015) % (Math.PI * 2);
+    }
+  });
+  window.addEventListener('pointerup', () => { garageDragActive = false; });
+
+  startGarageLoop();
 }
