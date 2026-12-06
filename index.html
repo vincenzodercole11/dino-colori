@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=7" />
+  <link rel="stylesheet" href="index.css?v=8" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -876,6 +876,88 @@
       </div>
     </section>
 
+    <!-- ATTIVITÀ 7B: Prima Grafia — Ricalca le Lettere dell'Alfabeto A-Z -->
+    <section class="activity-panel" id="panel-grafia" aria-labelledby="heading-grafia">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-grafia">✍️ Prima Grafia — Ricalca l'Alfabeto!</h2>
+          <p>Segui la stellina luminosa con il dito o il mouse per scrivere tutte le 26 lettere dell'alfabeto con colori e suoni dolci!</p>
+        </div>
+
+        <!-- Barra lettere A-Z scorrevole con stelline completate -->
+        <div class="spidey-carousel-shell grafia-letters-wrap">
+          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-prev" aria-label="Scorri lettere a sinistra" title="Lettere precedenti">◀</button>
+          <div class="grafia-letters-bar" id="grafia-letters-bar" role="group" aria-label="Scegli una lettera da A a Z">
+            <!-- 26 pulsanti lettera A-Z generati da app.js -->
+          </div>
+          <button type="button" class="carousel-nav-arrow" id="btn-grafia-scroll-next" aria-label="Scorri lettere a destra" title="Lettere successive">▶</button>
+        </div>
+
+        <!-- Palco principale: Lavagna Quaderno + Strumenti Pastelli -->
+        <div class="grafia-workspace">
+          <div class="grafia-board-col">
+            <div class="grafia-letter-header">
+              <div class="grafia-word-pill" id="grafia-word-pill">
+                <span class="grafia-word-emoji" id="grafia-word-emoji" aria-hidden="true">🐝</span>
+                <span class="grafia-word-text" id="grafia-word-text"><strong>A</strong> come Ape</span>
+              </div>
+              <div class="animal-progress-pill" id="grafia-progress-badge" aria-live="polite">
+                <span>✍️ Lettere:</span>
+                <strong id="grafia-completed-count">0</strong>
+                <span>/ 26</span>
+              </div>
+            </div>
+
+            <div class="grafia-canvas-wrap" id="grafia-canvas-wrap">
+              <canvas
+                id="grafia-canvas"
+                width="680"
+                height="460"
+                role="img"
+                aria-label="Quaderno interattivo per ricalcare le lettere dell'alfabeto"
+              ></canvas>
+            </div>
+
+            <div class="grafia-feedback-banner" id="grafia-feedback-banner" aria-live="polite">
+              ⭐ Parti dalla stellina luminosa e segui le frecce!
+            </div>
+          </div>
+
+          <aside class="grafia-side-col" aria-label="Colori e comandi Prima Grafia">
+            <div class="grafia-palette-card">
+              <h3 class="grafia-panel-label">🎨 Scegli il Pastello</h3>
+              <div class="grafia-colors-grid" id="grafia-colors-grid" role="group" aria-label="Colori del pastello">
+                <!-- 7 pastelli morbidi + Arcobaleno generati da app.js -->
+              </div>
+            </div>
+
+            <div class="grafia-controls-card">
+              <button type="button" class="tactile-btn btn-accent grafia-ctrl-btn" id="btn-grafia-demo">
+                <span aria-hidden="true">👀</span>
+                <span>Mostra come si fa</span>
+              </button>
+              <button type="button" class="tactile-btn btn-primary grafia-ctrl-btn" id="btn-grafia-speak">
+                <span aria-hidden="true">🗣️</span>
+                <span>Ascolta la Lettera</span>
+              </button>
+              <button type="button" class="tactile-btn btn-soft grafia-ctrl-btn" id="btn-grafia-reset">
+                <span aria-hidden="true">🔄</span>
+                <span>Ricomincia</span>
+              </button>
+              <div class="grafia-nav-row">
+                <button type="button" class="tactile-btn btn-soft" id="btn-grafia-prev" aria-label="Lettera precedente">
+                  ⬅️ Prima
+                </button>
+                <button type="button" class="tactile-btn btn-green" id="btn-grafia-next" aria-label="Prossima lettera">
+                  Avanti ➡️
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- ATTIVITÀ 8: Corsa a 3 Corsie (Moto, Auto, Bus, Aereo) con Veri Suoni Motore -->
     <section class="activity-panel" id="panel-corsa" aria-labelledby="heading-corsa">
       <div class="storybook-shell">
@@ -1318,6 +1400,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

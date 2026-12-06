@@ -138,6 +138,8 @@ function syncProgressStatsUI() {
   }
 }
 
+const grafiaCompletedLetters = new Set();
+
 function saveAppProgress() {
   try {
     const payload = {
@@ -146,7 +148,8 @@ function saveAppProgress() {
       sfxEnabled,
       discoveredAnimals: typeof discoveredAnimalIds !== 'undefined' ? Array.from(discoveredAnimalIds) : [],
       spideyMissionsCompleted: typeof spideyMissionsCompleted !== 'undefined' ? spideyMissionsCompleted : 0,
-      cartoonMissionsCompleted: typeof cartoonMissionsCompleted !== 'undefined' ? cartoonMissionsCompleted : 0
+      cartoonMissionsCompleted: typeof cartoonMissionsCompleted !== 'undefined' ? cartoonMissionsCompleted : 0,
+      tracedLetters: Array.from(grafiaCompletedLetters)
     };
     window.localStorage.setItem(DINOCOLORI_STORAGE_KEY, JSON.stringify(payload));
   } catch (_) {
@@ -180,6 +183,11 @@ function loadAppProgress() {
     }
     if (typeof parsed.cartoonMissionsCompleted === 'number' && parsed.cartoonMissionsCompleted >= 0) {
       cartoonMissionsCompleted = parsed.cartoonMissionsCompleted;
+    }
+    if (Array.isArray(parsed.tracedLetters)) {
+      parsed.tracedLetters.forEach((ch) => {
+        if (typeof ch === 'string' && /^[A-Z]$/.test(ch)) grafiaCompletedLetters.add(ch);
+      });
     }
   } catch (_) {
     // Ignora dati corrotti
@@ -224,6 +232,8 @@ function handleResetProgressClick() {
     const cCount = document.getElementById('cartoon-missions-count');
     if (cCount) cCount.textContent = '0';
   }
+  grafiaCompletedLetters.clear();
+  if (typeof renderGrafiaLettersBar === 'function') renderGrafiaLettersBar();
   if (typeof updateAnimalProgressUI === 'function') updateAnimalProgressUI();
   if (typeof renderAnimalAtlas === 'function') renderAnimalAtlas();
   saveAppProgress();
@@ -470,13 +480,15 @@ const MENU_WORLDS = {
   arte: {
     key: 'arte',
     icon: '🎨',
-    title: 'Colori e Pittura',
+    title: 'Colori, Pittura e Prima Grafia',
     items: [
       { key: 'mescola', icon: '🧪', label: 'Mescola i Colori', badge: 'Primari', panel: 'mescola' },
       { key: 'colora', icon: '🖌️', label: 'Colora il Dino', badge: 'Pastelli', panel: 'colora' },
-      { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti + 20 Sfondi', panel: 'libera' }
+      { key: 'libera', icon: '💥', label: 'Mano Libera', badge: '10 Effetti + 20 Sfondi', panel: 'libera' },
+      { key: 'grafia', icon: '✍️', label: 'Prima Grafia', badge: 'Alfabeto A–Z', panel: 'grafia' }
     ],
     quickChips: [
+      { label: '✍️ Prima Grafia A–Z', run: () => { selectSubmenuItem('arte', 'grafia', true); } },
       { label: '✨ 10 Effetti', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('effects', false); } },
       { label: '🖼️ 20 Sfondi', run: () => { selectSubmenuItem('arte', 'libera', true); setFreehandLocalSubpanel('bgs', false); } },
       { label: '⛶ Schermo Intero', run: () => { selectSubmenuItem('arte', 'libera', false); enterFreehandFullscreen(); } }
@@ -799,6 +811,9 @@ function announcePanelIntro(panelId) {
   } else if (panelId === 'libera') {
     renderFreehandFrame();
     speakItalian('Mano libera magica! Tocca il quadro per fare esplosioni tutte diverse di colore!');
+  } else if (panelId === 'grafia') {
+    if (typeof drawGrafiaScene === 'function') drawGrafiaScene();
+    if (typeof speakCurrentGrafiaLetter === 'function') speakCurrentGrafiaLetter();
   } else if (panelId === 'corsa') {
     drawRunnerSceneFrame();
     playRunnerVehicleOneShot('start');
@@ -844,6 +859,10 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
 
   if (item.panel === 'libera') {
     setTimeout(syncFreehandCanvasSize, 30);
+  } else if (item.panel === 'grafia') {
+    setTimeout(() => {
+      if (typeof drawGrafiaScene === 'function') drawGrafiaScene();
+    }, 30);
   } else if (item.panel === 'corsa') {
     drawRunnerSceneFrame();
   }
@@ -5302,6 +5321,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Attività 7: Mano Libera Magica (10 Effetti + 20 Sfondi)
   initFreehandMagicStage();
+
+  // Attività 7B: Prima Grafia — Ricalca le Lettere dell'Alfabeto (A-Z)
+  initPrimaGrafiaGame();
 
   // Attività 8: Corsa a 3 Corsie (Moto, Auto, Bus, Aereo)
   initRunner3LaneGame();
@@ -10859,6 +10881,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
   const isScrollableCardPanel = [
     'panel-cartoni',
     'panel-spidey',
+    'panel-grafia',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -14428,3 +14451,838 @@ function initKidsSongsJukebox() {
   syncKidsSongUICardsAndTransport();
   drawCanzoniStage();
 }
+
+/* ==========================================================================
+   ATTIVITÀ 7B: Prima Grafia — Ricalca le Lettere dell'Alfabeto (A–Z)
+   Quaderno guidato con tratti morbidi, colori pastello/arcobaleno e suoni dolci
+   ========================================================================== */
+
+const GRAFIA_COLORS = [
+  { id: 'fragola', name: 'Rosso Fragola', hex: '#E85349', rainbow: false },
+  { id: 'arancia', name: 'Arancione Sole', hex: '#F68B2C', rainbow: false },
+  { id: 'miele', name: 'Giallo Miele', hex: '#EAB308', rainbow: false },
+  { id: 'prato', name: 'Verde Prato', hex: '#43AA65', rainbow: false },
+  { id: 'cielo', name: 'Blu Cielo', hex: '#3298DC', rainbow: false },
+  { id: 'lavanda', name: 'Viola Lavanda', hex: '#9B5DE5', rainbow: false },
+  { id: 'arcobaleno', name: 'Arcobaleno Magico', hex: 'linear-gradient(135deg,#E85349,#F9C74F,#43AA65,#3298DC,#9B5DE5)', rainbow: true }
+];
+
+const GRAFIA_PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+function grafiaArc(cx, cy, rx, ry, startDeg, endDeg, steps = 18) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const rad = ((startDeg + (endDeg - startDeg) * t) * Math.PI) / 180;
+    pts.push([cx + Math.cos(rad) * rx, cy + Math.sin(rad) * ry]);
+  }
+  return pts;
+}
+
+function grafiaSamplePolyline(rawPts, spacing = 0.032) {
+  if (!rawPts || rawPts.length < 2) return rawPts || [];
+  const out = [rawPts[0]];
+  for (let i = 1; i < rawPts.length; i++) {
+    const [x0, y0] = rawPts[i - 1];
+    const [x1, y1] = rawPts[i];
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const segs = Math.max(1, Math.ceil(dist / spacing));
+    for (let s = 1; s <= segs; s++) {
+      const t = s / segs;
+      out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+    }
+  }
+  return out;
+}
+
+const GRAFIA_ALPHABET = [
+  {
+    ch: 'A', word: 'Ape', emoji: '🐝',
+    strokes: [
+      [[0.50, 0.08], [0.16, 0.92]],
+      [[0.50, 0.08], [0.84, 0.92]],
+      [[0.29, 0.62], [0.71, 0.62]]
+    ]
+  },
+  {
+    ch: 'B', word: 'Balena', emoji: '🐳',
+    strokes: [
+      [[0.24, 0.08], [0.24, 0.92]],
+      [[0.24, 0.08], [0.54, 0.08], ...grafiaArc(0.54, 0.28, 0.24, 0.20, -90, 90, 14), [0.24, 0.48]],
+      [[0.24, 0.48], [0.56, 0.48], ...grafiaArc(0.56, 0.70, 0.26, 0.22, -90, 90, 14), [0.24, 0.92]]
+    ]
+  },
+  {
+    ch: 'C', word: 'Cane', emoji: '🐶',
+    strokes: [
+      grafiaArc(0.54, 0.50, 0.34, 0.42, -45, -315, 28)
+    ]
+  },
+  {
+    ch: 'D', word: 'Dinosauro', emoji: '🦕',
+    strokes: [
+      [[0.24, 0.08], [0.24, 0.92]],
+      [[0.24, 0.08], [0.46, 0.08], ...grafiaArc(0.46, 0.50, 0.36, 0.42, -90, 90, 22), [0.24, 0.92]]
+    ]
+  },
+  {
+    ch: 'E', word: 'Elefante', emoji: '🐘',
+    strokes: [
+      [[0.26, 0.08], [0.26, 0.92]],
+      [[0.26, 0.08], [0.78, 0.08]],
+      [[0.26, 0.50], [0.70, 0.50]],
+      [[0.26, 0.92], [0.78, 0.92]]
+    ]
+  },
+  {
+    ch: 'F', word: 'Fiore', emoji: '🌸',
+    strokes: [
+      [[0.28, 0.08], [0.28, 0.92]],
+      [[0.28, 0.08], [0.78, 0.08]],
+      [[0.28, 0.50], [0.68, 0.50]]
+    ]
+  },
+  {
+    ch: 'G', word: 'Gatto', emoji: '🐱',
+    strokes: [
+      [...grafiaArc(0.52, 0.50, 0.34, 0.42, -40, -345, 28)],
+      [[0.56, 0.54], [0.85, 0.54], [0.85, 0.88]]
+    ]
+  },
+  {
+    ch: 'H', word: 'Hotel', emoji: '🏨',
+    strokes: [
+      [[0.22, 0.08], [0.22, 0.92]],
+      [[0.78, 0.08], [0.78, 0.92]],
+      [[0.22, 0.50], [0.78, 0.50]]
+    ]
+  },
+  {
+    ch: 'I', word: 'Isola', emoji: '🏝️',
+    strokes: [
+      [[0.50, 0.08], [0.50, 0.92]],
+      [[0.30, 0.08], [0.70, 0.08]],
+      [[0.30, 0.92], [0.70, 0.92]]
+    ]
+  },
+  {
+    ch: 'J', word: 'Jeep', emoji: '🚙',
+    strokes: [
+      [[0.66, 0.08], [0.66, 0.68], ...grafiaArc(0.44, 0.68, 0.22, 0.24, 0, 175, 16)],
+      [[0.44, 0.08], [0.82, 0.08]]
+    ]
+  },
+  {
+    ch: 'K', word: 'Koala', emoji: '🐨',
+    strokes: [
+      [[0.24, 0.08], [0.24, 0.92]],
+      [[0.78, 0.08], [0.26, 0.52]],
+      [[0.38, 0.43], [0.80, 0.92]]
+    ]
+  },
+  {
+    ch: 'L', word: 'Leone', emoji: '🦁',
+    strokes: [
+      [[0.26, 0.08], [0.26, 0.92]],
+      [[0.26, 0.92], [0.78, 0.92]]
+    ]
+  },
+  {
+    ch: 'M', word: 'Mela', emoji: '🍎',
+    strokes: [
+      [[0.16, 0.92], [0.16, 0.08]],
+      [[0.16, 0.08], [0.50, 0.60]],
+      [[0.50, 0.60], [0.84, 0.08]],
+      [[0.84, 0.08], [0.84, 0.92]]
+    ]
+  },
+  {
+    ch: 'N', word: 'Nuvola', emoji: '☁️',
+    strokes: [
+      [[0.22, 0.92], [0.22, 0.08]],
+      [[0.22, 0.08], [0.78, 0.92]],
+      [[0.78, 0.92], [0.78, 0.08]]
+    ]
+  },
+  {
+    ch: 'O', word: 'Orso', emoji: '🐻',
+    strokes: [
+      grafiaArc(0.50, 0.50, 0.34, 0.42, -90, 270, 32)
+    ]
+  },
+  {
+    ch: 'P', word: 'Pesce', emoji: '🐟',
+    strokes: [
+      [[0.26, 0.08], [0.26, 0.92]],
+      [[0.26, 0.08], [0.54, 0.08], ...grafiaArc(0.54, 0.31, 0.25, 0.23, -90, 90, 16), [0.26, 0.54]]
+    ]
+  },
+  {
+    ch: 'Q', word: 'Quadro', emoji: '🖼️',
+    strokes: [
+      grafiaArc(0.50, 0.48, 0.33, 0.40, -90, 270, 32),
+      [[0.58, 0.68], [0.86, 0.94]]
+    ]
+  },
+  {
+    ch: 'R', word: 'Rana', emoji: '🐸',
+    strokes: [
+      [[0.25, 0.08], [0.25, 0.92]],
+      [[0.25, 0.08], [0.54, 0.08], ...grafiaArc(0.54, 0.30, 0.24, 0.22, -90, 90, 16), [0.25, 0.52]],
+      [[0.50, 0.52], [0.80, 0.92]]
+    ]
+  },
+  {
+    ch: 'S', word: 'Sole', emoji: '☀️',
+    strokes: [
+      [
+        ...grafiaArc(0.50, 0.28, 0.25, 0.20, -35, -270, 16),
+        ...grafiaArc(0.50, 0.70, 0.27, 0.22, -90, 155, 18)
+      ]
+    ]
+  },
+  {
+    ch: 'T', word: 'Tartaruga', emoji: '🐢',
+    strokes: [
+      [[0.16, 0.10], [0.84, 0.10]],
+      [[0.50, 0.10], [0.50, 0.92]]
+    ]
+  },
+  {
+    ch: 'U', word: 'Uva', emoji: '🍇',
+    strokes: [
+      [[0.22, 0.08], [0.22, 0.62], ...grafiaArc(0.50, 0.62, 0.28, 0.30, 180, 0, 18), [0.78, 0.08]]
+    ]
+  },
+  {
+    ch: 'V', word: 'Vela', emoji: '⛵',
+    strokes: [
+      [[0.18, 0.08], [0.50, 0.92]],
+      [[0.50, 0.92], [0.82, 0.08]]
+    ]
+  },
+  {
+    ch: 'W', word: 'Waffle', emoji: '🧇',
+    strokes: [
+      [[0.12, 0.08], [0.30, 0.92]],
+      [[0.30, 0.92], [0.50, 0.38]],
+      [[0.50, 0.38], [0.70, 0.92]],
+      [[0.70, 0.92], [0.88, 0.08]]
+    ]
+  },
+  {
+    ch: 'X', word: 'Xilofono', emoji: '🎹',
+    strokes: [
+      [[0.20, 0.08], [0.80, 0.92]],
+      [[0.80, 0.08], [0.20, 0.92]]
+    ]
+  },
+  {
+    ch: 'Y', word: 'Yo-Yo', emoji: '🪀',
+    strokes: [
+      [[0.18, 0.08], [0.50, 0.50]],
+      [[0.82, 0.08], [0.50, 0.50]],
+      [[0.50, 0.50], [0.50, 0.92]]
+    ]
+  },
+  {
+    ch: 'Z', word: 'Zebra', emoji: '🦓',
+    strokes: [
+      [[0.20, 0.10], [0.80, 0.10]],
+      [[0.80, 0.10], [0.20, 0.90]],
+      [[0.20, 0.90], [0.80, 0.90]]
+    ]
+  }
+];
+
+let grafiaCurrentIdx = 0;
+let grafiaColorId = 'arcobaleno';
+let grafiaSampledStrokes = [];
+let grafiaActiveStrokeIdx = 0;
+let grafiaActiveProgress = 0; // ultimo punto raggiunto nello stroke corrente
+let grafiaIsDrawing = false;
+let grafiaLetterDone = false;
+let grafiaLastChimeIdx = -1;
+let grafiaSparkles = [];
+let grafiaDemoActive = false;
+let grafiaDemoRaf = null;
+let grafiaDemoStrokeIdx = 0;
+let grafiaDemoProgress = 0;
+let grafiaPulseRaf = null;
+
+function getGrafiaLetterBounds(w, h) {
+  const boxH = h * 0.74;
+  const boxW = Math.min(w * 0.52, boxH * 0.88);
+  const left = (w - boxW) / 2;
+  const top = (h - boxH) / 2;
+  return { left, top, width: boxW, height: boxH };
+}
+
+function grafiaPtToCanvas(pt, bounds) {
+  return [bounds.left + pt[0] * bounds.width, bounds.top + pt[1] * bounds.height];
+}
+
+function getGrafiaStrokeColor(stepIdx, totalSteps) {
+  const colorObj = GRAFIA_COLORS.find((c) => c.id === grafiaColorId) || GRAFIA_COLORS[0];
+  if (!colorObj.rainbow) return colorObj.hex;
+  const hue = Math.round(((stepIdx / Math.max(1, totalSteps)) * 310 + grafiaCurrentIdx * 28) % 360);
+  return `hsl(${hue}, 88%, 54%)`;
+}
+
+function speakCurrentGrafiaLetter() {
+  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+  if (!item) return;
+  speakItalian(`${item.ch} come ${item.word}! Segui la stellina per ricalcare la lettera ${item.ch}!`);
+}
+
+function renderGrafiaLettersBar() {
+  const bar = document.getElementById('grafia-letters-bar');
+  if (!bar) return;
+  bar.innerHTML = '';
+
+  GRAFIA_ALPHABET.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isAct = idx === grafiaCurrentIdx;
+    const isDone = grafiaCompletedLetters.has(item.ch);
+    btn.className = `grafia-letter-pill${isAct ? ' is-active' : ''}${isDone ? ' is-done' : ''}`;
+    btn.id = `grafia-pill-${item.ch}`;
+    btn.textContent = item.ch;
+    btn.setAttribute('aria-label', `Lettera ${item.ch} come ${item.word}`);
+    btn.addEventListener('click', () => selectGrafiaLetter(idx, true));
+    bar.appendChild(btn);
+  });
+
+  const countEl = document.getElementById('grafia-completed-count');
+  if (countEl) countEl.textContent = String(grafiaCompletedLetters.size);
+}
+
+function renderGrafiaColorsGrid() {
+  const grid = document.getElementById('grafia-colors-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  GRAFIA_COLORS.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `grafia-color-btn${c.id === grafiaColorId ? ' is-active' : ''}`;
+    btn.id = `grafia-color-${c.id}`;
+    btn.style.background = c.hex;
+    btn.title = c.name;
+    btn.setAttribute('aria-label', c.name);
+    if (c.rainbow) btn.textContent = '🌈';
+    btn.addEventListener('click', () => {
+      grafiaColorId = c.id;
+      document.querySelectorAll('.grafia-color-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.id === `grafia-color-${c.id}`);
+      });
+      playSfxTone(659.25, 0, 0.16);
+      drawGrafiaScene();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function selectGrafiaLetter(idx, announce = true) {
+  stopGrafiaDemo();
+  grafiaCurrentIdx = ((idx % GRAFIA_ALPHABET.length) + GRAFIA_ALPHABET.length) % GRAFIA_ALPHABET.length;
+  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+
+  grafiaSampledStrokes = item.strokes.map((st) => grafiaSamplePolyline(st, 0.028));
+  grafiaActiveStrokeIdx = 0;
+  grafiaActiveProgress = 0;
+  grafiaIsDrawing = false;
+  grafiaLetterDone = false;
+  grafiaLastChimeIdx = -1;
+  grafiaSparkles = [];
+
+  const emojiEl = document.getElementById('grafia-word-emoji');
+  const textEl = document.getElementById('grafia-word-text');
+  if (emojiEl) emojiEl.textContent = item.emoji;
+  if (textEl) textEl.innerHTML = `<strong>${item.ch}</strong> come ${item.word}`;
+
+  const feedbackEl = document.getElementById('grafia-feedback-banner');
+  if (feedbackEl) {
+    feedbackEl.classList.remove('is-success');
+    feedbackEl.textContent = `⭐ Parti dalla stellina 1 e segui le frecce per scrivere la lettera ${item.ch}!`;
+  }
+
+  const nextBtn = document.getElementById('btn-grafia-next');
+  if (nextBtn) nextBtn.classList.remove('cta-next-pulse');
+
+  renderGrafiaLettersBar();
+  const activePill = document.getElementById(`grafia-pill-${item.ch}`);
+  if (activePill && announce && typeof activePill.scrollIntoView === 'function') {
+    activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  drawGrafiaScene();
+
+  if (announce) {
+    playSfxTone(523.25, 0, 0.16);
+    speakCurrentGrafiaLetter();
+  }
+}
+
+function stopGrafiaDemo() {
+  grafiaDemoActive = false;
+  if (grafiaDemoRaf) {
+    cancelAnimationFrame(grafiaDemoRaf);
+    grafiaDemoRaf = null;
+  }
+}
+
+function startGrafiaDemo() {
+  stopGrafiaDemo();
+  grafiaDemoActive = true;
+  grafiaDemoStrokeIdx = 0;
+  grafiaDemoProgress = 0;
+  playSfxTone(587.33, 0, 0.15);
+
+  const stepDemo = () => {
+    if (!grafiaDemoActive) return;
+    const curStroke = grafiaSampledStrokes[grafiaDemoStrokeIdx];
+    if (!curStroke) {
+      grafiaDemoActive = false;
+      drawGrafiaScene();
+      return;
+    }
+    grafiaDemoProgress += 0.65;
+    if (grafiaDemoProgress >= curStroke.length - 1) {
+      playSfxTone(GRAFIA_PENTATONIC[grafiaDemoStrokeIdx % GRAFIA_PENTATONIC.length], 0, 0.16);
+      grafiaDemoStrokeIdx += 1;
+      grafiaDemoProgress = 0;
+      if (grafiaDemoStrokeIdx >= grafiaSampledStrokes.length) {
+        grafiaDemoActive = false;
+        drawGrafiaScene();
+        return;
+      }
+    }
+    drawGrafiaScene();
+    grafiaDemoRaf = requestAnimationFrame(stepDemo);
+  };
+  grafiaDemoRaf = requestAnimationFrame(stepDemo);
+}
+
+function drawGrafiaStrokePath(ctx, pts, bounds, maxIdx = pts.length - 1) {
+  if (!pts || pts.length < 2 || maxIdx < 1) return;
+  const end = Math.min(pts.length - 1, Math.floor(maxIdx));
+  ctx.beginPath();
+  const [sx, sy] = grafiaPtToCanvas(pts[0], bounds);
+  ctx.moveTo(sx, sy);
+  for (let i = 1; i <= end; i++) {
+    const [px, py] = grafiaPtToCanvas(pts[i], bounds);
+    ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+}
+
+function drawGrafiaRainbowStroke(ctx, pts, bounds, maxIdx, lineWidth) {
+  const end = Math.min(pts.length - 1, Math.floor(maxIdx));
+  if (end < 1) return;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = lineWidth;
+  for (let i = 1; i <= end; i++) {
+    const [x0, y0] = grafiaPtToCanvas(pts[i - 1], bounds);
+    const [x1, y1] = grafiaPtToCanvas(pts[i], bounds);
+    ctx.strokeStyle = getGrafiaStrokeColor(i, pts.length);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+}
+
+function drawGrafiaScene() {
+  const canvas = document.getElementById('grafia-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const bounds = getGrafiaLetterBounds(w, h);
+  const trackWidth = Math.max(36, Math.round(bounds.height * 0.135));
+
+  // 1. Sfondo foglio da quaderno caldo e accogliente
+  ctx.fillStyle = '#FFFDF7';
+  ctx.fillRect(0, 0, w, h);
+
+  // Margine verticale rosso pastello da quaderno scuola
+  ctx.strokeStyle = 'rgba(244, 114, 182, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(56, 0);
+  ctx.lineTo(56, h);
+  ctx.stroke();
+
+  // Righe guida celesti (top, base, mediana tratteggiata)
+  const topY = bounds.top + 0.08 * bounds.height;
+  const midY = bounds.top + 0.50 * bounds.height;
+  const botY = bounds.top + 0.92 * bounds.height;
+
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(20, topY);
+  ctx.lineTo(w - 20, topY);
+  ctx.moveTo(20, botY);
+  ctx.lineTo(w - 20, botY);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+  ctx.setLineDash([10, 10]);
+  ctx.beginPath();
+  ctx.moveTo(20, midY);
+  ctx.lineTo(w - 20, midY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Emoji decorativa leggera nell'angolo in alto a destra
+  const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+  if (item) {
+    ctx.save();
+    ctx.font = '52px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.88;
+    ctx.fillText(item.emoji, w - 58, 54);
+    ctx.restore();
+  }
+
+  // 2. Binario guida morbido per TUTTI i tratti della lettera
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  grafiaSampledStrokes.forEach((pts, idx) => {
+    // Alone esterno
+    ctx.strokeStyle = idx === grafiaActiveStrokeIdx && !grafiaLetterDone
+      ? 'rgba(251, 191, 36, 0.35)'
+      : 'rgba(203, 213, 225, 0.55)';
+    ctx.lineWidth = trackWidth + 10;
+    drawGrafiaStrokePath(ctx, pts, bounds);
+
+    // Binario interno chiaro
+    ctx.strokeStyle = '#F3EFE6';
+    ctx.lineWidth = trackWidth;
+    drawGrafiaStrokePath(ctx, pts, bounds);
+
+    // Linea centrale tratteggiata
+    ctx.strokeStyle = idx === grafiaActiveStrokeIdx && !grafiaLetterDone
+      ? 'rgba(246, 139, 44, 0.65)'
+      : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([8, 10]);
+    drawGrafiaStrokePath(ctx, pts, bounds);
+    ctx.setLineDash([]);
+  });
+  ctx.restore();
+
+  // 3. Frecce direzionali sul tratto attivo
+  if (!grafiaLetterDone && grafiaSampledStrokes[grafiaActiveStrokeIdx]) {
+    const activePts = grafiaSampledStrokes[grafiaActiveStrokeIdx];
+    const step = Math.max(5, Math.floor(activePts.length / 4));
+    ctx.save();
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.55)';
+    for (let i = Math.max(2, grafiaActiveProgress + 3); i < activePts.length - 2; i += step) {
+      const [x0, y0] = grafiaPtToCanvas(activePts[i - 1], bounds);
+      const [x1, y1] = grafiaPtToCanvas(activePts[i + 1], bounds);
+      const angle = Math.atan2(y1 - y0, x1 - x0);
+      ctx.save();
+      ctx.translate(x0, y0);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 4. Tratti già colorati dal bambino (completati + tratto in corso)
+  const colorObj = GRAFIA_COLORS.find((c) => c.id === grafiaColorId) || GRAFIA_COLORS[0];
+  const paintWidth = trackWidth - 4;
+
+  grafiaSampledStrokes.forEach((pts, idx) => {
+    const isCompletedStroke = grafiaLetterDone || idx < grafiaActiveStrokeIdx;
+    const drawUpTo = isCompletedStroke
+      ? pts.length - 1
+      : idx === grafiaActiveStrokeIdx
+        ? grafiaActiveProgress
+        : 0;
+
+    if (drawUpTo >= 1) {
+      ctx.save();
+      if (colorObj.rainbow) {
+        drawGrafiaRainbowStroke(ctx, pts, bounds, drawUpTo, paintWidth);
+      } else {
+        ctx.strokeStyle = colorObj.hex;
+        ctx.lineWidth = paintWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        drawGrafiaStrokePath(ctx, pts, bounds, drawUpTo);
+      }
+      // Riflesso lucido pastello
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = Math.max(6, paintWidth * 0.22);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      drawGrafiaStrokePath(ctx, pts, bounds, drawUpTo);
+      ctx.restore();
+    }
+  });
+
+  // 5. Stellina guida pulsante sul punto da cui proseguire
+  if (!grafiaLetterDone && grafiaSampledStrokes[grafiaActiveStrokeIdx]) {
+    const activePts = grafiaSampledStrokes[grafiaActiveStrokeIdx];
+    const targetPt = activePts[Math.min(activePts.length - 1, grafiaActiveProgress)];
+    const [tx, ty] = grafiaPtToCanvas(targetPt, bounds);
+    const pulse = 1 + 0.12 * Math.sin(Date.now() * 0.008);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(tx, ty, 24 * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(tx, ty, 17, 0, Math.PI * 2);
+    ctx.fillStyle = '#F59E0B';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 17px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(grafiaActiveStrokeIdx + 1), tx, ty + 1);
+    ctx.restore();
+  }
+
+  // 6. Demo animata ("Mostra come si fa")
+  if (grafiaDemoActive && grafiaSampledStrokes[grafiaDemoStrokeIdx]) {
+    const demoPts = grafiaSampledStrokes[grafiaDemoStrokeIdx];
+    const dIdx = Math.min(demoPts.length - 1, Math.floor(grafiaDemoProgress));
+    const [dx, dy] = grafiaPtToCanvas(demoPts[dIdx], bounds);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(dx, dy, 22, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(155, 93, 229, 0.32)';
+    ctx.fill();
+    ctx.font = '30px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('✨', dx, dy);
+    ctx.restore();
+  }
+
+  // 7. Particelle stelline durante il tracciamento
+  if (grafiaSparkles.length > 0) {
+    grafiaSparkles = grafiaSparkles.filter((sp) => sp.life > 0);
+    grafiaSparkles.forEach((sp) => {
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life -= 0.04;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.font = `${sp.size}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sp.symbol, sp.x, sp.y);
+      ctx.restore();
+    });
+  }
+}
+
+function handleGrafiaPointer(ev, isStart) {
+  const canvas = document.getElementById('grafia-canvas');
+  if (!canvas || grafiaLetterDone) return;
+  if (grafiaDemoActive) stopGrafiaDemo();
+
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const cx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+  const cy = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+
+  const bounds = getGrafiaLetterBounds(canvas.width, canvas.height);
+  const activePts = grafiaSampledStrokes[grafiaActiveStrokeIdx];
+  if (!activePts) return;
+
+  // Raggio generoso e accogliente per manine dei bimbi
+  const hitRadius = Math.max(46, bounds.height * 0.145);
+
+  if (isStart) {
+    const startPt = activePts[Math.min(activePts.length - 1, grafiaActiveProgress)];
+    const [sx, sy] = grafiaPtToCanvas(startPt, bounds);
+    if (Math.hypot(cx - sx, cy - sy) <= hitRadius * 1.35) {
+      grafiaIsDrawing = true;
+      playSfxTone(GRAFIA_PENTATONIC[0], 0, 0.14);
+    } else {
+      return;
+    }
+  }
+
+  if (!grafiaIsDrawing) return;
+
+  // Avanza dolcemente lungo i punti del tratto attivo
+  let advanced = false;
+  const lookAhead = 12;
+  const maxCheck = Math.min(activePts.length - 1, grafiaActiveProgress + lookAhead);
+  for (let i = grafiaActiveProgress + 1; i <= maxCheck; i++) {
+    const [px, py] = grafiaPtToCanvas(activePts[i], bounds);
+    if (Math.hypot(cx - px, cy - py) <= hitRadius) {
+      grafiaActiveProgress = i;
+      advanced = true;
+    }
+  }
+
+  if (advanced) {
+    // Suono dolcissimo pentatonico ogni 4 punti avanzati
+    const chimeStep = Math.floor(grafiaActiveProgress / 4);
+    if (chimeStep !== grafiaLastChimeIdx) {
+      grafiaLastChimeIdx = chimeStep;
+      const note = GRAFIA_PENTATONIC[chimeStep % GRAFIA_PENTATONIC.length];
+      playSfxTone(note, 0, 0.18);
+
+      const curPt = activePts[grafiaActiveProgress];
+      const [px, py] = grafiaPtToCanvas(curPt, bounds);
+      grafiaSparkles.push({
+        x: px + (Math.random() - 0.5) * 18,
+        y: py + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: -1.2 - Math.random() * 1.2,
+        size: 18 + Math.random() * 8,
+        symbol: Math.random() > 0.4 ? '✨' : '⭐',
+        life: 1
+      });
+    }
+
+    // Tratto completato?
+    if (grafiaActiveProgress >= activePts.length - 2) {
+      grafiaActiveProgress = activePts.length - 1;
+      grafiaIsDrawing = false;
+      grafiaActiveStrokeIdx += 1;
+      grafiaActiveProgress = 0;
+      grafiaLastChimeIdx = -1;
+
+      if (grafiaActiveStrokeIdx >= grafiaSampledStrokes.length) {
+        // LETTERA COMPLETATA!
+        grafiaLetterDone = true;
+        const item = GRAFIA_ALPHABET[grafiaCurrentIdx];
+        const isFirstTime = !grafiaCompletedLetters.has(item.ch);
+        grafiaCompletedLetters.add(item.ch);
+        saveAppProgress();
+        renderGrafiaLettersBar();
+
+        const feedbackEl = document.getElementById('grafia-feedback-banner');
+        if (feedbackEl) {
+          feedbackEl.classList.add('is-success');
+          feedbackEl.textContent = `🎉 Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word} ${item.emoji}!`;
+        }
+        const nextBtn = document.getElementById('btn-grafia-next');
+        if (nextBtn) nextBtn.classList.add('cta-next-pulse');
+
+        playMelody([523.25, 659.25, 783.99, 1046.5]);
+        playSfxTone(1046.5, 0.24, 0.32);
+        speakItalian(`Bravissimo! Hai scritto la lettera ${item.ch} come ${item.word}!`);
+
+        spawnSparkle(ev.clientX, ev.clientY, item.emoji);
+        spawnSparkle(ev.clientX - 36, ev.clientY - 24, '⭐');
+        spawnSparkle(ev.clientX + 36, ev.clientY - 24, '✨');
+        if (isFirstTime) {
+          addStar(1);
+        }
+      } else {
+        // Passa al tratto successivo con un trillo incoraggiante
+        playSfxTone(783.99, 0, 0.2);
+        const feedbackEl = document.getElementById('grafia-feedback-banner');
+        if (feedbackEl) {
+          feedbackEl.textContent = `👏 Benissimo! Ora segui la stellina ${grafiaActiveStrokeIdx + 1}!`;
+        }
+      }
+    }
+
+    drawGrafiaScene();
+  }
+}
+
+function initPrimaGrafiaGame() {
+  const canvas = document.getElementById('grafia-canvas');
+  if (!canvas) return;
+
+  renderGrafiaColorsGrid();
+  selectGrafiaLetter(0, false);
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
+    }
+    handleGrafiaPointer(ev, true);
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!grafiaIsDrawing) return;
+    ev.preventDefault();
+    handleGrafiaPointer(ev, false);
+  });
+
+  const endDraw = () => {
+    grafiaIsDrawing = false;
+  };
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+
+  const barEl = document.getElementById('grafia-letters-bar');
+  const btnScrollPrev = document.getElementById('btn-grafia-scroll-prev');
+  const btnScrollNext = document.getElementById('btn-grafia-scroll-next');
+  if (btnScrollPrev && barEl) {
+    btnScrollPrev.addEventListener('click', () => barEl.scrollBy({ left: -280, behavior: 'smooth' }));
+  }
+  if (btnScrollNext && barEl) {
+    btnScrollNext.addEventListener('click', () => barEl.scrollBy({ left: 280, behavior: 'smooth' }));
+  }
+
+  const btnDemo = document.getElementById('btn-grafia-demo');
+  const btnSpeak = document.getElementById('btn-grafia-speak');
+  const btnReset = document.getElementById('btn-grafia-reset');
+  const btnPrev = document.getElementById('btn-grafia-prev');
+  const btnNext = document.getElementById('btn-grafia-next');
+
+  if (btnDemo) btnDemo.addEventListener('click', startGrafiaDemo);
+  if (btnSpeak) {
+    btnSpeak.addEventListener('click', () => {
+      playSfxTone(659.25, 0, 0.16);
+      speakCurrentGrafiaLetter();
+    });
+  }
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      playSfxTone(523.25, 0, 0.15);
+      selectGrafiaLetter(grafiaCurrentIdx, false);
+    });
+  }
+  if (btnPrev) btnPrev.addEventListener('click', () => selectGrafiaLetter(grafiaCurrentIdx - 1, true));
+  if (btnNext) btnNext.addEventListener('click', () => selectGrafiaLetter(grafiaCurrentIdx + 1, true));
+
+  // Animazione leggera della stellina guida solo quando #panel-grafia è visibile
+  const pulseTick = () => {
+    const panel = document.getElementById('panel-grafia');
+    if (panel && panel.classList.contains('is-visible') && !grafiaDemoActive) {
+      drawGrafiaScene();
+    }
+    grafiaPulseRaf = requestAnimationFrame(pulseTick);
+  };
+  if (!grafiaPulseRaf) {
+    grafiaPulseRaf = requestAnimationFrame(pulseTick);
+  }
+}
+
