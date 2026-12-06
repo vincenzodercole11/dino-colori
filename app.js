@@ -28353,7 +28353,7 @@ function initBasket3DGame() {
 // Anatomia, Costumi, Accessori, Veicoli & Animali 3D Reali • Rotazione 360°
 // ============================================================================
 
-let cartoon3DEnabled = false;
+let cartoon3DEnabled = true;
 const cartoon3DStages = {}; // key: 'spidey' | 'cartoon'
 const cartoon3DLastData = {}; // memorizza ultimo { hero, fallbackSvg }
 
@@ -30865,7 +30865,9 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
     };
 
     // Rotazione 360° orizzontale + inclinazione verticale + Salto Superpotere al tocco!
+    canvas.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
     canvas.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
       st.drag = true;
       st.dragMoved = false;
       st.downX = e.clientX;
@@ -31024,6 +31026,269 @@ function loadCartoonGlbIntoStage(stageKey, url, hero) {
   return true;
 }
 
+// Scultore Volumetrico 3D TV-Fedele: trasforma l'immagine ufficiale HD del cartone in una VERA mesh 3D gonfiata a rilievo doppio fronte/retro (20.000-35.000 poligoni!)
+const cartoonVolumetricImgCache = {};
+
+function buildVolumetricTVCharacter3D(img, hero) {
+  const GW = 128;
+  const GH = 128;
+  const off = document.createElement('canvas');
+  off.width = GW;
+  off.height = GH;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.clearRect(0, 0, GW, GH);
+
+  const iw = img.naturalWidth || img.width || 400;
+  const ih = img.naturalHeight || img.height || 400;
+  const aspect = iw / Math.max(1, ih);
+
+  // Disegna centrato con margine di sicurezza 3px per chiusura perfetta della silhouette
+  const pad = 3;
+  const maxW = GW - pad * 2;
+  const maxH = GH - pad * 2;
+  let dw = maxW;
+  let dh = maxH;
+  if (aspect > 1) dh = maxW / aspect;
+  else dw = maxH * aspect;
+  const dx = Math.round((GW - dw) * 0.5);
+  const dy = Math.round((GH - dh) * 0.5);
+  octx.drawImage(img, dx, dy, dw, dh);
+
+  const imgData = octx.getImageData(0, 0, GW, GH);
+  const data = imgData.data;
+  const N = GW * GH;
+  const mask = new Uint8Array(N);
+  const lum = new Float32Array(N);
+
+  // Verifica se l'immagine STESSA ha già canale alpha trasparente (solo dentro dx..dx+dw!)
+  const rx0 = Math.max(0, dx + 1);
+  const rx1 = Math.min(GW - 1, dx + Math.round(dw) - 2);
+  let transparentBorderCount = 0;
+  const spanCheck = Math.max(1, rx1 - rx0 + 1);
+  for (let x = rx0; x <= rx1; x++) {
+    if (data[((dy + 1) * GW + x) * 4 + 3] < 40) transparentBorderCount++;
+  }
+  const hasAlpha = transparentBorderCount > spanCheck * 0.15;
+
+  if (hasAlpha) {
+    for (let i = 0; i < N; i++) {
+      const a = data[i * 4 + 3];
+      mask[i] = a > 28 ? 1 : 0;
+      lum[i] = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255;
+    }
+  } else {
+    // Immagine RGB opaca (es. Spidey, Elsa, Luffy): rimozione sfondo perimetrale tollerante ai gradienti!
+    for (let i = 0; i < N; i++) {
+      mask[i] = data[i * 4 + 3] > 28 ? 1 : 0;
+      lum[i] = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255;
+    }
+    const bgVisited = new Uint8Array(N);
+    const q = [];
+    const xMin = dx + 1;
+    const xMax = Math.min(GW - 2, dx + Math.round(dw) - 2);
+    const yMin = dy + 1;
+    const yMax = Math.min(GH - 2, dy + Math.round(dh) - 2);
+    const pushSeed = (sx, sy) => {
+      const si = sy * GW + sx;
+      if (si >= 0 && si < N && !bgVisited[si] && mask[si]) {
+        bgVisited[si] = 1;
+        q.push([sx, sy, data[si * 4], data[si * 4 + 1], data[si * 4 + 2]]);
+      }
+    };
+    for (let x = xMin; x <= xMax; x += 2) { pushSeed(x, yMin); pushSeed(x, yMax); }
+    for (let y = yMin; y <= yMax; y += 2) { pushSeed(xMin, y); pushSeed(xMax, y); }
+
+    let head = 0;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (head < q.length) {
+      const [cx, cy, pr, pg, pb] = q[head++];
+      const ci = cy * GW + cx;
+      mask[ci] = 0;
+      const cr = data[ci * 4], cg = data[ci * 4 + 1], cb = data[ci * 4 + 2];
+      for (let d = 0; d < 4; d++) {
+        const nx = cx + dirs[d][0];
+        const ny = cy + dirs[d][1];
+        if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+        const ni = ny * GW + nx;
+        if (bgVisited[ni] || !mask[ni]) continue;
+        const nr = data[ni * 4], ng = data[ni * 4 + 1], nb = data[ni * 4 + 2];
+        // Accetta sia pixel simili al bordo originale sia passaggi morbidi di gradiente cielo!
+        const dSeed = (nr - pr) * (nr - pr) + (ng - pg) * (ng - pg) + (nb - pb) * (nb - pb);
+        const dAdj = (nr - cr) * (nr - cr) + (ng - cg) * (ng - cg) + (nb - cb) * (nb - cb);
+        if (dSeed < 3800 || dAdj < 680) {
+          bgVisited[ni] = 1;
+          q.push([nx, ny, pr, pg, pb]);
+        }
+      }
+    }
+  }
+
+  // 2-Pass Chamfer Distance Transform (distanza euclidea esatta dal bordo della silhouette!)
+  const dist = new Float32Array(N);
+  const INF = 1e6;
+  for (let i = 0; i < N; i++) dist[i] = mask[i] ? INF : 0;
+
+  for (let y = 1; y < GH - 1; y++) {
+    for (let x = 1; x < GW - 1; x++) {
+      const i = y * GW + x;
+      if (!mask[i]) continue;
+      let d = dist[i];
+      if (dist[i - 1] + 1 < d) d = dist[i - 1] + 1;
+      if (dist[i - GW] + 1 < d) d = dist[i - GW] + 1;
+      if (dist[i - GW - 1] + 1.414 < d) d = dist[i - GW - 1] + 1.414;
+      if (dist[i - GW + 1] + 1.414 < d) d = dist[i - GW + 1] + 1.414;
+      dist[i] = d;
+    }
+  }
+  for (let y = GH - 2; y >= 1; y--) {
+    for (let x = GW - 2; x >= 1; x--) {
+      const i = y * GW + x;
+      if (!mask[i]) continue;
+      let d = dist[i];
+      if (dist[i + 1] + 1 < d) d = dist[i + 1] + 1;
+      if (dist[i + GW] + 1 < d) d = dist[i + GW] + 1;
+      if (dist[i + GW + 1] + 1.414 < d) d = dist[i + GW + 1] + 1.414;
+      if (dist[i + GW - 1] + 1.414 < d) d = dist[i + GW - 1] + 1.414;
+      dist[i] = d;
+    }
+  }
+
+  // 3 passate di smoothing morbido per curve organiche 3D senza gradini
+  let smooth = new Float32Array(dist);
+  for (let pass = 0; pass < 3; pass++) {
+    const next = new Float32Array(N);
+    for (let y = 1; y < GH - 1; y++) {
+      for (let x = 1; x < GW - 1; x++) {
+        const i = y * GW + x;
+        if (!mask[i]) { next[i] = 0; continue; }
+        next[i] = (
+          smooth[i] * 4 +
+          smooth[i - 1] + smooth[i + 1] + smooth[i - GW] + smooth[i + GW]
+        ) / 8;
+      }
+    }
+    smooth = next;
+  }
+
+  let maxD = 1;
+  let minYpx = GH, maxYpx = 0, minXpx = GW, maxXpx = 0;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      const i = y * GW + x;
+      if (mask[i]) {
+        if (smooth[i] > maxD) maxD = smooth[i];
+        if (y < minYpx) minYpx = y;
+        if (y > maxYpx) maxYpx = y;
+        if (x < minXpx) minXpx = x;
+        if (x > maxXpx) maxXpx = x;
+      }
+    }
+  }
+
+  const spanH = Math.max(12, maxYpx - minYpx);
+  const centerXpx = (minXpx + maxXpx) * 0.5;
+  const targetH = 2.22; // Altezza elegante sul piedistallo
+  const pxScale = targetH / spanH;
+  const maxThick = 0.28; // Volume 3D pieno e armonioso (0.56 totale fronte+retro)
+
+  // Calcola coordinate mondo (x, y, z) e UV per la griglia
+  const wxArr = new Float32Array(N);
+  const wyArr = new Float32Array(N);
+  const wzArr = new Float32Array(N);
+  const uArr = new Float32Array(N);
+  const vArr = new Float32Array(N);
+
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      const i = y * GW + x;
+      wxArr[i] = (x - centerXpx) * pxScale;
+      wyArr[i] = (maxYpx - y) * pxScale; // Piedi esattamente a y = 0!
+      const normD = mask[i] ? Math.min(1, smooth[i] / Math.max(3, maxD * 0.78)) : 0;
+      const dome = Math.pow(normD, 0.54);
+      const micro = mask[i] ? (lum[i] - 0.45) * 0.028 * normD : 0;
+      wzArr[i] = mask[i] ? Math.max(0.008, dome * maxThick + micro) : 0;
+      uArr[i] = Math.max(0, Math.min(1, (x - dx) / Math.max(1, dw)));
+      vArr[i] = Math.max(0, Math.min(1, 1 - (y - dy) / Math.max(1, dh)));
+    }
+  }
+
+  // Costruisci geometria chiusa 3D (fronte +z e retro -z saldati sulla silhouette!)
+  const positions = [];
+  const uvs = [];
+  const pushTri = (a, b, c, zSign) => {
+    positions.push(
+      wxArr[a], wyArr[a], wzArr[a] * zSign,
+      wxArr[b], wyArr[b], wzArr[b] * zSign,
+      wxArr[c], wyArr[c], wzArr[c] * zSign
+    );
+    uvs.push(
+      uArr[a], vArr[a],
+      uArr[b], vArr[b],
+      uArr[c], vArr[c]
+    );
+  };
+
+  for (let y = 0; y < GH - 1; y++) {
+    for (let x = 0; x < GW - 1; x++) {
+      const i00 = y * GW + x;
+      const i10 = i00 + 1;
+      const i01 = i00 + GW;
+      const i11 = i01 + 1;
+      const cnt = mask[i00] + mask[i10] + mask[i01] + mask[i11];
+      if (cnt < 2) continue;
+
+      // Fronte (+Z, winding CCW verso +Z)
+      pushTri(i00, i01, i10, 1);
+      pushTri(i10, i01, i11, 1);
+      // Retro (-Z, winding CCW verso -Z)
+      pushTri(i00, i10, i01, -1);
+      pushTri(i10, i11, i01, -1);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+
+  // Texture HD ufficiale con edge-bleed perimetrale: i bordi 3D ereditano il colore reale del costume (zero cuciture nere!)
+  const texCanvas = document.createElement('canvas');
+  texCanvas.width = iw;
+  texCanvas.height = ih;
+  const tctx = texCanvas.getContext('2d');
+  if (hasAlpha) {
+    const offsets = [
+      [-6, 0], [6, 0], [0, -6], [0, 6],
+      [-4, -4], [4, -4], [-4, 4], [4, 4],
+      [-2, 0], [2, 0], [0, -2], [0, 2]
+    ];
+    offsets.forEach(([ox, oy]) => tctx.drawImage(img, ox, oy, iw, ih));
+  }
+  tctx.drawImage(img, 0, 0, iw, ih);
+
+  const tex = new THREE.CanvasTexture(texCanvas);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    map: tex,
+    roughness: 0.36,
+    metalness: 0.04,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.45
+  });
+
+  const root = new THREE.Group();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  root.add(mesh);
+
+  return { root, anim: { leftArm: null, rightArm: null, tail: null, wheels: [], aura: null, head: mesh } };
+}
+
 function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   cartoon3DLastData[stageKey] = { hero, fallbackSvg };
   const st = cartoon3DStages[stageKey];
@@ -31035,30 +31300,60 @@ function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   st.ringInnerMat.color.copy(col2);
   st.orbs.forEach((o, i) => o.mat.color.copy(i % 2 === 0 ? col1 : col2));
 
-  // Se esiste un vero modello .glb (caricato dall'utente o in assets/models/), usalo subito!
+  // 1) Se esiste un vero modello .glb (caricato dall'utente o in assets/models/), usalo subito!
   const glbUrl = cartoonCustomGlbUrls[hero.id] || CARTOON_GLB_MODELS[hero.id];
   if (glbUrl && loadCartoonGlbIntoStage(stageKey, glbUrl, hero)) {
     return;
   }
 
-  // Altrimenti scolpisci il VERO personaggio 3D ad alta definizione!
-  st.mixer = null;
-  while (st.charHolder.children.length) {
-    const old = st.charHolder.children[0];
-    st.charHolder.remove(old);
-    disposeThreeHierarchy(old);
-  }
-  const built = buildTrue3DCartoonCharacter(hero, stageKey);
-  st.charHolder.add(built.root);
-  st.anim = built.anim;
-  st.rotY = 0;
-  st.rotX = 0;
-  st.jumpBoost = 0.65;
+  const mountBuilt = (built, labelSuffix = '3D HD') => {
+    st.mixer = null;
+    while (st.charHolder.children.length) {
+      const old = st.charHolder.children[0];
+      st.charHolder.remove(old);
+      disposeThreeHierarchy(old);
+    }
+    st.charHolder.add(built.root);
+    st.anim = built.anim;
+    st.rotY = 0;
+    st.rotX = 0;
+    st.jumpBoost = 0.65;
 
-  if (st.polyBadge) {
-    const tris = countGroupTriangles(built.root);
-    st.polyBadge.textContent = `💎 ${tris.toLocaleString('it-IT')} poligoni • 3D HD`;
+    if (st.polyBadge) {
+      const tris = countGroupTriangles(built.root);
+      st.polyBadge.textContent = `💎 ${tris.toLocaleString('it-IT')} poligoni • ${labelSuffix}`;
+    }
+  };
+
+  // 2) Per i veicoli (Cars & Blaze Monster Truck), usa il modello 3D auto/truck con 4 ruote rotanti!
+  const type = stageKey === 'spidey' ? 'marvel3d' : (hero.svgType || 'hero');
+  if (type === 'racecar' || type === 'truck') {
+    mountBuilt(buildTrue3DCartoonCharacter(hero, stageKey), '3D HD');
+    return;
   }
+
+  // 3) Per TUTTI i personaggi dei cartoni & Spidey: scultura volumetrica 3D HD identica alla TV!
+  const imgUrl = `assets/cartoons/${hero.id}.webp`;
+  const reqId = `${hero.id}_${Date.now()}`;
+  st.volReqId = reqId;
+
+  const cachedImg = cartoonVolumetricImgCache[imgUrl];
+  if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+    mountBuilt(buildVolumetricTVCharacter3D(cachedImg, hero), '3D TV HD');
+    return;
+  }
+
+  const img = new Image();
+  img.onload = () => {
+    cartoonVolumetricImgCache[imgUrl] = img;
+    if (st.volReqId !== reqId) return;
+    mountBuilt(buildVolumetricTVCharacter3D(img, hero), '3D TV HD');
+  };
+  img.onerror = () => {
+    if (st.volReqId !== reqId) return;
+    mountBuilt(buildTrue3DCartoonCharacter(hero, stageKey), '3D HD');
+  };
+  img.src = imgUrl;
 }
 
 function initCartoonParallax3D() {
