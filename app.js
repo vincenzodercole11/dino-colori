@@ -5873,8 +5873,14 @@ function selectCartoonShow(showKey, announce = true) {
   startNewCartoonMission(false);
 }
 
+let cartoonUseRealPhotos = false;
+
 function setRealCartoonVisual(holderEl, hero, fallbackSvg, isMini = false) {
   if (!holderEl || !hero) return;
+  if (!cartoonUseRealPhotos) {
+    holderEl.innerHTML = fallbackSvg || '';
+    return;
+  }
   holderEl.innerHTML = '';
   const img = document.createElement('img');
   img.className = isMini ? 'cartoon-real-mini-img' : 'cartoon-real-portrait-img';
@@ -5886,6 +5892,57 @@ function setRealCartoonVisual(holderEl, hero, fallbackSvg, isMini = false) {
     holderEl.innerHTML = fallbackSvg || '';
   });
   holderEl.appendChild(img);
+}
+
+function updateCartoonPhotoToggleButtons() {
+  ['btn-cartoon-toggle-photos', 'btn-spidey-toggle-photos'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('is-active', cartoonUseRealPhotos);
+    btn.setAttribute('aria-pressed', cartoonUseRealPhotos ? 'true' : 'false');
+    btn.textContent = cartoonUseRealPhotos ? '🎨 Disegni SVG' : '🖼️ Mostra Foto';
+  });
+}
+
+function toggleCartoonPhotoMode() {
+  cartoonUseRealPhotos = !cartoonUseRealPhotos;
+  updateCartoonPhotoToggleButtons();
+
+  // Aggiorna Cartoni (barra, scheda principale e carte missione)
+  renderCartoonHeroesBar();
+  const activeCartoon = CARTOON_CHARACTERS[currentCartoonHeroId];
+  if (activeCartoon) {
+    setRealCartoonVisual(
+      document.getElementById('cartoon-svg-holder'),
+      activeCartoon,
+      buildCartoonSvg(activeCartoon),
+      false
+    );
+  }
+  document.querySelectorAll('#cartoon-mission-choices .spidey-mission-card').forEach((card) => {
+    const hid = card.id.replace('cartoon-mission-opt-', '');
+    const h = CARTOON_CHARACTERS[hid];
+    if (h) setRealCartoonVisual(card.querySelector('.spidey-mini-avatar'), h, buildCartoonSvg(h), true);
+  });
+
+  // Aggiorna Spidey (scheda principale e carte missione)
+  const activeSpidey = SPIDEY_HEROES[currentSpideyHeroId];
+  if (activeSpidey) {
+    setRealCartoonVisual(
+      document.getElementById('spidey-svg-holder'),
+      activeSpidey,
+      activeSpidey.svg,
+      false
+    );
+  }
+  document.querySelectorAll('#spidey-mission-choices .spidey-mission-card').forEach((card) => {
+    const hid = card.id.replace('spidey-mission-opt-', '');
+    const h = SPIDEY_HEROES[hid];
+    if (h) setRealCartoonVisual(card.querySelector('.spidey-mini-avatar'), h, h.svg, true);
+  });
+
+  playMarimbaNote(cartoonUseRealPhotos ? 659.25 : 523.25, 0, 0.16);
+  showDinoToast(cartoonUseRealPhotos ? '🖼️ Foto dei personaggi attivate!' : '🎨 Disegni SVG originali attivati!');
 }
 
 function renderCartoonHeroesBar() {
@@ -5900,13 +5957,24 @@ function renderCartoonHeroesBar() {
     btn.className = 'spidey-hero-pill' + (hero.id === currentCartoonHeroId ? ' is-active' : '');
     btn.dataset.cartoonHero = hero.id;
     btn.id = `cartoon-pill-${hero.id}`;
-    btn.innerHTML = `
-      <img class="cartoon-pill-thumb" src="assets/cartoons/${hero.id}.webp" alt="" loading="lazy" decoding="async" />
-      <span>${hero.shortName}</span>
-    `;
-    const thumb = btn.querySelector('.cartoon-pill-thumb');
-    if (thumb) {
-      thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
+    if (cartoonUseRealPhotos) {
+      btn.innerHTML = `
+        <img class="cartoon-pill-thumb" src="assets/cartoons/${hero.id}.webp" alt="" loading="lazy" decoding="async" />
+        <span>${hero.shortName}</span>
+      `;
+      const thumb = btn.querySelector('.cartoon-pill-thumb');
+      if (thumb) {
+        thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
+      }
+    } else {
+      btn.innerHTML = `
+        <span class="spidey-pill-dots" aria-hidden="true">
+          <span style="background:${hero.dot1}"></span>
+          <span style="background:${hero.dot2}"></span>
+        </span>
+        <span class="spidey-pill-emoji" aria-hidden="true">${hero.emoji}</span>
+        <span>${hero.shortName}</span>
+      `;
     }
     btn.addEventListener('click', () => selectCartoonHero(hero.id, true, true));
     bar.appendChild(btn);
@@ -6436,8 +6504,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Mondo Cartoni: Blaze, PAW Patrol e PJ Masks
   const btnCartoonTeam = document.getElementById('btn-cartoon-mode-team');
   const btnCartoonMissions = document.getElementById('btn-cartoon-mode-missions');
+  const btnCartoonTogglePhotos = document.getElementById('btn-cartoon-toggle-photos');
+  const btnSpideyTogglePhotos = document.getElementById('btn-spidey-toggle-photos');
   if (btnCartoonTeam) btnCartoonTeam.addEventListener('click', () => setCartoonSubmode('team'));
   if (btnCartoonMissions) btnCartoonMissions.addEventListener('click', () => setCartoonSubmode('missions'));
+  if (btnCartoonTogglePhotos) btnCartoonTogglePhotos.addEventListener('click', toggleCartoonPhotoMode);
+  if (btnSpideyTogglePhotos) btnSpideyTogglePhotos.addEventListener('click', toggleCartoonPhotoMode);
 
   const cartoonBarEl = document.getElementById('cartoon-heroes-bar');
   const btnCartoonPrev = document.getElementById('btn-cartoon-scroll-prev');
