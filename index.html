@@ -1040,6 +1040,10 @@
             <span class="veh-emoji" aria-hidden="true">✈️</span>
             <span class="veh-name">Aereo</span>
           </button>
+          <button type="button" class="runner-veh-btn" id="veh-btn-saetta" data-vehicle="saetta">
+            <span class="veh-emoji" aria-hidden="true">🏎️</span>
+            <span class="veh-name">Saetta #95</span>
+          </button>
         </div>
 
         <!-- Barra Punteggio + Avvia/Pausa + Suono Motore Continuo -->
@@ -1528,7 +1532,8 @@
 
           <div class="puzzle-opt-group" id="puzzle-cat-bar" role="group" aria-label="Categoria puzzle">
             <span class="puzzle-opt-label">🎨 Tema:</span>
-            <button type="button" class="template-pill is-active" data-puz-cat="tutti">🌟 Tutti (62)</button>
+            <button type="button" class="template-pill is-active" data-puz-cat="tutti">🌟 Tutti (68)</button>
+            <button type="button" class="template-pill" data-puz-cat="cars">🏎️ Cars (6)</button>
             <button type="button" class="template-pill" data-puz-cat="arte">🖼️ Quadri Famosi (20)</button>
             <button type="button" class="template-pill" data-puz-cat="disney">✨ Disney (12)</button>
             <button type="button" class="template-pill" data-puz-cat="marvel">🦸 Marvel (10)</button>
@@ -1907,6 +1912,7 @@
             <button type="button" class="template-pill is-active" id="btn-mem-theme-dino" data-mem-theme="dino">🦕 Dinosauri</button>
             <button type="button" class="template-pill" id="btn-mem-theme-animali" data-mem-theme="animali">🦁 Animali</button>
             <button type="button" class="template-pill" id="btn-mem-theme-frutta" data-mem-theme="frutta">🍓 Frutta</button>
+            <button type="button" class="template-pill" id="btn-mem-theme-cars" data-mem-theme="cars">🏎️ Cars</button>
           </div>
           <div class="memory-diff-pills" role="group" aria-label="Difficoltà Memory">
             <button type="button" class="template-pill is-active" id="btn-mem-size-8" data-mem-size="8">⭐ Facile (8)</button>
@@ -2361,6 +2367,6 @@
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/three.min.js"></script>
-  <script src="app.js?v=51"></script>
+  <script src="app.js?v=52"></script>
 </body>
 </html>

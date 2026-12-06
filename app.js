@@ -720,9 +720,18 @@ const MENU_WORLDS = {
         badge: '6 Pigiamini',
         panel: 'cartoni',
         onActivate: (announce) => selectCartoonShow('pjmasks', announce)
+      },
+      {
+        key: 'cartoni-cars',
+        icon: '🏎️',
+        label: 'Cars',
+        badge: '8 Bolidi',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('cars', announce)
       }
     ],
     quickChips: [
+      { label: '🏎️ Saetta McQueen & Cars', run: () => { selectSubmenuItem('cartoni', 'cartoni-cars', false); selectCartoonHero('saetta', true, true); } },
       { label: '🏴‍☠️ Luffy & One Piece', run: () => { selectSubmenuItem('cartoni', 'cartoni-onepiece', false); selectCartoonHero('luffy', true, true); } },
       { label: '🐉 Goku & Dragon Ball', run: () => { selectSubmenuItem('cartoni', 'cartoni-dragonball', false); selectCartoonHero('goku', true, true); } },
       { label: '🍩 Homer & I Simpson', run: () => { selectSubmenuItem('cartoni', 'cartoni-simpson', false); selectCartoonHero('homer', true, true); } },
@@ -4119,6 +4128,16 @@ function setSpideySubmode(mode) {
    ========================================================================== */
 
 const CARTOON_SHOWS = {
+  cars: {
+    key: 'cars',
+    icon: '🏎️',
+    title: 'Cars — Saetta McQueen & Radiator Springs',
+    subtitle: 'Ka-Chow! Scopri Saetta McQueen #95, Cricchetto, Sally, Doc Hudson, Luigi, Guido, Jackson Storm e Cruz Ramirez in 3D!',
+    callerBadge: '🏁 Radiator Springs!',
+    callerColor: '#DC2626',
+    callerShadow: '#991B1B',
+    teamCheer: 'Ka-Chow! Evviva i campioni di Cars!'
+  },
   blaze: {
     key: 'blaze',
     icon: '🔥',
@@ -6548,6 +6567,110 @@ const CARTOON_CHARACTERS = {
     sparkle1: '✨', sparkle2: '🎩', sfxNotes: [293.66, 349.23, 440.0],
     missionPrompt: 'Chi è il capo buffo di Springfield che dice sempre Eccellente?',
     missionSpeech: 'Springfield! Trova il Signor Burns!'
+  },
+  saetta: {
+    id: 'saetta', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Campione #95',
+    emoji: '⚡', shortName: 'Saetta #95', title: 'Saetta McQueen — Ka-Chow!',
+    dot1: '#DC2626', dot2: '#FACC15', bgGradient: ['#FEE2E2', '#FEF08A'], cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & FULMINE GIALLO', colorsShort: 'Rosso e Giallo',
+    desc: 'Saetta McQueen è il velocissimo bolide rosso numero 95 campione della Piston Cup! Con il suo fulmine giallo e il grido Ka-Chow conquista ogni circuito!',
+    speech: 'Ka-Chow! Sono Saetta McQueen numero 95! Velocità, io sono la velocità!',
+    gadgets: ['⚡ Numero 95', '🏆 Piston Cup', '🔥 Turbo Ka-Chow'],
+    tapHint: '⚡ Tocca Saetta per un rombo Ka-Chow!', actionIcon: '⚡', actionLabel: 'Ka-Chow!',
+    sparkle1: '⚡', sparkle2: '🏁', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è il bolide ROSSO numero 95 con il fulmine giallo che grida Ka-Chow?',
+    missionSpeech: 'Radiator Springs! Trova Saetta McQueen!'
+  },
+  cricchetto: {
+    id: 'cricchetto', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Carro Attrezzi',
+    emoji: '🪝', shortName: 'Cricchetto', title: 'Cricchetto — Il Migliore Amico!',
+    dot1: '#92400E', dot2: '#38BDF8', bgGradient: ['#FEF3C7', '#E0F2FE'], cardTint: '#FFFBEB',
+    colorsLabel: 'MARRONE & AZZURRO', colorsShort: 'Marrone e Azzurro',
+    desc: 'Cricchetto è il simpatico carro attrezzi arrugginito di Radiator Springs! È il campione mondiale di retromarcia ed è il migliore amico di Saetta!',
+    speech: 'Ehi amico! Sono Cricchetto, come il cric ma senza etto! Andiamo in retromarcia!',
+    gadgets: ['🪝 Gancio Traino', '🔄 Retromarcia Turbo', '😁 Sorrisone'],
+    tapHint: '🪝 Tocca Cricchetto per sentire il suo clacson buffo!', actionIcon: '🪝', actionLabel: 'Retromarcia!',
+    sparkle1: '🪝', sparkle2: '⭐', sfxNotes: [392.0, 440.0, 523.25],
+    missionPrompt: 'Chi è il simpatico carro attrezzi MARRONE con il gancio migliore amico di Saetta?',
+    missionSpeech: 'Radiator Springs! Trova Cricchetto!'
+  },
+  sally: {
+    id: 'sally', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Cozy Cone Motel',
+    emoji: '💎', shortName: 'Sally', title: 'Sally Carrera — Regina della Route 66!',
+    dot1: '#38BDF8', dot2: '#E2E8F0', bgGradient: ['#E0F2FE', '#F1F5F9'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO & ARGENTO', colorsShort: 'Azzurro e Argento',
+    desc: 'Sally è un’elegante auto sportiva azzurra che gestisce il Cozy Cone Motel sulla Route 66! È gentile, intelligente e ama fare giri panoramici nel canyon!',
+    speech: 'Ciao! Sono Sally Carrera! Benvenuti a Radiator Springs sulla Route 66!',
+    gadgets: ['💎 Azzurro Carrera', '🏨 Cozy Cone Motel', '🛣️ Route 66'],
+    tapHint: '💎 Tocca Sally per un giro sulla Route 66!', actionIcon: '💎', actionLabel: 'Route 66!',
+    sparkle1: '💎', sparkle2: '✨', sfxNotes: [587.33, 659.25, 783.99],
+    missionPrompt: 'Chi è l’elegante auto sportiva AZZURRA del Cozy Cone Motel?',
+    missionSpeech: 'Radiator Springs! Trova Sally!'
+  },
+  dochudson: {
+    id: 'dochudson', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Leggenda #51',
+    emoji: '🏆', shortName: 'Doc Hudson', title: 'Doc Hudson — Fabulous Hudson Hornet #51!',
+    dot1: '#1E3A8A', dot2: '#F8FAFC', bgGradient: ['#DBEAFE', '#F8FAFC'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU NOTTE & BIANCO', colorsShort: 'Blu e Bianco',
+    desc: 'Doc Hudson è la leggendaria auto da corsa blu numero 51 vincitrice di tre Piston Cup! Insegna a Saetta il segreto della derapata sulla terra!',
+    speech: 'Gira a destra per andare a sinistra! Sono Doc Hudson, numero 51!',
+    gadgets: ['🏆 3 Piston Cup', '🔵 Numero 51', '💨 Derapata Pro'],
+    tapHint: '🏆 Tocca Doc Hudson per un consiglio da maestro!', actionIcon: '🏆', actionLabel: 'Derapata!',
+    sparkle1: '🏆', sparkle2: '💙', sfxNotes: [329.63, 392.0, 523.25],
+    missionPrompt: 'Chi è la leggendaria auto da corsa BLU NOTTE numero 51 maestra di derapata?',
+    missionSpeech: 'Radiator Springs! Trova Doc Hudson!'
+  },
+  luigi: {
+    id: 'luigi', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Casa della Gomma',
+    emoji: '🛞', shortName: 'Luigi', title: 'Luigi — Il Re delle Gomme!',
+    dot1: '#FACC15', dot2: '#16A34A', bgGradient: ['#FEF9C3', '#DCFCE7'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO & VERDE', colorsShort: 'Giallo e Verde',
+    desc: 'Luigi è la simpaticissima 500 gialla di Radiator Springs che ama le corse italiane e cambia le gomme più belle del mondo insieme a Guido!',
+    speech: 'Mamma mia! Sono Luigi! Gomme fresche e pit-stop da campioni!',
+    gadgets: ['🛞 Casa della Gomma', '🇮🇹 Tifoso Italiano', '💛 500 Gialla'],
+    tapHint: '🛞 Tocca Luigi per un Pit-Stop italiano!', actionIcon: '🛞', actionLabel: 'Pit-Stop!',
+    sparkle1: '🛞', sparkle2: '💛', sfxNotes: [523.25, 587.33, 659.25],
+    missionPrompt: 'Chi è la simpatica auto GIALLA amante delle gomme che grida Mamma Mia?',
+    missionSpeech: 'Radiator Springs! Trova Luigi!'
+  },
+  guido: {
+    id: 'guido', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Campione Pit-Stop',
+    emoji: '🔧', shortName: 'Guido', title: 'Guido — Il Pit-Stop Più Veloce!',
+    dot1: '#60A5FA', dot2: '#F8FAFC', bgGradient: ['#DBEAFE', '#FFFFFF'], cardTint: '#EFF6FF',
+    colorsLabel: 'AZZURRO & BIANCO', colorsShort: 'Azzurro e Bianco',
+    desc: 'Guido è il piccolo carrello elevatore azzurro capace di cambiare quattro gomme in due secondi netti! È il braccio destro di Luigi!',
+    speech: 'Pit-stop! Sono Guido, il meccanico più veloce del circuito!',
+    gadgets: ['🔧 Chiave Turbo', '⚡ Cambio in 2s', '💙 Forche 3D'],
+    tapHint: '🔧 Tocca Guido per un cambio gomme lampo!', actionIcon: '🔧', actionLabel: 'Pit-Stop!',
+    sparkle1: '🔧', sparkle2: '⚡', sfxNotes: [659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è il piccolo carrello elevatore AZZURRO velocissimo nei pit-stop?',
+    missionSpeech: 'Radiator Springs! Trova Guido!'
+  },
+  jackson: {
+    id: 'jackson', show: 'cars', svgType: 'racecar', role: 'birbante', tagLabel: 'Rivale #20',
+    emoji: '🌪️', shortName: 'Jackson Storm', title: 'Jackson Storm — Supercar Futuristica #20!',
+    dot1: '#1E293B', dot2: '#38BDF8', bgGradient: ['#E2E8F0', '#E0F2FE'], cardTint: '#F8FAFC',
+    colorsLabel: 'NERO & BLU NEON', colorsShort: 'Nero e Blu',
+    desc: 'Jackson Storm è una supercar futuristica nera con strisce blu neon e numero 20! È velocissimo e sfida Saetta McQueen in pista!',
+    speech: 'Sono Jackson Storm numero 20! Riuscirai a starmi dietro in pista?',
+    gadgets: ['🌪️ Aerodinamica Pro', '💙 Strisce Neon', '🏁 Numero 20'],
+    tapHint: '🌪️ Tocca Jackson Storm per il rombo futuristico!', actionIcon: '🌪️', actionLabel: 'Turbo #20!',
+    sparkle1: '🌪️', sparkle2: '💙', sfxNotes: [261.63, 329.63, 440.0],
+    missionPrompt: 'Chi è la supercar NERA futuristica numero 20 con le strisce blu neon?',
+    missionSpeech: 'Circuito! Trova Jackson Storm!'
+  },
+  cruz: {
+    id: 'cruz', show: 'cars', svgType: 'racecar', role: 'eroe', tagLabel: 'Allenatrice #51',
+    emoji: '🌟', shortName: 'Cruz Ramirez', title: 'Cruz Ramirez — Super Velocità Gialla #51!',
+    dot1: '#FACC15', dot2: '#2563EB', bgGradient: ['#FEF9C3', '#DBEAFE'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO & BLU', colorsShort: 'Giallo e Blu',
+    desc: 'Cruz Ramirez è l’allenatrice super entusiasta che diventa una vera campionessa col numero 51 di Doc Hudson! Veloce, determinata e sempre sorridente!',
+    speech: 'Ciao! Sono Cruz Ramirez numero 51! Pronti a sfrecciare verso la vittoria?',
+    gadgets: ['🌟 Numero 51', '⚡ Sprint Giallo', '🏆 Campionessa'],
+    tapHint: '🌟 Tocca Cruz per uno scatto da campionessa!', actionIcon: '🌟', actionLabel: 'Sprint #51!',
+    sparkle1: '🌟', sparkle2: '🏁', sfxNotes: [523.25, 659.25, 880.0],
+    missionPrompt: 'Chi è la velocissima auto sportiva GIALLA allenatrice che corre col numero 51?',
+    missionSpeech: 'Pista! Trova Cruz Ramirez!'
   }
 };
 
@@ -8892,6 +9015,15 @@ const RUNNER_VEHICLES = {
     loopSound: 'sounds/aereo_loop.mp3',
     hornSound: 'sounds/aereo_horn.mp3',
     hornLabel: '🛩️ Turbo Elica!'
+  },
+  saetta: {
+    id: 'saetta',
+    name: 'Saetta McQueen #95',
+    isSky: false,
+    startSound: 'sounds/auto_start.mp3',
+    loopSound: 'sounds/auto_loop.mp3',
+    hornSound: 'sounds/auto_horn.mp3',
+    hornLabel: '⚡ Ka-Chow Turbo!'
   }
 };
 
@@ -9256,6 +9388,67 @@ function drawVehicle3DRear(ctx, vehKey, cx, cy, tiltRad) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
     ctx.fillRect(-34, -4, 68, 8);
     ctx.restore();
+  } else if (vehKey === 'saetta') {
+    // Fiamme gemelle turbo Ka-Chow dagli scarichi!
+    const flicker = 8 + Math.sin(runnerRoadPhase * 28) * 5;
+    [-34, 34].forEach((fx) => {
+      ctx.fillStyle = '#F97316';
+      ctx.beginPath();
+      ctx.moveTo(fx - 7, 26);
+      ctx.lineTo(fx, 34 + flicker);
+      ctx.lineTo(fx + 7, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.moveTo(fx - 4, 26);
+      ctx.lineTo(fx, 30 + flicker * 0.65);
+      ctx.lineTo(fx + 4, 26);
+      ctx.closePath();
+      ctx.fill();
+    });
+    // Gomme larghe da corsa
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.roundRect(-64, 8, 22, 26, 6);
+    ctx.roundRect(42, 8, 22, 26, 6);
+    ctx.fill();
+    // Carrozzeria rossa aerodinamica Saetta McQueen #95
+    ctx.fillStyle = '#DC2626';
+    ctx.strokeStyle = '#7F1D1D';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(-60, -24, 120, 46, 16);
+    ctx.fill();
+    ctx.stroke();
+    // Cabina sportiva + lunotto posteriore
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.roundRect(-42, -52, 84, 34, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#BAE6FD';
+    ctx.beginPath();
+    ctx.roundRect(-34, -46, 68, 20, 8);
+    ctx.fill();
+    // Alettone posteriore rosso con punte gialle
+    ctx.fillStyle = '#B91C1C';
+    ctx.beginPath();
+    ctx.roundRect(-58, -36, 116, 10, 5);
+    ctx.fill();
+    ctx.stroke();
+    // Fulmini gialli laterali + badge #95
+    ctx.fillStyle = '#FACC15';
+    ctx.font = 'bold 20px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚡ 95 ⚡', 0, 2);
+    // Fanali posteriori LED
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.roundRect(-52, -10, 18, 9, 4);
+    ctx.roundRect(34, -10, 18, 9, 4);
+    ctx.fill();
   }
 
   ctx.restore();
@@ -13812,7 +14005,15 @@ const PUZZLE_SHAPES = [
   { id: 'art_quarto_stato', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '👥', label: 'Il Quarto Stato', artist: 'Pellizza da Volpedo', isBox: true, bw: 462, bh: 318, imgSrc: 'assets/art/quarto_stato.webp', accent: '#78350F' },
   { id: 'art_canestra_frutta', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🍇', label: 'Canestra di Frutta', artist: 'Caravaggio', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/canestra_frutta.webp', accent: '#65A30D' },
   { id: 'art_grande_jatte', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '⛱️', label: 'La Grande Jatte', artist: 'Georges Seurat', isBox: true, bw: 460, bh: 342, imgSrc: 'assets/art/grande_jatte.webp', accent: '#16A34A' },
-  { id: 'art_camera_arles', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🛏️', label: 'Camera ad Arles', artist: 'Van Gogh', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/camera_arles.webp', accent: '#2563EB' }
+  { id: 'art_camera_arles', cat: 'arte', silhouette: 'rect', fullBleed: true, icon: '🛏️', label: 'Camera ad Arles', artist: 'Van Gogh', isBox: true, bw: 456, bh: 364, imgSrc: 'assets/art/camera_arles.webp', accent: '#2563EB' },
+
+  // --- 🏎️ CARS — SAETTA MCQUEEN & RADIATOR SPRINGS (6 PUZZLE!) ---
+  { id: 'cars_saetta',     cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '⚡', label: 'Saetta McQueen #95', isBox: true, bw: 460, bh: 344, bg: ['#FEE2E2', '#F97316'], accent: '#DC2626' },
+  { id: 'cars_cricchetto', cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '🪝', label: 'Cricchetto',         isBox: true, bw: 460, bh: 344, bg: ['#FEF3C7', '#F59E0B'], accent: '#92400E' },
+  { id: 'cars_sally',      cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '💎', label: 'Sally Route 66',     isBox: true, bw: 460, bh: 344, bg: ['#E0F2FE', '#38BDF8'], accent: '#0284C7' },
+  { id: 'cars_doc',        cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '🏆', label: 'Doc Hudson #51',     isBox: true, bw: 460, bh: 344, bg: ['#DBEAFE', '#1E3A8A'], accent: '#1D4ED8' },
+  { id: 'cars_pitstop',    cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '🛞', label: 'Pit-Stop Luigi',     isBox: true, bw: 460, bh: 344, bg: ['#FEF9C3', '#22C55E'], accent: '#16A34A' },
+  { id: 'cars_sfida',      cat: 'cars', silhouette: 'rect', fullBleed: true, icon: '🏁', label: 'Sfida Piston Cup',   isBox: true, bw: 460, bh: 344, bg: ['#1E293B', '#38BDF8'], accent: '#EF4444' }
 ];
 
 const puzImgCache = {};
@@ -14187,7 +14388,172 @@ function renderPuzzleArtworkToCanvas(shapeDef) {
   tracePuzzleSilhouettePath(ctx, shapeDef);
   ctx.clip();
 
-  if (shapeDef.imgSrc) {
+  if (id.startsWith('cars_')) {
+    const isNight = id === 'cars_sfida';
+    // Cielo tramonto Radiator Springs / Circuito Piston Cup
+    const sky = ctx.createLinearGradient(x0, y0, x0, y0 + bh * 0.68);
+    if (isNight) {
+      sky.addColorStop(0, '#0F172A'); sky.addColorStop(1, '#1D4ED8');
+    } else if (id === 'cars_cricchetto') {
+      sky.addColorStop(0, '#F97316'); sky.addColorStop(1, '#FDE047');
+    } else if (id === 'cars_sally') {
+      sky.addColorStop(0, '#38BDF8'); sky.addColorStop(1, '#BAE6FD');
+    } else if (id === 'cars_pitstop') {
+      sky.addColorStop(0, '#FEF08A'); sky.addColorStop(1, '#86EFAC');
+    } else {
+      sky.addColorStop(0, '#38BDF8'); sky.addColorStop(0.55, '#FDE68A'); sky.addColorStop(1, '#FB923C');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(x0 - 10, y0 - 10, bw + 20, bh + 20);
+
+    // Canyon rossi di Radiator Springs o tribune circuito sullo sfondo
+    ctx.fillStyle = isNight ? '#1E293B' : '#C2410C';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + bh * 0.62);
+    ctx.lineTo(x0 + bw * 0.14, y0 + bh * 0.34);
+    ctx.lineTo(x0 + bw * 0.32, y0 + bh * 0.34);
+    ctx.lineTo(x0 + bw * 0.42, y0 + bh * 0.56);
+    ctx.lineTo(x0 + bw * 0.68, y0 + bh * 0.28);
+    ctx.lineTo(x0 + bw * 0.88, y0 + bh * 0.28);
+    ctx.lineTo(x0 + bw, y0 + bh * 0.62);
+    ctx.closePath();
+    ctx.fill();
+
+    // Asfalto pista + cordoli rosso-bianchi + strisce corsia
+    const roadY = y0 + bh * 0.6;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x0 - 10, roadY, bw + 20, bh * 0.44);
+    for (let k = 0; k < 14; k++) {
+      ctx.fillStyle = k % 2 === 0 ? '#EF4444' : '#FFFFFF';
+      ctx.fillRect(x0 + k * (bw / 14), roadY, bw / 14 + 1, 12);
+    }
+    ctx.fillStyle = '#FACC15';
+    for (let k = 0; k < 7; k++) {
+      ctx.fillRect(x0 + 18 + k * 72, roadY + bh * 0.22, 42, 8);
+    }
+
+    // Helper per disegnare un'auto di Cars sorridente e nitida sul puzzle!
+    const drawPuzzleCar = (carX, carY, scale, bodyCol, trimCol, numTxt, opts = {}) => {
+      ctx.save();
+      ctx.translate(carX, carY);
+      ctx.scale(scale, scale);
+      // Ombra sotto l'auto
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 56, 126, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Scocca bassa aerodinamica
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-118, -10, 236, 56, 22);
+      ctx.fill();
+      ctx.stroke();
+      // Cabina / tetto
+      ctx.beginPath();
+      ctx.moveTo(-74, -10);
+      ctx.quadraticCurveTo(-52, -62, 0, -62);
+      ctx.quadraticCurveTo(56, -62, 74, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Alettone posteriore sportivo
+      if (opts.spoiler) {
+        ctx.fillStyle = trimCol;
+        ctx.beginPath();
+        ctx.roundRect(-124, -44, 34, 12, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(-108, -32, 10, 24);
+      }
+      // Gancio traino per Cricchetto
+      if (opts.hook) {
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-90, -10); ctx.lineTo(-125, -56); ctx.lineTo(-132, -24);
+        ctx.stroke();
+      }
+      // Parabrezza con GRANDI OCCHI ESPRESSIVI!
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.roundRect(-42, -52, 92, 34, 12);
+      ctx.fill();
+      ctx.stroke();
+      [-12, 22].forEach((ex) => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.ellipse(ex, -35, 13, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = opts.eyeCol || '#2563EB';
+        ctx.beginPath(); ctx.arc(ex + 3, -35, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.arc(ex + 4, -35, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(ex + 1, -38, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+      // Fulmine giallo & Numero di gara
+      if (opts.bolt) {
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath();
+        ctx.moveTo(-88, 18); ctx.lineTo(-10, 2); ctx.lineTo(-22, 18); ctx.lineTo(56, 8); ctx.lineTo(-14, 30); ctx.lineTo(-4, 18);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (numTxt) {
+        ctx.fillStyle = trimCol;
+        ctx.font = 'bold 34px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 4;
+        ctx.strokeText(numTxt, 4, 20);
+        ctx.fillText(numTxt, 4, 20);
+      }
+      // Sorriso allegro sul paraurti anteriore
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(88, 22, 16, 0.1 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      // 2 Ruote da corsa con cerchi colorati
+      [-66, 66].forEach((wx) => {
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.arc(wx, 44, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = trimCol;
+        ctx.beginPath(); ctx.arc(wx, 44, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E2E8F0';
+        ctx.beginPath(); ctx.arc(wx, 44, 6, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    };
+
+    if (id === 'cars_saetta') {
+      drawPuzzleCar(cx, cy + 44, 1.32, '#DC2626', '#FACC15', '95', { spoiler: true, bolt: true, eyeCol: '#2563EB' });
+    } else if (id === 'cars_cricchetto') {
+      drawPuzzleCar(cx + 12, cy + 46, 1.26, '#92400E', '#38BDF8', '', { hook: true, eyeCol: '#16A34A' });
+    } else if (id === 'cars_sally') {
+      drawPuzzleCar(cx, cy + 46, 1.28, '#38BDF8', '#F8FAFC', '66', { eyeCol: '#1D4ED8' });
+    } else if (id === 'cars_doc') {
+      drawPuzzleCar(cx, cy + 46, 1.3, '#1E3A8A', '#F8FAFC', '51', { eyeCol: '#38BDF8' });
+    } else if (id === 'cars_pitstop') {
+      drawPuzzleCar(cx - 82, cy + 48, 0.86, '#FACC15', '#16A34A', '', { eyeCol: '#78350F' });
+      drawPuzzleCar(cx + 96, cy + 54, 0.78, '#60A5FA', '#FFFFFF', '', { eyeCol: '#1E293B' });
+    } else if (id === 'cars_sfida') {
+      drawPuzzleCar(cx - 82, cy + 54, 0.86, '#DC2626', '#FACC15', '95', { spoiler: true, bolt: true });
+      drawPuzzleCar(cx + 88, cy + 44, 0.86, '#1E293B', '#38BDF8', '20', { spoiler: true, eyeCol: '#38BDF8' });
+    }
+
+    // Banner titolo in alto
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 148, y0 + 14, 296, 38, 19);
+    ctx.fill();
+    ctx.fillStyle = '#FEF08A';
+    ctx.font = 'bold 21px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${shapeDef.icon} ${shapeDef.label}`, cx, y0 + 34);
+  } else if (shapeDef.imgSrc) {
     // Sfondo radiale colorato + raggi + personaggio Disney / Marvel in alta nitidezza!
     const bgCols = shapeDef.bg || ['#FEF3C7', '#93C5FD'];
     const grad = ctx.createRadialGradient(cx, cy - 20, 20, cx, cy, Math.max(bw, bh) * 0.65);
@@ -22489,6 +22855,14 @@ const MEMORY_THEMES = {
     { id: 'mela',     emoji: '🍎', label: 'Mela' },
     { id: 'uva',      emoji: '🍇', label: 'Uva' },
     { id: 'gelato',   emoji: '🍦', label: 'Gelato' }
+  ],
+  cars: [
+    { id: 'saetta',     emoji: '🏎️', label: 'Saetta #95' },
+    { id: 'cricchetto', emoji: '🪝', label: 'Cricchetto' },
+    { id: 'sally',      emoji: '💎', label: 'Sally' },
+    { id: 'dochudson',  emoji: '🏆', label: 'Doc #51' },
+    { id: 'luigi',      emoji: '🛞', label: 'Luigi' },
+    { id: 'pistoncup',  emoji: '🏁', label: 'Piston Cup' }
   ]
 };
 
@@ -28913,6 +29287,134 @@ function buildTrue3DCartoonCharacter(hero, stageKey) {
 
   if (type === 'dragonball') {
     return buildDragonBall3DCharacter(hero, darkMat, whiteMat, goldMat, chromeMat);
+  }
+
+  // =========================================================================
+  // 0) CARS 3D — AUTO DA CORSA SCOLPITE AD ALTA DEFINIZIONE (Saetta #95, Cricchetto, Sally, Doc #51, Luigi, Guido, Jackson #20, Cruz #51!)
+  // =========================================================================
+  if (type === 'racecar') {
+    const carGrp = new THREE.Group();
+    carGrp.rotation.y = 0.48;
+    root.add(carGrp);
+
+    // Texture livrea 512×512 con fulmine giallo e numero di gara (95 / 51 / 20)
+    const carTexC = document.createElement('canvas');
+    carTexC.width = 512; carTexC.height = 512;
+    const cctx = carTexC.getContext('2d');
+    cctx.fillStyle = col1 || '#DC2626';
+    cctx.fillRect(0, 0, 512, 512);
+    if (id === 'saetta') {
+      cctx.fillStyle = '#FACC15';
+      cctx.beginPath();
+      cctx.moveTo(20, 290); cctx.lineTo(250, 175); cctx.lineTo(215, 265); cctx.lineTo(485, 220);
+      cctx.lineTo(240, 345); cctx.lineTo(270, 270); cctx.closePath();
+      cctx.fill();
+      cctx.fillStyle = '#FFFFFF';
+      cctx.font = 'bold 110px Fredoka, sans-serif';
+      cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+      cctx.strokeStyle = '#991B1B'; cctx.lineWidth = 10;
+      cctx.strokeText('95', 256, 265);
+      cctx.fillText('95', 256, 265);
+    } else if (id === 'dochudson' || id === 'cruz' || id === 'jackson') {
+      cctx.fillStyle = col2 || '#FFFFFF';
+      cctx.fillRect(0, 235, 512, 34);
+      cctx.font = 'bold 104px Fredoka, sans-serif';
+      cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+      cctx.fillText(id === 'jackson' ? '20' : '51', 256, 255);
+    }
+    const carTex = new THREE.CanvasTexture(carTexC);
+    carTex.encoding = THREE.sRGBEncoding;
+
+    const bodyM = c3Mat('#ffffff', {
+      map: carTex,
+      metalness: id === 'cricchetto' ? 0.12 : 0.62,
+      roughness: id === 'cricchetto' ? 0.78 : 0.16,
+      clearcoat: id === 'cricchetto' ? 0.08 : 1.0,
+      envMapIntensity: id === 'cricchetto' ? 0.35 : 1.15
+    });
+    const trimM = c3Mat(col2, { metalness: 0.72, roughness: 0.18, clearcoat: 0.95, envMapIntensity: 1.1 });
+    const tireM = c3Mat('#12151c', { roughness: 0.86, metalness: 0.04, envMapIntensity: 0.25 });
+
+    const isCompact = id === 'luigi' || id === 'guido';
+    const carLen = isCompact ? 1.38 : 1.98;
+    const carW = isCompact ? 0.96 : 1.12;
+    const wr = isCompact ? 0.22 : 0.25;
+    const wx = carW * 0.54;
+    const wz = carLen * 0.33;
+
+    // 4 Ruote da corsa ad alta definizione con ASSE X CORRETTO (rotolano perfettamente in avanti!)
+    [[-wx, -wz], [-wx, wz], [wx, -wz], [wx, wz]].forEach(([x, z]) => {
+      const wGrp = makeSculptedMonsterTire(wr, tireM, id === 'saetta' ? c3Mat('#dc2626', { metalness: 0.7 }) : trimM, chromeMat, x > 0);
+      wGrp.scale.set(0.82, 1, 1);
+      wGrp.position.set(x, wr, z);
+      carGrp.add(wGrp);
+      anim.wheels.push(wGrp);
+    });
+
+    // Scocca bassa sportiva scolpita + cofano affusolato + cabina aerodinamica
+    const chassis = addCast(carGrp, new THREE.Mesh(new THREE.BoxGeometry(carW, 0.36, carLen, 10, 4, 12), bodyM));
+    chassis.position.set(0, wr + 0.14, 0);
+
+    const hood = addCast(carGrp, new THREE.Mesh(new THREE.SphereGeometry(carW * 0.52, 36, 24), bodyM));
+    hood.scale.set(1.02, 0.42, (carLen * 0.52) / (carW * 0.52));
+    hood.position.set(0, wr + 0.28, carLen * 0.18);
+
+    const cabin = addCast(carGrp, new THREE.Mesh(new THREE.SphereGeometry(carW * 0.44, 40, 28), bodyM));
+    cabin.scale.set(0.98, 0.74, isCompact ? 1.15 : 1.32);
+    cabin.position.set(0, wr + 0.42, isCompact ? 0.0 : -0.1);
+
+    // Parabrezza lucido con GRANDI OCCHI ESPRESSIVI DI CARS!
+    const wind = new THREE.Mesh(
+      new THREE.SphereGeometry(carW * 0.435, 36, 24, -0.85, 1.7, 0.35, 0.95),
+      c3Mat('#e0f2fe', { clearcoat: 1.0, roughness: 0.06, envMapIntensity: 1.15 })
+    );
+    wind.rotation.y = Math.PI / 2;
+    wind.scale.set(0.98, 0.74, isCompact ? 1.16 : 1.33);
+    wind.position.set(0, wr + 0.43, isCompact ? 0.02 : -0.07);
+    carGrp.add(wind);
+
+    const eyeZ = isCompact ? 0.44 : 0.48;
+    addExpressiveEyes3D(carGrp, wr + 0.52, eyeZ, 0.17, 0.105, id === 'saetta' || id === 'sally' ? '#2563eb' : (id === 'cricchetto' ? '#16a34a' : '#1e293b'));
+
+    // Sorriso allegro sul paraurti anteriore + Fari LED!
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(carW * 0.92, 0.12, 0.12), id === 'cricchetto' ? chromeMat : bodyM);
+    bumper.position.set(0, wr + 0.06, carLen * 0.5);
+    carGrp.add(bumper);
+    addSmile3D(carGrp, wr + 0.11, carLen * 0.54, 0.14, '#ffffff');
+    [-carW * 0.34, carW * 0.34].forEach((hx) => {
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.085, 22, 16), c3Mat('#fef08a', { emissive: '#facc15', emissiveIntensity: 1.5 }));
+      hl.scale.set(1.2, 0.75, 0.55);
+      hl.position.set(hx, wr + 0.22, carLen * 0.49);
+      carGrp.add(hl);
+    });
+
+    // Accessori distintivi per ogni bolide di Cars!
+    if (id === 'saetta' || id === 'jackson' || id === 'cruz') {
+      const wing = addCast(carGrp, new THREE.Mesh(new THREE.BoxGeometry(carW * 1.02, 0.055, 0.22), id === 'jackson' ? trimM : bodyM));
+      wing.position.set(0, wr + 0.62, -carLen * 0.44);
+      [-carW * 0.36, carW * 0.36].forEach((sx) => {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.14), darkMat);
+        strut.position.set(sx, wr + 0.48, -carLen * 0.44);
+        carGrp.add(strut);
+      });
+    } else if (id === 'cricchetto') {
+      // Gru & Gancio traino posteriore di Cricchetto!
+      const crane = addCast(carGrp, new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.78, 16), chromeMat));
+      crane.position.set(0, wr + 0.64, -0.62);
+      crane.rotation.x = -0.62;
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 12, 24, Math.PI * 1.35), chromeMat);
+      hook.position.set(0, wr + 0.48, -0.96);
+      carGrp.add(hook);
+    } else if (id === 'guido') {
+      // Forche anteriori del carrello elevatore di Guido!
+      [-0.22, 0.22].forEach((fx) => {
+        const fork = addCast(carGrp, new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.52), chromeMat));
+        fork.position.set(fx, wr + 0.02, carLen * 0.66);
+      });
+    }
+
+    anim.head = carGrp;
+    return { root, anim };
   }
 
   // =========================================================================
