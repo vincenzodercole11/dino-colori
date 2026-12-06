@@ -4742,6 +4742,10 @@ function selectCartoonShow(showKey, announce = true) {
   if (headingEl) headingEl.textContent = `${show.icon} ${show.title}`;
   if (subtitleEl) subtitleEl.textContent = show.subtitle;
 
+  document.querySelectorAll('#panel-cartoni .cartoni-fs-show-pill').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.fsCartoon === `cartoni-${show.key}`);
+  });
+
   // Reset queue for this show
   cartoonMissionQueue = [];
 
@@ -5280,6 +5284,21 @@ document.addEventListener('DOMContentLoaded', () => {
       startNewCartoonMission(true);
     });
   }
+
+  document.querySelectorAll('.cartoni-fs-show-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetSubKey = btn.dataset.fsCartoon;
+      if (!targetSubKey) return;
+      const wasInFs = Boolean(activeUniversalFsPanel);
+      selectSubmenuItem('cartoni', targetSubKey, true);
+      if (wasInFs) {
+        const nextPanel = document.querySelector('.activity-panel.is-visible');
+        if (nextPanel && nextPanel !== activeUniversalFsPanel) {
+          openActiveGameFullscreen(nextPanel);
+        }
+      }
+    });
+  });
 
   // Attività 7: Mano Libera Magica (10 Effetti + 20 Sfondi)
   initFreehandMagicStage();
@@ -10795,6 +10814,8 @@ function syncUniversalFullscreenOrientation() {
 
   const vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 390;
   const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 844;
+  const isWideDesktop = vw >= 900 && vw > vh;
+  if (btnRotate) btnRotate.hidden = isWideDesktop;
 
   if (ufsWantLandscape) {
     document.body.classList.add('ufs-landscape-layout');
@@ -10835,8 +10856,18 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     exitUniversalGameFullscreen(false);
   }
 
+  const isScrollableCardPanel = [
+    'panel-cartoni',
+    'panel-spidey',
+    'panel-animali',
+    'panel-esplora',
+    'panel-mescola',
+    'panel-uova'
+  ].includes(panel.id);
+
   activeUniversalFsPanel = panel;
-  ufsWantLandscape = true; // Ruota subito in Orizzontale per massimizzare il campo di gioco!
+  // I pannelli a schede (Cartoni, Spidey, Animali, Dinosauri) restano verticali su smartphone; i campi di gioco ruotano in orizzontale!
+  ufsWantLandscape = !isScrollableCardPanel;
   document.body.classList.add('game-panel-fs-active');
   panel.classList.add('is-game-fullscreen');
 
@@ -10853,14 +10884,14 @@ function openActiveGameFullscreen(specificPanelEl = null) {
       const p = reqFs.call(panel, { navigationUI: 'hide' });
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          if (ufsWantLandscape && screen.orientation && typeof screen.orientation.lock === 'function') {
             screen.orientation.lock('landscape').catch(() => {});
           }
           syncUniversalFullscreenOrientation();
         }).catch(() => {});
       }
     } catch (_) {}
-  } else if (screen.orientation && typeof screen.orientation.lock === 'function') {
+  } else if (ufsWantLandscape && screen.orientation && typeof screen.orientation.lock === 'function') {
     try {
       screen.orientation.lock('landscape').catch(() => {});
     } catch (_) {}

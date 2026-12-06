@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=6" />
+  <link rel="stylesheet" href="index.css?v=7" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -516,6 +516,13 @@
           <p>Scopri tutti i 24 eroi e birbanti buffi: Spidey, Iron Man, Capitan America, La Cosa, Groot, Goblin, Venom e tanti altri!</p>
         </div>
 
+        <div class="cartoni-fs-show-bar" role="group" aria-label="Cambia cartone a schermo intero">
+          <button type="button" class="cartoni-fs-show-pill is-active" data-fs-cartoon="cartoni-spidey">🕷️ Spidey</button>
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-blaze">🔥 Blaze</button>
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-paw">🐾 PAW Patrol</button>
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-pjmasks">🦉 PJ Masks</button>
+        </div>
+
         <div class="animal-toolbar">
           <div class="animal-submode-tabs" role="group" aria-label="Modalità Squadra Spidey">
             <button type="button" class="template-pill is-active" id="btn-spidey-mode-team">
@@ -648,6 +655,13 @@
         <div class="section-intro">
           <h2 id="heading-cartoni">Blaze e le Mega Macchine!</h2>
           <p id="cartoni-intro-subtitle">Scopri i personaggi, i loro colori e attiva i super poteri con un tocco!</p>
+        </div>
+
+        <div class="cartoni-fs-show-bar" role="group" aria-label="Cambia cartone a schermo intero">
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-spidey">🕷️ Spidey</button>
+          <button type="button" class="cartoni-fs-show-pill is-active" data-fs-cartoon="cartoni-blaze">🔥 Blaze</button>
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-paw">🐾 PAW Patrol</button>
+          <button type="button" class="cartoni-fs-show-pill" data-fs-cartoon="cartoni-pjmasks">🦉 PJ Masks</button>
         </div>
 
         <div class="animal-toolbar">
@@ -1304,6 +1318,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
