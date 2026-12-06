@@ -834,11 +834,32 @@ function announcePanelIntro(panelId) {
   }
 }
 
+let continuousGameTimer = null;
+
+function clearContinuousGameTimer() {
+  if (continuousGameTimer) {
+    clearTimeout(continuousGameTimer);
+    continuousGameTimer = null;
+  }
+}
+
+function scheduleContinuousAdvance(panelId, delayMs, advanceFn) {
+  clearContinuousGameTimer();
+  continuousGameTimer = setTimeout(() => {
+    continuousGameTimer = null;
+    const panel = document.getElementById(`panel-${panelId}`);
+    if (panel && panel.classList.contains('is-visible')) {
+      advanceFn();
+    }
+  }, delayMs);
+}
+
 function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   const world = MENU_WORLDS[worldKey];
   if (!world) return;
   const item = world.items.find((it) => it.key === subItemKey) || world.items[0];
 
+  clearContinuousGameTimer();
   stopRealAnimalSound();
   if (item.panel !== 'corsa' && typeof pauseRunnerGame === 'function') {
     pauseRunnerGame();
@@ -1498,6 +1519,9 @@ function handleEggChoice(chosenKey, btnEl, ev) {
     if (!eggRoundSolved) {
       eggRoundSolved = true;
       addStar(1);
+      scheduleContinuousAdvance('uova', 2000, () => {
+        if (eggRoundSolved) startNewEggRound(true);
+      });
     }
   } else {
     btnEl.classList.remove('gentle-wiggle');
@@ -2201,6 +2225,9 @@ function handleAnimalChoice(chosenAnimal, btnEl, ev) {
     spawnSparkle(ev.clientX, ev.clientY, chosenAnimal.emoji);
     if (!wasAlreadySolved) {
       addStar(1);
+      scheduleContinuousAdvance('animali', 2400, () => {
+        if (animalRoundSolved) startNewAnimalRound(true);
+      });
     }
 
     playRealAnimalSound(chosenAnimal, btnEl, () => {
@@ -3859,6 +3886,9 @@ function handleSpideyMissionChoice(chosenHero, btnEl, ev) {
       document.getElementById('spidey-missions-count').textContent = String(spideyMissionsCompleted);
       saveAppProgress();
       addStar(1);
+      scheduleContinuousAdvance('spidey', 2200, () => {
+        if (spideyMissionSolved) startNewSpideyMission(true);
+      });
     }
   } else {
     btnEl.classList.remove('gentle-wiggle');
@@ -5013,6 +5043,9 @@ function handleCartoonMissionChoice(chosenHero, btnEl, ev) {
       if (countEl) countEl.textContent = String(cartoonMissionsCompleted);
       saveAppProgress();
       addStar(1);
+      scheduleContinuousAdvance('cartoni', 2200, () => {
+        if (cartoonMissionSolved) startNewCartoonMission(true);
+      });
     }
   } else {
     btnEl.classList.remove('gentle-wiggle');
@@ -13248,6 +13281,13 @@ function celebrateCompletedPuzzle() {
     });
   }
   ensurePuzzleLoop();
+  scheduleContinuousAdvance('puzzle', 2600, () => {
+    if (!puzCompletedOnce) return;
+    const curIdx = PUZZLE_SHAPES.findIndex((s) => s.id === puzShapeId);
+    puzShapeId = PUZZLE_SHAPES[(curIdx + 1) % PUZZLE_SHAPES.length].id;
+    renderPuzzleShapesStripDOM();
+    rebuildActivePuzzle();
+  });
 }
 
 function getPuzzleMagnetMetrics(p) {
@@ -15396,20 +15436,13 @@ function handleGrafiaPointer(ev, isStart) {
         if (isFirstTime) {
           addStar(1);
         }
-        // In modalità schermo intero (solo grafo + colori), passa automaticamente al prossimo simbolo dopo la festa!
-        if (activeUniversalFsPanel && activeUniversalFsPanel.id === 'panel-grafia') {
-          const completedIdx = grafiaCurrentIdx;
-          setTimeout(() => {
-            if (
-              grafiaLetterDone &&
-              grafiaCurrentIdx === completedIdx &&
-              activeUniversalFsPanel &&
-              activeUniversalFsPanel.id === 'panel-grafia'
-            ) {
-              selectGrafiaLetter(grafiaCurrentIdx + 1, true);
-            }
-          }, 1800);
-        }
+        // Continuous Game: dopo i festeggiamenti passa automaticamente alla lettera o numero successivo!
+        const completedIdx = grafiaCurrentIdx;
+        scheduleContinuousAdvance('grafia', 1800, () => {
+          if (grafiaLetterDone && grafiaCurrentIdx === completedIdx) {
+            selectGrafiaLetter(grafiaCurrentIdx + 1, true);
+          }
+        });
       } else {
         // Passa al tratto successivo con un trillo incoraggiante
         playSfxTone(783.99, 0, 0.2);
