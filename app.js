@@ -558,8 +558,22 @@ const MENU_WORLDS = {
   canzoni: {
     key: 'canzoni',
     icon: '🎵',
-    title: 'Musica: 12 Canzoni e Pulsantiera DJ',
+    title: 'Musica: Pianoforte, Pulsantiera DJ e Canzoni',
     items: [
+      {
+        key: 'canzoni-pianoforte',
+        icon: '🎹',
+        label: 'Solo Pianoforte',
+        badge: '37 Tasti + 10 FX',
+        panel: 'pianoforte'
+      },
+      {
+        key: 'canzoni-pulsantiera',
+        icon: '🎛️',
+        label: 'Pulsantiera DJ',
+        badge: '32 Suoni + 5 Loop',
+        panel: 'soundboard'
+      },
       {
         key: 'canzoni-tutte',
         icon: '🎵',
@@ -567,13 +581,6 @@ const MENU_WORLDS = {
         badge: 'Clic & Play',
         panel: 'canzoni',
         onActivate: (announce) => applyKidsSongsCategory('tutte', announce)
-      },
-      {
-        key: 'canzoni-pulsantiera',
-        icon: '🎛️',
-        label: 'Pulsantiera DJ',
-        badge: '32 Suoni + 5 Beat',
-        panel: 'soundboard'
       },
       {
         key: 'canzoni-fattoria',
@@ -593,9 +600,9 @@ const MENU_WORLDS = {
       }
     ],
     quickChips: [
-      { label: '🎛️ Pulsantiera DJ (32 Suoni)', run: () => { selectSubmenuItem('canzoni', 'canzoni-pulsantiera', true); } },
+      { label: '🎹 Solo Pianoforte (37 Tasti)', run: () => { selectSubmenuItem('canzoni', 'canzoni-pianoforte', true); } },
+      { label: '🎛️ Pulsantiera DJ (5 Loop)', run: () => { selectSubmenuItem('canzoni', 'canzoni-pulsantiera', true); } },
       { label: '🏡 Vecchia Fattoria', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('fattoria', true); } },
-      { label: '🍉 Cocomero Tondo', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('cocomero', true); } },
       { label: '🦈 Squalo Bebè', run: () => { selectSubmenuItem('canzoni', 'canzoni-tutte', false); clickAndPlayKidsSong('squalo', true); } }
     ]
   },
@@ -704,7 +711,7 @@ const lastSubItemByWorld = {
   dinosauri: 'esplora',
   arte: 'mescola',
   puzzle: 'magneti',
-  canzoni: 'canzoni-tutte',
+  canzoni: 'canzoni-pianoforte',
   cartoni: 'cartoni-spidey',
   sport: 'sport-bowling'
 };
@@ -762,6 +769,9 @@ function announcePanelIntro(panelId) {
   } else if (panelId === 'magneti') {
     if (typeof drawMagnetiBoard === 'function') drawMagnetiBoard();
     speakItalian('Lavagna magnetica! Scegli tra trenta magneti colorati e attaccali con un bel clic!');
+  } else if (panelId === 'pianoforte') {
+    if (typeof scrollPianoToOctave === 'function') scrollPianoToOctave('mid');
+    speakItalian('Solo Pianoforte! Suona sui trentasette tasti reali e mescola fino a dieci effetti!');
   }
 }
 
@@ -831,6 +841,10 @@ function selectSubmenuItem(worldKey, subItemKey, announce = true) {
   } else if (item.panel === 'magneti') {
     setTimeout(() => {
       if (typeof drawMagnetiBoard === 'function') drawMagnetiBoard();
+    }, 30);
+  } else if (item.panel === 'pianoforte') {
+    setTimeout(() => {
+      if (typeof scrollPianoToOctave === 'function') scrollPianoToOctave('mid');
     }, 30);
   } else if (item.panel === 'corsa') {
     drawRunnerSceneFrame();
@@ -5545,6 +5559,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSoundboardGame();
   initSportAvatarCreator();
   initMagnetiBoardGame();
+  initSoloPianoGame();
 
   // Modalità Tutto Schermo Universale per tutti i giochi + Blocco Zoom Web!
   initUniversalGameFullscreen();
@@ -11125,6 +11140,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-spidey',
     'panel-grafia',
     'panel-soundboard',
+    'panel-pianoforte',
     'panel-sport-avatar',
     'panel-magneti',
     'panel-animali',
@@ -18054,3 +18070,539 @@ function initMagnetiBoardGame() {
   updateMagnetiCountBadge();
   drawMagnetiBoard();
 }
+
+/* ==========================================================================
+   ATTIVITÀ 16: 🎹 Solo Pianoforte Reale (37 Tasti + Interpolazione 10 Effetti)
+   ========================================================================== */
+
+const PIANO_FX_LIST = [
+  { id: 'piano',     name: 'Pianoforte', emoji: '🎹', color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.42)',  defaultVal: 85 },
+  { id: 'arpa',      name: 'Arpa',       emoji: '🎸', color: '#FBBF24', glow: 'rgba(251, 191, 36, 0.42)',  defaultVal: 0  },
+  { id: 'organo',    name: 'Organo',     emoji: '🎺', color: '#FB923C', glow: 'rgba(251, 146, 60, 0.42)',  defaultVal: 0  },
+  { id: 'carillon',  name: 'Carillon',   emoji: '🔔', color: '#F472B6', glow: 'rgba(244, 114, 182, 0.42)', defaultVal: 0  },
+  { id: 'synth',     name: 'Synth',      emoji: '🚀', color: '#A855F7', glow: 'rgba(168, 85, 247, 0.42)',  defaultVal: 0  },
+  { id: 'eco',       name: 'Eco Delay',  emoji: '🌊', color: '#22D3EE', glow: 'rgba(34, 211, 238, 0.42)',  defaultVal: 0  },
+  { id: 'riverbero', name: 'Riverbero',  emoji: '🏛️', color: '#818CF8', glow: 'rgba(129, 140, 248, 0.42)', defaultVal: 0  },
+  { id: 'chorus',    name: 'Chorus',     emoji: '✨', color: '#34D399', glow: 'rgba(52, 211, 153, 0.42)',  defaultVal: 0  },
+  { id: 'vibrato',   name: 'Vibrato',    emoji: '🌀', color: '#F43F5E', glow: 'rgba(244, 63, 94, 0.42)',   defaultVal: 0  },
+  { id: 'brillo',    name: 'Brillo Wah', emoji: '⚡', color: '#FACC15', glow: 'rgba(250, 204, 21, 0.42)',  defaultVal: 0  }
+];
+
+const PIANO_PRESETS = {
+  pure:  { piano: 90, arpa: 0,  organo: 0,  carillon: 0,  synth: 0,  eco: 0,  riverbero: 0,  chorus: 0,  vibrato: 0,  brillo: 0  },
+  magic: { piano: 70, arpa: 55, organo: 0,  carillon: 60, synth: 0,  eco: 0,  riverbero: 55, chorus: 0,  vibrato: 0,  brillo: 0  },
+  space: { piano: 45, arpa: 0,  organo: 40, carillon: 50, synth: 65, eco: 65, riverbero: 70, chorus: 55, vibrato: 45, brillo: 0  },
+  all10: { piano: 75, arpa: 50, organo: 45, carillon: 55, synth: 50, eco: 55, riverbero: 65, chorus: 60, vibrato: 40, brillo: 70 }
+};
+
+const PIANO_NOTE_NAMES_IT = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+const PIANO_BLACK_SEMIS = new Set([1, 3, 6, 8, 10]);
+
+// Mappa tastiera PC (2 ottave centrali Do4..Mi5)
+const PIANO_PC_KEYMAP = {
+  a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66, g: 67, y: 68, h: 69, u: 70, j: 71,
+  k: 72, o: 73, l: 74, p: 75, ';': 76
+};
+
+const pianoState = {
+  keys: [], // 37 tasti reali: MIDI 48 (Do3) .. 84 (Do6)
+  fx: Object.fromEntries(PIANO_FX_LIST.map((f) => [f.id, f.defaultVal])),
+  morph: 0,
+  busReady: false,
+  masterComp: null,
+  delayNode: null,
+  delayFeedback: null,
+  delayWet: null,
+  reverbNode: null,
+  reverbWet: null,
+  pointerDown: false,
+  lastGlissMidi: null
+};
+
+function buildPiano37Keys() {
+  const keys = [];
+  let whiteIdx = 0;
+  for (let midi = 48; midi <= 84; midi++) {
+    const semi = midi % 12;
+    const oct = Math.floor(midi / 12) - 1;
+    const isBlack = PIANO_BLACK_SEMIS.has(semi);
+    const label = `${PIANO_NOTE_NAMES_IT[semi]}${oct}`;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const pcKey = Object.keys(PIANO_PC_KEYMAP).find((k) => PIANO_PC_KEYMAP[k] === midi) || '';
+    keys.push({
+      midi,
+      semi,
+      oct,
+      isBlack,
+      label,
+      freq,
+      whiteIdx,
+      pcKey: pcKey ? pcKey.toUpperCase() : ''
+    });
+    if (!isBlack) whiteIdx += 1;
+  }
+  return keys; // 22 bianchi + 15 neri = 37 tasti reali
+}
+
+function ensurePianoAudioBus(ctx) {
+  if (pianoState.busReady && pianoState.masterComp && pianoState.masterComp.context === ctx) {
+    return;
+  }
+  try {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-14, ctx.currentTime);
+    comp.knee.setValueAtTime(18, ctx.currentTime);
+    comp.ratio.setValueAtTime(6, ctx.currentTime);
+    comp.attack.setValueAtTime(0.005, ctx.currentTime);
+    comp.release.setValueAtTime(0.18, ctx.currentTime);
+    comp.connect(ctx.destination);
+
+    // Delay / Eco stereo-like feedback bus
+    const delay = ctx.createDelay(1.2);
+    delay.delayTime.setValueAtTime(0.28, ctx.currentTime);
+    const fb = ctx.createGain();
+    fb.gain.setValueAtTime(0.36, ctx.currentTime);
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = 'lowpass';
+    delayFilter.frequency.setValueAtTime(2800, ctx.currentTime);
+    const delayWet = ctx.createGain();
+    delayWet.gain.setValueAtTime(0, ctx.currentTime);
+
+    delay.connect(delayFilter);
+    delayFilter.connect(fb);
+    fb.connect(delay);
+    delayFilter.connect(delayWet);
+    delayWet.connect(comp);
+
+    // Riverbero sala (Convolver con impulso sintetico caldo)
+    const revLen = Math.floor(ctx.sampleRate * 1.6);
+    const revBuf = ctx.createBuffer(2, revLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = revBuf.getChannelData(ch);
+      for (let i = 0; i < revLen; i++) {
+        const decay = Math.pow(1 - i / revLen, 2.7);
+        data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+      }
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = revBuf;
+    const revWet = ctx.createGain();
+    revWet.gain.setValueAtTime(0, ctx.currentTime);
+    conv.connect(revWet);
+    revWet.connect(comp);
+
+    pianoState.masterComp = comp;
+    pianoState.delayNode = delay;
+    pianoState.delayFeedback = fb;
+    pianoState.delayWet = delayWet;
+    pianoState.reverbNode = conv;
+    pianoState.reverbWet = revWet;
+    pianoState.busReady = true;
+    syncPianoAuxBusGains(ctx);
+  } catch (_) {}
+}
+
+function syncPianoAuxBusGains(ctx) {
+  if (!pianoState.busReady || !ctx) return;
+  const now = ctx.currentTime;
+  const ecoAmt = (pianoState.fx.eco || 0) / 100;
+  const revAmt = (pianoState.fx.riverbero || 0) / 100;
+  if (pianoState.delayWet) {
+    pianoState.delayWet.gain.setTargetAtTime(ecoAmt * 0.52, now, 0.03);
+  }
+  if (pianoState.delayFeedback) {
+    pianoState.delayFeedback.gain.setTargetAtTime(0.18 + ecoAmt * 0.36, now, 0.03);
+  }
+  if (pianoState.reverbWet) {
+    pianoState.reverbWet.gain.setTargetAtTime(revAmt * 0.65, now, 0.03);
+  }
+}
+
+function playPianoRealNote(keyObj) {
+  if (!keyObj) return;
+
+  const displayEl = document.getElementById('piano-note-display');
+  if (displayEl) {
+    displayEl.textContent = `🎵 Nota: ${keyObj.label} (${Math.round(keyObj.freq)} Hz)`;
+  }
+
+  if (!sfxEnabled) return;
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    ensurePianoAudioBus(ctx);
+    syncPianoAuxBusGains(ctx);
+
+    const now = ctx.currentTime;
+    const fx = pianoState.fx;
+
+    // Pesi normalizzati dei 5 timbri (se tutti a 0, fallback delicato su piano)
+    let wPiano = (fx.piano || 0) / 100;
+    const wArpa = (fx.arpa || 0) / 100;
+    const wOrgano = (fx.organo || 0) / 100;
+    const wCarillon = (fx.carillon || 0) / 100;
+    const wSynth = (fx.synth || 0) / 100;
+    const totalTimbre = wPiano + wArpa + wOrgano + wCarillon + wSynth;
+    if (totalTimbre < 0.05) wPiano = 0.7;
+    const norm = Math.max(1, totalTimbre * 0.72);
+
+    const chorusAmt = (fx.chorus || 0) / 100;
+    const vibratoAmt = (fx.vibrato || 0) / 100;
+    const brilloAmt = (fx.brillo || 0) / 100;
+
+    // Nodo filtro + uscita voce
+    const voiceFilter = ctx.createBiquadFilter();
+    voiceFilter.type = 'lowpass';
+    const baseCut = Math.min(14000, keyObj.freq * (4.5 + brilloAmt * 11));
+    voiceFilter.frequency.setValueAtTime(baseCut, now);
+    if (brilloAmt > 0.05) {
+      voiceFilter.Q.setValueAtTime(1.2 + brilloAmt * 7.5, now);
+      voiceFilter.frequency.exponentialRampToValueAtTime(Math.max(420, keyObj.freq * 2.1), now + 0.55);
+    } else {
+      voiceFilter.Q.setValueAtTime(0.8, now);
+    }
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.setValueAtTime(0.001, now);
+    voiceGain.gain.linearRampToValueAtTime(0.42 / norm, now + 0.012);
+    const dur = 1.05 + wOrgano * 0.45 + wCarillon * 0.35;
+    voiceGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+    voiceFilter.connect(voiceGain);
+    voiceGain.connect(pianoState.masterComp || ctx.destination);
+    if (pianoState.delayNode && (fx.eco || 0) > 0) voiceGain.connect(pianoState.delayNode);
+    if (pianoState.reverbNode && (fx.riverbero || 0) > 0) voiceGain.connect(pianoState.reverbNode);
+
+    // LFO Vibrato condiviso sulla nota (se attivo)
+    let vibOsc = null;
+    let vibGain = null;
+    if (vibratoAmt > 0.04) {
+      vibOsc = ctx.createOscillator();
+      vibGain = ctx.createGain();
+      vibOsc.type = 'sine';
+      vibOsc.frequency.setValueAtTime(5.2 + vibratoAmt * 2.4, now);
+      vibGain.gain.setValueAtTime(keyObj.freq * 0.018 * vibratoAmt, now);
+      vibOsc.connect(vibGain);
+      vibOsc.start(now);
+      vibOsc.stop(now + dur + 0.05);
+    }
+
+    const addLayer = (type, freqMult, detuneCents, gainAmp, layerDur) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(keyObj.freq * freqMult, now);
+      if (detuneCents) osc.detune.setValueAtTime(detuneCents, now);
+      if (vibGain) vibGain.connect(osc.frequency);
+
+      g.gain.setValueAtTime(gainAmp, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + layerDur);
+      osc.connect(g);
+      g.connect(voiceFilter);
+      osc.start(now);
+      osc.stop(now + layerDur + 0.04);
+    };
+
+    // 1) Pianoforte Gran Coda caldo
+    if (wPiano > 0.02) {
+      addLayer('triangle', 1, 0, 0.58 * wPiano, 0.95);
+      addLayer('sine', 2, 1.5, 0.22 * wPiano, 0.52);
+      addLayer('sine', 3, -1.5, 0.09 * wPiano, 0.28);
+    }
+    // 2) Arpa pizzicata brillante
+    if (wArpa > 0.02) {
+      addLayer('sawtooth', 1, 0, 0.34 * wArpa, 0.42);
+      addLayer('triangle', 2, 3, 0.28 * wArpa, 0.26);
+    }
+    // 3) Organo magico (armoniche ricche)
+    if (wOrgano > 0.02) {
+      addLayer('sine', 1, 0, 0.36 * wOrgano, 1.35);
+      addLayer('sine', 2, 0, 0.26 * wOrgano, 1.25);
+      addLayer('square', 0.5, 0, 0.12 * wOrgano, 1.15);
+    }
+    // 4) Carillon / Campane cristalline
+    if (wCarillon > 0.02) {
+      addLayer('sine', 2, 0, 0.32 * wCarillon, 1.1);
+      addLayer('sine', 3.98, 4, 0.18 * wCarillon, 0.72);
+    }
+    // 5) Synth Spaziale
+    if (wSynth > 0.02) {
+      addLayer('sawtooth', 1, -7, 0.26 * wSynth, 0.85);
+      addLayer('sawtooth', 1, 7, 0.26 * wSynth, 0.85);
+    }
+    // 8) Chorus (raddoppio detunato morbido)
+    if (chorusAmt > 0.04) {
+      addLayer('triangle', 1, -13 * chorusAmt, 0.24 * chorusAmt, 0.95);
+      addLayer('triangle', 1, 13 * chorusAmt, 0.24 * chorusAmt, 0.95);
+    }
+  } catch (_) {}
+}
+
+function updatePianoFxUI() {
+  let activeCount = 0;
+  PIANO_FX_LIST.forEach((fx) => {
+    const val = Math.round(pianoState.fx[fx.id] || 0);
+    if (val > 0) activeCount += 1;
+    const card = document.getElementById(`piano-fx-card-${fx.id}`);
+    if (!card) return;
+    card.classList.toggle('is-on', val > 0);
+    const pctEl = card.querySelector('.piano-fx-pct');
+    if (pctEl) pctEl.textContent = `${val}%`;
+    const rangeEl = card.querySelector('.piano-fx-range');
+    if (rangeEl && Number(rangeEl.value) !== val) rangeEl.value = String(val);
+    const toggleBtn = card.querySelector('.piano-fx-toggle');
+    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', val > 0 ? 'true' : 'false');
+  });
+
+  const badge = document.getElementById('piano-fx-active-badge');
+  if (badge) {
+    badge.innerHTML = `Effetti attivi: <strong>${activeCount} / 10</strong>`;
+  }
+}
+
+function applyPianoPreset(presetKey) {
+  const preset = PIANO_PRESETS[presetKey];
+  if (!preset) return;
+  PIANO_FX_LIST.forEach((fx) => {
+    pianoState.fx[fx.id] = preset[fx.id] ?? 0;
+  });
+  document.querySelectorAll('[data-piano-preset]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.pianoPreset === presetKey);
+  });
+  const morphVal = presetKey === 'pure' ? 0 : presetKey === 'magic' ? 35 : presetKey === 'space' ? 70 : 100;
+  pianoState.morph = morphVal;
+  const slider = document.getElementById('piano-morph-slider');
+  const valEl = document.getElementById('piano-morph-value');
+  if (slider) slider.value = String(morphVal);
+  if (valEl) valEl.textContent = `${morphVal}%`;
+  updatePianoFxUI();
+}
+
+function applyPianoMorphInterpolation(pct) {
+  const t = Math.max(0, Math.min(1, pct / 100));
+  pianoState.morph = Math.round(pct);
+  const valEl = document.getElementById('piano-morph-value');
+  if (valEl) valEl.textContent = `${pianoState.morph}%`;
+
+  // Interpolazione continua a 3 tappe: Pure (0) -> Magic (0.35) -> Space (0.70) -> All 10 FX (1.0)
+  let a, b, localT;
+  if (t <= 0.35) {
+    a = PIANO_PRESETS.pure; b = PIANO_PRESETS.magic; localT = t / 0.35;
+  } else if (t <= 0.7) {
+    a = PIANO_PRESETS.magic; b = PIANO_PRESETS.space; localT = (t - 0.35) / 0.35;
+  } else {
+    a = PIANO_PRESETS.space; b = PIANO_PRESETS.all10; localT = (t - 0.7) / 0.3;
+  }
+
+  PIANO_FX_LIST.forEach((fx) => {
+    const va = a[fx.id] || 0;
+    const vb = b[fx.id] || 0;
+    pianoState.fx[fx.id] = Math.round(va + (vb - va) * localT);
+  });
+
+  document.querySelectorAll('[data-piano-preset]').forEach((btn) => btn.classList.remove('is-active'));
+  updatePianoFxUI();
+}
+
+function scrollPianoToOctave(pos = 'mid') {
+  const scrollEl = document.getElementById('piano-keyboard-scroll');
+  if (!scrollEl) return;
+  const maxScroll = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
+  if (pos === 'low') scrollEl.scrollTo({ left: 0, behavior: 'smooth' });
+  else if (pos === 'high') scrollEl.scrollTo({ left: maxScroll, behavior: 'smooth' });
+  else scrollEl.scrollTo({ left: Math.round(maxScroll * 0.45), behavior: 'smooth' });
+
+  ['low', 'mid', 'high'].forEach((k) => {
+    const btn = document.getElementById(`btn-piano-oct-${k}`);
+    if (btn) btn.classList.toggle('is-active', k === pos);
+  });
+}
+
+function triggerPianoKeyElement(keyEl, keyObj) {
+  if (!keyEl || !keyObj) return;
+  keyEl.classList.add('is-pressed');
+  playPianoRealNote(keyObj);
+  setTimeout(() => keyEl.classList.remove('is-pressed'), 210);
+}
+
+function renderPianoFxRack() {
+  const grid = document.getElementById('piano-fx-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  PIANO_FX_LIST.forEach((fx) => {
+    const card = document.createElement('div');
+    card.className = 'piano-fx-card';
+    card.id = `piano-fx-card-${fx.id}`;
+    card.style.setProperty('--fx-color', fx.color);
+    card.style.setProperty('--fx-glow', fx.glow);
+
+    card.innerHTML = `
+      <button type="button" class="piano-fx-toggle" id="btn-piano-fx-${fx.id}" aria-pressed="${fx.defaultVal > 0 ? 'true' : 'false'}">
+        <span class="piano-fx-name">${fx.emoji} ${fx.name}</span>
+        <span class="piano-fx-pct">${fx.defaultVal}%</span>
+      </button>
+      <input
+        type="range"
+        class="piano-fx-range"
+        id="range-piano-fx-${fx.id}"
+        min="0"
+        max="100"
+        value="${fx.defaultVal}"
+        aria-label="Intensità effetto ${fx.name}"
+      />
+    `;
+
+    card.querySelector(`#btn-piano-fx-${fx.id}`).addEventListener('click', () => {
+      pianoState.fx[fx.id] = (pianoState.fx[fx.id] || 0) > 0 ? 0 : 70;
+      document.querySelectorAll('[data-piano-preset]').forEach((b) => b.classList.remove('is-active'));
+      updatePianoFxUI();
+    });
+
+    card.querySelector(`#range-piano-fx-${fx.id}`).addEventListener('input', (e) => {
+      pianoState.fx[fx.id] = Number(e.target.value);
+      document.querySelectorAll('[data-piano-preset]').forEach((b) => b.classList.remove('is-active'));
+      updatePianoFxUI();
+    });
+
+    grid.appendChild(card);
+  });
+
+  updatePianoFxUI();
+}
+
+function renderPianoKeyboard() {
+  const kb = document.getElementById('piano-keyboard');
+  if (!kb) return;
+  kb.innerHTML = '';
+
+  pianoState.keys = buildPiano37Keys();
+  const whiteCount = pianoState.keys.filter((k) => !k.isBlack).length; // 22
+
+  // 1) Prima i 22 tasti bianchi
+  pianoState.keys.filter((k) => !k.isBlack).forEach((k) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `piano-key-white${k.semi === 0 ? ' is-c-note' : ''}`;
+    btn.id = `piano-key-${k.midi}`;
+    btn.dataset.midi = String(k.midi);
+    btn.setAttribute('aria-label', `Tasto ${k.label}`);
+    btn.innerHTML = `<span class="piano-key-label">${k.label}</span>${k.pcKey ? `<span class="piano-key-hint">${k.pcKey}</span>` : ''}`;
+    kb.appendChild(btn);
+  });
+
+  // 2) Poi i 15 tasti neri posizionati esattamente tra i tasti bianchi
+  pianoState.keys.filter((k) => k.isBlack).forEach((k) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'piano-key-black';
+    btn.id = `piano-key-${k.midi}`;
+    btn.dataset.midi = String(k.midi);
+    btn.style.left = `calc((${k.whiteIdx} * (100% / ${whiteCount})) - ((100% / ${whiteCount}) * 0.32))`;
+    btn.setAttribute('aria-label', `Tasto ${k.label}`);
+    btn.innerHTML = `<span class="piano-key-label">${k.label.replace(/\d+$/, '')}</span>`;
+    kb.appendChild(btn);
+  });
+
+  // Gestione polyphonic touch + glissando fluida su tutti i 37 tasti
+  const getKeyFromPoint = (clientX, clientY) => {
+    const el = document.elementFromPoint(clientX, clientY);
+    if (!el) return null;
+    const keyBtn = el.closest('.piano-key-black, .piano-key-white');
+    if (!keyBtn || !kb.contains(keyBtn)) return null;
+    const midi = Number(keyBtn.dataset.midi);
+    const keyObj = pianoState.keys.find((k) => k.midi === midi);
+    return keyObj ? { keyBtn, keyObj } : null;
+  };
+
+  kb.addEventListener('pointerdown', (e) => {
+    const found = getKeyFromPoint(e.clientX, e.clientY);
+    if (!found) return;
+    e.preventDefault();
+    pianoState.pointerDown = true;
+    pianoState.lastGlissMidi = found.keyObj.midi;
+    triggerPianoKeyElement(found.keyBtn, found.keyObj);
+  });
+
+  kb.addEventListener('pointermove', (e) => {
+    if (!pianoState.pointerDown) return;
+    const found = getKeyFromPoint(e.clientX, e.clientY);
+    if (!found || found.keyObj.midi === pianoState.lastGlissMidi) return;
+    pianoState.lastGlissMidi = found.keyObj.midi;
+    triggerPianoKeyElement(found.keyBtn, found.keyObj);
+  });
+
+  const endPianoPointer = () => {
+    pianoState.pointerDown = false;
+    pianoState.lastGlissMidi = null;
+  };
+  window.addEventListener('pointerup', endPianoPointer);
+  window.addEventListener('pointercancel', endPianoPointer);
+}
+
+function initSoloPianoGame() {
+  if (!document.getElementById('piano-keyboard')) return;
+
+  renderPianoFxRack();
+  renderPianoKeyboard();
+
+  // Preset rapidi
+  document.querySelectorAll('[data-piano-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyPianoPreset(btn.dataset.pianoPreset);
+    });
+  });
+
+  // Slider Morph Globale
+  const morphSlider = document.getElementById('piano-morph-slider');
+  if (morphSlider) {
+    morphSlider.addEventListener('input', (e) => {
+      applyPianoMorphInterpolation(Number(e.target.value));
+    });
+  }
+
+  // Mix Casuale fino a 10 effetti
+  const rndBtn = document.getElementById('btn-piano-fx-random');
+  if (rndBtn) {
+    rndBtn.addEventListener('click', () => {
+      PIANO_FX_LIST.forEach((fx) => {
+        const active = Math.random() < 0.7;
+        pianoState.fx[fx.id] = active ? Math.round(25 + Math.random() * 70) : 0;
+      });
+      // Garantisci almeno 2 effetti attivi
+      if (PIANO_FX_LIST.filter((f) => pianoState.fx[f.id] > 0).length < 2) {
+        pianoState.fx.piano = 75;
+        pianoState.fx.riverbero = 55;
+      }
+      document.querySelectorAll('[data-piano-preset]').forEach((b) => b.classList.remove('is-active'));
+      updatePianoFxUI();
+      // Suona una nota di anteprima (Do4)
+      const c4 = pianoState.keys.find((k) => k.midi === 60);
+      if (c4) triggerPianoKeyElement(document.getElementById('piano-key-60'), c4);
+    });
+  }
+
+  // Pulsanti ottava rapida (mobile)
+  const lowBtn = document.getElementById('btn-piano-oct-low');
+  const midBtn = document.getElementById('btn-piano-oct-mid');
+  const highBtn = document.getElementById('btn-piano-oct-high');
+  if (lowBtn) lowBtn.addEventListener('click', () => scrollPianoToOctave('low'));
+  if (midBtn) midBtn.addEventListener('click', () => scrollPianoToOctave('mid'));
+  if (highBtn) highBtn.addEventListener('click', () => scrollPianoToOctave('high'));
+
+  // Suono da tastiera PC quando il pannello pianoforte è visibile
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const panel = document.getElementById('panel-pianoforte');
+    if (!panel || !panel.classList.contains('is-visible')) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const midi = PIANO_PC_KEYMAP[e.key.toLowerCase()];
+    if (!midi) return;
+    const keyObj = pianoState.keys.find((k) => k.midi === midi);
+    if (keyObj) {
+      triggerPianoKeyElement(document.getElementById(`piano-key-${midi}`), keyObj);
+    }
+  });
+}
+

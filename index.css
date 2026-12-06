@@ -6743,6 +6743,418 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   SOLO PIANOFORTE: 37 Tasti Reali (Do3 -> Do6) + Interpolazione 10 Effetti
+   ========================================================================== */
+
+.piano-fx-console {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #1e293b 100%);
+  border: 3px solid #6366f1;
+  border-radius: 22px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 8px 22px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.piano-fx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.piano-fx-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.piano-note-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid #38bdf8;
+  color: #fde047;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  min-width: 150px;
+}
+
+.piano-fx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.28);
+  border: 1.5px solid rgba(165, 180, 252, 0.55);
+  color: #e0e7ff;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.piano-fx-presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.piano-preset-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 2px solid rgba(165, 180, 252, 0.4);
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.piano-preset-btn:hover {
+  border-color: #fde047;
+  transform: translateY(-1px);
+}
+
+.piano-preset-btn.is-active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.55);
+}
+
+.piano-morph-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  padding: 7px 11px;
+}
+
+.piano-morph-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e2e8f0;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.piano-morph-label strong {
+  color: #fde047;
+  min-width: 36px;
+}
+
+.piano-morph-slider {
+  flex: 1 1 auto;
+  min-width: 100px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+  height: 8px;
+}
+
+.piano-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.piano-fx-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  border-radius: 14px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.piano-fx-card.is-on {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: var(--fx-color, #38bdf8);
+  box-shadow: 0 0 12px var(--fx-glow, rgba(56, 189, 248, 0.35));
+}
+
+.piano-fx-toggle {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.piano-fx-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.piano-fx-pct {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+.piano-fx-card.is-on .piano-fx-pct {
+  background: var(--fx-color, #38bdf8);
+  color: #0f172a;
+}
+
+.piano-fx-range {
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--fx-color, #38bdf8);
+  height: 6px;
+}
+
+/* Tastiera Pianoforte Reale 37 Tasti */
+.piano-stage-card {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 4px solid #334155;
+  border-radius: 22px;
+  padding: 10px 10px 14px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.12), 0 12px 26px rgba(15, 23, 42, 0.28);
+}
+
+.piano-octave-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.piano-oct-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.piano-oct-btn.is-active {
+  background: #f59e0b;
+  border-color: #fde047;
+  color: #0f172a;
+}
+
+.piano-keyboard-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+  background: #020617;
+  padding: 6px 4px 8px;
+  border-top: 6px solid #b91c1c;
+}
+
+.piano-keyboard {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 880px;
+  height: 224px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.piano-key-white {
+  position: relative;
+  flex: 1 1 0;
+  height: 100%;
+  margin: 0 1px;
+  padding: 0 2px 10px;
+  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 74%, #e2e8f0 100%);
+  box-shadow: inset 0 -6px 0 #cbd5e1, 0 3px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  z-index: 1;
+  transition: transform 0.05s ease, background 0.06s ease, box-shadow 0.06s ease;
+  touch-action: none;
+}
+
+.piano-key-white.is-c-note {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 78%, #fde68a 100%);
+}
+
+.piano-key-white.is-pressed {
+  background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 80%, #0284c7 100%);
+  box-shadow: inset 0 -2px 0 #0369a1, 0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: translateY(3px);
+}
+
+.piano-key-white .piano-key-label {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.piano-key-white.is-pressed .piano-key-label {
+  color: #ffffff;
+}
+
+.piano-key-white .piano-key-hint {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #94a3b8;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.piano-key-black {
+  position: absolute;
+  top: 0;
+  width: calc((100% / 22) * 0.64);
+  height: 60%;
+  margin: 0;
+  padding: 0 1px 7px;
+  border: 1px solid #020617;
+  border-top: none;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 60%, #020617 100%);
+  box-shadow: inset 0 -5px 0 #000000, inset 0 2px 3px rgba(255, 255, 255, 0.25), 0 4px 6px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 3;
+  transition: transform 0.05s ease, background 0.06s ease, box-shadow 0.06s ease;
+  touch-action: none;
+}
+
+.piano-key-black.is-pressed {
+  background: linear-gradient(180deg, #a855f7 0%, #7c3aed 65%, #4c1d95 100%);
+  box-shadow: inset 0 -2px 0 #3b0764, 0 2px 3px rgba(0, 0, 0, 0.45);
+  transform: translateY(3px);
+}
+
+.piano-key-black .piano-key-label {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.piano-key-black.is-pressed .piano-key-label {
+  color: #ffffff;
+}
+
+/* Fullscreen per Solo Pianoforte */
+#panel-pianoforte.is-game-fullscreen {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 56px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .storybook-shell,
+#panel-pianoforte:fullscreen .storybook-shell {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-width: 1220px !important;
+  margin: 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 4px 10px 20px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-keyboard {
+  height: 250px;
+}
+
+@media (max-width: 960px) {
+  .piano-fx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .piano-fx-console {
+    padding: 10px 9px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .piano-morph-row {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+  }
+
+  .piano-fx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .piano-fx-card {
+    padding: 6px 7px;
+    border-radius: 12px;
+  }
+
+  .piano-fx-toggle {
+    font-size: 0.72rem;
+  }
+
+  .piano-keyboard {
+    min-width: 960px;
+    height: 196px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

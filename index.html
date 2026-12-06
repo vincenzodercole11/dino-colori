@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=19" />
+  <link rel="stylesheet" href="index.css?v=20" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1671,6 +1671,71 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         ATTIVITÀ 16: 🎹 Solo Pianoforte Reale (37 Tasti + Interpolazione 10 Effetti)
+         ================================================================ -->
+    <section class="activity-panel" id="panel-pianoforte" aria-labelledby="heading-pianoforte">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-pianoforte">🎹 Solo Pianoforte — 37 Tasti Reali &amp; 10 Effetti!</h2>
+          <p>Suona subito sui 37 tasti reali (Do3 → Do6) con dita, glissando o tastiera, e mescola fino a 10 effetti sonori insieme!</p>
+        </div>
+
+        <!-- Console Interpolazione fino a 10 Effetti -->
+        <div class="piano-fx-console" id="piano-fx-console" role="region" aria-label="Console interpolazione fino a 10 effetti pianoforte">
+          <div class="piano-fx-top">
+            <div class="piano-fx-status">
+              <span class="piano-note-display" id="piano-note-display">🎹 Tocca un tasto!</span>
+              <span class="piano-fx-badge" id="piano-fx-active-badge">Effetti attivi: <strong>1 / 10</strong></span>
+            </div>
+            <div class="piano-fx-presets" role="group" aria-label="Preset rapidi effetti">
+              <button type="button" class="piano-preset-btn is-active" id="btn-piano-preset-pure" data-piano-preset="pure">🎹 Puro</button>
+              <button type="button" class="piano-preset-btn" id="btn-piano-preset-magic" data-piano-preset="magic">✨ Magico (4 FX)</button>
+              <button type="button" class="piano-preset-btn" id="btn-piano-preset-space" data-piano-preset="space">🚀 Spazio (7 FX)</button>
+              <button type="button" class="piano-preset-btn" id="btn-piano-preset-all10" data-piano-preset="all10">🌈 Tutti 10 FX</button>
+            </div>
+          </div>
+
+          <!-- Slider Master di Interpolazione Continua -->
+          <div class="piano-morph-row">
+            <label for="piano-morph-slider" class="piano-morph-label">
+              <span>🎚️ Interpolazione (Morph):</span>
+              <strong id="piano-morph-value">0%</strong>
+            </label>
+            <input
+              type="range"
+              id="piano-morph-slider"
+              class="piano-morph-slider"
+              min="0"
+              max="100"
+              value="0"
+              aria-label="Interpolazione continua tra tutti i 10 effetti"
+            />
+            <button type="button" class="piano-preset-btn" id="btn-piano-fx-random" title="Mescola a caso fino a 10 effetti">🎲 Mix</button>
+          </div>
+
+          <!-- Griglia dei 10 Effetti singoli con toggle ON/OFF e slider 0-100% -->
+          <div class="piano-fx-grid" id="piano-fx-grid" role="group" aria-label="10 effetti sonori interpolabili">
+            <!-- 10 card effetto generate da app.js -->
+          </div>
+        </div>
+
+        <!-- Barra Ottave Rapide (comoda su smartphone) + Tastiera Reale 37 Tasti -->
+        <div class="piano-stage-card" id="piano-stage-card">
+          <div class="piano-octave-bar" role="group" aria-label="Sposta vista tastiera pianoforte">
+            <button type="button" class="piano-oct-btn" id="btn-piano-oct-low">◀ Do3 (Bassi)</button>
+            <button type="button" class="piano-oct-btn is-active" id="btn-piano-oct-mid">🎹 Do4 (Centro)</button>
+            <button type="button" class="piano-oct-btn" id="btn-piano-oct-high">Do5–Do6 (Acuti) ▶</button>
+          </div>
+          <div class="piano-keyboard-scroll" id="piano-keyboard-scroll">
+            <div class="piano-keyboard" id="piano-keyboard" role="group" aria-label="Tastiera pianoforte reale con 37 tasti da Do3 a Do6">
+              <!-- 37 tasti reali (22 bianchi + 15 neri) generati da app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1679,6 +1744,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
