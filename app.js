@@ -757,9 +757,17 @@ const MENU_WORLDS = {
         label: 'Calcio di Rigore',
         badge: 'Stadio + OLA!',
         panel: 'rigori'
+      },
+      {
+        key: 'sport-avatar',
+        icon: '👕',
+        label: 'Crea il Campione',
+        badge: 'Calcio • Basket • Volley',
+        panel: 'sport-avatar'
       }
     ],
     quickChips: [
+      { label: '👕 Crea il Campione', run: () => { selectSubmenuItem('sport', 'sport-avatar', true); } },
       { label: '🎳 Bowling', run: () => { selectSubmenuItem('sport', 'sport-bowling', true); } },
       { label: '🎱 Biliardo 15 Bilie', run: () => { selectSubmenuItem('sport', 'sport-biliardo', true); } },
       { label: '⚽ Calcio di Rigore', run: () => { selectSubmenuItem('sport', 'sport-rigori', true); } },
@@ -5608,6 +5616,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMagicPuzzleGame();
   initKidsSongsJukebox();
   initSoundboardGame();
+  initSportAvatarCreator();
 
   // Modalità Tutto Schermo Universale per tutti i giochi!
   initUniversalGameFullscreen();
@@ -11187,6 +11196,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-spidey',
     'panel-grafia',
     'panel-soundboard',
+    'panel-sport-avatar',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -16343,5 +16353,477 @@ function initSoundboardGame() {
   const stopBtn = document.getElementById('btn-sb-stop-beat');
   if (stopBtn) stopBtn.addEventListener('click', stopSoundboardBeat);
 }
+
+/* ==========================================================================
+   ATTIVITÀ 10B: Crea il Tuo Campione Sportivo (Calcio, Basket, Pallavolo)
+   6 Squadre per sport • Bambino/Bambina configurabile • Testo Grande • PNG HD
+   ========================================================================== */
+
+const SPORT_AVATAR_TEAMS = {
+  calcio: [
+    { id: 'italia',     name: 'Italia',       emoji: '🇮🇹', p: '#1D4ED8', s: '#FFFFFF', accent: '#FACC15', shorts: '#FFFFFF', pattern: 'solid',    numColor: '#FFFFFF' },
+    { id: 'nerazzurri', name: 'Nerazzurri',   emoji: '⚫',  p: '#1D4ED8', s: '#0F172A', accent: '#FACC15', shorts: '#0F172A', pattern: 'vstripes', numColor: '#FACC15' },
+    { id: 'rossoneri',  name: 'Rossoneri',    emoji: '🔴',  p: '#DC2626', s: '#0F172A', accent: '#FFFFFF', shorts: '#0F172A', pattern: 'vstripes', numColor: '#FFFFFF' },
+    { id: 'bianconeri', name: 'Bianconeri',   emoji: '⚪',  p: '#F8FAFC', s: '#0F172A', accent: '#FACC15', shorts: '#0F172A', pattern: 'vstripes', numColor: '#F59E0B' },
+    { id: 'giallorossi',name: 'Giallorossi',  emoji: '🟡',  p: '#991B1B', s: '#FACC15', accent: '#FACC15', shorts: '#991B1B', pattern: 'sleeves',  numColor: '#FACC15' },
+    { id: 'azzurri',    name: 'Azzurri Sud',  emoji: '🩵',  p: '#0EA5E9', s: '#FFFFFF', accent: '#FFFFFF', shorts: '#FFFFFF', pattern: 'solid',    numColor: '#FFFFFF' }
+  ],
+  basket: [
+    { id: 'gialloviola',name: 'Gialloviola',  emoji: '🟣',  p: '#FACC15', s: '#7C3AED', accent: '#7C3AED', shorts: '#FACC15', pattern: 'hstripe',  numColor: '#7C3AED' },
+    { id: 'tori',       name: 'Tori Rossi',   emoji: '🐂',  p: '#DC2626', s: '#0F172A', accent: '#FFFFFF', shorts: '#DC2626', pattern: 'solid',    numColor: '#FFFFFF' },
+    { id: 'trifogli',   name: 'Trifogli',     emoji: '🍀',  p: '#16A34A', s: '#FFFFFF', accent: '#FACC15', shorts: '#16A34A', pattern: 'solid',    numColor: '#FFFFFF' },
+    { id: 'guerrieri',  name: 'Guerrieri Blu',emoji: '⚡',  p: '#2563EB', s: '#FACC15', accent: '#FACC15', shorts: '#2563EB', pattern: 'hstripe',  numColor: '#FACC15' },
+    { id: 'stelle',     name: 'Stelle Arancio',emoji: '🌟', p: '#EA580C', s: '#1D4ED8', accent: '#FFFFFF', shorts: '#1D4ED8', pattern: 'sash',     numColor: '#FFFFFF' },
+    { id: 'italbasket', name: 'Italbasket',   emoji: '🇮🇹', p: '#0284C7', s: '#FFFFFF', accent: '#22C55E', shorts: '#0284C7', pattern: 'solid',    numColor: '#FFFFFF' }
+  ],
+  volley: [
+    { id: 'italvolley', name: 'Italvolley',   emoji: '🇮🇹', p: '#1D4ED8', s: '#FFFFFF', accent: '#FACC15', shorts: '#1E3A8A', pattern: 'sash',     numColor: '#FFFFFF' },
+    { id: 'pantere',    name: 'Pantere',      emoji: '🐆',  p: '#FACC15', s: '#1D4ED8', accent: '#1D4ED8', shorts: '#1D4ED8', pattern: 'sleeves',  numColor: '#1E3A8A' },
+    { id: 'diavoli',    name: 'Fiamme Rosse', emoji: '🔥',  p: '#EF4444', s: '#FFFFFF', accent: '#FACC15', shorts: '#991B1B', pattern: 'sleeves',  numColor: '#FFFFFF' },
+    { id: 'lupi',       name: 'Lupi Verdi',   emoji: '🐺',  p: '#16A34A', s: '#FFFFFF', accent: '#FDE047', shorts: '#14532D', pattern: 'hstripe',  numColor: '#FFFFFF' },
+    { id: 'sirene',     name: 'Stelle Viola', emoji: '💜',  p: '#7C3AED', s: '#F472B6', accent: '#FFFFFF', shorts: '#4C1D95', pattern: 'sash',     numColor: '#FFFFFF' },
+    { id: 'tigri',      name: 'Tigri Arancio',emoji: '🐯',  p: '#F97316', s: '#0F172A', accent: '#FFFFFF', shorts: '#0F172A', pattern: 'vstripes', numColor: '#FFFFFF' }
+  ]
+};
+
+const sportAvatarState = {
+  sport: 'calcio',
+  teamIdx: 0,
+  gender: 'boy',
+  hairStyle: 'corti',
+  hairColor: '#6B3E26',
+  faceShape: 'rotondo',
+  skinColor: '#FDE2C4',
+  eyeStyle: 'dolci',
+  eyeColor: '#451A03',
+  mouthStyle: 'sorriso',
+  customText: 'FORZA CAMPIONE!',
+  jerseyNum: '10'
+};
+
+function escapeSvgText(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildSportAvatarSvg(st) {
+  const teams = SPORT_AVATAR_TEAMS[st.sport] || SPORT_AVATAR_TEAMS.calcio;
+  const team = teams[st.teamIdx] || teams[0];
+  const isBasket = st.sport === 'basket';
+  const ballEmoji = st.sport === 'basket' ? '🏀' : st.sport === 'volley' ? '🏐' : '⚽';
+
+  // 1. Sfondo campo/palazzetto sportivo
+  let bgSvg = '';
+  if (st.sport === 'calcio') {
+    bgSvg = `
+      <defs>
+        <linearGradient id="avBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="56%" stop-color="#BAE6FD"/>
+          <stop offset="56%" stop-color="#22C55E"/>
+          <stop offset="100%" stop-color="#15803D"/>
+        </linearGradient>
+      </defs>
+      <rect width="450" height="550" fill="url(#avBg)"/>
+      <circle cx="75" cy="95" r="24" fill="rgba(255,255,255,0.45)"/>
+      <circle cx="375" cy="95" r="24" fill="rgba(255,255,255,0.45)"/>
+      <line x1="0" y1="312" x2="450" y2="312" stroke="rgba(255,255,255,0.7)" stroke-width="4"/>
+      <ellipse cx="225" cy="455" rx="140" ry="38" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+    `;
+  } else if (st.sport === 'basket') {
+    bgSvg = `
+      <defs>
+        <linearGradient id="avBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E1B4B"/>
+          <stop offset="56%" stop-color="#4338CA"/>
+          <stop offset="56%" stop-color="#F59E0B"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+      </defs>
+      <rect width="450" height="550" fill="url(#avBg)"/>
+      <circle cx="225" cy="210" r="145" fill="rgba(253,224,71,0.14)"/>
+      <line x1="0" y1="312" x2="450" y2="312" stroke="rgba(255,255,255,0.75)" stroke-width="4"/>
+      <path d="M90 550 A140 120 0 0 1 360 550" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="4"/>
+    `;
+  } else {
+    bgSvg = `
+      <defs>
+        <linearGradient id="avBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284C7"/>
+          <stop offset="56%" stop-color="#7DD3FC"/>
+          <stop offset="56%" stop-color="#FB923C"/>
+          <stop offset="100%" stop-color="#C2410C"/>
+        </linearGradient>
+      </defs>
+      <rect width="450" height="550" fill="url(#avBg)"/>
+      <rect x="0" y="250" width="450" height="62" fill="rgba(255,255,255,0.18)"/>
+      <line x1="0" y1="250" x2="450" y2="250" stroke="#FFFFFF" stroke-width="5"/>
+      <line x1="0" y1="280" x2="450" y2="280" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+      <line x1="0" y1="312" x2="450" y2="312" stroke="#FFFFFF" stroke-width="4"/>
+    `;
+  }
+
+  // 2. Capelli posteriori (per capelli medi, lunghi, codini, ricci)
+  let hairBack = '';
+  if (st.hairStyle === 'medi') {
+    hairBack = `<path d="M138 195 Q130 278 162 292 L288 292 Q320 278 312 195 Z" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>`;
+  } else if (st.hairStyle === 'lunghi') {
+    hairBack = `<path d="M132 190 Q118 318 152 346 L298 346 Q332 318 318 190 Z" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>`;
+  } else if (st.hairStyle === 'codini') {
+    hairBack = `
+      <circle cx="122" cy="212" r="34" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="328" cy="212" r="34" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="145" cy="202" r="8" fill="${team.p}" stroke="#2B2118" stroke-width="3"/>
+      <circle cx="305" cy="202" r="8" fill="${team.p}" stroke="#2B2118" stroke-width="3"/>
+    `;
+  } else if (st.hairStyle === 'ricci') {
+    hairBack = `
+      <circle cx="142" cy="182" r="28" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="308" cy="182" r="28" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="136" cy="226" r="26" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="314" cy="226" r="26" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5"/>
+    `;
+  }
+
+  // 3. Forma del viso
+  let faceSvg = '';
+  if (st.faceShape === 'ovale') {
+    faceSvg = `<ellipse cx="225" cy="215" rx="68" ry="80" fill="${st.skinColor}" stroke="#2B2118" stroke-width="5"/>`;
+  } else if (st.faceShape === 'cuore') {
+    faceSvg = `<path d="M154 204 C154 150 296 150 296 204 C296 254 256 292 225 296 C194 292 154 254 154 204 Z" fill="${st.skinColor}" stroke="#2B2118" stroke-width="5"/>`;
+  } else if (st.faceShape === 'squadrato') {
+    faceSvg = `<rect x="155" y="142" width="140" height="148" rx="42" fill="${st.skinColor}" stroke="#2B2118" stroke-width="5"/>`;
+  } else {
+    faceSvg = `<circle cx="225" cy="216" r="74" fill="${st.skinColor}" stroke="#2B2118" stroke-width="5"/>`;
+  }
+
+  // 4. Capelli frontali / ciuffo
+  let hairFront = '';
+  if (st.hairStyle === 'ricci') {
+    hairFront = `
+      <circle cx="170" cy="148" r="24" fill="${st.hairColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <circle cx="206" cy="136" r="26" fill="${st.hairColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <circle cx="246" cy="136" r="26" fill="${st.hairColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <circle cx="282" cy="148" r="24" fill="${st.hairColor}" stroke="#2B2118" stroke-width="4.5"/>
+    `;
+  } else if (st.hairStyle === 'lunghi' || st.hairStyle === 'codini') {
+    hairFront = `<path d="M148 198 C148 126 302 126 302 198 C280 166 250 174 225 162 C200 174 170 166 148 198 Z" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>`;
+  } else if (st.hairStyle === 'medi') {
+    hairFront = `<path d="M148 196 C148 124 302 124 302 196 C276 164 236 160 212 174 C186 164 166 172 148 196 Z" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>`;
+  } else {
+    // Corti sportivi con ciuffo allegro
+    hairFront = `<path d="M150 192 C148 128 298 122 300 192 C282 166 252 156 226 160 C216 144 198 148 194 162 C176 162 162 172 150 192 Z" fill="${st.hairColor}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>`;
+  }
+
+  // 5. Occhi (+ ciglia opzionali per Bambina)
+  const lashes = st.gender === 'girl'
+    ? `<path d="M174 206 L166 199 M182 201 L177 194 M276 206 L284 199 M268 201 L273 194" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>`
+    : '';
+  let eyesSvg = '';
+  if (st.eyeStyle === 'allegri') {
+    eyesSvg = `
+      <path d="M178 218 Q194 200 210 218" fill="none" stroke="#2B2118" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M240 218 Q256 200 272 218" fill="none" stroke="#2B2118" stroke-width="5.5" stroke-linecap="round"/>
+      ${lashes}
+    `;
+  } else if (st.eyeStyle === 'stelle') {
+    eyesSvg = `
+      <circle cx="194" cy="214" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="194" cy="214" r="9" fill="${st.eyeColor}"/>
+      <text x="194" y="219" text-anchor="middle" font-size="13">⭐</text>
+      <circle cx="256" cy="214" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="256" cy="214" r="9" fill="${st.eyeColor}"/>
+      <text x="256" y="219" text-anchor="middle" font-size="13">⭐</text>
+      ${lashes}
+    `;
+  } else {
+    const glasses = st.eyeStyle === 'occhiali'
+      ? `<rect x="171" y="197" width="46" height="34" rx="12" fill="rgba(56,189,248,0.18)" stroke="#1E293B" stroke-width="4.5"/>
+         <rect x="233" y="197" width="46" height="34" rx="12" fill="rgba(56,189,248,0.18)" stroke="#1E293B" stroke-width="4.5"/>
+         <line x1="217" y1="212" x2="233" y2="212" stroke="#1E293B" stroke-width="4.5"/>`
+      : '';
+    eyesSvg = `
+      <circle cx="194" cy="214" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="196" cy="214" r="8.5" fill="${st.eyeColor}"/>
+      <circle cx="198" cy="210" r="3" fill="#FFFFFF"/>
+      <circle cx="256" cy="214" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="254" cy="214" r="8.5" fill="${st.eyeColor}"/>
+      <circle cx="256" cy="210" r="3" fill="#FFFFFF"/>
+      ${lashes}
+      ${glasses}
+    `;
+  }
+
+  // 6. Bocca
+  let mouthSvg = '';
+  if (st.mouthStyle === 'denti') {
+    mouthSvg = `<path d="M198 248 Q225 276 252 248 Z" fill="#FFFFFF" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`;
+  } else if (st.mouthStyle === 'allegra') {
+    mouthSvg = `
+      <path d="M200 246 Q225 282 250 246 Z" fill="#E11D48" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M212 264 Q225 274 238 264" fill="#FB7185"/>
+    `;
+  } else if (st.mouthStyle === 'linguetta') {
+    mouthSvg = `
+      <path d="M200 250 Q225 268 250 250" fill="none" stroke="#2B2118" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M226 258 Q236 278 246 256 Z" fill="#FB7185" stroke="#2B2118" stroke-width="3.5"/>
+    `;
+  } else if (st.mouthStyle === 'fiera') {
+    mouthSvg = `<path d="M204 256 Q228 260 250 246" fill="none" stroke="#2B2118" stroke-width="4.5" stroke-linecap="round"/>`;
+  } else {
+    mouthSvg = `<path d="M198 248 Q225 272 252 248" fill="none" stroke="#2B2118" stroke-width="4.8" stroke-linecap="round"/>`;
+  }
+
+  // 7. Divisa della squadra scelta (pattern + maniche o canotta basket + pantaloncini + numero)
+  let jerseyPattern = '';
+  if (team.pattern === 'vstripes') {
+    jerseyPattern = `
+      <rect x="172" y="302" width="22" height="148" fill="${team.s}"/>
+      <rect x="214" y="302" width="22" height="148" fill="${team.s}"/>
+      <rect x="256" y="302" width="22" height="148" fill="${team.s}"/>
+    `;
+  } else if (team.pattern === 'hstripe') {
+    jerseyPattern = `<rect x="148" y="352" width="154" height="32" fill="${team.s}"/>`;
+  } else if (team.pattern === 'sash') {
+    jerseyPattern = `<polygon points="154,306 196,306 296,446 254,446" fill="${team.s}"/>`;
+  }
+
+  const sleeveColor = team.pattern === 'sleeves' ? team.s : team.p;
+  const sleevesSvg = isBasket
+    ? `
+      <!-- Braccia scoperte da Basket -->
+      <path d="M158 318 Q122 365 130 426" fill="none" stroke="${st.skinColor}" stroke-width="28" stroke-linecap="round"/>
+      <path d="M158 318 Q122 365 130 426" fill="none" stroke="#2B2118" stroke-width="34" stroke-linecap="round" opacity="0.12"/>
+      <path d="M292 318 Q328 365 320 426" fill="none" stroke="${st.skinColor}" stroke-width="28" stroke-linecap="round"/>
+    `
+    : `
+      <!-- Braccia + Maniche corte Calcio / Pallavolo -->
+      <path d="M152 332 Q120 375 128 426" fill="none" stroke="${st.skinColor}" stroke-width="26" stroke-linecap="round"/>
+      <path d="M298 332 Q330 375 322 426" fill="none" stroke="${st.skinColor}" stroke-width="26" stroke-linecap="round"/>
+      <path d="M158 308 L118 352 L146 376 L166 346 Z" fill="${sleeveColor}" stroke="#2B2118" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M292 308 L332 352 L304 376 L284 346 Z" fill="${sleeveColor}" stroke="#2B2118" stroke-width="4.5" stroke-linejoin="round"/>
+    `;
+
+  const safeNum = escapeSvgText((st.jerseyNum || '10').trim().slice(0, 2) || '10');
+  const safeText = escapeSvgText((st.customText || '').trim().slice(0, 28));
+  const textFontSize = safeText.length > 18 ? 28 : safeText.length > 12 ? 34 : 40;
+
+  const topBannerSvg = safeText
+    ? `
+      <rect x="20" y="18" width="410" height="68" rx="22" fill="rgba(15,23,42,0.78)" stroke="#FACC15" stroke-width="4"/>
+      <text x="225" y="64" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="800" font-size="${textFontSize}" fill="#FFFFFF" stroke="#0F172A" stroke-width="5" paint-order="stroke">${safeText}</text>
+    `
+    : '';
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 550" width="450" height="550" role="img" aria-label="Poster Campione ${escapeSvgText(team.name)}">
+      ${bgSvg}
+      <!-- Capelli dietro -->
+      ${hairBack}
+      <!-- Gambe & Pantaloncini -->
+      <rect x="168" y="458" width="38" height="86" rx="14" fill="${st.skinColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <rect x="244" y="458" width="38" height="86" rx="14" fill="${st.skinColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <path d="M158 438 L292 438 L300 494 L236 494 L225 470 L214 494 L150 494 Z" fill="${team.shorts}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Maniche / Braccia -->
+      ${sleevesSvg}
+      <!-- Maglia della Squadra -->
+      <defs>
+        <clipPath id="jerseyClip">
+          <path d="M158 306 Q225 294 292 306 L296 446 L154 446 Z"/>
+        </clipPath>
+      </defs>
+      <path d="M158 306 Q225 294 292 306 L296 446 L154 446 Z" fill="${team.p}"/>
+      <g clip-path="url(#jerseyClip)">
+        ${jerseyPattern}
+      </g>
+      <path d="M158 306 Q225 294 292 306 L296 446 L154 446 Z" fill="none" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Colletto & Stemma + Numero -->
+      <path d="M196 302 Q225 328 254 302" fill="none" stroke="${team.accent}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="264" cy="340" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+      <text x="264" y="345" text-anchor="middle" font-size="14">${team.emoji}</text>
+      <text x="225" y="410" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="800" font-size="52" fill="${team.numColor}" stroke="#0F172A" stroke-width="4" paint-order="stroke">${safeNum}</text>
+      <!-- Collo -->
+      <rect x="206" y="274" width="38" height="36" rx="14" fill="${st.skinColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <!-- Orecchie -->
+      <circle cx="152" cy="218" r="15" fill="${st.skinColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <circle cx="298" cy="218" r="15" fill="${st.skinColor}" stroke="#2B2118" stroke-width="4.5"/>
+      <!-- Viso -->
+      ${faceSvg}
+      <!-- Guanciotte rosa -->
+      <ellipse cx="176" cy="238" rx="11" ry="6" fill="rgba(244,114,182,0.38)"/>
+      <ellipse cx="274" cy="238" rx="11" ry="6" fill="rgba(244,114,182,0.38)"/>
+      <!-- Sopracciglia, Occhi, Nasino, Bocca -->
+      <path d="M178 192 Q194 184 210 191 M240 191 Q256 184 272 192" fill="none" stroke="${st.hairColor}" stroke-width="4.5" stroke-linecap="round"/>
+      ${eyesSvg}
+      <circle cx="225" cy="232" r="4" fill="rgba(180,83,9,0.28)"/>
+      ${mouthSvg}
+      <!-- Capelli davanti -->
+      ${hairFront}
+      <!-- Pallone dello Sport scelto -->
+      <circle cx="334" cy="434" r="36" fill="rgba(255,255,255,0.28)"/>
+      <text x="334" y="448" text-anchor="middle" font-size="56">${ballEmoji}</text>
+      <!-- Targhetta Squadra in basso -->
+      <rect x="115" y="504" width="220" height="32" rx="16" fill="rgba(15,23,42,0.78)" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="225" y="525" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF">${team.emoji} ${escapeSvgText(team.name.toUpperCase())}</text>
+      <!-- Scritta grande personalizzata in alto -->
+      ${topBannerSvg}
+    </svg>
+  `;
+}
+
+function renderSportAvatarTeams() {
+  const grid = document.getElementById('sport-avatar-teams-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const teams = SPORT_AVATAR_TEAMS[sportAvatarState.sport] || SPORT_AVATAR_TEAMS.calcio;
+  teams.forEach((t, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `av-team-btn${idx === sportAvatarState.teamIdx ? ' is-active' : ''}`;
+    btn.id = `av-team-${t.id}`;
+    btn.innerHTML = `
+      <span class="av-team-dots" aria-hidden="true">
+        <span style="background:${t.p}"></span>
+        <span style="background:${t.s}"></span>
+      </span>
+      <span>${t.emoji} ${t.name}</span>
+    `;
+    btn.addEventListener('click', () => {
+      sportAvatarState.teamIdx = idx;
+      playSfxTone(659.25, 0, 0.14);
+      renderSportAvatarTeams();
+      renderSportAvatarPreview();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function renderSportAvatarPreview() {
+  const stage = document.getElementById('sport-avatar-stage');
+  if (!stage) return;
+  stage.innerHTML = buildSportAvatarSvg(sportAvatarState);
+}
+
+function syncSportAvatarOptionPills() {
+  document.querySelectorAll('#panel-sport-avatar [data-av-key]').forEach((btn) => {
+    const k = btn.dataset.avKey;
+    const v = btn.dataset.avVal;
+    btn.classList.toggle('is-active', String(sportAvatarState[k]) === String(v));
+  });
+  document.querySelectorAll('#panel-sport-avatar [data-av-sport]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.avSport === sportAvatarState.sport);
+  });
+}
+
+function downloadSportAvatarPng() {
+  const svgMarkup = buildSportAvatarSvg(sportAvatarState);
+  const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1100;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0, 900, 1100);
+      const pngUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      const team = (SPORT_AVATAR_TEAMS[sportAvatarState.sport] || [])[sportAvatarState.teamIdx];
+      const slug = team ? team.id : 'campione';
+      link.download = `dinocolori-campione-${sportAvatarState.sport}-${slug}.png`;
+      link.href = pngUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+    URL.revokeObjectURL(url);
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    showDinoToast('💾 Poster del Campione scaricato in PNG!');
+  };
+
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showDinoToast('⚠️ Riprova a scaricare il poster!');
+  };
+
+  img.src = url;
+}
+
+function initSportAvatarCreator() {
+  if (!document.getElementById('panel-sport-avatar')) return;
+
+  document.querySelectorAll('#panel-sport-avatar [data-av-sport]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sportAvatarState.sport = btn.dataset.avSport;
+      sportAvatarState.teamIdx = 0;
+      playSfxTone(587.33, 0, 0.14);
+      syncSportAvatarOptionPills();
+      renderSportAvatarTeams();
+      renderSportAvatarPreview();
+    });
+  });
+
+  document.querySelectorAll('#panel-sport-avatar [data-av-key]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.avKey;
+      const v = btn.dataset.avVal;
+      if (!k) return;
+      sportAvatarState[k] = v;
+      playSfxTone(659.25, 0, 0.12);
+      syncSportAvatarOptionPills();
+      renderSportAvatarPreview();
+    });
+  });
+
+  const textInput = document.getElementById('avatar-custom-text');
+  if (textInput) {
+    textInput.addEventListener('input', () => {
+      sportAvatarState.customText = textInput.value;
+      renderSportAvatarPreview();
+    });
+  }
+
+  const numInput = document.getElementById('avatar-jersey-num');
+  if (numInput) {
+    numInput.addEventListener('input', () => {
+      sportAvatarState.jerseyNum = numInput.value.replace(/[^0-9A-Za-z]/g, '').slice(0, 2);
+      renderSportAvatarPreview();
+    });
+  }
+
+  const dlBtn = document.getElementById('btn-avatar-download');
+  if (dlBtn) dlBtn.addEventListener('click', downloadSportAvatarPng);
+
+  const rndBtn = document.getElementById('btn-avatar-random');
+  if (rndBtn) {
+    rndBtn.addEventListener('click', () => {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      sportAvatarState.teamIdx = Math.floor(Math.random() * 6);
+      sportAvatarState.gender = pick(['boy', 'girl']);
+      sportAvatarState.hairStyle = pick(['corti', 'medi', 'lunghi', 'codini', 'ricci']);
+      sportAvatarState.hairColor = pick(['#1E293B', '#6B3E26', '#A16207', '#FACC15', '#EA580C', '#7C3AED']);
+      sportAvatarState.faceShape = pick(['rotondo', 'ovale', 'cuore', 'squadrato']);
+      sportAvatarState.skinColor = pick(['#FDE2C4', '#F4C79B', '#D99B66', '#A4683E', '#6E4125']);
+      sportAvatarState.eyeStyle = pick(['dolci', 'allegri', 'stelle', 'occhiali']);
+      sportAvatarState.eyeColor = pick(['#451A03', '#2563EB', '#16A34A', '#B45309']);
+      sportAvatarState.mouthStyle = pick(['sorriso', 'denti', 'allegra', 'linguetta', 'fiera']);
+      playMelody([523.25, 659.25, 783.99]);
+      syncSportAvatarOptionPills();
+      renderSportAvatarTeams();
+      renderSportAvatarPreview();
+    });
+  }
+
+  syncSportAvatarOptionPills();
+  renderSportAvatarTeams();
+  renderSportAvatarPreview();
+}
+
 
 

@@ -6043,6 +6043,285 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   ATTIVITÀ 10B: Crea il Tuo Campione Sportivo (Calcio, Basket, Pallavolo)
+   ========================================================================== */
+
+.sport-avatar-sports-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sport-avatar-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.av-team-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 2.5px solid var(--border-warm);
+  border-radius: 16px;
+  background: var(--surface-card);
+  color: var(--ink-heading);
+  padding: 8px 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: var(--shine-top), 0 4px 0 var(--border-warm);
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: center;
+}
+
+.av-team-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--col-sport);
+}
+
+.av-team-btn.is-active {
+  background: var(--col-sport-tint);
+  border-color: var(--col-sport);
+  box-shadow: var(--shine-top), 0 4px 0 var(--col-sport-dark);
+  transform: translateY(-2px);
+}
+
+.av-team-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.av-team-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(30, 41, 59, 0.25);
+  display: inline-block;
+}
+
+.sport-avatar-workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sport-avatar-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sport-avatar-stage {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  box-shadow: 0 14px 28px rgba(25, 35, 55, 0.16), 0 0 0 2.5px var(--border-warm);
+  background: #eff6ff;
+}
+
+.sport-avatar-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sport-avatar-text-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sport-avatar-input-group {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sport-avatar-num-group {
+  flex: 0 0 68px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sport-avatar-input-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ink-heading);
+}
+
+.sport-avatar-text-input,
+.sport-avatar-num-input {
+  width: 100%;
+  border: 2.5px solid var(--border-warm-strong);
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 9px 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink-heading);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sport-avatar-num-input {
+  text-align: center;
+  padding: 9px 6px;
+}
+
+.sport-avatar-text-input:focus,
+.sport-avatar-num-input:focus {
+  border-color: var(--col-sport);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+
+.sport-avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sport-avatar-download-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.sport-avatar-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.av-control-group {
+  background: var(--surface-card);
+  border: 2px solid var(--border-warm);
+  border-radius: 18px;
+  padding: 11px 13px;
+  box-shadow: var(--shine-top), 0 3px 0 var(--border-warm);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.av-group-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-heading);
+}
+
+.av-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.av-opt-pill {
+  appearance: none;
+  cursor: pointer;
+  border: 2px solid var(--border-warm);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-heading);
+  padding: 5px 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.84rem;
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.av-opt-pill:hover {
+  border-color: var(--col-sport);
+}
+
+.av-opt-pill.is-active {
+  background: var(--col-sport);
+  color: #ffffff;
+  border-color: var(--col-sport-dark);
+  box-shadow: 0 2px 0 var(--col-sport-dark);
+}
+
+.av-swatches-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.av-swatch-btn {
+  appearance: none;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 0 rgba(30, 41, 59, 0.2), 0 0 0 1.5px var(--border-warm);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.av-swatch-btn:hover {
+  transform: scale(1.1);
+}
+
+.av-swatch-btn.is-active {
+  transform: scale(1.14);
+  box-shadow: 0 3px 0 rgba(30, 41, 59, 0.25), 0 0 0 3px var(--ink-heading);
+}
+
+/* Fullscreen scorrevole per Crea il Campione */
+#panel-sport-avatar.is-game-fullscreen {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 56px !important;
+}
+
+#panel-sport-avatar.is-game-fullscreen .storybook-shell,
+#panel-sport-avatar:fullscreen .storybook-shell {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-width: 1080px !important;
+  margin: 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 4px 12px 28px !important;
+}
+
+@media (max-width: 900px) {
+  .sport-avatar-teams-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sport-avatar-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .sport-avatar-teams-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

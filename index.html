@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=15" />
+  <link rel="stylesheet" href="index.css?v=16" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -1280,6 +1280,151 @@
       </div>
     </section>
 
+    <!-- ATTIVITÀ 10B: Crea il Tuo Campione Sportivo (Calcio, Basket, Pallavolo • 6 Squadre ciascuno • Scarica PNG!) -->
+    <section class="activity-panel" id="panel-sport-avatar" aria-labelledby="heading-sport-avatar">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-sport-avatar">👕 Crea il Tuo Campione Sportivo!</h2>
+          <p>Scegli Calcio, Basket o Pallavolo, indossa la divisa della tua squadra, personalizza viso e capelli, aggiungi una scritta grande e scarica il poster!</p>
+        </div>
+
+        <!-- Scelta Sport (3 Sport) -->
+        <div class="sport-avatar-sports-row" role="group" aria-label="Scegli lo sport">
+          <button type="button" class="template-pill is-active" id="btn-av-sport-calcio" data-av-sport="calcio">⚽ Calcio</button>
+          <button type="button" class="template-pill" id="btn-av-sport-basket" data-av-sport="basket">🏀 Basket</button>
+          <button type="button" class="template-pill" id="btn-av-sport-volley" data-av-sport="volley">🏐 Pallavolo</button>
+        </div>
+
+        <!-- Scelta Squadra (6 Squadre per ogni sport) -->
+        <div class="sport-avatar-teams-grid" id="sport-avatar-teams-grid" role="group" aria-label="Scegli una delle 6 squadre">
+          <!-- 6 pulsanti squadra generati da app.js -->
+        </div>
+
+        <!-- Area Principale: Anteprima Poster a Sinistra + Configuratore a Destra -->
+        <div class="sport-avatar-workspace">
+          <div class="sport-avatar-preview-col">
+            <div class="sport-avatar-stage" id="sport-avatar-stage">
+              <!-- Poster SVG interattivo ad alta definizione generato da app.js -->
+            </div>
+
+            <div class="sport-avatar-text-bar">
+              <div class="sport-avatar-input-group">
+                <label for="avatar-custom-text" class="sport-avatar-input-label">✍️ Scritta grande sul poster:</label>
+                <input
+                  type="text"
+                  id="avatar-custom-text"
+                  class="sport-avatar-text-input"
+                  maxlength="28"
+                  value="FORZA CAMPIONE!"
+                  placeholder="Scrivi nome o grido da stadio..."
+                />
+              </div>
+              <div class="sport-avatar-num-group">
+                <label for="avatar-jersey-num" class="sport-avatar-input-label">🔢 N°</label>
+                <input
+                  type="text"
+                  id="avatar-jersey-num"
+                  class="sport-avatar-num-input"
+                  maxlength="2"
+                  value="10"
+                  aria-label="Numero sulla maglia"
+                />
+              </div>
+            </div>
+
+            <div class="sport-avatar-actions">
+              <button type="button" class="tactile-btn primary-green sport-avatar-download-btn" id="btn-avatar-download">
+                <span aria-hidden="true">💾</span>
+                <span>Scarica Immagine PNG</span>
+              </button>
+              <button type="button" class="tactile-btn primary-orange" id="btn-avatar-random">
+                <span aria-hidden="true">🎲</span>
+                <span>Sorpresa!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pannello Configurazione Bambino / Bambina -->
+          <div class="sport-avatar-controls-col" aria-label="Personalizza il campione">
+            <div class="av-control-group">
+              <span class="av-group-title">👦👧 Personaggio</span>
+              <div class="av-pills-row" id="av-opt-gender">
+                <button type="button" class="av-opt-pill is-active" data-av-key="gender" data-av-val="boy">👦 Bambino</button>
+                <button type="button" class="av-opt-pill" data-av-key="gender" data-av-val="girl">👧 Bambina</button>
+              </div>
+            </div>
+
+            <div class="av-control-group">
+              <span class="av-group-title">💇 Lunghezza Capelli</span>
+              <div class="av-pills-row" id="av-opt-hairStyle">
+                <button type="button" class="av-opt-pill is-active" data-av-key="hairStyle" data-av-val="corti">Corti</button>
+                <button type="button" class="av-opt-pill" data-av-key="hairStyle" data-av-val="medi">Medi</button>
+                <button type="button" class="av-opt-pill" data-av-key="hairStyle" data-av-val="lunghi">Lunghi</button>
+                <button type="button" class="av-opt-pill" data-av-key="hairStyle" data-av-val="codini">Codini</button>
+                <button type="button" class="av-opt-pill" data-av-key="hairStyle" data-av-val="ricci">Ricci</button>
+              </div>
+            </div>
+
+            <div class="av-control-group">
+              <span class="av-group-title">🎨 Colore Capelli</span>
+              <div class="av-swatches-row" id="av-opt-hairColor">
+                <button type="button" class="av-swatch-btn" data-av-key="hairColor" data-av-val="#1E293B" style="background:#1E293B" title="Nero" aria-label="Capelli Neri"></button>
+                <button type="button" class="av-swatch-btn is-active" data-av-key="hairColor" data-av-val="#6B3E26" style="background:#6B3E26" title="Castano" aria-label="Capelli Castani"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="hairColor" data-av-val="#A16207" style="background:#A16207" title="Castano Chiaro" aria-label="Capelli Castano Chiaro"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="hairColor" data-av-val="#FACC15" style="background:#FACC15" title="Biondo" aria-label="Capelli Biondi"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="hairColor" data-av-val="#EA580C" style="background:#EA580C" title="Rosso Rame" aria-label="Capelli Rossi"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="hairColor" data-av-val="#7C3AED" style="background:#7C3AED" title="Viola Fantasy" aria-label="Capelli Viola"></button>
+              </div>
+            </div>
+
+            <div class="av-control-group">
+              <span class="av-group-title">😊 Forma del Viso &amp; Carnagione</span>
+              <div class="av-pills-row" id="av-opt-faceShape">
+                <button type="button" class="av-opt-pill is-active" data-av-key="faceShape" data-av-val="rotondo">Rotondo</button>
+                <button type="button" class="av-opt-pill" data-av-key="faceShape" data-av-val="ovale">Ovale</button>
+                <button type="button" class="av-opt-pill" data-av-key="faceShape" data-av-val="cuore">Cuore</button>
+                <button type="button" class="av-opt-pill" data-av-key="faceShape" data-av-val="squadrato">Squadrato</button>
+              </div>
+              <div class="av-swatches-row" id="av-opt-skinColor" style="margin-top:6px;">
+                <button type="button" class="av-swatch-btn is-active" data-av-key="skinColor" data-av-val="#FDE2C4" style="background:#FDE2C4" title="Chiara" aria-label="Carnagione chiara"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="skinColor" data-av-val="#F4C79B" style="background:#F4C79B" title="Pesca" aria-label="Carnagione pesca"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="skinColor" data-av-val="#D99B66" style="background:#D99B66" title="Ambrata" aria-label="Carnagione ambrata"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="skinColor" data-av-val="#A4683E" style="background:#A4683E" title="Scura" aria-label="Carnagione scura"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="skinColor" data-av-val="#6E4125" style="background:#6E4125" title="Ebano" aria-label="Carnagione ebano"></button>
+              </div>
+            </div>
+
+            <div class="av-control-group">
+              <span class="av-group-title">👀 Occhi &amp; Colore</span>
+              <div class="av-pills-row" id="av-opt-eyeStyle">
+                <button type="button" class="av-opt-pill is-active" data-av-key="eyeStyle" data-av-val="dolci">Dolci</button>
+                <button type="button" class="av-opt-pill" data-av-key="eyeStyle" data-av-val="allegri">Allegri</button>
+                <button type="button" class="av-opt-pill" data-av-key="eyeStyle" data-av-val="stelle">Stelline</button>
+                <button type="button" class="av-opt-pill" data-av-key="eyeStyle" data-av-val="occhiali">Occhiali</button>
+              </div>
+              <div class="av-swatches-row" id="av-opt-eyeColor" style="margin-top:6px;">
+                <button type="button" class="av-swatch-btn is-active" data-av-key="eyeColor" data-av-val="#451A03" style="background:#451A03" title="Castani" aria-label="Occhi castani"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="eyeColor" data-av-val="#2563EB" style="background:#2563EB" title="Blu" aria-label="Occhi blu"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="eyeColor" data-av-val="#16A34A" style="background:#16A34A" title="Verdi" aria-label="Occhi verdi"></button>
+                <button type="button" class="av-swatch-btn" data-av-key="eyeColor" data-av-val="#B45309" style="background:#B45309" title="Nocciola" aria-label="Occhi nocciola"></button>
+              </div>
+            </div>
+
+            <div class="av-control-group">
+              <span class="av-group-title">😄 Bocca</span>
+              <div class="av-pills-row" id="av-opt-mouthStyle">
+                <button type="button" class="av-opt-pill is-active" data-av-key="mouthStyle" data-av-val="sorriso">Sorriso</button>
+                <button type="button" class="av-opt-pill" data-av-key="mouthStyle" data-av-val="denti">Sorrisone</button>
+                <button type="button" class="av-opt-pill" data-av-key="mouthStyle" data-av-val="allegra">Evviva!</button>
+                <button type="button" class="av-opt-pill" data-av-key="mouthStyle" data-av-val="linguetta">Simpatica</button>
+                <button type="button" class="av-opt-pill" data-av-key="mouthStyle" data-av-val="fiera">Campione</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ATTIVITÀ 11: Puzzle Magico a Mano (6, 12, 24, 36 Pezzi • Incastri, Rettangoli, Triangoli, Poligoni • Animali e Forme Bimbi) -->
     <section class="activity-panel" id="panel-puzzle" aria-labelledby="heading-puzzle">
       <div class="storybook-shell">
@@ -1469,6 +1614,6 @@
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
