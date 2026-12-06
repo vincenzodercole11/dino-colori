@@ -30800,6 +30800,52 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
       canvas.parentElement.appendChild(polyBadge);
     }
 
+    // Pulsante 📦 .GLB per caricare veri modelli 3D cinematografici (.glb / .gltf) sul personaggio attivo!
+    if (canvas.parentElement && !canvas.parentElement.querySelector('.cartoon-3d-glb-btn')) {
+      const fileInp = document.createElement('input');
+      fileInp.type = 'file';
+      fileInp.accept = '.glb,.gltf';
+      fileInp.hidden = true;
+      fileInp.addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const last = cartoon3DLastData[stageKey];
+        const hero = last && last.hero;
+        if (!hero) return;
+        const blobUrl = URL.createObjectURL(f);
+        cartoonCustomGlbUrls[hero.id] = blobUrl;
+        loadCartoonGlbIntoStage(stageKey, blobUrl, hero);
+        ev.target.value = '';
+      });
+      const glbBtn = document.createElement('button');
+      glbBtn.type = 'button';
+      glbBtn.className = 'cartoon-3d-glb-btn';
+      glbBtn.title = 'Carica un vero modello 3D (.glb) dal tuo dispositivo per questo personaggio!';
+      glbBtn.textContent = '📦 .GLB';
+      glbBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        fileInp.click();
+      });
+      canvas.parentElement.appendChild(fileInp);
+      canvas.parentElement.appendChild(glbBtn);
+
+      // Drag & Drop diretto di un file .glb sopra il palco 3D!
+      canvas.parentElement.addEventListener('dragover', (ev) => {
+        ev.preventDefault();
+      });
+      canvas.parentElement.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (!f || !/\.(glb|gltf)$/i.test(f.name)) return;
+        const last = cartoon3DLastData[stageKey];
+        const hero = last && last.hero;
+        if (!hero) return;
+        const blobUrl = URL.createObjectURL(f);
+        cartoonCustomGlbUrls[hero.id] = blobUrl;
+        loadCartoonGlbIntoStage(stageKey, blobUrl, hero);
+      });
+    }
+
     // Particelle energia 3D leggere intorno al personaggio
     const orbs = [];
     for (let i = 0; i < 8; i++) {
@@ -30813,7 +30859,7 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
     scene.add(charHolder);
 
     const st = {
-      renderer, scene, camera, charHolder, anim: null, ringOuterMat, ringInnerMat, orbs, polyBadge,
+      renderer, scene, camera, charHolder, anim: null, mixer: null, ringOuterMat, ringInnerMat, orbs, polyBadge,
       rotY: 0, rotX: 0, drag: false, dragMoved: false, downX: 0, downY: 0, lastX: 0, lastY: 0,
       jumpBoost: 0, time: 0, panelId, canvas
     };
@@ -30891,6 +30937,10 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
         }
       }
 
+      if (st.mixer) {
+        st.mixer.update(0.016);
+      }
+
       orbs.forEach((o, idx) => {
         const a = o.angle + st.time * (idx % 2 === 0 ? 0.95 : -0.8);
         o.mesh.position.set(Math.cos(a) * o.rad, o.yBase + Math.sin(st.time * 2 + idx) * 0.12, Math.sin(a) * o.rad);
@@ -30905,6 +30955,75 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
   }
 }
 
+// Registro modelli 3D reali (.glb) in assets/models/<id>.glb (es: goku: 'assets/models/goku.glb')
+const CARTOON_GLB_MODELS = {};
+const cartoonCustomGlbUrls = {};
+let sharedGltfLoader = null;
+
+function loadCartoonGlbIntoStage(stageKey, url, hero) {
+  const st = cartoon3DStages[stageKey];
+  if (!st || !url || typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function') return false;
+  if (!sharedGltfLoader) sharedGltfLoader = new THREE.GLTFLoader();
+
+  if (st.polyBadge) st.polyBadge.textContent = '⏳ Caricamento .GLB...';
+  sharedGltfLoader.load(
+    url,
+    (gltf) => {
+      const model = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+      if (!model) return;
+
+      while (st.charHolder.children.length) {
+        const old = st.charHolder.children[0];
+        st.charHolder.remove(old);
+        disposeThreeHierarchy(old);
+      }
+      st.anim = null;
+      st.mixer = null;
+
+      // Auto-scala e appoggia perfettamente i piedi sulla pedana (y = 0)
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+      const scale = 2.05 / maxDim;
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      st.charHolder.add(model);
+      st.rotY = 0;
+      st.rotX = 0;
+      st.jumpBoost = 0.65;
+
+      if (gltf.animations && gltf.animations.length) {
+        st.mixer = new THREE.AnimationMixer(model);
+        st.mixer.clipAction(gltf.animations[0]).play();
+      }
+      if (st.polyBadge) {
+        const tris = countGroupTriangles(model);
+        st.polyBadge.textContent = `🎬 .GLB • ${tris.toLocaleString('it-IT')} poligoni`;
+      }
+      if (typeof showDinoToast === 'function' && hero) {
+        showDinoToast(`🎬 Modello 3D .GLB caricato per ${hero.shortName || hero.id}!`);
+      }
+    },
+    undefined,
+    (err) => {
+      console.warn('Errore caricamento .GLB:', err);
+      if (st.polyBadge) st.polyBadge.textContent = '⚠️ Errore .GLB';
+    }
+  );
+  return true;
+}
+
 function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   cartoon3DLastData[stageKey] = { hero, fallbackSvg };
   const st = cartoon3DStages[stageKey];
@@ -30916,7 +31035,14 @@ function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   st.ringInnerMat.color.copy(col2);
   st.orbs.forEach((o, i) => o.mat.color.copy(i % 2 === 0 ? col1 : col2));
 
-  // Rimuovi il precedente modello 3D e scolpisci il VERO personaggio 3D ad alta definizione!
+  // Se esiste un vero modello .glb (caricato dall'utente o in assets/models/), usalo subito!
+  const glbUrl = cartoonCustomGlbUrls[hero.id] || CARTOON_GLB_MODELS[hero.id];
+  if (glbUrl && loadCartoonGlbIntoStage(stageKey, glbUrl, hero)) {
+    return;
+  }
+
+  // Altrimenti scolpisci il VERO personaggio 3D ad alta definizione!
+  st.mixer = null;
   while (st.charHolder.children.length) {
     const old = st.charHolder.children[0];
     st.charHolder.remove(old);
@@ -30933,6 +31059,41 @@ function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
     const tris = countGroupTriangles(built.root);
     st.polyBadge.textContent = `💎 ${tris.toLocaleString('it-IT')} poligoni • 3D HD`;
   }
+}
+
+function initCartoonParallax3D() {
+  ['spidey-svg-holder', 'cartoon-svg-holder'].forEach((holderId) => {
+    const el = document.getElementById(holderId);
+    if (!el || el.dataset.parallaxReady) return;
+    el.dataset.parallaxReady = '1';
+    el.classList.add('is-parallax-active');
+
+    const updateTilt = (clientX, clientY) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+      el.style.setProperty('--px-ry', `${(nx * 14).toFixed(2)}deg`);
+      el.style.setProperty('--px-rx', `${(-ny * 12).toFixed(2)}deg`);
+      el.style.setProperty('--px-sc', '1.03');
+      el.style.setProperty('--px-lx', `${Math.round((nx * 0.5 + 0.5) * 100)}%`);
+      el.style.setProperty('--px-ly', `${Math.round((ny * 0.5 + 0.5) * 100)}%`);
+      el.style.setProperty('--px-glare', '0.78');
+    };
+
+    const resetTilt = () => {
+      el.style.setProperty('--px-ry', '0deg');
+      el.style.setProperty('--px-rx', '0deg');
+      el.style.setProperty('--px-sc', '1');
+      el.style.setProperty('--px-lx', '50%');
+      el.style.setProperty('--px-ly', '35%');
+      el.style.setProperty('--px-glare', '0.35');
+    };
+
+    el.addEventListener('pointermove', (e) => updateTilt(e.clientX, e.clientY));
+    el.addEventListener('pointerleave', resetTilt);
+    el.addEventListener('pointerup', resetTilt);
+  });
 }
 
 function setCartoon3DVisibility(enable3D) {
@@ -30969,6 +31130,7 @@ function toggleCartoon3DMode() {
 function initCartoon3DStages() {
   createCartoon3DStage('spidey', 'spidey-3d-canvas', 'panel-spidey');
   createCartoon3DStage('cartoon', 'cartoon-3d-canvas', 'panel-cartoni');
+  initCartoonParallax3D();
   ['spidey', 'cartoon'].forEach((k) => {
     if (cartoon3DLastData[k]) {
       updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
