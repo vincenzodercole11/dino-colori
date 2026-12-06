@@ -145,7 +145,8 @@ function saveAppProgress() {
       audioEnabled,
       sfxEnabled,
       discoveredAnimals: typeof discoveredAnimalIds !== 'undefined' ? Array.from(discoveredAnimalIds) : [],
-      spideyMissionsCompleted: typeof spideyMissionsCompleted !== 'undefined' ? spideyMissionsCompleted : 0
+      spideyMissionsCompleted: typeof spideyMissionsCompleted !== 'undefined' ? spideyMissionsCompleted : 0,
+      cartoonMissionsCompleted: typeof cartoonMissionsCompleted !== 'undefined' ? cartoonMissionsCompleted : 0
     };
     window.localStorage.setItem(DINOCOLORI_STORAGE_KEY, JSON.stringify(payload));
   } catch (_) {
@@ -176,6 +177,9 @@ function loadAppProgress() {
     }
     if (typeof parsed.spideyMissionsCompleted === 'number' && parsed.spideyMissionsCompleted >= 0) {
       spideyMissionsCompleted = parsed.spideyMissionsCompleted;
+    }
+    if (typeof parsed.cartoonMissionsCompleted === 'number' && parsed.cartoonMissionsCompleted >= 0) {
+      cartoonMissionsCompleted = parsed.cartoonMissionsCompleted;
     }
   } catch (_) {
     // Ignora dati corrotti
@@ -214,6 +218,11 @@ function handleResetProgressClick() {
     spideyMissionsCompleted = 0;
     const spCount = document.getElementById('spidey-missions-count');
     if (spCount) spCount.textContent = '0';
+  }
+  if (typeof cartoonMissionsCompleted !== 'undefined') {
+    cartoonMissionsCompleted = 0;
+    const cCount = document.getElementById('cartoon-missions-count');
+    if (cCount) cCount.textContent = '0';
   }
   if (typeof updateAnimalProgressUI === 'function') updateAnimalProgressUI();
   if (typeof renderAnimalAtlas === 'function') renderAnimalAtlas();
@@ -605,44 +614,98 @@ const MENU_WORLDS = {
       { label: '🦁 Savana e Mare (12)', run: () => { selectSubmenuItem('animali', 'animali-atlante', true); setAtlasHabitatFilter('mondo', false); } }
     ]
   },
-  avventure: {
-    key: 'avventure',
-    icon: '🚀',
-    title: 'Spidey e Motori',
+  cartoni: {
+    key: 'cartoni',
+    icon: '📺',
+    title: 'Cartoni: Spidey, Blaze, PAW Patrol e PJ Masks',
     items: [
       {
-        key: 'spidey-team',
+        key: 'cartoni-spidey',
         icon: '🕷️',
-        label: 'Personaggi Spidey',
+        label: 'Spidey',
         badge: '24 Eroi e Birbanti',
         panel: 'spidey',
         onActivate: (announce) => applySpideyModeFromSubmenu('team', announce)
       },
       {
-        key: 'spidey-missions',
-        icon: '🕸️',
-        label: 'Missioni WEB-STER',
-        badge: '24 Sfide',
-        panel: 'spidey',
-        onActivate: (announce) => applySpideyModeFromSubmenu('missions', announce)
+        key: 'cartoni-blaze',
+        icon: '🔥',
+        label: 'Blaze',
+        badge: '8 Mega Macchine',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('blaze', announce)
       },
       {
-        key: 'corsa',
-        icon: '🚗',
-        label: 'Corsa 3 Corsie',
-        badge: '4 Mezzi',
-        panel: 'corsa'
+        key: 'cartoni-paw',
+        icon: '🐾',
+        label: 'PAW Patrol',
+        badge: '8 Cuccioli',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('paw', announce)
+      },
+      {
+        key: 'cartoni-pjmasks',
+        icon: '🦉',
+        label: 'PJ Masks',
+        badge: '6 Super Pigiamini',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('pjmasks', announce)
       }
     ],
     quickChips: [
-      { label: '🌟 Tutti Spidey (24)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); } },
-      { label: '🦸 Super Eroi (16)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('eroe', false); } },
-      { label: '🎭 Goblin, Venom & Birbanti (8)', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('birbante', false); } },
-      { label: '🦾 Iron Man', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('ironman', true); } },
-      { label: '🛡️ Capitan America', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('cap', true); } },
-      { label: '🧱 La Cosa', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('thing', true); } },
-      { label: '🌱 Groot', run: () => { selectSubmenuItem('avventure', 'spidey-team', false); setSpideyGroupFilter('tutti', false); selectSpideyHero('groot', true); } },
-      { label: '🏍️ Corsa Motori', run: () => { selectSubmenuItem('avventure', 'corsa', false); selectRunnerVehicle('moto', true); } }
+      { label: '🕷️ Spidey (24)', run: () => { selectSubmenuItem('cartoni', 'cartoni-spidey', false); setSpideyGroupFilter('tutti', false); } },
+      { label: '🔥 Blaze', run: () => { selectSubmenuItem('cartoni', 'cartoni-blaze', false); selectCartoonHero('blaze', true, true); } },
+      { label: '🐾 Chase', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('chase', true, true); } },
+      { label: '🚒 Marshall', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('marshall', true, true); } },
+      { label: '🚁 Skye', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('skye', true, true); } },
+      { label: '🐱 Gattoboy', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gattoboy', true, true); } },
+      { label: '🦉 Gufetta', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gufetta', true, true); } },
+      { label: '🦎 Geco', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('geco', true, true); } }
+    ]
+  },
+  avventure: {
+    key: 'avventure',
+    icon: '🚀',
+    title: 'Motori: Corsa 3 Corsie',
+    items: [
+      {
+        key: 'corsa-moto',
+        icon: '🏍️',
+        label: 'Moto',
+        badge: 'Sprint',
+        panel: 'corsa',
+        onActivate: (announce) => selectRunnerVehicle('moto', announce)
+      },
+      {
+        key: 'corsa-auto',
+        icon: '🚗',
+        label: 'Auto',
+        badge: 'Turbo',
+        panel: 'corsa',
+        onActivate: (announce) => selectRunnerVehicle('auto', announce)
+      },
+      {
+        key: 'corsa-bus',
+        icon: '🚌',
+        label: 'Bus',
+        badge: 'Gita',
+        panel: 'corsa',
+        onActivate: (announce) => selectRunnerVehicle('bus', announce)
+      },
+      {
+        key: 'corsa-aereo',
+        icon: '✈️',
+        label: 'Aereo',
+        badge: 'Cielo',
+        panel: 'corsa',
+        onActivate: (announce) => selectRunnerVehicle('aereo', announce)
+      }
+    ],
+    quickChips: [
+      { label: '🏍️ Moto Rossa', run: () => { selectSubmenuItem('avventure', 'corsa-moto', true); } },
+      { label: '🚗 Auto Sportiva', run: () => { selectSubmenuItem('avventure', 'corsa-auto', true); } },
+      { label: '🚌 Scuolabus Giallo', run: () => { selectSubmenuItem('avventure', 'corsa-bus', true); } },
+      { label: '✈️ Aereo Blu', run: () => { selectSubmenuItem('avventure', 'corsa-aereo', true); } }
     ]
   },
   sport: {
@@ -691,7 +754,8 @@ const lastSubItemByWorld = {
   puzzle: 'puzzle-tutti',
   canzoni: 'canzoni-tutte',
   animali: 'animali-quiz',
-  avventure: 'spidey-team',
+  cartoni: 'cartoni-spidey',
+  avventure: 'corsa-moto',
   sport: 'sport-bowling'
 };
 
@@ -3796,16 +3860,1139 @@ function applySpideyModeFromSubmenu(mode, announce = true) {
 }
 
 function setSpideySubmode(mode) {
-  const isTeam = mode === 'team';
-  const mappedSubKey = isTeam ? 'spidey-team' : 'spidey-missions';
-  if (currentWorldKey === 'avventure') {
-    currentSubItemKey = mappedSubKey;
-    lastSubItemByWorld.avventure = mappedSubKey;
-    renderContextualSubmenu();
-  }
   playMarimbaNote(587.33, 0, 0.22);
   playSfxTone(587.33, 0, 0.16);
   applySpideyModeFromSubmenu(mode, true);
+}
+
+/* ==========================================================================
+   MONDO CARTONI: Blaze e le Mega Macchine, PAW Patrol e PJ Masks
+   22 Personaggi educativi con ritratti SVG, colori, suoni e Missioni Quiz
+   ========================================================================== */
+
+const CARTOON_SHOWS = {
+  blaze: {
+    key: 'blaze',
+    icon: '🔥',
+    title: 'Blaze e le Mega Macchine',
+    subtitle: 'Scopri Blaze, AJ e tutte le Mega Macchine di Axle City con i loro colori, turbo e super missioni!',
+    callerBadge: '🏁 Axle City chiama!',
+    callerColor: '#E85349',
+    callerShadow: '#B22B22',
+    teamCheer: 'Evviva le Mega Macchine!'
+  },
+  paw: {
+    key: 'paw',
+    icon: '🐾',
+    title: 'PAW Patrol — La Squadra dei Cuccioli',
+    subtitle: 'Nessun lavoro è troppo grande, nessun cucciolo è troppo piccolo! Scopri Chase, Marshall, Skye e tutta la squadra!',
+    callerBadge: '🗼 Torre di Controllo chiama!',
+    callerColor: '#2563EB',
+    callerShadow: '#1D4ED8',
+    teamCheer: 'PAW Patrol è sempre pronta!'
+  },
+  pjmasks: {
+    key: 'pjmasks',
+    icon: '🦉',
+    title: 'PJ Masks — Super Pigiamini',
+    subtitle: 'Di notte arrivano Gattoboy, Gufetta e Geco per fermare gli scherzi buffi di Romeo, Lunetta e Ninja della Notte!',
+    callerBadge: '🌙 Quartier Generale PJ!',
+    callerColor: '#7C3AED',
+    callerShadow: '#5B21B6',
+    teamCheer: 'PJ Masks, evviva, la notte è salva!'
+  }
+};
+
+function buildCartoonSvg(c) {
+  const bg = c.bgGradient || ['#FEF3C7', '#FDE68A'];
+  const p = c.dot1;
+  const s = c.dot2;
+
+  if (c.svgType === 'truck') {
+    let topDecor = '';
+    if (c.id === 'blaze') {
+      topDecor = `<path d="M98 66 Q118 40 132 62 Q145 48 152 68 Z" fill="#F97316" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M108 66 Q120 50 128 65 Z" fill="#FDE047"/>`;
+    } else if (c.id === 'crusher') {
+      topDecor = `<path d="M90 66 L104 46 L116 66 M124 66 L138 46 L150 66" fill="#FACC15" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`;
+    } else if (c.id === 'pickle') {
+      topDecor = `<ellipse cx="120" cy="60" rx="22" ry="11" fill="#86EFAC" stroke="#2B2118" stroke-width="4"/>
+                  <circle cx="120" cy="52" r="5" fill="#FDE047" stroke="#2B2118" stroke-width="3"/>`;
+    } else if (c.id === 'starla') {
+      topDecor = `<path d="M78 68 Q120 40 162 68 Q120 75 78 68 Z" fill="#B45309" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M96 63 Q120 34 144 63 Z" fill="#D97706" stroke="#2B2118" stroke-width="4"/>
+                  <text x="120" y="59" text-anchor="middle" font-size="14">⭐</text>`;
+    } else if (c.id === 'stripes') {
+      topDecor = `<circle cx="92" cy="62" r="12" fill="#F97316" stroke="#2B2118" stroke-width="4"/>
+                  <circle cx="148" cy="62" r="12" fill="#F97316" stroke="#2B2118" stroke-width="4"/>
+                  <path d="M104 68 L110 82 M120 66 L120 82 M136 68 L130 82" stroke="#2B2118" stroke-width="5" stroke-linecap="round"/>`;
+    } else if (c.id === 'darington') {
+      topDecor = `<path d="M88 68 Q120 38 152 68 Z" fill="#FFFFFF" stroke="#2B2118" stroke-width="4"/>
+                  <text x="120" y="61" text-anchor="middle" font-size="18">⭐</text>`;
+    } else if (c.id === 'zeg') {
+      topDecor = `<path d="M88 68 L100 48 L112 66 L122 46 L134 66 L146 50 L156 68 Z" fill="#FACC15" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>`;
+    }
+
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <radialGradient id="cg-${c.id}" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stop-color="${bg[0]}"/>
+            <stop offset="100%" stop-color="${bg[1]}"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <ellipse cx="120" cy="196" rx="76" ry="12" fill="rgba(43,33,24,0.16)"/>
+        <!-- Mega Ruote -->
+        <circle cx="66" cy="168" r="32" fill="#2B2118"/>
+        <circle cx="66" cy="168" r="18" fill="${s}" stroke="#FFFFFF" stroke-width="3"/>
+        <circle cx="66" cy="168" r="7" fill="#2B2118"/>
+        <circle cx="174" cy="168" r="32" fill="#2B2118"/>
+        <circle cx="174" cy="168" r="18" fill="${s}" stroke="#FFFFFF" stroke-width="3"/>
+        <circle cx="174" cy="168" r="7" fill="#2B2118"/>
+        <!-- Carrozzeria Monster Truck -->
+        <rect x="44" y="102" width="152" height="58" rx="22" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M68 106 L82 66 L158 66 L172 106 Z" fill="${p}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+        ${topDecor}
+        <!-- Parabrezza con Occhi Allegri -->
+        <rect x="78" y="74" width="84" height="34" rx="14" fill="#E0F2FE" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="102" cy="91" r="10" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="104" cy="91" r="5" fill="#1E293B"/>
+        <circle cx="106" cy="89" r="2" fill="#FFFFFF"/>
+        <circle cx="138" cy="91" r="10" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="136" cy="91" r="5" fill="#1E293B"/>
+        <circle cx="138" cy="89" r="2" fill="#FFFFFF"/>
+        <!-- Fari e Sorriso -->
+        <circle cx="62" cy="130" r="10" fill="#FEF08A" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="178" cy="130" r="10" fill="#FEF08A" stroke="#2B2118" stroke-width="3.5"/>
+        <rect x="90" y="122" width="60" height="24" rx="11" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+        <path d="M98 134 Q120 146 142 134" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+        <!-- Striscia Turbo -->
+        <path d="M46 116 L76 116 M164 116 L194 116" stroke="${s}" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  if (c.svgType === 'pup') {
+    const fur = c.furColor || '#D9A066';
+    const muzzle = c.muzzleColor || '#FDE8CD';
+    const spots = c.id === 'marshall'
+      ? `<circle cx="88" cy="118" r="7" fill="#1E293B"/><circle cx="154" cy="126" r="6" fill="#1E293B"/><circle cx="102" cy="164" r="5" fill="#1E293B"/>`
+      : '';
+    const goggles = c.id === 'skye'
+      ? `<ellipse cx="100" cy="80" rx="16" ry="11" fill="#38BDF8" stroke="#2B2118" stroke-width="3.5"/>
+         <ellipse cx="140" cy="80" rx="16" ry="11" fill="#38BDF8" stroke="#2B2118" stroke-width="3.5"/>
+         <line x1="116" y1="80" x2="124" y2="80" stroke="#2B2118" stroke-width="4"/>`
+      : '';
+
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="${bg[0]}"/>
+            <stop offset="100%" stop-color="${bg[1]}"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <!-- Corpo & Divisa -->
+        <path d="M68 208 Q74 166 120 166 Q166 166 172 208 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <!-- Orecchie morbide -->
+        <ellipse cx="64" cy="126" rx="22" ry="38" transform="rotate(14 64 126)" fill="${fur}" stroke="#2B2118" stroke-width="5"/>
+        <ellipse cx="176" cy="126" rx="22" ry="38" transform="rotate(-14 176 126)" fill="${fur}" stroke="#2B2118" stroke-width="5"/>
+        <!-- Viso Cucciolo -->
+        <circle cx="120" cy="124" r="52" fill="${fur}" stroke="#2B2118" stroke-width="5"/>
+        ${spots}
+        <!-- Musetto -->
+        <ellipse cx="120" cy="142" rx="32" ry="22" fill="${muzzle}" stroke="#2B2118" stroke-width="3.5"/>
+        <!-- Occhi dolci -->
+        <circle cx="100" cy="116" r="11" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="102" cy="116" r="6" fill="#2B2118"/>
+        <circle cx="104" cy="113" r="2.2" fill="#FFFFFF"/>
+        <circle cx="140" cy="116" r="11" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="138" cy="116" r="6" fill="#2B2118"/>
+        <circle cx="140" cy="113" r="2.2" fill="#FFFFFF"/>
+        <!-- Nasino & Sorriso -->
+        <ellipse cx="120" cy="135" rx="10" ry="7" fill="#1E293B"/>
+        <path d="M108 147 Q120 158 132 147" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+        <path d="M115 151 Q120 162 125 151 Z" fill="#FB7185" stroke="#2B2118" stroke-width="2.5"/>
+        <!-- Casco / Cappello Squadra -->
+        <path d="M68 94 Q120 42 172 94 Z" fill="${p}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="64" y="88" width="112" height="16" rx="8" fill="${s}" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="120" cy="76" r="14" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+        <text x="120" y="81" text-anchor="middle" font-size="14">${c.emoji}</text>
+        ${goggles}
+        <!-- Collare e Medaglietta -->
+        <rect x="86" y="168" width="68" height="14" rx="7" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="120" cy="184" r="13" fill="#FDE047" stroke="#2B2118" stroke-width="3.5"/>
+        <text x="120" y="189" text-anchor="middle" font-size="12">🐾</text>
+      </svg>
+    `;
+  }
+
+  // svgType === 'hero' (AJ, Ryder, PJ Masks & Birbanti)
+  let headGear = '';
+  const skin = c.skinColor || '#FDE2C4';
+  if (c.id === 'gattoboy') {
+    headGear = `<polygon points="74,90 88,46 112,78" fill="${p}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="166,90 152,46 128,78" fill="${p}" stroke="#2B2118" stroke-width="5" stroke-linejoin="round"/>
+                <path d="M72 118 Q120 62 168 118 L166 130 Q120 120 74 130 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>`;
+  } else if (c.id === 'gufetta') {
+    headGear = `<path d="M46 156 Q68 126 88 158 L70 182 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+                <path d="M194 156 Q172 126 152 158 L170 182 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+                <path d="M72 118 Q120 62 168 118 L166 130 Q120 120 74 130 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+                <polygon points="108,74 120,56 132,74" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>`;
+  } else if (c.id === 'geco') {
+    headGear = `<path d="M104 72 L114 50 L122 68 L130 48 L138 72 Z" fill="${s}" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M72 118 Q120 62 168 118 L166 130 Q120 120 74 130 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>`;
+  } else if (c.id === 'aj') {
+    headGear = `<path d="M68 108 Q120 46 172 108 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+                <rect x="76" y="84" width="88" height="22" rx="10" fill="#38BDF8" stroke="#2B2118" stroke-width="4"/>`;
+  } else if (c.id === 'ryder') {
+    headGear = `<path d="M72 104 Q88 54 120 64 Q152 50 168 104 Q146 84 120 88 Q94 84 72 104 Z" fill="#451A03" stroke="#2B2118" stroke-width="4"/>`;
+  } else if (c.id === 'romeo') {
+    headGear = `<path d="M70 102 Q120 44 170 102 Z" fill="#1E293B" stroke="#2B2118" stroke-width="4"/>
+                <circle cx="100" cy="96" r="14" fill="#93C5FD" stroke="#2B2118" stroke-width="4"/>
+                <circle cx="140" cy="96" r="14" fill="#93C5FD" stroke="#2B2118" stroke-width="4"/>`;
+  } else if (c.id === 'lunetta') {
+    headGear = `<path d="M70 112 Q84 54 120 62 Q156 54 170 112 Q144 86 120 92 Q96 86 70 112 Z" fill="#E2E8F0" stroke="#2B2118" stroke-width="4"/>
+                <circle cx="120" cy="64" r="12" fill="#FDE047" stroke="#2B2118" stroke-width="3.5"/>`;
+  } else {
+    headGear = `<path d="M68 122 Q120 56 172 122 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+                <rect x="76" y="100" width="88" height="22" rx="10" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>`;
+  }
+
+  return `
+    <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="${bg[0]}"/>
+          <stop offset="100%" stop-color="${bg[1]}"/>
+        </radialGradient>
+      </defs>
+      <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+      <!-- Tuta Super Eroe -->
+      <path d="M64 210 Q74 162 120 162 Q166 162 176 210 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+      <circle cx="120" cy="188" r="17" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+      <text x="120" y="194" text-anchor="middle" font-size="16">${c.emoji}</text>
+      <!-- Testa -->
+      <circle cx="120" cy="118" r="48" fill="${skin}" stroke="#2B2118" stroke-width="5"/>
+      ${headGear}
+      <!-- Occhi & Sorriso -->
+      <circle cx="101" cy="120" r="10" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="103" cy="120" r="5" fill="#1E293B"/>
+      <circle cx="105" cy="118" r="2" fill="#FFFFFF"/>
+      <circle cx="139" cy="120" r="10" fill="#FFFFFF" stroke="#2B2118" stroke-width="3.5"/>
+      <circle cx="137" cy="120" r="5" fill="#1E293B"/>
+      <circle cx="139" cy="118" r="2" fill="#FFFFFF"/>
+      <path d="M106 142 Q120 154 134 142" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+const CARTOON_CHARACTERS = {
+  // === BLAZE E LE MEGA MACCHINE (8) ===
+  blaze: {
+    id: 'blaze',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Mega Macchina Eroe',
+    emoji: '🔥',
+    shortName: 'Blaze',
+    title: 'Blaze — La Mega Macchina Rossa',
+    dot1: '#E85349',
+    dot2: '#F97316',
+    bgGradient: ['#FEE2E2', '#FECACA'],
+    cardTint: '#FFF1F0',
+    colorsLabel: 'ROSSO & ARANCIONE',
+    colorsShort: 'Rosso e Arancione',
+    desc: 'Blaze è la Mega Macchina più veloce di Axle City! Con la sua Super Velocità di fuoco supera ogni ostacolo insieme al suo amico AJ.',
+    speech: 'Blaze! La Mega Macchina rossa e arancione! Pronti per la Super Velocità?',
+    gadgets: ['🔥 Super Velocità', '🔧 Trasformazione', '🏁 Campione di Axle City'],
+    tapHint: '🔥 Tocca Blaze per la Super Velocità!',
+    actionIcon: '🔥',
+    actionLabel: 'Super Velocità!',
+    sparkle1: '🔥',
+    sparkle2: '🏁',
+    sfxNotes: [392, 523.25, 659.25, 783.99],
+    missionPrompt: 'Serve la Mega Macchina ROSSA e ARANCIONE con la Super Velocità per saltare il ponte!',
+    missionSpeech: 'Axle City chiama! Serve la Mega Macchina rossa e arancione con la Super Velocità!'
+  },
+  aj: {
+    id: 'aj',
+    show: 'blaze',
+    svgType: 'hero',
+    skinColor: '#A1623B',
+    role: 'eroe',
+    tagLabel: 'Pilota & Scienziato',
+    emoji: '🎧',
+    shortName: 'AJ',
+    title: 'AJ — Il Pilota di Blaze',
+    dot1: '#DC2626',
+    dot2: '#38BDF8',
+    bgGradient: ['#E0F2FE', '#BAE6FD'],
+    cardTint: '#F0F9FF',
+    colorsLabel: 'ROSSO & AZZURRO',
+    colorsShort: 'Rosso e Azzurro',
+    desc: 'AJ è il migliore amico e pilota di Blaze! Indossa il suo casco rosso con visiera azzurra e conosce tutti i segreti della scienza e dei numeri.',
+    speech: 'AJ! Il pilota super intelligente con il casco rosso e azzurro!',
+    gadgets: ['🎧 Casco Visiera', '🧮 Genio dei Numeri', '🤝 Migliore amico di Blaze'],
+    tapHint: '🎧 Tocca AJ per attivare il Visore!',
+    actionIcon: '🎧',
+    actionLabel: 'Attiva Visore!',
+    sparkle1: '⚡',
+    sparkle2: '✨',
+    sfxNotes: [523.25, 659.25, 880],
+    missionPrompt: 'Serve il pilota con il casco ROSSO e la visiera AZZURRA per calcolare il salto!',
+    missionSpeech: 'Axle City chiama! Chi è il pilota con il casco rosso e azzurro che guida Blaze?'
+  },
+  crusher: {
+    id: 'crusher',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'birbante',
+    tagLabel: 'Rivale Buffo',
+    emoji: '😈',
+    shortName: 'Crusher',
+    title: 'Crusher — Il Truck Blu Pasticcione',
+    dot1: '#2563EB',
+    dot2: '#FACC15',
+    bgGradient: ['#DBEAFE', '#BFDBFE'],
+    cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & GIALLO',
+    colorsShort: 'Blu e Giallo',
+    desc: 'Crusher è una grande Mega Macchina blu che vuole sempre arrivare prima inventando trappole buffe che però fanno ridere tutti!',
+    speech: 'Crusher! Il grande camion blu e giallo che fa scherzi buffi in gara!',
+    gadgets: ['🔧 Macchine Buffe', '💙 Carrozzeria Blu', '😂 Scherzi Pasticcioni'],
+    tapHint: '🔧 Tocca Crusher per una risata!',
+    actionIcon: '🔧',
+    actionLabel: 'Invenzione Buffa!',
+    sparkle1: '🔧',
+    sparkle2: '💨',
+    sfxNotes: [330, 392, 311.13],
+    missionPrompt: 'Oh no! Chi è la grande Mega Macchina BLU e GIALLA che ha lasciato una bolla gigante in pista?',
+    missionSpeech: 'Allerta buffa! Chi è il camion blu e giallo che combina scherzi in pista?'
+  },
+  pickle: {
+    id: 'pickle',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Amico Simpatico',
+    emoji: '🥒',
+    shortName: 'Pickle',
+    title: 'Pickle — Il Piccolino Verde',
+    dot1: '#22C55E',
+    dot2: '#FDE047',
+    bgGradient: ['#DCFCE7', '#BBF7D0'],
+    cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & GIALLO',
+    colorsShort: 'Verde e Giallo',
+    desc: 'Pickle è il piccolo amico verde di Crusher! È super gentile, adora raccontare storie buffe e fa sempre sorridere tutta Axle City.',
+    speech: 'Pickle! La piccola Mega Macchina verde e gialla, allegra e gentilissima!',
+    gadgets: ['🥒 Risate Allegre', '💚 Cuore d’Oro', '🎵 Canzoncine Buffe'],
+    tapHint: '🥒 Tocca Pickle per una battuta allegra!',
+    actionIcon: '🥒',
+    actionLabel: 'Risata di Pickle!',
+    sparkle1: '💚',
+    sparkle2: '✨',
+    sfxNotes: [587.33, 698.46, 880],
+    missionPrompt: 'Cerchiamo il piccolo camioncino VERDE e GIALLO che ama fare amicizia con tutti!',
+    missionSpeech: 'Axle City chiama! Trova il simpatico amico verde e giallo che fa sorridere tutti!'
+  },
+  starla: {
+    id: 'starla',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Cowgirl Mega Macchina',
+    emoji: '🤠',
+    shortName: 'Starla',
+    title: 'Starla — La Cowgirl Viola',
+    dot1: '#9333EA',
+    dot2: '#F59E0B',
+    bgGradient: ['#F3E8FF', '#E9D5FF'],
+    cardTint: '#FAF5FF',
+    colorsLabel: 'VIOLA & ARANCIONE',
+    colorsShort: 'Viola e Arancione',
+    desc: 'Yee-haw! Starla è la Mega Macchina viola con il cappello da cowgirl e un lazo magico perfetto per acchiappare qualsiasi cosa!',
+    speech: 'Starla! La Mega Macchina viola e arancione con il lazo da cowgirl!',
+    gadgets: ['🤠 Cappello Cowgirl', '🪢 Lazo Preciso', '⭐ Salto Rodeo'],
+    tapHint: '🤠 Tocca Starla per lanciare il Lazo!',
+    actionIcon: '🪢',
+    actionLabel: 'Lancia il Lazo!',
+    sparkle1: '⭐',
+    sparkle2: '🤠',
+    sfxNotes: [440, 554.37, 659.25],
+    missionPrompt: 'Serve la Mega Macchina VIOLA e ARANCIONE con il cappello da cowgirl e il lazo!',
+    missionSpeech: 'Axle City chiama! Serve la cowgirl viola e arancione con il suo lazo!'
+  },
+  stripes: {
+    id: 'stripes',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Mega Tigre',
+    emoji: '🐯',
+    shortName: 'Stripes',
+    title: 'Stripes — Il Camion Tigre',
+    dot1: '#F97316',
+    dot2: '#1E293B',
+    bgGradient: ['#FFEDD5', '#FED7AA'],
+    cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & NERO',
+    colorsShort: 'Arancione e Nero',
+    desc: 'Stripes è veloce e agile come una tigre! Con le sue strisce arancioni e nere fa salti altissimi sugli alberi della giungla.',
+    speech: 'Stripes! La Mega Macchina tigre arancione e nera, agile e scattante!',
+    gadgets: ['🐯 Artigli da Giungla', '🦘 Super Balzo', '👀 Vista Acuta'],
+    tapHint: '🐯 Tocca Stripes per un Super Balzo!',
+    actionIcon: '🐯',
+    actionLabel: 'Balzo della Tigre!',
+    sparkle1: '🐾',
+    sparkle2: '✨',
+    sfxNotes: [493.88, 659.25, 783.99],
+    missionPrompt: 'Dobbiamo saltare sopra gli alberi! Chi è la Mega Macchina tigre ARANCIONE e NERA?',
+    missionSpeech: 'Axle City chiama! Chi è la Mega Macchina tigre arancione e nera?'
+  },
+  darington: {
+    id: 'darington',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Campione Acrobata',
+    emoji: '⭐',
+    shortName: 'Darington',
+    title: 'Darington — L’Acrobata Stellare',
+    dot1: '#3B82F6',
+    dot2: '#EF4444',
+    bgGradient: ['#E0E7FF', '#C7D2FE'],
+    cardTint: '#EEF2FF',
+    colorsLabel: 'BLU & ROSSO',
+    colorsShort: 'Blu e Rosso',
+    desc: 'Darington adora fare capriole e salti spettacolari con la sua stella sul casco! Quando spicca il volo grida sempre: Daringtooon!',
+    speech: 'Darington! L’acrobata blu e rosso che fa salti stellari!',
+    gadgets: ['⭐ Casco Stellare', '🤸 Salto Acrobatico', '🚀 Rampa Volante'],
+    tapHint: '⭐ Tocca Darington per un Salto Acrobatico!',
+    actionIcon: '⭐',
+    actionLabel: 'Salto Stellare!',
+    sparkle1: '⭐',
+    sparkle2: '🚀',
+    sfxNotes: [523.25, 783.99, 1046.5],
+    missionPrompt: 'Serve il camion acrobata BLU e ROSSO con la stella per fare una capriola in aria!',
+    missionSpeech: 'Axle City chiama! Trova l’acrobata blu e rosso con la stella sul casco!'
+  },
+  zeg: {
+    id: 'zeg',
+    show: 'blaze',
+    svgType: 'truck',
+    role: 'eroe',
+    tagLabel: 'Dino Mega Macchina',
+    emoji: '🦕',
+    shortName: 'Zeg',
+    title: 'Zeg — Il Dinosauro Mega Macchina',
+    dot1: '#16A34A',
+    dot2: '#FACC15',
+    bgGradient: ['#DCFCE7', '#A7F3D0'],
+    cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & GIALLO',
+    colorsShort: 'Verde e Giallo',
+    desc: 'Zeg è metà dinosauro e metà Mega Macchina! È verde con la cresta gialla, fortissimo e dolcissimo, e adora spaccare i massi con un allegro Zeg-Smash!',
+    speech: 'Zeg! Il dinosauro Mega Macchina verde e giallo, forte e simpaticissimo!',
+    gadgets: ['🦕 Cresta Dino', '💥 Zeg-Smash!', '💚 Amico Forte'],
+    tapHint: '🦕 Tocca Zeg per lo Zeg-Smash!',
+    actionIcon: '💥',
+    actionLabel: 'Zeg-Smash!',
+    sparkle1: '🦕',
+    sparkle2: '⭐',
+    sfxNotes: [261.63, 329.63, 392, 523.25],
+    missionPrompt: 'Un grande sasso blocca la strada! Chi è il dinosauro Mega Macchina VERDE e GIALLO?',
+    missionSpeech: 'Axle City chiama! Chi è il forte dinosauro Mega Macchina verde e giallo?'
+  },
+
+  // === PAW PATROL (8) ===
+  chase: {
+    id: 'chase',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#B47B44',
+    muzzleColor: '#F3D6B1',
+    role: 'eroe',
+    tagLabel: 'Cucciolo Poliziotto',
+    emoji: '🚓',
+    shortName: 'Chase',
+    title: 'Chase — Il Cucciolo Poliziotto',
+    dot1: '#2563EB',
+    dot2: '#FACC15',
+    bgGradient: ['#DBEAFE', '#BFDBFE'],
+    cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & GIALLO',
+    colorsShort: 'Blu e Giallo',
+    desc: 'Chase è pronto all’azione! Con il suo berretto blu, il megafono e la rete di salvataggio dirige il traffico e aiuta tutti ad Adventure Bay.',
+    speech: 'Chase! Il cucciolo poliziotto blu e giallo! Chase è pronto all’azione!',
+    gadgets: ['🚓 Auto Polizia', '📢 Megafono', '🕸️ Rete Salvataggio'],
+    tapHint: '🚓 Tocca Chase per accendere la sirena!',
+    actionIcon: '🚓',
+    actionLabel: 'Pronto all’Azione!',
+    sparkle1: '⭐',
+    sparkle2: '🐾',
+    sfxNotes: [523.25, 659.25, 783.99],
+    missionPrompt: 'Serve il cucciolo poliziotto BLU e GIALLO con il megafono per guidare i pulcini!',
+    missionSpeech: 'Torre di Controllo chiama! Serve il cucciolo poliziotto blu e giallo!'
+  },
+  marshall: {
+    id: 'marshall',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#F8FAFC',
+    muzzleColor: '#FFFFFF',
+    role: 'eroe',
+    tagLabel: 'Cucciolo Pompiere',
+    emoji: '🚒',
+    shortName: 'Marshall',
+    title: 'Marshall — Il Dalmata Pompiere',
+    dot1: '#EF4444',
+    dot2: '#FACC15',
+    bgGradient: ['#FEE2E2', '#FECACA'],
+    cardTint: '#FEF2F2',
+    colorsLabel: 'ROSSO & BIANCO',
+    colorsShort: 'Rosso e Bianco',
+    desc: 'Marshall è il simpaticissimo dalmata pompiere e dottore! Indossa il casco rosso e con il suo camion scala e i getti d’acqua corre subito in aiuto.',
+    speech: 'Marshall! Il dalmata pompiere rosso e bianco! Tutto a posto!',
+    gadgets: ['🚒 Camion Pompieri', '💦 Cannoni d’Acqua', '🩺 Kit Dottore'],
+    tapHint: '🚒 Tocca Marshall per spruzzare acqua fresca!',
+    actionIcon: '💦',
+    actionLabel: 'Spruzzo d’Acqua!',
+    sparkle1: '💦',
+    sparkle2: '🐾',
+    sfxNotes: [440, 587.33, 659.25],
+    missionPrompt: 'Dobbiamo annaffiare e spegnere una scintilla! Chi è il dalmata pompiere ROSSO e BIANCO?',
+    missionSpeech: 'Torre di Controllo chiama! Serve il dalmata pompiere rosso e bianco!'
+  },
+  skye: {
+    id: 'skye',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#E6B88A',
+    muzzleColor: '#FFF3E0',
+    role: 'eroe',
+    tagLabel: 'Cucciola Aviatrice',
+    emoji: '🚁',
+    shortName: 'Skye',
+    title: 'Skye — La Cucciola Volante',
+    dot1: '#EC4899',
+    dot2: '#38BDF8',
+    bgGradient: ['#FCE7F3', '#FBCFE8'],
+    cardTint: '#FDF2F8',
+    colorsLabel: 'ROSA & AZZURRO',
+    colorsShort: 'Rosa e Azzurro',
+    desc: 'Questa cucciola mette le ali! Skye indossa i suoi occhialoni da volo e pilota l’elicottero rosa per guardare Adventure Bay dall’alto.',
+    speech: 'Skye! La cucciola aviatrice rosa e azzurra che vola nel cielo!',
+    gadgets: ['🚁 Elicottero Rosa', '🥽 Occhialoni Volo', '🪽 Ali Spiegabili'],
+    tapHint: '🚁 Tocca Skye per spiccare il volo!',
+    actionIcon: '🚁',
+    actionLabel: 'Metti le Ali!',
+    sparkle1: '💖',
+    sparkle2: '✨',
+    sfxNotes: [659.25, 783.99, 1046.5],
+    missionPrompt: 'Dobbiamo cercare un palloncino volato tra le nuvole! Chi è la cucciola ROSA con l’elicottero?',
+    missionSpeech: 'Torre di Controllo chiama! Serve la cucciola rosa che vola con l’elicottero!'
+  },
+  rubble: {
+    id: 'rubble',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#C88A4B',
+    muzzleColor: '#FFF0DB',
+    role: 'eroe',
+    tagLabel: 'Cucciolo Costruttore',
+    emoji: '🚜',
+    shortName: 'Rubble',
+    title: 'Rubble — Il Cucciolo Ruspa',
+    dot1: '#EAB308',
+    dot2: '#1E293B',
+    bgGradient: ['#FEF9C3', '#FDE047'],
+    cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO & NERO',
+    colorsShort: 'Giallo e Nero',
+    desc: 'Rubble è fortissimo con la sua ruspa gialla! Costruisce ponti, sposta i massi e dopo il lavoro adora fare una bella merenda.',
+    speech: 'Rubble! Il cucciolo costruttore giallo e nero! Rubble al lavoro!',
+    gadgets: ['🚜 Ruspa Gialla', '⛑️ Casco Cantiere', '🦴 Super Merenda'],
+    tapHint: '🚜 Tocca Rubble per scavare con la ruspa!',
+    actionIcon: '🚜',
+    actionLabel: 'Ruspa al Lavoro!',
+    sparkle1: '⭐',
+    sparkle2: '🐾',
+    sfxNotes: [392, 493.88, 587.33],
+    missionPrompt: 'Dobbiamo riparare una strada con la ruspa! Chi è il cucciolo costruttore GIALLO e NERO?',
+    missionSpeech: 'Torre di Controllo chiama! Serve il cucciolo costruttore giallo e nero!'
+  },
+  rocky: {
+    id: 'rocky',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#94A3B8',
+    muzzleColor: '#F1F5F9',
+    role: 'eroe',
+    tagLabel: 'Cucciolo del Riciclo',
+    emoji: '♻️',
+    shortName: 'Rocky',
+    title: 'Rocky — Il Genio del Riciclo',
+    dot1: '#22C55E',
+    dot2: '#F97316',
+    bgGradient: ['#DCFCE7', '#BBF7D0'],
+    cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & ARANCIONE',
+    colorsShort: 'Verde e Arancione',
+    desc: 'Verde vuol dire via! Rocky indossa il cappellino verde e trova sempre il modo geniale per aggiustare e riciclare ogni oggetto rotto.',
+    speech: 'Rocky! Il cucciolo verde e arancione del riciclo! Verde vuol dire via!',
+    gadgets: ['♻️ Camion Riciclo', '🔧 Pinza Magica', '🌱 Amico della Natura'],
+    tapHint: '♻️ Tocca Rocky per riparare tutto!',
+    actionIcon: '♻️',
+    actionLabel: 'Verde Vuol Dire Via!',
+    sparkle1: '🌿',
+    sparkle2: '✨',
+    sfxNotes: [493.88, 587.33, 739.99],
+    missionPrompt: 'Si è rotto un carretto di legno! Chi è il cucciolo VERDE e ARANCIONE che aggiusta e ricicla tutto?',
+    missionSpeech: 'Torre di Controllo chiama! Serve il cucciolo verde del riciclo!'
+  },
+  zuma: {
+    id: 'zuma',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#78350F',
+    muzzleColor: '#B45309',
+    role: 'eroe',
+    tagLabel: 'Cucciolo del Mare',
+    emoji: '🚤',
+    shortName: 'Zuma',
+    title: 'Zuma — Il Cucciolo dell’Acqua',
+    dot1: '#F97316',
+    dot2: '#0EA5E9',
+    bgGradient: ['#FFEDD5', '#FED7AA'],
+    cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & AZZURRO',
+    colorsShort: 'Arancione e Azzurro',
+    desc: 'Pronti a tuffarsi! Zuma ama il mare, le onde e pilota il suo motoscafo arancione per aiutare le balene, i delfini e le barchette.',
+    speech: 'Zuma! Il cucciolo del mare arancione e azzurro! Pronti a tuffarsi!',
+    gadgets: ['🚤 Motoscafo Hovercraft', '🤿 Maschera Sub', '🌊 Amico delle Onde'],
+    tapHint: '🚤 Tocca Zuma per solcare le onde!',
+    actionIcon: '🌊',
+    actionLabel: 'Pronti a Tuffarsi!',
+    sparkle1: '🌊',
+    sparkle2: '🐾',
+    sfxNotes: [440, 523.25, 659.25],
+    missionPrompt: 'Una barchetta ha bisogno di aiuto in mare! Chi è il cucciolo ARANCIONE e AZZURRO dell’acqua?',
+    missionSpeech: 'Torre di Controllo chiama! Serve il cucciolo del mare arancione e azzurro!'
+  },
+  everest: {
+    id: 'everest',
+    show: 'paw',
+    svgType: 'pup',
+    furColor: '#CBD5E1',
+    muzzleColor: '#FFFFFF',
+    role: 'eroe',
+    tagLabel: 'Cucciola delle Nevi',
+    emoji: '❄️',
+    shortName: 'Everest',
+    title: 'Everest — La Cucciola della Neve',
+    dot1: '#06B6D4',
+    dot2: '#A855F7',
+    bgGradient: ['#CFFAFE', '#A5F3FC'],
+    cardTint: '#ECFEFF',
+    colorsLabel: 'TURCHESE & VIOLA',
+    colorsShort: 'Turchese e Viola',
+    desc: 'Neve o ghiaccio, io ci sono! Everest è una dolcissima husky turchese e viola che guida il gatto delle nevi sulle montagne.',
+    speech: 'Everest! La cucciola delle nevi turchese e viola! Neve o ghiaccio, io ci sono!',
+    gadgets: ['❄️ Gatto delle Nevi', '🏂 Snowboard', '🏔️ Salvataggio Montagna'],
+    tapHint: '❄️ Tocca Everest per scivolare sulla neve!',
+    actionIcon: '❄️',
+    actionLabel: 'Neve e Ghiaccio!',
+    sparkle1: '❄️',
+    sparkle2: '✨',
+    sfxNotes: [587.33, 739.99, 880],
+    missionPrompt: 'Sulla montagna ha nevicato tanto! Chi è la cucciola TURCHESE e VIOLA della neve?',
+    missionSpeech: 'Torre di Controllo chiama! Serve la cucciola delle nevi turchese e viola!'
+  },
+  ryder: {
+    id: 'ryder',
+    show: 'paw',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'eroe',
+    tagLabel: 'Capo della Squadra',
+    emoji: '📱',
+    shortName: 'Ryder',
+    title: 'Ryder — Il Capo dei PAW Patrol',
+    dot1: '#EF4444',
+    dot2: '#2563EB',
+    bgGradient: ['#E0F2FE', '#DBEAFE'],
+    cardTint: '#F0F9FF',
+    colorsLabel: 'ROSSO & BLU',
+    colorsShort: 'Rosso e Blu',
+    desc: 'Ryder è il ragazzo coraggioso e gentile che guida tutti i cuccioli! Con il suo Pup-Pad chiama subito la squadra alla Torre di Controllo.',
+    speech: 'Ryder! Il capo rosso e blu della PAW Patrol! Cuccioli, alla Torre!',
+    gadgets: ['📱 Pup-Pad', '🏍️ Quad Trasformabile', '🗼 Torre di Controllo'],
+    tapHint: '📱 Tocca Ryder per chiamare i cuccioli!',
+    actionIcon: '📱',
+    actionLabel: 'Cuccioli alla Torre!',
+    sparkle1: '🐾',
+    sparkle2: '⭐',
+    sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è il capo con il gilet ROSSO e BLU che chiama tutta la squadra con il Pup-Pad?',
+    missionSpeech: 'Torre di Controllo chiama! Chi è il capo rosso e blu dei PAW Patrol?'
+  },
+
+  // === PJ MASKS — SUPER PIGIAMINI (6) ===
+  gattoboy: {
+    id: 'gattoboy',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'eroe',
+    tagLabel: 'Super Pigiamino',
+    emoji: '🐱',
+    shortName: 'Gattoboy',
+    title: 'Gattoboy — Super Velocità Felina',
+    dot1: '#2563EB',
+    dot2: '#38BDF8',
+    bgGradient: ['#DBEAFE', '#93C5FD'],
+    cardTint: '#EFF6FF',
+    colorsLabel: 'BLU & AZZURRO',
+    colorsShort: 'Blu e Azzurro',
+    desc: 'Con il suo costume blu da gatto, Gattoboy corre alla Super Velocità di Gatto, fa salti altissimi e guida la Gatto-Mobile!',
+    speech: 'Gattoboy! Il super pigiamino blu e azzurro con la Super Velocità di Gatto!',
+    gadgets: ['⚡ Super Velocità', '👂 Super Udito', '🚙 Gatto-Mobile'],
+    tapHint: '🐱 Tocca Gattoboy per la Super Velocità!',
+    actionIcon: '⚡',
+    actionLabel: 'Super Velocità di Gatto!',
+    sparkle1: '⚡',
+    sparkle2: '💙',
+    sfxNotes: [523.25, 659.25, 987.77],
+    missionPrompt: 'Serve il Super Pigiamino BLU e AZZURRO con le orecchie da gatto e la Super Velocità!',
+    missionSpeech: 'Quartier Generale PJ! Chi è il Super Pigiamino blu e azzurro velocissimo?'
+  },
+  gufetta: {
+    id: 'gufetta',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'eroe',
+    tagLabel: 'Super Pigiamina',
+    emoji: '🦉',
+    shortName: 'Gufetta',
+    title: 'Gufetta — Super Ali di Gufo',
+    dot1: '#EF4444',
+    dot2: '#F472B6',
+    bgGradient: ['#FEE2E2', '#FBCFE8'],
+    cardTint: '#FFF1F2',
+    colorsLabel: 'ROSSO & ROSA',
+    colorsShort: 'Rosso e Rosa',
+    desc: 'Gufetta indossa il suo mantello rosso con le ali! Vola nel cielo notturno con la Super Vista di Gufo e pilota il Gufo-Aliante.',
+    speech: 'Gufetta! La super pigiamina rossa e rosa che vola con le Ali di Gufo!',
+    gadgets: ['🪽 Ali di Gufo', '👀 Vista di Gufo', '✈️ Gufo-Aliante'],
+    tapHint: '🦉 Tocca Gufetta per il Vento di Gufo!',
+    actionIcon: '🪽',
+    actionLabel: 'Ali di Gufo!',
+    sparkle1: '🦉',
+    sparkle2: '✨',
+    sfxNotes: [587.33, 783.99, 1046.5],
+    missionPrompt: 'Dobbiamo volare sopra i tetti di notte! Chi è la Super Pigiamina ROSSA e ROSA con le ali?',
+    missionSpeech: 'Quartier Generale PJ! Serve la Super Pigiamina rossa e rosa che vola!'
+  },
+  geco: {
+    id: 'geco',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'eroe',
+    tagLabel: 'Super Pigiamino',
+    emoji: '🦎',
+    shortName: 'Geco',
+    title: 'Geco — Super Muscoli di Geco',
+    dot1: '#22C55E',
+    dot2: '#84CC16',
+    bgGradient: ['#DCFCE7', '#BEF264'],
+    cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE & LIME',
+    colorsShort: 'Verde e Lime',
+    desc: 'Geco è il Super Pigiamino verde! È fortissimo con i Super Muscoli di Geco, si arrampica sui muri e guida la Geco-Mobile sott’acqua.',
+    speech: 'Geco! Il super pigiamino verde con i Super Muscoli di Geco!',
+    gadgets: ['💪 Super Muscoli', '🦎 Super Mimetismo', '🚤 Geco-Mobile'],
+    tapHint: '🦎 Tocca Geco per i Super Muscoli!',
+    actionIcon: '💪',
+    actionLabel: 'Super Muscoli di Geco!',
+    sparkle1: '💚',
+    sparkle2: '⭐',
+    sfxNotes: [392, 523.25, 659.25],
+    missionPrompt: 'Serve spostare un baule pesantissimo! Chi è il Super Pigiamino VERDE con i Super Muscoli?',
+    missionSpeech: 'Quartier Generale PJ! Serve il Super Pigiamino verde fortissimo!'
+  },
+  romeo: {
+    id: 'romeo',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'birbante',
+    tagLabel: 'Birbante Inventore',
+    emoji: '🤖',
+    shortName: 'Romeo',
+    title: 'Romeo — Lo Scienziato Pasticcione',
+    dot1: '#64748B',
+    dot2: '#38BDF8',
+    bgGradient: ['#E2E8F0', '#CBD5E1'],
+    cardTint: '#F8FAFC',
+    colorsLabel: 'GRIGIO & AZZURRO',
+    colorsShort: 'Grigio e Azzurro',
+    desc: 'Romeo gira di notte con il suo laboratorio su ruote e i suoi robot buffi, ma i PJ Masks riescono sempre a trasformare i suoi scherzi in risate!',
+    speech: 'Romeo! Lo scienziato buffo grigio e azzurro con gli occhialoni da laboratorio!',
+    gadgets: ['🤖 Robot Buffo', '🥽 Occhialoni Lab', '🔬 Invenzioni Pazze'],
+    tapHint: '🤖 Tocca Romeo per un bip-bop robotico!',
+    actionIcon: '🤖',
+    actionLabel: 'Bip-Bop Robot!',
+    sparkle1: '⚙️',
+    sparkle2: '✨',
+    sfxNotes: [330, 440, 392],
+    missionPrompt: 'Chi è lo scienziato birbante GRIGIO e AZZURRO che inventa robot buffi di notte?',
+    missionSpeech: 'Allerta PJ! Chi è lo scienziato birbante grigio e azzurro con gli occhialoni?'
+  },
+  lunetta: {
+    id: 'lunetta',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'birbante',
+    tagLabel: 'Birbante della Luna',
+    emoji: '🌙',
+    shortName: 'Lunetta',
+    title: 'Lunetta — La Ragazza della Luna',
+    dot1: '#7C3AED',
+    dot2: '#FDE047',
+    bgGradient: ['#EDE9FE', '#DDD6FE'],
+    cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA & GIALLO',
+    colorsShort: 'Viola e Giallo',
+    desc: 'Lunetta vola sulla sua Luna-Tavola insieme alle farfalline notturne! Adora collezionare giocattoli luccicanti, ma poi li restituisce sempre.',
+    speech: 'Lunetta! La ragazza della luna viola e gialla con la sua Luna-Tavola!',
+    gadgets: ['🌙 Magnete Lunare', '🦋 Farfalline Notturne', '🛹 Luna-Tavola'],
+    tapHint: '🌙 Tocca Lunetta per una scia di stelle!',
+    actionIcon: '🌙',
+    actionLabel: 'Magia Lunare!',
+    sparkle1: '🌙',
+    sparkle2: '🦋',
+    sfxNotes: [493.88, 659.25, 783.99],
+    missionPrompt: 'Chi è la birbante VIOLA e GIALLA che vola sulla Luna-Tavola con le farfalline?',
+    missionSpeech: 'Allerta PJ! Trova la birbante viola e gialla della Luna!'
+  },
+  ninjanotte: {
+    id: 'ninjanotte',
+    show: 'pjmasks',
+    svgType: 'hero',
+    skinColor: '#FDE2C4',
+    role: 'birbante',
+    tagLabel: 'Birbante Ninja',
+    emoji: '🥷',
+    shortName: 'Ninja Notte',
+    title: 'Ninja della Notte — Salti & Macchie',
+    dot1: '#4338CA',
+    dot2: '#60A5FA',
+    bgGradient: ['#E0E7FF', '#C7D2FE'],
+    cardTint: '#EEF2FF',
+    colorsLabel: 'INDACO & BLU',
+    colorsShort: 'Indaco e Blu',
+    desc: 'Il Ninja della Notte e i suoi piccoli Mini-Ninja fanno salti acrobatici e lanciano buffe macchie appiccicose, ma i PJ Masks sono più furbi!',
+    speech: 'Ninja della Notte! Il ninja indaco e blu che salta tra i tetti!',
+    gadgets: ['🥷 Mini-Ninja', '🟣 Macchie Appiccicose', '🤸 Super Salti'],
+    tapHint: '🥷 Tocca il Ninja per un salto acrobatico!',
+    actionIcon: '🥷',
+    actionLabel: 'Salto Ninja!',
+    sparkle1: '💨',
+    sparkle2: '✨',
+    sfxNotes: [349.23, 440, 523.25],
+    missionPrompt: 'Chi è il birbante INDACO e BLU che fa salti acrobatici con i piccoli Mini-Ninja?',
+    missionSpeech: 'Allerta PJ! Trova il Ninja della Notte indaco e blu!'
+  }
+};
+
+let currentCartoonShowKey = 'blaze';
+let currentCartoonHeroId = 'blaze';
+let currentCartoonMissionHero = CARTOON_CHARACTERS.blaze;
+let cartoonMissionQueue = [];
+let cartoonMissionSolved = false;
+let cartoonMissionsCompleted = 0;
+
+function getCartoonCharactersForShow(showKey) {
+  return Object.values(CARTOON_CHARACTERS).filter((c) => c.show === showKey);
+}
+
+function playCartoonSfx(hero, isPowerAction = false) {
+  if (!sfxEnabled) return;
+  const notes = hero.sfxNotes || [523.25, 659.25, 783.99];
+  const shift = isPowerAction ? 1.15 : 1.0;
+  notes.forEach((freq, idx) => {
+    playSfxTone(freq * shift, idx * 0.08, 0.22);
+  });
+}
+
+function selectCartoonShow(showKey, announce = true) {
+  const show = CARTOON_SHOWS[showKey] || CARTOON_SHOWS.blaze;
+  currentCartoonShowKey = show.key;
+
+  const headingEl = document.getElementById('heading-cartoni');
+  const subtitleEl = document.getElementById('cartoni-intro-subtitle');
+  if (headingEl) headingEl.textContent = `${show.icon} ${show.title}`;
+  if (subtitleEl) subtitleEl.textContent = show.subtitle;
+
+  // Reset queue for this show
+  cartoonMissionQueue = [];
+
+  // Switch to team view by default when changing cartoon show
+  const btnTeam = document.getElementById('btn-cartoon-mode-team');
+  const btnMissions = document.getElementById('btn-cartoon-mode-missions');
+  const teamView = document.getElementById('cartoon-team-view');
+  const missionsView = document.getElementById('cartoon-missions-view');
+  if (btnTeam) btnTeam.classList.add('is-active');
+  if (btnMissions) btnMissions.classList.remove('is-active');
+  if (teamView) teamView.hidden = false;
+  if (missionsView) missionsView.hidden = true;
+
+  renderCartoonHeroesBar();
+  const list = getCartoonCharactersForShow(show.key);
+  if (list.length > 0) {
+    selectCartoonHero(list[0].id, announce, announce);
+  }
+  startNewCartoonMission(false);
+}
+
+function renderCartoonHeroesBar() {
+  const bar = document.getElementById('cartoon-heroes-bar');
+  if (!bar) return;
+  bar.innerHTML = '';
+
+  const list = getCartoonCharactersForShow(currentCartoonShowKey);
+  list.forEach((hero) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spidey-hero-pill' + (hero.id === currentCartoonHeroId ? ' is-active' : '');
+    btn.dataset.cartoonHero = hero.id;
+    btn.id = `cartoon-pill-${hero.id}`;
+    btn.innerHTML = `
+      <span class="spidey-pill-dots" aria-hidden="true">
+        <span style="background:${hero.dot1}"></span>
+        <span style="background:${hero.dot2}"></span>
+      </span>
+      <span class="spidey-pill-emoji" aria-hidden="true">${hero.emoji}</span>
+      <span>${hero.shortName}</span>
+    `;
+    btn.addEventListener('click', () => selectCartoonHero(hero.id, true, true));
+    bar.appendChild(btn);
+  });
+}
+
+function selectCartoonHero(heroId, announce = true, withSfx = true) {
+  const hero = CARTOON_CHARACTERS[heroId];
+  if (!hero) return;
+  currentCartoonHeroId = hero.id;
+
+  let activePillBtn = null;
+  document.querySelectorAll('#cartoon-heroes-bar .spidey-hero-pill').forEach((btn) => {
+    const isAct = btn.dataset.cartoonHero === hero.id;
+    btn.classList.toggle('is-active', isAct);
+    if (isAct) activePillBtn = btn;
+  });
+  if (activePillBtn && (announce || withSfx) && typeof activePillBtn.scrollIntoView === 'function') {
+    activePillBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  const cardEl = document.getElementById('cartoon-showcase-card');
+  if (cardEl) cardEl.style.backgroundColor = hero.cardTint;
+  const svgHolder = document.getElementById('cartoon-svg-holder');
+  if (svgHolder) svgHolder.innerHTML = buildCartoonSvg(hero);
+  const dot1 = document.getElementById('cartoon-dot-1');
+  const dot2 = document.getElementById('cartoon-dot-2');
+  if (dot1) dot1.style.backgroundColor = hero.dot1;
+  if (dot2) dot2.style.backgroundColor = hero.dot2;
+
+  const colorsLabel = document.getElementById('cartoon-colors-label');
+  const titleEl = document.getElementById('cartoon-hero-title');
+  const descEl = document.getElementById('cartoon-hero-desc');
+  if (colorsLabel) colorsLabel.textContent = hero.colorsLabel;
+  if (titleEl) titleEl.textContent = hero.title;
+  if (descEl) descEl.textContent = hero.desc;
+
+  const roleBadge = document.getElementById('cartoon-role-badge');
+  if (roleBadge) {
+    const isVillain = hero.role === 'birbante';
+    roleBadge.className = 'spidey-role-badge ' + (isVillain ? 'is-birbante' : 'is-eroe');
+    roleBadge.textContent = isVillain ? `🎭 ${hero.tagLabel}` : `⭐ ${hero.tagLabel}`;
+  }
+
+  const tapHint = document.getElementById('cartoon-tap-hint');
+  if (tapHint) tapHint.textContent = hero.tapHint;
+
+  const actIcon = document.getElementById('cartoon-action-icon');
+  const actLabel = document.getElementById('cartoon-action-label');
+  if (actIcon) actIcon.textContent = hero.actionIcon;
+  if (actLabel) actLabel.textContent = hero.actionLabel;
+
+  renderInteractiveChips(document.getElementById('cartoon-hero-gadgets'), hero.gadgets);
+
+  triggerCartoonAction(false);
+  playMelody([523.25, 659.25, 783.99]);
+
+  if (withSfx) {
+    playCartoonSfx(hero, false);
+  }
+  if (announce) {
+    speakItalian(hero.speech);
+  }
+}
+
+function triggerCartoonAction(withSound = true) {
+  const stage = document.getElementById('cartoon-portrait-box');
+  if (!stage) return;
+  stage.classList.remove('web-bounce');
+  void stage.offsetWidth;
+  stage.classList.add('web-bounce');
+
+  if (withSound) {
+    const hero = CARTOON_CHARACTERS[currentCartoonHeroId] || CARTOON_CHARACTERS.blaze;
+    playMelody([587.33, 783.99, 1046.5]);
+    playCartoonSfx(hero, true);
+    speakItalian(`${hero.actionLabel} Vai ${hero.shortName}!`);
+    const rect = stage.getBoundingClientRect();
+    spawnSparkle(rect.left + rect.width * 0.32, rect.top + rect.height * 0.45, hero.sparkle1 || '⭐');
+    spawnSparkle(rect.left + rect.width * 0.68, rect.top + rect.height * 0.35, hero.sparkle2 || '✨');
+  }
+}
+
+function setCartoonSubmode(mode) {
+  const isTeam = mode === 'team';
+  const btnTeam = document.getElementById('btn-cartoon-mode-team');
+  const btnMissions = document.getElementById('btn-cartoon-mode-missions');
+  const teamView = document.getElementById('cartoon-team-view');
+  const missionsView = document.getElementById('cartoon-missions-view');
+
+  if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
+  if (btnMissions) btnMissions.classList.toggle('is-active', !isTeam);
+  if (teamView) teamView.hidden = !isTeam;
+  if (missionsView) missionsView.hidden = isTeam;
+
+  playMarimbaNote(587.33, 0, 0.22);
+  playSfxTone(587.33, 0, 0.16);
+
+  if (!isTeam) {
+    if (!currentCartoonMissionHero || currentCartoonMissionHero.show !== currentCartoonShowKey) {
+      startNewCartoonMission(true);
+    } else {
+      speakItalian(currentCartoonMissionHero.missionSpeech);
+    }
+  } else {
+    const hero = CARTOON_CHARACTERS[currentCartoonHeroId];
+    if (hero) speakItalian(hero.speech);
+  }
+}
+
+function startNewCartoonMission(announce = false) {
+  cartoonMissionSolved = false;
+  const show = CARTOON_SHOWS[currentCartoonShowKey] || CARTOON_SHOWS.blaze;
+  const pool = getCartoonCharactersForShow(show.key);
+
+  if (cartoonMissionQueue.length === 0) {
+    cartoonMissionQueue = [...pool].sort(() => Math.random() - 0.5);
+  }
+  currentCartoonMissionHero = cartoonMissionQueue.pop() || pool[0];
+
+  const callerBadge = document.getElementById('cartoon-mission-caller-badge');
+  if (callerBadge) {
+    callerBadge.textContent = show.callerBadge;
+    callerBadge.style.background = show.callerColor;
+    callerBadge.style.boxShadow = `0 3px 0 ${show.callerShadow}`;
+  }
+
+  const hintEl = document.getElementById('cartoon-mission-colors-hint');
+  const textEl = document.getElementById('cartoon-mission-text');
+  const feedbackEl = document.getElementById('cartoon-mission-feedback');
+  if (hintEl) hintEl.textContent = `🎨 ${currentCartoonMissionHero.colorsShort}`;
+  if (textEl) textEl.textContent = currentCartoonMissionHero.missionPrompt;
+  if (feedbackEl) {
+    feedbackEl.textContent = 'Tocca il personaggio giusto con questi colori per completare la missione!';
+    feedbackEl.classList.remove('is-success', 'is-hint');
+  }
+
+  const nextBtn = document.getElementById('btn-next-cartoon-mission');
+  if (nextBtn) nextBtn.classList.remove('cta-next-pulse');
+
+  const distractors = pool
+    .filter((h) => h.id !== currentCartoonMissionHero.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+
+  const options = [currentCartoonMissionHero, ...distractors].sort(() => Math.random() - 0.5);
+  const choicesEl = document.getElementById('cartoon-mission-choices');
+  if (choicesEl) {
+    choicesEl.innerHTML = '';
+    options.forEach((hero) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'spidey-mission-card';
+      btn.id = `cartoon-mission-opt-${hero.id}`;
+      btn.innerHTML = `
+        <div class="spidey-mini-avatar">${buildCartoonSvg(hero)}</div>
+        <span class="animal-card-name">${hero.emoji} ${hero.shortName}</span>
+        <span class="animal-card-sound">${hero.colorsShort}</span>
+      `;
+      btn.addEventListener('click', (ev) => handleCartoonMissionChoice(hero, btn, ev));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  if (announce) {
+    speakItalian(currentCartoonMissionHero.missionSpeech);
+  }
+}
+
+function handleCartoonMissionChoice(chosenHero, btnEl, ev) {
+  const feedbackEl = document.getElementById('cartoon-mission-feedback');
+  const nextBtn = document.getElementById('btn-next-cartoon-mission');
+  const show = CARTOON_SHOWS[currentCartoonShowKey] || CARTOON_SHOWS.blaze;
+
+  if (chosenHero.id === currentCartoonMissionHero.id) {
+    btnEl.classList.add('animal-correct');
+    if (feedbackEl) {
+      feedbackEl.textContent = `🎉 Missione compiuta con ${chosenHero.shortName} (${chosenHero.colorsShort})! ${show.teamCheer}`;
+      feedbackEl.classList.remove('is-hint');
+      feedbackEl.classList.add('is-success');
+    }
+    if (nextBtn) nextBtn.classList.add('cta-next-pulse');
+
+    playMelody([523.25, 659.25, 783.99, 1046.5]);
+    playCartoonSfx(chosenHero, true);
+    speakItalian(`Evviva! ${chosenHero.shortName} ha completato la missione! ${show.teamCheer}`);
+    spawnSparkle(ev.clientX, ev.clientY, chosenHero.sparkle1 || '⭐');
+
+    if (!cartoonMissionSolved) {
+      cartoonMissionSolved = true;
+      cartoonMissionsCompleted += 1;
+      const countEl = document.getElementById('cartoon-missions-count');
+      if (countEl) countEl.textContent = String(cartoonMissionsCompleted);
+      saveAppProgress();
+      addStar(1);
+    }
+  } else {
+    btnEl.classList.remove('gentle-wiggle');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('gentle-wiggle');
+    playMarimbaNote(440, 0, 0.24);
+    playSfxTone(330, 0, 0.18);
+    if (feedbackEl) {
+      feedbackEl.textContent = `😊 Quello è ${chosenHero.shortName} (${chosenHero.colorsShort})! Cerchiamo chi ha i colori ${currentCartoonMissionHero.colorsShort}!`;
+      feedbackEl.classList.remove('is-success');
+      feedbackEl.classList.add('is-hint');
+    }
+    speakItalian(
+      `Quello è ${chosenHero.shortName}, con i colori ${chosenHero.colorsShort}! Cerchiamo chi ha i colori ${currentCartoonMissionHero.colorsShort}!`
+    );
+  }
 }
 
 /* ==========================================================================
@@ -3821,6 +5008,8 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAppProgress();
   const spideyCountEl = document.getElementById('spidey-missions-count');
   if (spideyCountEl) spideyCountEl.textContent = String(spideyMissionsCompleted);
+  const cartoonCountEl = document.getElementById('cartoon-missions-count');
+  if (cartoonCountEl) cartoonCountEl.textContent = String(cartoonMissionsCompleted);
 
   // Sblocca subito il motore audio al primo tocco su iPhone / Android
   document.addEventListener('touchstart', () => ensureAudioContext(), { passive: true, once: true });
@@ -4041,6 +5230,57 @@ document.addEventListener('DOMContentLoaded', () => {
     startNewSpideyMission(true);
   });
 
+  // Mondo Cartoni: Blaze, PAW Patrol e PJ Masks
+  const btnCartoonTeam = document.getElementById('btn-cartoon-mode-team');
+  const btnCartoonMissions = document.getElementById('btn-cartoon-mode-missions');
+  if (btnCartoonTeam) btnCartoonTeam.addEventListener('click', () => setCartoonSubmode('team'));
+  if (btnCartoonMissions) btnCartoonMissions.addEventListener('click', () => setCartoonSubmode('missions'));
+
+  const cartoonBarEl = document.getElementById('cartoon-heroes-bar');
+  const btnCartoonPrev = document.getElementById('btn-cartoon-scroll-prev');
+  const btnCartoonNext = document.getElementById('btn-cartoon-scroll-next');
+  if (btnCartoonPrev && cartoonBarEl) {
+    btnCartoonPrev.addEventListener('click', () => {
+      cartoonBarEl.scrollBy({ left: -340, behavior: 'smooth' });
+    });
+  }
+  if (btnCartoonNext && cartoonBarEl) {
+    btnCartoonNext.addEventListener('click', () => {
+      cartoonBarEl.scrollBy({ left: 340, behavior: 'smooth' });
+    });
+  }
+
+  const btnSpeakCartoon = document.getElementById('btn-speak-cartoon');
+  if (btnSpeakCartoon) {
+    btnSpeakCartoon.addEventListener('click', () => {
+      playMarimbaNote(659.25, 0, 0.22);
+      const hero = CARTOON_CHARACTERS[currentCartoonHeroId];
+      if (hero) speakItalian(hero.speech);
+    });
+  }
+
+  const btnActionCartoon = document.getElementById('btn-action-cartoon');
+  const cartoonPortraitBox = document.getElementById('cartoon-portrait-box');
+  if (btnActionCartoon) btnActionCartoon.addEventListener('click', () => triggerCartoonAction(true));
+  if (cartoonPortraitBox) cartoonPortraitBox.addEventListener('click', () => triggerCartoonAction(true));
+
+  const btnRepeatCartoonMission = document.getElementById('btn-repeat-cartoon-mission');
+  if (btnRepeatCartoonMission) {
+    btnRepeatCartoonMission.addEventListener('click', () => {
+      playMarimbaNote(659.25, 0, 0.22);
+      if (currentCartoonMissionHero) speakItalian(currentCartoonMissionHero.missionSpeech);
+    });
+  }
+
+  const btnNextCartoonMission = document.getElementById('btn-next-cartoon-mission');
+  if (btnNextCartoonMission) {
+    btnNextCartoonMission.addEventListener('click', () => {
+      playMarimbaNote(587.33, 0, 0.22);
+      playSfxTone(587.33, 0, 0.16);
+      startNewCartoonMission(true);
+    });
+  }
+
   // Attività 7: Mano Libera Magica (10 Effetti + 20 Sfondi)
   initFreehandMagicStage();
 
@@ -4070,6 +5310,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSpideyHeroesBar();
   selectSpideyHero('spidey', false, false);
   startNewSpideyMission(false);
+  selectCartoonShow('blaze', false);
 
   // Precarica dolcemente in background le 6 illustrazioni dei dinosauri per cambi colore istantanei
   setTimeout(() => {

@@ -95,6 +95,11 @@ body[data-active-world="animali"] {
   --world-accent-dark: var(--col-rosso-dark);
   --world-tint: var(--col-rosso-tint);
 }
+body[data-active-world="cartoni"] {
+  --world-accent: var(--col-viola);
+  --world-accent-dark: var(--col-viola-dark);
+  --world-tint: var(--col-viola-tint);
+}
 body[data-active-world="avventure"] {
   --world-accent: var(--col-blu);
   --world-accent-dark: var(--col-blu-dark);
@@ -394,7 +399,7 @@ body {
   margin: 6px auto 10px;
   padding: 0 20px;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -479,6 +484,12 @@ body {
   background: var(--col-rosso-tint);
   border-color: var(--col-rosso);
   box-shadow: var(--shine-top), 0 5px 0 var(--col-rosso-dark);
+}
+
+.nav-card-btn.is-active[data-world="cartoni"] {
+  background: var(--col-viola-tint);
+  border-color: var(--col-viola);
+  box-shadow: var(--shine-top), 0 5px 0 var(--col-viola-dark);
 }
 
 .nav-card-btn.is-active[data-world="avventure"] {
@@ -1870,8 +1881,8 @@ button {
 
 @media (max-width: 960px) {
   .activity-nav {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
   }
 
   .dino-showcase,
@@ -1997,24 +2008,25 @@ button {
     z-index: 950;
     max-width: none;
     margin: 0;
-    padding: 5px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 3px calc(7px + env(safe-area-inset-bottom, 0px));
     background: hsla(40, 100%, 99%, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 2px solid var(--border-warm);
     box-shadow: 0 -6px 24px rgba(45, 32, 18, 0.11);
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 2px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1px;
   }
 
   .nav-card-btn {
-    padding: 6px 2px 5px;
-    border-radius: 14px;
+    padding: 5px 1px 4px;
+    border-radius: 12px;
     border: 1.5px solid transparent;
     background: transparent;
     box-shadow: none;
     gap: 2px;
+    min-width: 0;
   }
 
   .nav-card-btn:active {
@@ -2028,7 +2040,7 @@ button {
   }
 
   .nav-card-btn .nav-emoji {
-    font-size: 1.32rem;
+    font-size: 1.2rem;
     line-height: 1.05;
   }
 
@@ -2038,10 +2050,14 @@ button {
 
   .nav-label-short {
     display: inline;
-    font-size: 0.66rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   /* Sottomenu contestuale compatto in alto su smartphone + Schermo Intero sempre fisso a destra */
@@ -3382,6 +3398,7 @@ body.fh-immersive-active .activity-nav {
 .menu-map-category[data-map-world="puzzle"] { border-top: 5px solid hsl(38, 92%, 48%); }
 .menu-map-category[data-map-world="canzoni"] { border-top: 5px solid var(--col-rosa); }
 .menu-map-category[data-map-world="animali"] { border-top: 5px solid var(--col-rosso); }
+.menu-map-category[data-map-world="cartoni"] { border-top: 5px solid var(--col-viola); }
 .menu-map-category[data-map-world="avventure"] { border-top: 5px solid var(--col-blu); }
 .menu-map-category[data-map-world="sport"] { border-top: 5px solid var(--col-sport); }
 
@@ -4113,6 +4130,7 @@ body.game-panel-fs-active .site-footer {
 #panel-animali.is-game-fullscreen,
 #panel-esplora.is-game-fullscreen,
 #panel-spidey.is-game-fullscreen,
+#panel-cartoni.is-game-fullscreen,
 #panel-mescola.is-game-fullscreen,
 #panel-uova.is-game-fullscreen {
   overflow-y: auto !important;
@@ -4157,9 +4175,11 @@ body.game-panel-fs-active .site-footer {
   box-sizing: border-box !important;
 }
 
-/* Per i pannelli scorrevoli (Atlante Animali, 24 Personaggi Spidey), non centrare verticalmente con rischio taglio in alto */
+/* Per i pannelli scorrevoli (Atlante Animali, 24 Personaggi Spidey, Cartoni), non centrare verticalmente con rischio taglio in alto */
 #panel-spidey.is-game-fullscreen .storybook-shell,
 #panel-spidey:fullscreen .storybook-shell,
+#panel-cartoni.is-game-fullscreen .storybook-shell,
+#panel-cartoni:fullscreen .storybook-shell,
 #panel-animali.is-game-fullscreen .storybook-shell,
 #panel-animali:fullscreen .storybook-shell {
   height: auto !important;

@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="index.css?v=5" />
+  <link rel="stylesheet" href="index.css?v=6" />
 </head>
 <body data-active-world="dinosauri">
   <!-- Intestazione Principale -->
@@ -32,7 +32,7 @@
       <div class="brand-mascot" aria-hidden="true" id="mascot-badge">🦕</div>
       <div class="brand-titles">
         <h1>DinoColori</h1>
-        <p class="brand-subtitle">Impara e gioca con Colori, Animali, Musica e Sport</p>
+        <p class="brand-subtitle">Colori, Animali, Cartoni, Musica, Motori e Sport</p>
       </div>
     </div>
 
@@ -70,7 +70,7 @@
     </div>
   </header>
 
-  <!-- MENU PRINCIPALE: 7 Grandi Mondi Tematici (Barra superiore su PC, Dock a 7 schede su Cellulare) -->
+  <!-- MENU PRINCIPALE: 8 Grandi Mondi Tematici (Barra superiore su PC, Dock a 8 schede su Cellulare) -->
   <nav class="activity-nav" aria-label="Menu principale categorie">
     <button type="button" class="nav-card-btn is-active" id="world-btn-dinosauri" data-world="dinosauri">
       <span class="nav-emoji" aria-hidden="true">🦕</span>
@@ -92,9 +92,13 @@
       <span class="nav-emoji" aria-hidden="true">🐾</span>
       <span class="nav-label"><span class="nav-label-full">40 Animali</span><span class="nav-label-short">Animali</span></span>
     </button>
+    <button type="button" class="nav-card-btn" id="world-btn-cartoni" data-world="cartoni">
+      <span class="nav-emoji" aria-hidden="true">📺</span>
+      <span class="nav-label"><span class="nav-label-full">Cartoni</span><span class="nav-label-short">Cartoni</span></span>
+    </button>
     <button type="button" class="nav-card-btn" id="world-btn-avventure" data-world="avventure">
       <span class="nav-emoji" aria-hidden="true">🚀</span>
-      <span class="nav-label"><span class="nav-label-full">Spidey &amp; Motori</span><span class="nav-label-short">Motori</span></span>
+      <span class="nav-label"><span class="nav-label-full">Motori</span><span class="nav-label-short">Motori</span></span>
     </button>
     <button type="button" class="nav-card-btn" id="world-btn-sport" data-world="sport">
       <span class="nav-emoji" aria-hidden="true">🏆</span>
@@ -632,6 +636,114 @@
 
           <button type="button" class="tactile-btn primary-green" id="btn-next-spidey-mission">
             <span>🕸️</span>
+            <span>Nuova Missione!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTIVITÀ 6B: Mondo Cartoni — Blaze, PAW Patrol e PJ Masks (Galleria & Missioni!) -->
+    <section class="activity-panel" id="panel-cartoni" aria-labelledby="heading-cartoni">
+      <div class="storybook-shell">
+        <div class="section-intro">
+          <h2 id="heading-cartoni">Blaze e le Mega Macchine!</h2>
+          <p id="cartoni-intro-subtitle">Scopri i personaggi, i loro colori e attiva i super poteri con un tocco!</p>
+        </div>
+
+        <div class="animal-toolbar">
+          <div class="animal-submode-tabs" role="group" aria-label="Modalità Mondo Cartoni">
+            <button type="button" class="template-pill is-active" id="btn-cartoon-mode-team">
+              🌟 Personaggi
+            </button>
+            <button type="button" class="template-pill" id="btn-cartoon-mode-missions">
+              🎯 Missioni &amp; Quiz
+            </button>
+          </div>
+
+          <div class="animal-progress-pill" id="cartoon-missions-badge" aria-live="polite">
+            <span>⭐ Missioni Cartoni:</span>
+            <strong id="cartoon-missions-count">0</strong>
+          </div>
+        </div>
+
+        <!-- Vista 1: Galleria Interattiva del Cartone Attivo -->
+        <div id="cartoon-team-view">
+          <div class="spidey-carousel-shell">
+            <button type="button" class="carousel-nav-arrow" id="btn-cartoon-scroll-prev" aria-label="Scorri personaggi a sinistra" title="Precedenti">◀</button>
+            <div class="spidey-heroes-bar" id="cartoon-heroes-bar" role="group" aria-label="Scegli un personaggio del cartone">
+              <!-- Pulsanti personaggio generati dinamicamente da app.js -->
+            </div>
+            <button type="button" class="carousel-nav-arrow" id="btn-cartoon-scroll-next" aria-label="Scorri personaggi a destra" title="Successivi">▶</button>
+          </div>
+
+          <div class="spidey-showcase-card" id="cartoon-showcase-card">
+            <div class="spidey-portrait-stage" id="cartoon-portrait-box" role="button" tabindex="0" aria-label="Tocca per attivare il super potere!">
+              <div id="cartoon-svg-holder" class="spidey-svg-holder">
+                <!-- Ritratto SVG amichevole generato da app.js -->
+              </div>
+              <span class="tap-hint-pill" id="cartoon-tap-hint">⚡ Toccami per il super potere!</span>
+            </div>
+
+            <div class="dino-story-content">
+              <div class="spidey-badges-top">
+                <div class="color-title-chip" id="cartoon-colors-chip">
+                  <span class="color-swatch-dot" id="cartoon-dot-1" style="background:#E85349;"></span>
+                  <span class="color-swatch-dot" id="cartoon-dot-2" style="background:#F9C74F;"></span>
+                  <span id="cartoon-colors-label">Colori: ROSSO e GIALLO</span>
+                </div>
+                <span class="spidey-role-badge is-eroe" id="cartoon-role-badge">🔥 Mega Macchina</span>
+              </div>
+
+              <h3 class="dino-name-heading" id="cartoon-hero-title">Blaze</h3>
+
+              <p class="dino-fact-text" id="cartoon-hero-desc">
+                Blaze è la Mega Macchina rossa più veloce e gentile di Axle City!
+              </p>
+
+              <div class="nature-friends-row" id="cartoon-hero-gadgets">
+                <!-- Chip cliccabili generate da app.js -->
+              </div>
+
+              <div class="dino-actions-row">
+                <button type="button" class="tactile-btn primary-blue" id="btn-speak-cartoon">
+                  <span>🗣️</span>
+                  <span>Ascolta la voce</span>
+                </button>
+                <button type="button" class="tactile-btn primary-green" id="btn-action-cartoon">
+                  <span id="cartoon-action-icon">🔥</span>
+                  <span id="cartoon-action-label">Super Velocità!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista 2: Missioni & Quiz del Cartone Attivo -->
+        <div class="animal-quiz-stage" id="cartoon-missions-view" hidden>
+          <div class="animal-clue-banner" id="cartoon-mission-banner">
+            <div class="animal-clue-top">
+              <span class="animal-call-badge" id="cartoon-mission-caller-badge" style="background:var(--col-blu);box-shadow:0 3px 0 var(--col-blu-dark);">📺 Missione Cartoni!</span>
+              <span class="animal-habitat-chip" id="cartoon-mission-colors-hint">🎨 Rosso e Giallo</span>
+            </div>
+            <p class="animal-clue-question" id="cartoon-mission-text">
+              Chi è la Mega Macchina ROSSA e GIALLA che attiva la Super Velocità?
+            </p>
+            <button type="button" class="tactile-btn primary-blue" id="btn-repeat-cartoon-mission">
+              <span>🔊</span>
+              <span>Ascolta Missione</span>
+            </button>
+          </div>
+
+          <div class="spidey-mission-choices" id="cartoon-mission-choices" role="group" aria-label="Scegli il personaggio giusto">
+            <!-- 3 grandi carte personaggio generate da app.js -->
+          </div>
+
+          <div class="egg-feedback-box" id="cartoon-mission-feedback" aria-live="polite">
+            Tocca il personaggio giusto per completare la missione!
+          </div>
+
+          <button type="button" class="tactile-btn primary-green" id="btn-next-cartoon-mission">
+            <span>📺</span>
             <span>Nuova Missione!</span>
           </button>
         </div>
@@ -1187,11 +1299,11 @@
   </main>
 
   <footer class="site-footer">
-    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Puzzle, Canzoni, Animali, Spidey, Motori, Bowling, Biliardo e Calcio!</p>
+    <p>🦕 <strong>DinoColori</strong> — Colori, Dinosauri, Puzzle, Canzoni, Animali, Cartoni (Spidey, Blaze, PAW Patrol, PJ Masks), Motori e Sport!</p>
   </footer>
 
   <div class="dino-toast" id="dino-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
