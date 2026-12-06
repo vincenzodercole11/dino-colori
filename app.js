@@ -28353,7 +28353,7 @@ function initBasket3DGame() {
 // Anatomia, Costumi, Accessori, Veicoli & Animali 3D Reali • Rotazione 360°
 // ============================================================================
 
-let cartoon3DEnabled = true;
+let cartoon3DEnabled = false;
 const cartoon3DStages = {}; // key: 'spidey' | 'cartoon'
 const cartoon3DLastData = {}; // memorizza ultimo { hero, fallbackSvg }
 
@@ -30896,7 +30896,7 @@ function createCartoon3DStage(stageKey, canvasId, panelId) {
 
     const tick = () => {
       requestAnimationFrame(tick);
-      if (!cartoon3DEnabled) return;
+      if (canvas.parentElement && canvas.parentElement.hidden) return;
       const panel = document.getElementById(panelId);
       if (!panel || !panel.classList.contains('is-visible')) return;
 
@@ -31289,6 +31289,53 @@ function buildVolumetricTVCharacter3D(img, hero) {
   return { root, anim: { leftArm: null, rightArm: null, tail: null, wheels: [], aura: null, head: mesh } };
 }
 
+function syncStage3DDisplay(stageKey, show3D) {
+  const isSpidey = stageKey === 'spidey';
+  const w3 = document.getElementById(isSpidey ? 'spidey-3d-wrap' : 'cartoon-3d-wrap');
+  const w2 = document.getElementById(isSpidey ? 'spidey-svg-holder' : 'cartoon-svg-holder');
+  const btn3d = document.getElementById(isSpidey ? 'btn-spidey-toggle-3d' : 'btn-cartoon-toggle-3d');
+  const btnPhoto = document.getElementById(isSpidey ? 'btn-spidey-toggle-photos' : 'btn-cartoon-toggle-photos');
+  if (w3) w3.hidden = !show3D;
+  if (w2) w2.hidden = show3D;
+  if (btn3d) {
+    btn3d.classList.toggle('is-active', show3D);
+    btn3d.setAttribute('aria-pressed', String(show3D));
+    btn3d.textContent = show3D ? '🧊 Vista 3D' : '🧊 Palco 3D / .GLB';
+  }
+  if (btnPhoto) {
+    btnPhoto.classList.toggle('is-active', !show3D && cartoonUseRealPhotos);
+    btnPhoto.setAttribute('aria-pressed', String(!show3D && cartoonUseRealPhotos));
+  }
+}
+
+function loadCartoonGlbManifest() {
+  fetch('assets/models/manifest.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.models)) return;
+      let added = 0;
+      data.models.forEach((entry) => {
+        if (typeof entry === 'string' && entry.trim()) {
+          const id = entry.trim().replace(/\.glb$/i, '');
+          CARTOON_GLB_MODELS[id] = `assets/models/${id}.glb`;
+          added++;
+        } else if (entry && entry.id && entry.url) {
+          CARTOON_GLB_MODELS[entry.id] = entry.url;
+          added++;
+        }
+      });
+      if (added > 0) {
+        ['spidey', 'cartoon'].forEach((k) => {
+          const last = cartoon3DLastData[k];
+          if (last && last.hero && CARTOON_GLB_MODELS[last.hero.id]) {
+            updateCartoon3DStage(k, last.hero, last.fallbackSvg);
+          }
+        });
+      }
+    })
+    .catch(() => {});
+}
+
 function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   cartoon3DLastData[stageKey] = { hero, fallbackSvg };
   const st = cartoon3DStages[stageKey];
@@ -31300,9 +31347,10 @@ function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
   st.ringInnerMat.color.copy(col2);
   st.orbs.forEach((o, i) => o.mat.color.copy(i % 2 === 0 ? col1 : col2));
 
-  // 1) Se esiste un vero modello .glb (caricato dall'utente o in assets/models/), usalo subito!
+  // 1) Se esiste un vero modello .glb (caricato dall'utente o in assets/models/manifest.json), mostra subito il 3D!
   const glbUrl = cartoonCustomGlbUrls[hero.id] || CARTOON_GLB_MODELS[hero.id];
   if (glbUrl && loadCartoonGlbIntoStage(stageKey, glbUrl, hero)) {
+    syncStage3DDisplay(stageKey, true);
     return;
   }
 
@@ -31325,35 +31373,22 @@ function updateCartoon3DStage(stageKey, hero, fallbackSvg) {
     }
   };
 
-  // 2) Per i veicoli (Cars & Blaze Monster Truck), usa il modello 3D auto/truck con 4 ruote rotanti!
+  // 2) Per i veicoli (Cars & Blaze Monster Truck), mostra automaticamente il modello 3D con 4 ruote rotanti!
   const type = stageKey === 'spidey' ? 'marvel3d' : (hero.svgType || 'hero');
   if (type === 'racecar' || type === 'truck') {
+    syncStage3DDisplay(stageKey, true);
     mountBuilt(buildTrue3DCartoonCharacter(hero, stageKey), '3D HD');
     return;
   }
 
-  // 3) Per TUTTI i personaggi dei cartoni & Spidey: scultura volumetrica 3D HD identica alla TV!
-  const imgUrl = `assets/cartoons/${hero.id}.webp`;
-  const reqId = `${hero.id}_${Date.now()}`;
-  st.volReqId = reqId;
-
-  const cachedImg = cartoonVolumetricImgCache[imgUrl];
-  if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
-    mountBuilt(buildVolumetricTVCharacter3D(cachedImg, hero), '3D TV HD');
+  // 3) Senza .glb: mostra la foto ufficiale HD TV pulita (niente ritagli rotti!), salvo apertura manuale del Palco 3D / .GLB
+  if (!cartoon3DEnabled) {
+    syncStage3DDisplay(stageKey, false);
     return;
   }
 
-  const img = new Image();
-  img.onload = () => {
-    cartoonVolumetricImgCache[imgUrl] = img;
-    if (st.volReqId !== reqId) return;
-    mountBuilt(buildVolumetricTVCharacter3D(img, hero), '3D TV HD');
-  };
-  img.onerror = () => {
-    if (st.volReqId !== reqId) return;
-    mountBuilt(buildTrue3DCartoonCharacter(hero, stageKey), '3D HD');
-  };
-  img.src = imgUrl;
+  syncStage3DDisplay(stageKey, true);
+  mountBuilt(buildTrue3DCartoonCharacter(hero, stageKey), '3D • Carica .GLB');
 }
 
 function initCartoonParallax3D() {
@@ -31393,39 +31428,23 @@ function initCartoonParallax3D() {
 
 function setCartoon3DVisibility(enable3D) {
   cartoon3DEnabled = Boolean(enable3D);
-  ['btn-cartoon-toggle-3d', 'btn-spidey-toggle-3d'].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    btn.classList.toggle('is-active', cartoon3DEnabled);
-    btn.setAttribute('aria-pressed', String(cartoon3DEnabled));
-    btn.textContent = cartoon3DEnabled ? '🧊 Vista 3D' : '🎨 Vista 2D';
+  ['spidey', 'cartoon'].forEach((k) => {
+    syncStage3DDisplay(k, cartoon3DEnabled);
+    if (cartoon3DLastData[k]) updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
   });
-  [
-    ['spidey-3d-wrap', 'spidey-svg-holder'],
-    ['cartoon-3d-wrap', 'cartoon-svg-holder']
-  ].forEach(([w3Id, w2Id]) => {
-    const w3 = document.getElementById(w3Id);
-    const w2 = document.getElementById(w2Id);
-    if (w3) w3.hidden = !cartoon3DEnabled;
-    if (w2) w2.hidden = cartoon3DEnabled;
-  });
-  if (cartoon3DEnabled) {
-    ['spidey', 'cartoon'].forEach((k) => {
-      if (cartoon3DLastData[k]) updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
-    });
-  }
 }
 
 function toggleCartoon3DMode() {
   setCartoon3DVisibility(!cartoon3DEnabled);
   playMarimbaNote(cartoon3DEnabled ? 783.99 : 523.25, 0, 0.16);
-  showDinoToast(cartoon3DEnabled ? '🧊 Veri Modelli 3D attivati!' : '🎨 Vista 2D attivata!');
+  showDinoToast(cartoon3DEnabled ? '🧊 Palco 3D / .GLB aperto!' : '🖼️ Foto HD TV attivata!');
 }
 
 function initCartoon3DStages() {
   createCartoon3DStage('spidey', 'spidey-3d-canvas', 'panel-spidey');
   createCartoon3DStage('cartoon', 'cartoon-3d-canvas', 'panel-cartoni');
   initCartoonParallax3D();
+  loadCartoonGlbManifest();
   ['spidey', 'cartoon'].forEach((k) => {
     if (cartoon3DLastData[k]) {
       updateCartoon3DStage(k, cartoon3DLastData[k].hero, cartoon3DLastData[k].fallbackSvg);
