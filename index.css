@@ -4188,14 +4188,23 @@ body.game-panel-fs-active .site-footer {
   display: none !important;
 }
 
-/* Permetti scorrimento interno morbido SOLO per schede testuali lunghe (es. Atlante 40 Animali) */
+/* Permetti scorrimento interno morbido per schede lunghe e giochi a layout multi-blocco */
 #panel-animali.is-game-fullscreen,
 #panel-esplora.is-game-fullscreen,
 #panel-spidey.is-game-fullscreen,
 #panel-cartoni.is-game-fullscreen,
 #panel-mescola.is-game-fullscreen,
-#panel-uova.is-game-fullscreen {
+#panel-uova.is-game-fullscreen,
+#panel-corpo.is-game-fullscreen,
+#panel-corpo:fullscreen,
+#panel-memory.is-game-fullscreen,
+#panel-memory:fullscreen,
+#panel-mappamondo.is-game-fullscreen,
+#panel-mappamondo:fullscreen,
+#panel-citta.is-game-fullscreen,
+#panel-citta:fullscreen {
   overflow-y: auto !important;
+  overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
   padding-top: 56px !important;
 }
@@ -4237,16 +4246,24 @@ body.game-panel-fs-active .site-footer {
   box-sizing: border-box !important;
 }
 
-/* Per i pannelli scorrevoli (Atlante Animali, 24 Personaggi Spidey, Cartoni), centra con larghezza equilibrata senza tagliare in alto */
+/* Per i pannelli scorrevoli (Atlante Animali, Spidey, Cartoni, Corpo Umano, Memory, Mappamondo, Città), centra con larghezza equilibrata senza tagliare in alto */
 #panel-spidey.is-game-fullscreen .storybook-shell,
 #panel-spidey:fullscreen .storybook-shell,
 #panel-cartoni.is-game-fullscreen .storybook-shell,
 #panel-cartoni:fullscreen .storybook-shell,
 #panel-animali.is-game-fullscreen .storybook-shell,
-#panel-animali:fullscreen .storybook-shell {
+#panel-animali:fullscreen .storybook-shell,
+#panel-corpo.is-game-fullscreen .storybook-shell,
+#panel-corpo:fullscreen .storybook-shell,
+#panel-memory.is-game-fullscreen .storybook-shell,
+#panel-memory:fullscreen .storybook-shell,
+#panel-mappamondo.is-game-fullscreen .storybook-shell,
+#panel-mappamondo:fullscreen .storybook-shell,
+#panel-citta.is-game-fullscreen .storybook-shell,
+#panel-citta:fullscreen .storybook-shell {
   flex: 0 0 auto !important;
   height: auto !important;
-  max-width: 1020px !important;
+  max-width: 1080px !important;
   margin: 0 auto !important;
   justify-content: flex-start !important;
   padding: 4px 12px 28px !important;
@@ -8364,7 +8381,7 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
 .citta-lightbox-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2500;
+  z-index: 10020;
   background: rgba(15, 23, 42, 0.84);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
