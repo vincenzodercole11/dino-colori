@@ -640,7 +640,7 @@ const MENU_WORLDS = {
         key: 'cartoni-principesse',
         icon: '👑',
         label: 'Principesse & Magia',
-        badge: '8 Personaggi',
+        badge: '24 Personaggi',
         panel: 'cartoni',
         onActivate: (announce) => selectCartoonShow('principesse', announce)
       },
@@ -4094,8 +4094,8 @@ const CARTOON_SHOWS = {
   principesse: {
     key: 'principesse',
     icon: '👑',
-    title: 'Principesse & Magia delle Fiabe',
-    subtitle: 'Entra nel castello incantato con Elsa, Anna, Olaf, Cenerentola, Ariel, Belle, Rapunzel e Simba!',
+    title: 'Principesse & Magia Disney (24 Personaggi)',
+    subtitle: 'Scopri Frozen, Principesse, Aladdin, Il Re Leone, La Bella e la Bestia, Coco ed Encanto con colori, magie e quiz!',
     callerBadge: '🏰 Castello Incantato!',
     callerColor: '#EC4899',
     callerShadow: '#BE185D',
@@ -4214,8 +4214,7 @@ function buildCartoonSvg(c) {
         <!-- Frangia -->
         <path d="M78 110 Q98 70 120 76 Q142 70 162 110 Q142 90 120 94 Q98 90 78 110 Z" fill="${hair}" stroke="#2B2118" stroke-width="3.5"/>
         <!-- Corona / Tiara -->
-        <path d="M92 78 L100 54 L112 68 L120 48 L128 68 L140 54 L148 78 Z" fill="#FACC15" stroke="#2B2118" stroke-width="3.5" stroke-linejoin="round"/>
-        <circle cx="120" cy="64" r="4.5" fill="${p}"/>
+        ${c.noCrown ? '' : `<path d="M92 78 L100 54 L112 68 L120 48 L128 68 L140 54 L148 78 Z" fill="#FACC15" stroke="#2B2118" stroke-width="3.5" stroke-linejoin="round"/><circle cx="120" cy="64" r="4.5" fill="${p}"/>`}
         <!-- Occhi dolci -->
         <circle cx="104" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
         <circle cx="105" cy="118" r="4.2" fill="#1E293B"/>
@@ -4223,9 +4222,131 @@ function buildCartoonSvg(c) {
         <circle cx="136" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
         <circle cx="135" cy="118" r="4.2" fill="#1E293B"/>
         <circle cx="137" cy="116" r="1.8" fill="#FFFFFF"/>
+        ${c.glasses ? `<circle cx="104" cy="118" r="13" fill="none" stroke="#16A34A" stroke-width="3.5"/><circle cx="136" cy="118" r="13" fill="none" stroke="#16A34A" stroke-width="3.5"/><line x1="117" y1="118" x2="123" y2="118" stroke="#16A34A" stroke-width="3.5"/>` : ''}
         <circle cx="94" cy="130" r="5" fill="#FDA4AF" opacity="0.65"/>
         <circle cx="146" cy="130" r="5" fill="#FDA4AF" opacity="0.65"/>
         <path d="M108 138 Q120 148 132 138" fill="none" stroke="#E11D48" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'disneyHero') {
+    const hair = c.hairColor || '#1E293B';
+    const skin = c.skinColor || '#D99B66';
+    const hatSvg = c.id === 'aladdin'
+      ? `<path d="M106 72 L112 52 L128 52 L134 72 Z" fill="#EF4444" stroke="#2B2118" stroke-width="3.5"/>`
+      : c.id === 'miguel'
+      ? `<path d="M74 118 Q74 64 120 64 Q166 64 166 118" fill="none" stroke="#EF4444" stroke-width="10" stroke-linecap="round"/>`
+      : '';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M62 212 Q78 158 120 158 Q162 158 178 212 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M96 164 L120 186 L144 164" fill="none" stroke="${s}" stroke-width="5" stroke-linecap="round"/>
+        <text x="120" y="200" text-anchor="middle" font-size="18">${c.emoji}</text>
+        <circle cx="120" cy="116" r="44" fill="${skin}" stroke="#2B2118" stroke-width="4.5"/>
+        <path d="M76 112 Q88 66 120 72 Q152 66 164 112 Q144 90 120 94 Q96 90 76 112 Z" fill="${hair}" stroke="#2B2118" stroke-width="3.5"/>
+        ${hatSvg}
+        <circle cx="104" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="118" r="4.2" fill="#1E293B"/>
+        <circle cx="136" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="118" r="4.2" fill="#1E293B"/>
+        <path d="M106 138 Q120 150 134 138" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'genie') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M120 62 Q132 36 146 46" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/>
+        <path d="M70 210 Q84 156 120 156 Q156 156 170 210 Z" fill="#38BDF8" stroke="#2B2118" stroke-width="5"/>
+        <rect x="92" y="186" width="56" height="16" rx="8" fill="#EF4444" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="120" cy="114" r="44" fill="#38BDF8" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="104" cy="110" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="110" r="4.2" fill="#1E293B"/>
+        <circle cx="136" cy="110" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="110" r="4.2" fill="#1E293B"/>
+        <path d="M100 132 Q120 150 140 132" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M114 152 Q120 166 126 152" fill="#1E293B"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'beast') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M62 212 Q78 160 120 160 Q162 160 178 212 Z" fill="#1D4ED8" stroke="#2B2118" stroke-width="5"/>
+        <path d="M104 166 L120 190 L136 166" fill="#FFFFFF" stroke="#FACC15" stroke-width="4"/>
+        <!-- Criniera e corna buffe -->
+        <circle cx="120" cy="118" r="56" fill="#78350F" stroke="#2B2118" stroke-width="5"/>
+        <path d="M78 84 Q66 56 88 64" fill="none" stroke="#FEF3C7" stroke-width="10" stroke-linecap="round"/>
+        <path d="M162 84 Q174 56 152 64" fill="none" stroke="#FEF3C7" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="120" cy="122" r="40" fill="#B45309" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="104" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="114" r="4.2" fill="#2563EB"/>
+        <circle cx="136" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="114" r="4.2" fill="#2563EB"/>
+        <ellipse cx="120" cy="132" rx="14" ry="9" fill="#451A03"/>
+        <path d="M104 146 Q120 156 136 146" fill="none" stroke="#FEF3C7" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'candle') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M120 34 Q134 54 120 68 Q106 54 120 34 Z" fill="#F97316" stroke="#2B2118" stroke-width="3.5"/>
+        <path d="M120 44 Q127 55 120 64 Q113 55 120 44 Z" fill="#FEF08A"/>
+        <rect x="98" y="68" width="44" height="108" rx="12" fill="#FFFBEB" stroke="#2B2118" stroke-width="4.5"/>
+        <path d="M84 176 L156 176 L146 206 L94 206 Z" fill="#FACC15" stroke="#2B2118" stroke-width="4.5"/>
+        <circle cx="110" cy="108" r="6" fill="#1E293B"/><circle cx="130" cy="108" r="6" fill="#1E293B"/>
+        <path d="M108 126 Q120 138 132 126" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'clock') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <rect x="74" y="66" width="92" height="134" rx="22" fill="#92400E" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="120" cy="122" r="36" fill="#FEF9C3" stroke="#FACC15" stroke-width="5"/>
+        <line x1="120" y1="122" x2="120" y2="96" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="120" y1="122" x2="142" y2="122" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="120" cy="122" r="5" fill="#EF4444"/>
+        <path d="M104 172 Q120 184 136 172" fill="none" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'calavera') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M68 210 Q78 164 120 164 Q162 164 172 210 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <ellipse cx="120" cy="70" rx="54" ry="14" fill="#FDE047" stroke="#2B2118" stroke-width="4"/>
+        <path d="M90 70 Q120 34 150 70 Z" fill="#FACC15" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="120" cy="120" r="42" fill="#FFFFFF" stroke="#2B2118" stroke-width="4.5"/>
+        <circle cx="104" cy="116" r="10" fill="#A855F7" stroke="#2B2118" stroke-width="3"/><circle cx="104" cy="116" r="4" fill="#FFFFFF"/>
+        <circle cx="136" cy="116" r="10" fill="#A855F7" stroke="#2B2118" stroke-width="3"/><circle cx="136" cy="116" r="4" fill="#FFFFFF"/>
+        <path d="M115 130 L125 130 L120 123 Z" fill="#F97316"/>
+        <path d="M102 142 Q120 154 138 142" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'critter') {
+    const isPumbaa = c.id === 'pumbaa';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="76" cy="86" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="164" cy="86" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="120" cy="126" r="50" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <ellipse cx="120" cy="144" rx="28" ry="18" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+        ${isPumbaa ? '<path d="M84 148 Q74 128 88 134 M156 148 Q166 128 152 134" fill="none" stroke="#FEF9C3" stroke-width="7" stroke-linecap="round"/>' : ''}
+        <circle cx="102" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="103" cy="114" r="4.5" fill="#1E293B"/>
+        <circle cx="138" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="137" cy="114" r="4.5" fill="#1E293B"/>
+        <ellipse cx="120" cy="138" rx="9" ry="6" fill="#1E293B"/>
+        <path d="M106 154 Q120 164 134 154" fill="none" stroke="#2B2118" stroke-width="3.8" stroke-linecap="round"/>
       </svg>`;
   }
 
@@ -4251,7 +4372,7 @@ function buildCartoonSvg(c) {
       <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
         <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
         <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
-        <circle cx="120" cy="124" r="68" fill="${s}" stroke="#2B2118" stroke-width="5"/>
+        ${c.noMane ? '' : `<circle cx="120" cy="124" r="68" fill="${s}" stroke="#2B2118" stroke-width="5"/>`}
         <circle cx="80" cy="76" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
         <circle cx="160" cy="76" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
         <circle cx="120" cy="124" r="48" fill="${p}" stroke="#2B2118" stroke-width="4.5"/>
@@ -5317,6 +5438,219 @@ const CARTOON_CHARACTERS = {
     sparkle1: '🦁', sparkle2: '☀️', sfxNotes: [329.63, 440, 523.25, 659.25],
     missionPrompt: 'Chi è il leoncino ORO e MARRONE della savana che canta Hakuna Matata?',
     missionSpeech: 'Castello Incantato! Trova il leoncino Simba!'
+  },
+  // === ALADDIN (3) ===
+  aladdin: {
+    id: 'aladdin', show: 'principesse', svgType: 'disneyHero', hairColor: '#1E293B', skinColor: '#D99B66', role: 'eroe', tagLabel: 'Eroe di Agrabah',
+    emoji: '🪔', shortName: 'Aladdin', title: 'Aladdin — Il Tappeto Volante!',
+    dot1: '#7C3AED', dot2: '#EF4444', bgGradient: ['#EDE9FE', '#FEF3C7'], cardTint: '#F5F3FF',
+    colorsLabel: 'VIOLA, ROSSO & ORO', colorsShort: 'Viola e Rosso',
+    desc: 'Aladdin vola sopra le nuvole sul suo Tappeto Magico insieme alla scimmietta Abu! Con il suo cappellino rosso e il gilet viola vive mille avventure!',
+    speech: 'Ciao! Sono Aladdin! Sali sul mio Tappeto Volante: il mondo è tuo!',
+    gadgets: ['🪄 Tappeto Volante', '🪔 Lampada Magica', '🐒 Amico Abu'],
+    tapHint: '🪔 Tocca Aladdin per volare sul Tappeto!', actionIcon: '🪄', actionLabel: 'Volo Magico!',
+    sparkle1: '🪔', sparkle2: '✨', sfxNotes: [440, 554.37, 659.25, 880],
+    missionPrompt: 'Chi indossa il gilet VIOLA, il cappellino ROSSO e vola sul Tappeto Magico?',
+    missionSpeech: 'Castello Incantato! Trova Aladdin sul tappeto volante!'
+  },
+  jasmine: {
+    id: 'jasmine', show: 'principesse', svgType: 'princess', hairColor: '#0F172A', skinColor: '#D99B66', role: 'eroe', tagLabel: 'Principessa di Agrabah',
+    emoji: '💎', shortName: 'Jasmine', title: 'Jasmine — Principessa Turchese!',
+    dot1: '#06B6D4', dot2: '#FACC15', bgGradient: ['#CFFAFE', '#FEF9C3'], cardTint: '#ECFEFF',
+    colorsLabel: 'TURCHESE & ORO', colorsShort: 'Turchese e Oro',
+    desc: 'Jasmine è una principessa coraggiosa con un abito turchese brillante, la sua tigre amica Rajah e tanta voglia di esplorare il mondo!',
+    speech: 'Ciao! Sono Jasmine! Adoro il mio vestito turchese e fare giri sul tappeto volante!',
+    gadgets: ['💎 Gemma Turchese', '🐯 Tigre Rajah', '✨ Cuore Libero'],
+    tapHint: '💎 Tocca Jasmine per far brillare la Gemma!', actionIcon: '💎', actionLabel: 'Stelle d’Oro!',
+    sparkle1: '💎', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è la principessa con l’abito TURCHESE e i capelli neri amica di Aladdin?',
+    missionSpeech: 'Castello Incantato! Trova la principessa Jasmine!'
+  },
+  genio: {
+    id: 'genio', show: 'principesse', svgType: 'genie', role: 'eroe', tagLabel: 'Genio della Lampada',
+    emoji: '🧞', shortName: 'Il Genio', title: 'Il Genio — Tre Desideri Magici!',
+    dot1: '#38BDF8', dot2: '#FACC15', bgGradient: ['#E0F2FE', '#FEF08A'], cardTint: '#F0F9FF',
+    colorsLabel: 'BLU MAGICO & ORO', colorsShort: 'Blu e Oro',
+    desc: 'Esce dalla lampada d’oro con una nuvola di stelle! Il Genio blu è simpaticissimo, trasforma tutto per gioco ed esaudisce 3 desideri!',
+    speech: 'Eccomi! Sono il Genio della Lampada! Non hai mai avuto un amico blu così simpatico!',
+    gadgets: ['🪔 Lampada d’Oro', '✨ 3 Desideri', '😂 Mille Trucchi'],
+    tapHint: '🧞 Tocca il Genio per esaudire un Desiderio!', actionIcon: '✨', actionLabel: 'Desiderio!',
+    sparkle1: '✨', sparkle2: '💙', sfxNotes: [392, 523.25, 659.25, 987.77],
+    missionPrompt: 'Chi è il simpaticissimo Genio BLU che esce dalla lampada d’ORO ed esaudisce 3 desideri?',
+    missionSpeech: 'Castello Incantato! Trova il Genio blu della lampada!'
+  },
+  // === IL RE LEONE (3 + Simba) ===
+  nala: {
+    id: 'nala', show: 'principesse', svgType: 'lion', noMane: true, role: 'eroe', tagLabel: 'Leonessa Coraggiosa',
+    emoji: '🐾', shortName: 'Nala', title: 'Nala — La Migliore Amica di Simba!',
+    dot1: '#FDE68A', dot2: '#D97706', bgGradient: ['#FEF9C3', '#FFEDD5'], cardTint: '#FFFBEB',
+    colorsLabel: 'SABBIA & ORO', colorsShort: 'Sabbia e Oro',
+    desc: 'Nala è la leonessa agile e coraggiosa migliore amica di Simba! È velocissima nella corsa e protegge tutti gli animali della savana!',
+    speech: 'Ciao! Sono Nala! Corriamo insieme nella savana a giocare con Simba!',
+    gadgets: ['🐾 Super Corsa', '💛 Cuore Forte', '☀️ Amica di Simba'],
+    tapHint: '🐾 Tocca Nala per uno scatto nella savana!', actionIcon: '🐾', actionLabel: 'Super Scatto!',
+    sparkle1: '🐾', sparkle2: '☀️', sfxNotes: [440, 523.25, 659.25],
+    missionPrompt: 'Chi è la leonessa coraggiosa color SABBIA e ORO migliore amica di Simba?',
+    missionSpeech: 'Castello Incantato! Trova la leonessa Nala!'
+  },
+  timon: {
+    id: 'timon', show: 'principesse', svgType: 'critter', role: 'eroe', tagLabel: 'Suricato Simpatico',
+    emoji: '🌴', shortName: 'Timon', title: 'Timon — Hakuna Matata!',
+    dot1: '#D97706', dot2: '#FEF3C7', bgGradient: ['#FEF3C7', '#DCFCE7'], cardTint: '#FFFBEB',
+    colorsLabel: 'MARRONE CHIARO & CREMA', colorsShort: 'Marrone e Crema',
+    desc: 'Timon è un piccolo suricato furbo e divertente! Insieme al suo inseparabile amico Pumbaa canta sempre Hakuna Matata!',
+    speech: 'Hakuna Matata! Sono Timon! Balla con me e il mio grande amico Pumbaa!',
+    gadgets: ['🎶 Hakuna Matata', '🌴 Danza della Giungla', '🤝 Amico di Pumbaa'],
+    tapHint: '🌴 Tocca Timon per cantare Hakuna Matata!', actionIcon: '🎶', actionLabel: 'Hakuna Matata!',
+    sparkle1: '🎶', sparkle2: '🌴', sfxNotes: [523.25, 587.33, 659.25, 783.99],
+    missionPrompt: 'Chi è il piccolo suricato allegro amico di Pumbaa che canta Hakuna Matata?',
+    missionSpeech: 'Castello Incantato! Trova il simpatico Timon!'
+  },
+  pumbaa: {
+    id: 'pumbaa', show: 'principesse', svgType: 'critter', role: 'eroe', tagLabel: 'Facocero dal Cuore d’Oro',
+    emoji: '🐗', shortName: 'Pumbaa', title: 'Pumbaa — Il Facocero più Buono!',
+    dot1: '#92400E', dot2: '#FDBA74', bgGradient: ['#FFEDD5', '#DCFCE7'], cardTint: '#FFF7ED',
+    colorsLabel: 'MARRONE & ARANCIONE', colorsShort: 'Marrone e Arancione',
+    desc: 'Pumbaa è il facocero più gentile della giungla! Porta Timon sulla schiena, ama fare amicizia con tutti e fa ridere con il suo buonumore!',
+    speech: 'Ciao amico! Sono Pumbaa! Hakuna Matata significa senza pensieri!',
+    gadgets: ['🐗 Super Corsa', '❤️ Cuore Enorme', '🎶 Amico di Timon'],
+    tapHint: '🐗 Tocca Pumbaa per una carica allegra!', actionIcon: '🐗', actionLabel: 'Evviva Pumbaa!',
+    sparkle1: '🌴', sparkle2: '💛', sfxNotes: [293.66, 392, 440, 523.25],
+    missionPrompt: 'Chi è il facocero MARRONE dal cuore d’oro migliore amico di Timon?',
+    missionSpeech: 'Castello Incantato! Trova il simpatico Pumbaa!'
+  },
+  // === LA BELLA E LA BESTIA (3 + Belle) ===
+  bestia: {
+    id: 'bestia', show: 'principesse', svgType: 'beast', role: 'eroe', tagLabel: 'Principe del Castello',
+    emoji: '🏰', shortName: 'La Bestia', title: 'La Bestia — Principe dal Cuore Buono!',
+    dot1: '#1D4ED8', dot2: '#FACC15', bgGradient: ['#DBEAFE', '#FEF3C7'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU REALE & ORO', colorsShort: 'Blu e Oro',
+    desc: 'Sembra grande e peloso, ma ha un cuore dolcissimo! Indossa la sua giacca blu e oro, ama ballare con Belle e proteggere gli amici del castello!',
+    speech: 'Ciao! Sono la Bestia! Con la mia giacca blu e oro ballo felice insieme a Belle!',
+    gadgets: ['🏰 Castello Incantato', '🌹 Rosa Magica', '💙 Cuore Gentile'],
+    tapHint: '🏰 Tocca la Bestia per un ballo nel castello!', actionIcon: '💃', actionLabel: 'Ballo Reale!',
+    sparkle1: '🌹', sparkle2: '✨', sfxNotes: [329.63, 440, 523.25],
+    missionPrompt: 'Chi indossa la giacca BLU REALE e ORO nel castello incantato insieme a Belle?',
+    missionSpeech: 'Castello Incantato! Trova la Bestia!'
+  },
+  lumiere: {
+    id: 'lumiere', show: 'principesse', svgType: 'candle', role: 'eroe', tagLabel: 'Candelabro Allegria',
+    emoji: '🕯️', shortName: 'Lumière', title: 'Lumière — Stia con Noi!',
+    dot1: '#FACC15', dot2: '#F97316', bgGradient: ['#FEF9C3', '#FFEDD5'], cardTint: '#FEFCE8',
+    colorsLabel: 'ORO & FIAMMA ARANCIONE', colorsShort: 'Oro e Arancione',
+    desc: 'Stia con noi! Lumière è il candelabro d’oro più allegro del castello di Belle: illumina le feste, balla sui tavoli e organizza cene magiche!',
+    speech: 'Stia con noi! Sono Lumière! Accendiamo le candele e iniziamo la festa!',
+    gadgets: ['🕯️ Fiamma Magica', '🎶 Canzone Festa', '✨ Candelabro d’Oro'],
+    tapHint: '🕯️ Tocca Lumière per la festa Stia con Noi!', actionIcon: '🕯️', actionLabel: 'Stia con Noi!',
+    sparkle1: '🕯️', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è il candelabro d’ORO e ARANCIONE che canta sempre Stia con Noi?',
+    missionSpeech: 'Castello Incantato! Trova il candelabro Lumière!'
+  },
+  tockins: {
+    id: 'tockins', show: 'principesse', svgType: 'clock', role: 'eroe', tagLabel: 'Orologio Preciso',
+    emoji: '🕰️', shortName: 'Tockins', title: 'Tockins — Tic-Tac nel Castello!',
+    dot1: '#92400E', dot2: '#FACC15', bgGradient: ['#FEF3C7', '#E2E8F0'], cardTint: '#FFFBEB',
+    colorsLabel: 'LEGNO & ORO', colorsShort: 'Marrone e Oro',
+    desc: 'Tic-tac, tic-tac! Tockins è il simpatico orologio da tavolo del castello: è super preciso, controlla sempre l’ora ed è amico inseparabile di Lumière!',
+    speech: 'Tic-tac! Sono Tockins! È sempre l’ora giusta per giocare e sorridere!',
+    gadgets: ['🕰️ Tic-Tac Preciso', '⚙️ Ingranaggi d’Oro', '🤝 Amico di Lumière'],
+    tapHint: '🕰️ Tocca Tockins per sentire Tic-Tac!', actionIcon: '🕰️', actionLabel: 'Tic-Tac!',
+    sparkle1: '🕰️', sparkle2: '⭐', sfxNotes: [587.33, 440, 587.33, 440],
+    missionPrompt: 'Chi è il simpatico orologio MARRONE e ORO del castello di Belle che fa Tic-Tac?',
+    missionSpeech: 'Castello Incantato! Trova l’orologio Tockins!'
+  },
+  // === COCO (3) ===
+  miguel: {
+    id: 'miguel', show: 'principesse', svgType: 'disneyHero', hairColor: '#0F172A', skinColor: '#C68642', role: 'eroe', tagLabel: 'Piccolo Musicista',
+    emoji: '🎸', shortName: 'Miguel', title: 'Miguel — Un Poco Loco!',
+    dot1: '#EF4444', dot2: '#FACC15', bgGradient: ['#FEE2E2', '#FEF08A'], cardTint: '#FFF1F2',
+    colorsLabel: 'ROSSO & BIANCO', colorsShort: 'Rosso e Bianco',
+    desc: 'Miguel indossa la sua felpa rossa e sogna di diventare un grande musicista! Suona la chitarra bianca magica e ama tantissimo la sua famiglia!',
+    speech: 'Ciao! Sono Miguel! Prendo la mia chitarra e cantiamo insieme Un Poco Loco!',
+    gadgets: ['🎸 Chitarra Magica', '🔴 Felpa Rossa', '🎶 Canzoni del Cuore'],
+    tapHint: '🎸 Tocca Miguel per suonare la Chitarra!', actionIcon: '🎸', actionLabel: 'Un Poco Loco!',
+    sparkle1: '🎸', sparkle2: '🎶', sfxNotes: [523.25, 659.25, 783.99, 659.25, 1046.5],
+    missionPrompt: 'Chi è il bambino con la felpa ROSSA che suona la chitarra magica in Coco?',
+    missionSpeech: 'Castello Incantato! Trova Miguel di Coco!'
+  },
+  dante: {
+    id: 'dante', show: 'principesse', svgType: 'critter', role: 'eroe', tagLabel: 'Cagnolino Alebrije',
+    emoji: '🐕', shortName: 'Dante', title: 'Dante — Il Cagnolino di Miguel!',
+    dot1: '#475569', dot2: '#EC4899', bgGradient: ['#F3E8FF', '#FCE7F3'], cardTint: '#FAF5FF',
+    colorsLabel: 'GRIGIO & COLORI MAGICI', colorsShort: 'Grigio e Fucsia',
+    desc: 'Dante è il cagnolino buffo e fedelissimo di Miguel! Ha la lingua sempre di fuori, scodinzola felice e si trasforma in un alebrije con le ali colorate!',
+    speech: 'Bau! Sono Dante! Corro sempre insieme al mio amico Miguel tra mille colori!',
+    gadgets: ['🪽 Ali Arcobaleno', '🦴 Amico Fedele', '😂 Lingua Buffa'],
+    tapHint: '🐕 Tocca Dante per far apparire le Ali Colorate!', actionIcon: '🪽', actionLabel: 'Ali Magiche!',
+    sparkle1: '🌈', sparkle2: '🐾', sfxNotes: [392, 523.25, 659.25],
+    missionPrompt: 'Chi è il cagnolino buffo e fedele di Miguel che diventa un alebrije colorato?',
+    missionSpeech: 'Castello Incantato! Trova il cagnolino Dante!'
+  },
+  hector: {
+    id: 'hector', show: 'principesse', svgType: 'calavera', role: 'eroe', tagLabel: 'Musicista Simpatico',
+    emoji: '🎶', shortName: 'Héctor', title: 'Héctor — Ricordami!',
+    dot1: '#7C3AED', dot2: '#FACC15', bgGradient: ['#F3E8FF', '#FEF08A'], cardTint: '#FAF5FF',
+    colorsLabel: 'VIOLA, BIANCO & GIALLO', colorsShort: 'Viola e Giallo',
+    desc: 'Héctor è il simpatico musicista con il cappello di paglia giallo! Scrive canzoni dolcissime come Ricordami e aiuta Miguel nella sua avventura!',
+    speech: 'Hola amigo! Sono Héctor! La musica ci tiene sempre uniti nel cuore!',
+    gadgets: ['👒 Cappello di Paglia', '🎸 Canzone Ricordami', '💜 Cuore Grande'],
+    tapHint: '🎶 Tocca Héctor per una melodia dolce!', actionIcon: '🎶', actionLabel: 'Ricordami!',
+    sparkle1: '🎶', sparkle2: '🌼', sfxNotes: [440, 523.25, 659.25, 783.99],
+    missionPrompt: 'Chi è il musicista simpatico di Coco con il cappello di paglia GIALLO e i colori VIOLA?',
+    missionSpeech: 'Castello Incantato! Trova Héctor di Coco!'
+  },
+  // === ENCANTO (4) ===
+  mirabel: {
+    id: 'mirabel', show: 'principesse', svgType: 'princess', noCrown: true, glasses: true, hairColor: '#1E293B', skinColor: '#C68642', role: 'eroe', tagLabel: 'Cuore di Casita',
+    emoji: '🦋', shortName: 'Mirabel', title: 'Mirabel — La Magia sei Tu!',
+    dot1: '#0EA5E9', dot2: '#22C55E', bgGradient: ['#E0F2FE', '#DCFCE7'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO, VERDE & FARFALLE', colorsShort: 'Azzurro e Verde',
+    desc: 'Mirabel porta gli occhiali tondi verdi e un vestito ricamato di farfalle colorate! È il cuore della famiglia Madrigal e salva la magia di Casita!',
+    speech: 'Ciao! Sono Mirabel! Con i miei occhiali verdi e le farfalle dorate proteggo la nostra Casita!',
+    gadgets: ['👓 Occhiali Verdi', '🦋 Farfalle d’Oro', '🏡 Amica di Casita'],
+    tapHint: '🦋 Tocca Mirabel per far volare le Farfalle!', actionIcon: '🦋', actionLabel: 'Magia Casita!',
+    sparkle1: '🦋', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi porta gli occhiali tondi VERDI e il vestito AZZURRO con le farfalle in Encanto?',
+    missionSpeech: 'Castello Incantato! Trova Mirabel di Encanto!'
+  },
+  isabela: {
+    id: 'isabela', show: 'principesse', svgType: 'princess', noCrown: true, hairColor: '#0F172A', skinColor: '#C68642', role: 'eroe', tagLabel: 'Magia dei Fiori',
+    emoji: '🌺', shortName: 'Isabela', title: 'Isabela — Pioggia di Fiori Colorati!',
+    dot1: '#D946EF', dot2: '#F472B6', bgGradient: ['#FAE8FF', '#FCE7F3'], cardTint: '#FDF4FF',
+    colorsLabel: 'LILLA, ROSA & FUCSIA', colorsShort: 'Lilla e Rosa',
+    desc: 'Isabela fa sbocciare fiori profumati, rose e cactus variopinti con un semplice movimento delle mani! Riempie tutta Casita di colori!',
+    speech: 'Ciao! Sono Isabela! Guarda quanti fiori rosa e lilla posso far sbocciare!',
+    gadgets: ['🌺 Fiori Magici', '🌸 Petali Volanti', '💜 Abito Lilla'],
+    tapHint: '🌺 Tocca Isabela per far sbocciare i Fiori!', actionIcon: '🌺', actionLabel: 'Sbocciano Fiori!',
+    sparkle1: '🌺', sparkle2: '🌸', sfxNotes: [587.33, 739.99, 880, 1174.66],
+    missionPrompt: 'Chi è la sorella di Mirabel con l’abito LILLA che fa sbocciare mille fiori colorati?',
+    missionSpeech: 'Castello Incantato! Trova Isabela di Encanto!'
+  },
+  luisa: {
+    id: 'luisa', show: 'principesse', svgType: 'princess', noCrown: true, hairColor: '#1E293B', skinColor: '#C68642', role: 'eroe', tagLabel: 'Super Forza',
+    emoji: '💪', shortName: 'Luisa', title: 'Luisa — Super Forza da Campionessa!',
+    dot1: '#4F46E5', dot2: '#F43F5E', bgGradient: ['#E0E7FF', '#FFE4E6'], cardTint: '#EEF2FF',
+    colorsLabel: 'BLU INDACO & ROSSO', colorsShort: 'Blu e Rosso',
+    desc: 'Luisa è fortissima: riesce a sollevare ponti, pianoforti e asinelli buffi senza fatica, ma ha un cuore tenero e ama ballare!',
+    speech: 'Ciao! Sono Luisa! Con la mia super forza aiuto tutto il villaggio e gli asinelli!',
+    gadgets: ['💪 Super Forza', '🫏 Asinelli Simpatici', '💙 Cuore Tenero'],
+    tapHint: '💪 Tocca Luisa per una prova di Super Forza!', actionIcon: '💪', actionLabel: 'Super Forza!',
+    sparkle1: '💪', sparkle2: '⭐', sfxNotes: [349.23, 440, 523.25, 698.46],
+    missionPrompt: 'Chi è la sorella di Mirabel con la SUPER FORZA che solleva anche gli asinelli?',
+    missionSpeech: 'Castello Incantato! Trova la fortissima Luisa!'
+  },
+  bruno: {
+    id: 'bruno', show: 'principesse', svgType: 'disneyHero', hairColor: '#1E293B', skinColor: '#C68642', role: 'eroe', tagLabel: 'Visioni Smeraldo',
+    emoji: '⏳', shortName: 'Zio Bruno', title: 'Bruno — Visioni Verdi & Topolini!',
+    dot1: '#16A34A', dot2: '#4ADE80', bgGradient: ['#DCFCE7', '#FEF9C3'], cardTint: '#F0FDF4',
+    colorsLabel: 'VERDE SMERALDO', colorsShort: 'Verde Smeraldo',
+    desc: 'Zio Bruno indossa un mantello verde smeraldo con le clessidre! È un po’ timido, adora i suoi topolini attori e vuole un mondo di bene alla famiglia!',
+    speech: 'Shhh... sono zio Bruno! Guarda le mie visioni verde smeraldo e i miei simpatici topolini!',
+    gadgets: ['⏳ Clessidra Verde', '🐭 Topolini Attori', '💚 Mantello Smeraldo'],
+    tapHint: '⏳ Tocca Bruno per una Visione Smeraldo!', actionIcon: '✨', actionLabel: 'Visione Verde!',
+    sparkle1: '💚', sparkle2: '✨', sfxNotes: [493.88, 587.33, 739.99],
+    missionPrompt: 'Chi indossa il mantello VERDE SMERALDO con le clessidre in Encanto?',
+    missionSpeech: 'Castello Incantato! Trova zio Bruno!'
   },
 
   // === BLUEY & LA FAMIGLIA HEELER (6) ===
