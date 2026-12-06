@@ -31001,22 +31001,35 @@ function loadCartoonGlbIntoStage(stageKey, url, hero) {
         }
       });
 
-      // Auto-scala e appoggia perfettamente i piedi sulla pedana (y = 0)
+      // Auto-scala usando SOLO le vere mesh (ignora luci/camere/nodi vuoti esportati da Blender!)
       const wrapper = new THREE.Group();
       wrapper.add(model);
       wrapper.updateMatrixWorld(true);
 
-      const box = new THREE.Box3().setFromObject(wrapper);
+      const computeMeshBox = (rootObj) => {
+        const b = new THREE.Box3();
+        rootObj.traverse((c) => {
+          if (c.isMesh && c.geometry) {
+            if (!c.geometry.boundingBox) c.geometry.computeBoundingBox();
+            if (c.geometry.boundingBox && !c.geometry.boundingBox.isEmpty()) {
+              const mb = c.geometry.boundingBox.clone();
+              mb.applyMatrix4(c.matrixWorld);
+              b.union(mb);
+            }
+          }
+        });
+        return b;
+      };
+
+      const box = computeMeshBox(wrapper);
       const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
       box.getSize(size);
-      box.getCenter(center);
       const maxDim = Math.max(size.x, size.y, size.z);
       if (isFinite(maxDim) && maxDim > 0.0001) {
-        const scale = 2.15 / maxDim;
+        const scale = 2.0 / maxDim;
         model.scale.multiplyScalar(scale);
         wrapper.updateMatrixWorld(true);
-        const box2 = new THREE.Box3().setFromObject(wrapper);
+        const box2 = computeMeshBox(wrapper);
         const center2 = new THREE.Vector3();
         box2.getCenter(center2);
         model.position.x -= center2.x;
