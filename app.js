@@ -617,15 +617,47 @@ const MENU_WORLDS = {
   cartoni: {
     key: 'cartoni',
     icon: '📺',
-    title: 'Cartoni: Spidey, Blaze, PAW Patrol e PJ Masks',
+    title: 'Cartoni: Topolino, Principesse, Bluey, Bing, Spidey e Amici!',
     items: [
       {
         key: 'cartoni-spidey',
         icon: '🕷️',
         label: 'Spidey',
-        badge: '24 Eroi e Birbanti',
+        badge: '24 Eroi',
         panel: 'spidey',
         onActivate: (announce) => applySpideyModeFromSubmenu('team', announce)
+      },
+      {
+        key: 'cartoni-topolino',
+        icon: '🐭',
+        label: 'Topolino & Amici',
+        badge: '6 Personaggi',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('topolino', announce)
+      },
+      {
+        key: 'cartoni-principesse',
+        icon: '👑',
+        label: 'Principesse & Magia',
+        badge: '8 Personaggi',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('principesse', announce)
+      },
+      {
+        key: 'cartoni-bluey',
+        icon: '🐶',
+        label: 'Bluey & Famiglia',
+        badge: '6 Personaggi',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('bluey', announce)
+      },
+      {
+        key: 'cartoni-bing',
+        icon: '🐰',
+        label: 'Bing & Amici',
+        badge: '6 Personaggi',
+        panel: 'cartoni',
+        onActivate: (announce) => selectCartoonShow('bing', announce)
       },
       {
         key: 'cartoni-blaze',
@@ -647,16 +679,16 @@ const MENU_WORLDS = {
         key: 'cartoni-pjmasks',
         icon: '🦉',
         label: 'PJ Masks',
-        badge: '6 Super Pigiamini',
+        badge: '6 Pigiamini',
         panel: 'cartoni',
         onActivate: (announce) => selectCartoonShow('pjmasks', announce)
       }
     ],
     quickChips: [
-      { label: '🕷️ Spidey (24)', run: () => { selectSubmenuItem('cartoni', 'cartoni-spidey', false); setSpideyGroupFilter('tutti', false); } },
-      { label: '🔥 Blaze', run: () => { selectSubmenuItem('cartoni', 'cartoni-blaze', false); selectCartoonHero('blaze', true, true); } },
-      { label: '🐾 Chase', run: () => { selectSubmenuItem('cartoni', 'cartoni-paw', false); selectCartoonHero('chase', true, true); } },
-      { label: '🐱 Gattoboy', run: () => { selectSubmenuItem('cartoni', 'cartoni-pjmasks', false); selectCartoonHero('gattoboy', true, true); } }
+      { label: '🐭 Topolino & Topolina', run: () => { selectSubmenuItem('cartoni', 'cartoni-topolino', false); selectCartoonHero('topolino', true, true); } },
+      { label: '👑 Elsa & Principesse', run: () => { selectSubmenuItem('cartoni', 'cartoni-principesse', false); selectCartoonHero('elsa', true, true); } },
+      { label: '🐶 Bluey & Bingo', run: () => { selectSubmenuItem('cartoni', 'cartoni-bluey', false); selectCartoonHero('bluey', true, true); } },
+      { label: '🐰 Bing & Flop', run: () => { selectSubmenuItem('cartoni', 'cartoni-bing', false); selectCartoonHero('bing', true, true); } }
     ]
   },
   sport: {
@@ -4045,6 +4077,46 @@ const CARTOON_SHOWS = {
     callerColor: '#7C3AED',
     callerShadow: '#5B21B6',
     teamCheer: 'PJ Masks, evviva, la notte è salva!'
+  },
+  topolino: {
+    key: 'topolino',
+    icon: '🐭',
+    title: 'La Casa di Topolino & Amici',
+    subtitle: 'Miska, Muska, Topolino! Scopri Topolino, Topolina, Paperino, Paperina, Pippo e Pluto con i loro colori e risate!',
+    callerBadge: '✨ Casa di Topolino!',
+    callerColor: '#E11D48',
+    callerShadow: '#9F1239',
+    teamCheer: 'Evviva Topolino e tutti i suoi amici!'
+  },
+  principesse: {
+    key: 'principesse',
+    icon: '👑',
+    title: 'Principesse & Magia delle Fiabe',
+    subtitle: 'Entra nel castello incantato con Elsa, Anna, Olaf, Cenerentola, Ariel, Belle, Rapunzel e Simba!',
+    callerBadge: '🏰 Castello Incantato!',
+    callerColor: '#EC4899',
+    callerShadow: '#BE185D',
+    teamCheer: 'Che magia nel regno delle fiabe!'
+  },
+  bluey: {
+    key: 'bluey',
+    icon: '🐶',
+    title: 'Bluey & la Famiglia Heeler',
+    subtitle: 'Giochiamo insieme a Bluey, Bingo, papà Bandit, mamma Chilli, Muffin e Chloe con giochi super buffi!',
+    callerBadge: '🎈 Casa Heeler!',
+    callerColor: '#2563EB',
+    callerShadow: '#1E40AF',
+    teamCheer: 'Evviva Bluey e Bingo!'
+  },
+  bing: {
+    key: 'bing',
+    icon: '🐰',
+    title: 'Bing & i Suoi Amici',
+    subtitle: 'È una cosa da Bing! Scopri Bing, Flop, Sula, Pando, Coco e il piccolo Charlie tra giochi, coccole e scoperte!',
+    callerBadge: '🌈 Parco di Bing!',
+    callerColor: '#EF4444',
+    callerShadow: '#B91C1C',
+    teamCheer: 'Bravissimo, è una cosa da Bing!'
   }
 };
 
@@ -4052,6 +4124,207 @@ function buildCartoonSvg(c) {
   const bg = c.bgGradient || ['#FEF3C7', '#FDE68A'];
   const p = c.dot1;
   const s = c.dot2;
+
+  if (c.svgType === 'mouse') {
+    const isMinnie = c.id === 'topolina';
+    const isPluto = c.id === 'pluto';
+    const isPippo = c.id === 'pippo';
+    const earColor = isPluto ? '#1E293B' : '#1E293B';
+    const headFill = isPluto ? '#FACC15' : '#1E293B';
+    const faceFill = isPluto ? '#FDE047' : '#FDE2C4';
+    const earsSvg = isPluto || isPippo
+      ? `<ellipse cx="64" cy="126" rx="18" ry="44" transform="rotate(18 64 126)" fill="${earColor}" stroke="#2B2118" stroke-width="4.5"/>
+         <ellipse cx="176" cy="126" rx="18" ry="44" transform="rotate(-18 176 126)" fill="${earColor}" stroke="#2B2118" stroke-width="4.5"/>`
+      : `<circle cx="72" cy="70" r="30" fill="${earColor}" stroke="#2B2118" stroke-width="4.5"/>
+         <circle cx="168" cy="70" r="30" fill="${earColor}" stroke="#2B2118" stroke-width="4.5"/>`;
+    const bowOrHat = isMinnie
+      ? `<path d="M90 70 Q120 56 150 70 Q138 92 120 82 Q102 92 90 70 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+         <circle cx="120" cy="74" r="9" fill="${p}" stroke="#2B2118" stroke-width="3.5"/>
+         <circle cx="102" cy="74" r="3.5" fill="#FFFFFF"/>
+         <circle cx="138" cy="74" r="3.5" fill="#FFFFFF"/>`
+      : isPippo
+      ? `<path d="M92 78 L104 42 Q120 34 136 42 L148 78 Z" fill="#22C55E" stroke="#2B2118" stroke-width="4"/>
+         <rect x="88" y="72" width="64" height="10" rx="5" fill="#1E293B"/>`
+      : '';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M68 210 Q78 164 120 164 Q162 164 172 210 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="106" cy="190" r="6" fill="${s}"/><circle cx="134" cy="190" r="6" fill="${s}"/>
+        ${earsSvg}
+        <circle cx="120" cy="118" r="46" fill="${headFill}" stroke="#2B2118" stroke-width="5"/>
+        <ellipse cx="105" cy="118" rx="18" ry="26" fill="${faceFill}"/>
+        <ellipse cx="135" cy="118" rx="18" ry="26" fill="${faceFill}"/>
+        <ellipse cx="120" cy="138" rx="34" ry="22" fill="${faceFill}"/>
+        ${bowOrHat}
+        <ellipse cx="106" cy="112" rx="7" ry="11" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="107" cy="115" r="4.5" fill="#1E293B"/>
+        <ellipse cx="134" cy="112" rx="7" ry="11" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="133" cy="115" r="4.5" fill="#1E293B"/>
+        <ellipse cx="120" cy="128" rx="10" ry="7" fill="#1E293B"/>
+        <path d="M98 140 Q120 156 142 140" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'duck') {
+    const isDaisy = c.id === 'paperina';
+    const topPiece = isDaisy
+      ? `<path d="M84 72 Q120 50 156 72 Q140 94 120 82 Q100 94 84 72 Z" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+         <circle cx="120" cy="74" r="9" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>`
+      : `<ellipse cx="120" cy="64" rx="36" ry="16" fill="#2563EB" stroke="#2B2118" stroke-width="4"/>
+         <rect x="92" y="68" width="56" height="10" rx="4" fill="#1E293B"/>
+         <path d="M150 68 L174 82 L168 90 L146 76 Z" fill="#1E293B"/>`;
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M68 210 Q78 164 120 164 Q162 164 172 210 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M104 172 L120 184 L136 172" fill="${s}" stroke="#2B2118" stroke-width="3.5"/>
+        <circle cx="120" cy="118" r="46" fill="#FFFFFF" stroke="#2B2118" stroke-width="5"/>
+        ${topPiece}
+        <ellipse cx="104" cy="108" rx="8" ry="12" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="106" cy="111" r="4.5" fill="#1D4ED8"/>
+        <ellipse cx="136" cy="108" rx="8" ry="12" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="134" cy="111" r="4.5" fill="#1D4ED8"/>
+        <!-- Becco arancione -->
+        <ellipse cx="120" cy="136" rx="30" ry="15" fill="#FB923C" stroke="#2B2118" stroke-width="4"/>
+        <path d="M98 136 Q120 148 142 136" fill="none" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'princess') {
+    const hair = c.hairColor || '#FACC15';
+    const skin = c.skinColor || '#FDE2C4';
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <!-- Capelli lunghi dietro -->
+        <ellipse cx="120" cy="126" rx="60" ry="64" fill="${hair}" stroke="#2B2118" stroke-width="4.5"/>
+        <!-- Abito da Principessa -->
+        <path d="M62 212 Q78 160 120 160 Q162 160 178 212 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <path d="M92 164 Q120 184 148 164" fill="none" stroke="${s}" stroke-width="6" stroke-linecap="round"/>
+        <text x="120" y="196" text-anchor="middle" font-size="18">${c.emoji}</text>
+        <!-- Viso -->
+        <circle cx="120" cy="116" r="42" fill="${skin}" stroke="#2B2118" stroke-width="4.5"/>
+        <!-- Frangia -->
+        <path d="M78 110 Q98 70 120 76 Q142 70 162 110 Q142 90 120 94 Q98 90 78 110 Z" fill="${hair}" stroke="#2B2118" stroke-width="3.5"/>
+        <!-- Corona / Tiara -->
+        <path d="M92 78 L100 54 L112 68 L120 48 L128 68 L140 54 L148 78 Z" fill="#FACC15" stroke="#2B2118" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="120" cy="64" r="4.5" fill="${p}"/>
+        <!-- Occhi dolci -->
+        <circle cx="104" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="105" cy="118" r="4.2" fill="#1E293B"/>
+        <circle cx="107" cy="116" r="1.8" fill="#FFFFFF"/>
+        <circle cx="136" cy="118" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="135" cy="118" r="4.2" fill="#1E293B"/>
+        <circle cx="137" cy="116" r="1.8" fill="#FFFFFF"/>
+        <circle cx="94" cy="130" r="5" fill="#FDA4AF" opacity="0.65"/>
+        <circle cx="146" cy="130" r="5" fill="#FDA4AF" opacity="0.65"/>
+        <path d="M108 138 Q120 148 132 138" fill="none" stroke="#E11D48" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'snowman') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <path d="M120 64 L112 42 M120 64 L122 38 M120 64 L132 44" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="120" cy="184" r="38" fill="#FFFFFF" stroke="#2B2118" stroke-width="4.5"/>
+        <circle cx="120" cy="176" r="6" fill="#1E293B"/><circle cx="120" cy="196" r="6" fill="#1E293B"/>
+        <ellipse cx="120" cy="114" rx="38" ry="44" fill="#FFFFFF" stroke="#2B2118" stroke-width="4.5"/>
+        <circle cx="106" cy="102" r="7" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="107" cy="102" r="3.5" fill="#1E293B"/>
+        <circle cx="134" cy="102" r="7" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="133" cy="102" r="3.5" fill="#1E293B"/>
+        <path d="M120 112 L156 118 L120 124 Z" fill="#F97316" stroke="#2B2118" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M98 130 Q120 150 142 130" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+        <rect x="112" y="135" width="16" height="8" rx="2" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.5"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'lion') {
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="120" cy="124" r="68" fill="${s}" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="80" cy="76" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="160" cy="76" r="18" fill="${p}" stroke="#2B2118" stroke-width="4"/>
+        <circle cx="120" cy="124" r="48" fill="${p}" stroke="#2B2118" stroke-width="4.5"/>
+        <ellipse cx="120" cy="140" rx="26" ry="18" fill="#FEF3C7"/>
+        <circle cx="102" cy="116" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="103" cy="116" r="4.5" fill="#1E293B"/>
+        <circle cx="138" cy="116" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="137" cy="116" r="4.5" fill="#1E293B"/>
+        <path d="M111 130 L129 130 L120 140 Z" fill="#B45309" stroke="#2B2118" stroke-width="3"/>
+        <path d="M106 146 Q120 156 134 146" fill="none" stroke="#2B2118" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'heeler') {
+    const snout = c.snoutColor || '#FDE68A';
+    const patch = c.patchColor || s;
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <!-- Orecchie a punta stile Bluey -->
+        <path d="M74 96 L82 40 L108 86 Z" fill="${p}" stroke="#2B2118" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M82 86 L86 56 L100 84 Z" fill="${snout}"/>
+        <path d="M166 96 L158 40 L132 86 Z" fill="${p}" stroke="#2B2118" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M158 86 L154 56 L140 84 Z" fill="${snout}"/>
+        <!-- Corpo rettangolare arrotondato stile Bluey -->
+        <rect x="74" y="82" width="92" height="126" rx="28" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <!-- Macchie occhi -->
+        <rect x="76" y="86" width="36" height="44" rx="14" fill="${patch}"/>
+        <rect x="128" y="86" width="36" height="44" rx="14" fill="${patch}"/>
+        <!-- Musetto chiaro -->
+        <rect x="84" y="122" width="72" height="44" rx="18" fill="${snout}" stroke="#2B2118" stroke-width="3.5"/>
+        <!-- Occhi grandi -->
+        <ellipse cx="104" cy="110" rx="10" ry="13" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="106" cy="112" r="5" fill="#1E293B"/>
+        <ellipse cx="136" cy="110" rx="10" ry="13" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/>
+        <circle cx="134" cy="112" r="5" fill="#1E293B"/>
+        <!-- Nasino -->
+        <ellipse cx="120" cy="134" rx="11" ry="8" fill="#1E293B"/>
+        <path d="M104 148 Q120 160 136 148" fill="none" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (c.svgType === 'bing') {
+    const isElephant = c.id === 'sula';
+    const isFlop = c.id === 'flop';
+    const isPanda = c.id === 'pando';
+    const headCol = c.headColor || '#1E293B';
+    const earsSvg = isElephant
+      ? `<circle cx="64" cy="116" r="30" fill="${headCol}" stroke="#2B2118" stroke-width="4.5"/>
+         <circle cx="176" cy="116" r="30" fill="${headCol}" stroke="#2B2118" stroke-width="4.5"/>`
+      : isFlop
+      ? `<ellipse cx="76" cy="108" rx="14" ry="26" transform="rotate(24 76 108)" fill="${headCol}" stroke="#2B2118" stroke-width="4"/>
+         <ellipse cx="164" cy="108" rx="14" ry="26" transform="rotate(-24 164 108)" fill="${headCol}" stroke="#2B2118" stroke-width="4"/>`
+      : isPanda
+      ? `<circle cx="82" cy="76" r="18" fill="#1E293B" stroke="#2B2118" stroke-width="4"/>
+         <circle cx="158" cy="76" r="18" fill="#1E293B" stroke="#2B2118" stroke-width="4"/>`
+      : `<ellipse cx="98" cy="58" rx="13" ry="34" transform="rotate(-8 98 58)" fill="${headCol}" stroke="#2B2118" stroke-width="4.5"/>
+         <ellipse cx="142" cy="58" rx="13" ry="34" transform="rotate(8 142 58)" fill="${headCol}" stroke="#2B2118" stroke-width="4.5"/>`;
+    return `
+      <svg viewBox="0 0 240 240" width="100%" height="100%" aria-hidden="true">
+        <defs><radialGradient id="cg-${c.id}" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></radialGradient></defs>
+        <circle cx="120" cy="120" r="110" fill="url(#cg-${c.id})" stroke="#2B2118" stroke-width="5"/>
+        <!-- Salopette / Vestitino -->
+        <path d="M68 210 Q78 162 120 162 Q162 162 172 210 Z" fill="${p}" stroke="#2B2118" stroke-width="5"/>
+        <circle cx="120" cy="186" r="11" fill="${s}" stroke="#2B2118" stroke-width="3"/>
+        ${earsSvg}
+        <circle cx="120" cy="118" r="44" fill="${headCol}" stroke="#2B2118" stroke-width="5"/>
+        ${isPanda ? '<ellipse cx="102" cy="114" rx="12" ry="14" fill="#1E293B"/><ellipse cx="138" cy="114" rx="12" ry="14" fill="#1E293B"/>' : ''}
+        <circle cx="104" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="105" cy="114" r="4.5" fill="${c.eyeColor || '#16A34A'}"/>
+        <circle cx="136" cy="114" r="8" fill="#FFFFFF" stroke="#2B2118" stroke-width="3"/><circle cx="135" cy="114" r="4.5" fill="${c.eyeColor || '#16A34A'}"/>
+        ${isElephant
+          ? `<path d="M120 124 Q120 152 138 148" fill="none" stroke="${headCol}" stroke-width="14" stroke-linecap="round"/><path d="M120 124 Q120 152 138 148" fill="none" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<ellipse cx="120" cy="128" rx="7" ry="5" fill="#F472B6"/>
+             <path d="M106 140 Q120 150 134 140" fill="none" stroke="${headCol === '#1E293B' ? '#FFFFFF' : '#2B2118'}" stroke-width="4" stroke-linecap="round"/>`
+        }
+      </svg>`;
+  }
 
   if (c.svgType === 'truck') {
     let topDecor = '';
@@ -4855,6 +5128,352 @@ const CARTOON_CHARACTERS = {
     sfxNotes: [349.23, 440, 523.25],
     missionPrompt: 'Chi è il birbante INDACO e BLU che fa salti acrobatici con i piccoli Mini-Ninja?',
     missionSpeech: 'Allerta PJ! Trova il Ninja della Notte indaco e blu!'
+  },
+
+  // === LA CASA DI TOPOLINO & AMICI (6) ===
+  topolino: {
+    id: 'topolino', show: 'topolino', svgType: 'mouse', role: 'eroe', tagLabel: 'Capo della Casa',
+    emoji: '🐭', shortName: 'Topolino', title: 'Topolino — Miska, Muska, Topolino!',
+    dot1: '#EF4444', dot2: '#FACC15', bgGradient: ['#FEE2E2', '#FECACA'], cardTint: '#FFF1F2',
+    colorsLabel: 'ROSSO, NERO & GIALLO', colorsShort: 'Rosso e Giallo',
+    desc: 'Topolino è allegro, gentile e pronto a risolvere ogni indovinello con i suoi amici e gli strumenti del suo amico Toodles!',
+    speech: 'Oh ragazzi! Sono Topolino! Con i pantaloncini rossi e le scarpe gialle, giochiamo insieme!',
+    gadgets: ['✨ Toodles', '🎵 Danza del Topo', '❤️ Migliore Amico'],
+    tapHint: '🐭 Tocca Topolino per chiamare Toodles!', actionIcon: '✨', actionLabel: 'Oh Toodles!',
+    sparkle1: '✨', sparkle2: '❤️', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi ha le orecchie tonde NERE, i pantaloncini ROSSI e chiama sempre Toodles?',
+    missionSpeech: 'Casa di Topolino! Trova Topolino con i pantaloncini rossi!'
+  },
+  topolina: {
+    id: 'topolina', show: 'topolino', svgType: 'mouse', role: 'eroe', tagLabel: 'Regina dei Fiocchi',
+    emoji: '🎀', shortName: 'Topolina', title: 'Topolina (Minnie) — Fiocchi & Pois!',
+    dot1: '#EC4899', dot2: '#FFFFFF', bgGradient: ['#FCE7F3', '#FBCFE8'], cardTint: '#FDF2F8',
+    colorsLabel: 'ROSA & BIANCO A POIS', colorsShort: 'Rosa e Bianco',
+    desc: 'Topolina (Minnie) ama i fiocchi rosa a pois bianchi, preparare dolcetti buonissimi e fare festa con tutti gli amici!',
+    speech: 'Ciao tesoro! Sono Topolina! Adoro il mio fiocco rosa a pois bianchi e fare torte deliziose!',
+    gadgets: ['🎀 Fiocco a Pois', '🧁 Dolcetti', '💃 Ballo Felice'],
+    tapHint: '🎀 Tocca Topolina per far brillare il Fiocco!', actionIcon: '🎀', actionLabel: 'Magia Fiocco!',
+    sparkle1: '🎀', sparkle2: '💖', sfxNotes: [587.33, 739.99, 880, 1174.66],
+    missionPrompt: 'Chi indossa un grande FIOCCO ROSA a pois bianchi e prepara torte deliziose?',
+    missionSpeech: 'Casa di Topolino! Trova Topolina con il fiocco rosa a pois!'
+  },
+  paperino: {
+    id: 'paperino', show: 'topolino', svgType: 'duck', role: 'eroe', tagLabel: 'Papero Marinaio',
+    emoji: '⚓', shortName: 'Paperino', title: 'Paperino — Cappello da Marinaio!',
+    dot1: '#2563EB', dot2: '#EF4444', bgGradient: ['#DBEAFE', '#BFDBFE'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU, BIANCO & ROSSO', colorsShort: 'Blu e Rosso',
+    desc: 'Paperino indossa la sua giacca blu da marinaio con il papillon rosso! È un po’ buffo e pasticcione ma ha un cuore d’oro!',
+    speech: 'Quack quack! Sono Paperino! Con il mio cappello blu da marinaio sono pronto all’avventura!',
+    gadgets: ['⚓ Cappello Marinaio', '🦆 Quack Buffo', '⛵ Barca a Vela'],
+    tapHint: '⚓ Tocca Paperino per un grande Quack!', actionIcon: '🦆', actionLabel: 'Quack Quack!',
+    sparkle1: '⚓', sparkle2: '💙', sfxNotes: [440, 523.25, 440, 659.25],
+    missionPrompt: 'Chi è il papero col cappello BLU da marinaio che fa sempre Quack Quack?',
+    missionSpeech: 'Casa di Topolino! Trova Paperino con il cappello blu!'
+  },
+  paperina: {
+    id: 'paperina', show: 'topolino', svgType: 'duck', role: 'eroe', tagLabel: 'Stile & Allegria',
+    emoji: '💜', shortName: 'Paperina', title: 'Paperina — Fiocco Viola & Rosa!',
+    dot1: '#A855F7', dot2: '#F472B6', bgGradient: ['#F3E8FF', '#E9D5FF'], cardTint: '#FAF5FF',
+    colorsLabel: 'VIOLA & ROSA', colorsShort: 'Viola e Rosa',
+    desc: 'Paperina è la migliore amica di Topolina! Porta sempre un fiocco elegante viola e rosa e ama cantare, ballare e raccogliere fiori!',
+    speech: 'Ciao a tutti! Sono Paperina! Con il mio fiocco viola e rosa porto allegria ovunque!',
+    gadgets: ['💜 Fiocco Viola', '🌸 Fiori Profumati', '🎤 Canzoni Dolci'],
+    tapHint: '💜 Tocca Paperina per una pioggia di fiori!', actionIcon: '🌸', actionLabel: 'Pioggia di Fiori!',
+    sparkle1: '💜', sparkle2: '🌸', sfxNotes: [523.25, 659.25, 880],
+    missionPrompt: 'Chi è la papera elegante con il fiocco VIOLA e ROSA che ama i fiori?',
+    missionSpeech: 'Casa di Topolino! Trova Paperina con il fiocco viola e rosa!'
+  },
+  pippo: {
+    id: 'pippo', show: 'topolino', svgType: 'mouse', role: 'eroe', tagLabel: 'Amico Buffo',
+    emoji: '🎩', shortName: 'Pippo', title: 'Pippo — Risate & Capitomboli!',
+    dot1: '#F97316', dot2: '#22C55E', bgGradient: ['#FFEDD5', '#FED7AA'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & VERDE', colorsShort: 'Arancione e Verde',
+    desc: 'Yuk-yuk! Pippo porta il suo cappellino verde e la maglia arancione: fa sempre ridere tutti con i suoi salti goffi e la sua gentilezza!',
+    speech: 'Yuk-yuk! Sono Pippo! Con il mio cappellino verde ci divertiremo un mondo!',
+    gadgets: ['🎩 Cappello Verde', '😂 Risata Yuk-Yuk', '🤸 Salti Buffi'],
+    tapHint: '🎩 Tocca Pippo per una risata Yuk-Yuk!', actionIcon: '😂', actionLabel: 'Yuk-Yuk!',
+    sparkle1: '🎩', sparkle2: '⭐', sfxNotes: [392, 493.88, 587.33, 783.99],
+    missionPrompt: 'Chi indossa la maglia ARANCIONE, il cappello VERDE e ride sempre Yuk-Yuk?',
+    missionSpeech: 'Casa di Topolino! Trova Pippo con il cappello verde!'
+  },
+  pluto: {
+    id: 'pluto', show: 'topolino', svgType: 'mouse', role: 'eroe', tagLabel: 'Cagnolino Fedele',
+    emoji: '🦴', shortName: 'Pluto', title: 'Pluto — Il Cagnolino Giallo!',
+    dot1: '#FACC15', dot2: '#22C55E', bgGradient: ['#FEF9C3', '#FEF08A'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO & VERDE', colorsShort: 'Giallo e Verde',
+    desc: 'Bau bau! Pluto è il cagnolino giallo dal collare verde di Topolino: scodinzola felice, fiuta le tracce e adora giocare con la palla!',
+    speech: 'Bau bau! Sono Pluto! Scodinzolo felice e corro a prendere la pallina!',
+    gadgets: ['🦴 Osso Croccante', '🐾 Super Fiuto', '🎾 Gioco Palla'],
+    tapHint: '🦴 Tocca Pluto per farlo scodinzolare!', actionIcon: '🐾', actionLabel: 'Bau Bau!',
+    sparkle1: '🦴', sparkle2: '💛', sfxNotes: [349.23, 440, 523.25],
+    missionPrompt: 'Chi è il cagnolino GIALLO con le orecchie nere che abbaia felice con Topolino?',
+    missionSpeech: 'Casa di Topolino! Trova il cagnolino giallo Pluto!'
+  },
+
+  // === PRINCIPESSE & MAGIA DELLE FIABE (8) ===
+  elsa: {
+    id: 'elsa', show: 'principesse', svgType: 'princess', hairColor: '#FEF08A', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Regina dei Ghiacci',
+    emoji: '❄️', shortName: 'Elsa', title: 'Elsa — Magia di Ghiaccio!',
+    dot1: '#38BDF8', dot2: '#E0F2FE', bgGradient: ['#E0F2FE', '#BAE6FD'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO GHIACCIO & BIANCO', colorsShort: 'Azzurro e Bianco',
+    desc: 'Elsa ha i poteri magici della neve e del ghiaccio! Con un gesto delle mani crea fiocchi brillanti e castelli di cristallo!',
+    speech: 'Ciao! Sono Elsa! Guarda quanti fiocchi di neve azzurri posso creare con la mia magia!',
+    gadgets: ['❄️ Fiocchi di Neve', '🏰 Castello di Ghiaccio', '✨ Mantello Stellato'],
+    tapHint: '❄️ Tocca Elsa per far nevicare stelle!', actionIcon: '❄️', actionLabel: 'Magia Neve!',
+    sparkle1: '❄️', sparkle2: '✨', sfxNotes: [659.25, 783.99, 987.77, 1318.5],
+    missionPrompt: 'Chi è la regina dal vestito AZZURRO che crea fiocchi di neve magici?',
+    missionSpeech: 'Castello Incantato! Trova Elsa con il vestito azzurro ghiaccio!'
+  },
+  anna: {
+    id: 'anna', show: 'principesse', svgType: 'princess', hairColor: '#C2410C', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Principessa Coraggiosa',
+    emoji: '🌻', shortName: 'Anna', title: 'Anna — Sorella Super Coraggiosa!',
+    dot1: '#9333EA', dot2: '#16A34A', bgGradient: ['#F3E8FF', '#DCFCE7'], cardTint: '#FAF5FF',
+    colorsLabel: 'VIOLA & VERDE', colorsShort: 'Viola e Verde',
+    desc: 'Anna è la sorella di Elsa: piena di energia, sorrisi e coraggio! Con il suo mantello viola non si arrende mai e ama gli abbracci!',
+    speech: 'Ciao! Sono Anna! Vuoi costruire un pupazzo di neve insieme a me?',
+    gadgets: ['💜 Mantello Viola', '🌻 Cuore Coraggioso', '⛄ Pupazzi di Neve'],
+    tapHint: '🌻 Tocca Anna per un caldo abbraccio!', actionIcon: '🌻', actionLabel: 'Super Abbraccio!',
+    sparkle1: '🌻', sparkle2: '💜', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è la principessa coraggiosa sorella di Elsa con i capelli ramati e il mantello VIOLA?',
+    missionSpeech: 'Castello Incantato! Trova Anna con il mantello viola!'
+  },
+  olaf: {
+    id: 'olaf', show: 'principesse', svgType: 'snowman', role: 'eroe', tagLabel: 'Pupazzo Simpatico',
+    emoji: '⛄', shortName: 'Olaf', title: 'Olaf — Amo i Caldi Abbracci!',
+    dot1: '#FFFFFF', dot2: '#F97316', bgGradient: ['#E0F2FE', '#FEF3C7'], cardTint: '#F8FAFC',
+    colorsLabel: 'BIANCO & ARANCIONE', colorsShort: 'Bianco e Arancione',
+    desc: 'Ciao, io sono Olaf e amo i caldi abbracci! È un pupazzo di neve bianco con il naso a carota arancione che sogna il sole d’estate!',
+    speech: 'Ciao! Io sono Olaf e amo i caldi abbracci! Guarda il mio nasino a carota arancione!',
+    gadgets: ['🥕 Naso Carota', '🤗 Caldi Abbracci', '☀️ Sogno d’Estate'],
+    tapHint: '⛄ Tocca Olaf per un caldo abbraccio!', actionIcon: '🤗', actionLabel: 'Caldo Abbraccio!',
+    sparkle1: '❄️', sparkle2: '🥕', sfxNotes: [523.25, 587.33, 659.25, 783.99],
+    missionPrompt: 'Chi è il pupazzo di neve BIANCO con il naso a carota ARANCIONE che ama i caldi abbracci?',
+    missionSpeech: 'Castello Incantato! Trova il simpatico pupazzo Olaf!'
+  },
+  cenerentola: {
+    id: 'cenerentola', show: 'principesse', svgType: 'princess', hairColor: '#FDE047', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Principessa del Ballo',
+    emoji: '👠', shortName: 'Cenerentola', title: 'Cenerentola — Scarpetta di Cristallo!',
+    dot1: '#60A5FA', dot2: '#FDE047', bgGradient: ['#DBEAFE', '#FEF9C3'], cardTint: '#EFF6FF',
+    colorsLabel: 'CELESTE & ORO', colorsShort: 'Celeste e Oro',
+    desc: 'Cenerentola è dolce e gentile con tutti gli animaletti! Con la sua carrozza magica e l’abito celeste balla felice nel castello!',
+    speech: 'Bibbidi-Bobbidi-Bu! Sono Cenerentola! Il mio abito celeste splende come le stelle!',
+    gadgets: ['👠 Scarpetta Cristallo', '🎃 Carrozza Magica', '✨ Bibbidi-Bobbidi-Bu'],
+    tapHint: '👠 Tocca Cenerentola per la magia Bibbidi-Bobbidi-Bu!', actionIcon: '✨', actionLabel: 'Bibbidi-Bobbidi-Bu!',
+    sparkle1: '✨', sparkle2: '💎', sfxNotes: [587.33, 739.99, 880, 1174.66],
+    missionPrompt: 'Chi è la principessa bionda dall’abito CELESTE con la scarpetta di cristallo?',
+    missionSpeech: 'Castello Incantato! Trova Cenerentola dall’abito celeste!'
+  },
+  ariel: {
+    id: 'ariel', show: 'principesse', svgType: 'princess', hairColor: '#DC2626', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Principessa del Mare',
+    emoji: '🧜‍♀️', shortName: 'Ariel', title: 'Ariel — La Sirenetta Curiosa!',
+    dot1: '#10B981', dot2: '#A855F7', bgGradient: ['#CCFBF1', '#E9D5FF'], cardTint: '#F0FDFA',
+    colorsLabel: 'VERDE MARE, ROSSO & VIOLA', colorsShort: 'Verde Mare e Viola',
+    desc: 'Ariel ha lunghi capelli rossi e una coda scintillante verde mare! Canta benissimo e nuota tra i pesciolini e le bolle dell’oceano!',
+    speech: 'Ciao! Sono Ariel! In fondo al mar nuoto felice tra bolle, conchiglie e pesciolini!',
+    gadgets: ['🐚 Conchiglia Magica', '🫧 Bolle del Mare', '🎶 Voce Incantata'],
+    tapHint: '🧜‍♀️ Tocca Ariel per fare bolle del mare!', actionIcon: '🫧', actionLabel: 'Bolle del Mare!',
+    sparkle1: '🫧', sparkle2: '🐚', sfxNotes: [493.88, 659.25, 783.99, 987.77],
+    missionPrompt: 'Chi è la sirenetta dai capelli ROSSI e i colori VERDE MARE e VIOLA?',
+    missionSpeech: 'Castello Incantato! Trova Ariel la Sirenetta!'
+  },
+  belle: {
+    id: 'belle', show: 'principesse', svgType: 'princess', hairColor: '#78350F', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Principessa dei Libri',
+    emoji: '🌹', shortName: 'Belle', title: 'Belle — Abito Giallo & Rosa Incantata!',
+    dot1: '#FACC15', dot2: '#EF4444', bgGradient: ['#FEF9C3', '#FEE2E2'], cardTint: '#FEFCE8',
+    colorsLabel: 'GIALLO ORO & ROSSO', colorsShort: 'Giallo Oro e Rosso',
+    desc: 'Belle adora leggere libri pieni di avventure! Indossa uno splendido abito giallo oro e custodisce una magica rosa rossa!',
+    speech: 'Ciao! Sono Belle! Mi piace tantissimo leggere storie meravigliose e scoprire cose nuove!',
+    gadgets: ['🌹 Rosa Incantata', '📚 Libri di Fiabe', '💛 Abito Dorato'],
+    tapHint: '🌹 Tocca Belle per far fiorire la Rosa!', actionIcon: '🌹', actionLabel: 'Rosa Magica!',
+    sparkle1: '🌹', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99, 987.77],
+    missionPrompt: 'Chi è la principessa con l’abito GIALLO ORO che ama leggere i libri e ha una rosa rossa?',
+    missionSpeech: 'Castello Incantato! Trova Belle con l’abito giallo oro!'
+  },
+  rapunzel: {
+    id: 'rapunzel', show: 'principesse', svgType: 'princess', hairColor: '#FACC15', skinColor: '#FDE2C4', role: 'eroe', tagLabel: 'Principessa Artista',
+    emoji: '🏮', shortName: 'Rapunzel', title: 'Rapunzel — Capelli Lunghi & Lanterne!',
+    dot1: '#A855F7', dot2: '#FACC15', bgGradient: ['#F3E8FF', '#FEF08A'], cardTint: '#FAF5FF',
+    colorsLabel: 'VIOLA & ORO', colorsShort: 'Viola e Oro',
+    desc: 'Rapunzel adora dipingere colori vivaci e guardare le lanterne luminose nel cielo! Ha lunghi capelli dorati e un abito viola!',
+    speech: 'Ciao! Sono Rapunzel! Dipingiamo insieme e facciamo volare le lanterne dorate nel cielo!',
+    gadgets: ['🏮 Lanterne Volanti', '🎨 Pennelli Colorati', '☀️ Capelli d’Oro'],
+    tapHint: '🏮 Tocca Rapunzel per accendere le Lanterne!', actionIcon: '🏮', actionLabel: 'Volo Lanterne!',
+    sparkle1: '🏮', sparkle2: '🌟', sfxNotes: [587.33, 659.25, 880, 1046.5],
+    missionPrompt: 'Chi è la principessa con l’abito VIOLA, i capelli lunghissimi d’ORO e le lanterne volanti?',
+    missionSpeech: 'Castello Incantato! Trova Rapunzel con l’abito viola!'
+  },
+  simba: {
+    id: 'simba', show: 'principesse', svgType: 'lion', role: 'eroe', tagLabel: 'Re della Savana',
+    emoji: '🦁', shortName: 'Simba', title: 'Simba — Il Leone Coraggioso!',
+    dot1: '#F59E0B', dot2: '#B45309', bgGradient: ['#FEF3C7', '#FDE68A'], cardTint: '#FFFBEB',
+    colorsLabel: 'ORO & MARRONE', colorsShort: 'Oro e Marrone',
+    desc: 'Hakuna Matata! Simba è il leoncino coraggioso della savana: ama correre sotto il sole e ruggire felice con i suoi amici!',
+    speech: 'Hakuna Matata! Sono Simba! Ruggiamo insieme senza pensieri nella savana!',
+    gadgets: ['🦁 Super Ruggito', '☀️ Re della Savana', '🎶 Hakuna Matata'],
+    tapHint: '🦁 Tocca Simba per un Ruggito felice!', actionIcon: '🦁', actionLabel: 'Ruggito!',
+    sparkle1: '🦁', sparkle2: '☀️', sfxNotes: [329.63, 440, 523.25, 659.25],
+    missionPrompt: 'Chi è il leoncino ORO e MARRONE della savana che canta Hakuna Matata?',
+    missionSpeech: 'Castello Incantato! Trova il leoncino Simba!'
+  },
+
+  // === BLUEY & LA FAMIGLIA HEELER (6) ===
+  bluey: {
+    id: 'bluey', show: 'bluey', svgType: 'heeler', snoutColor: '#FDE68A', patchColor: '#1E3A8A', role: 'eroe', tagLabel: 'Sorella Maggiore',
+    emoji: '💙', shortName: 'Bluey', title: 'Bluey — La Cucciola Blu Fantasiosa!',
+    dot1: '#38BDF8', dot2: '#1D4ED8', bgGradient: ['#E0F2FE', '#BAE6FD'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO & BLU', colorsShort: 'Azzurro e Blu',
+    desc: 'Bluey è una cucciola blu piena di fantasia! Inventa ogni giorno giochi divertentissimi come Non far cadere il palloncino con Bingo, mamma e papà!',
+    speech: 'Evviva! Sono Bluey! Giochiamo a non far cadere il palloncino!',
+    gadgets: ['🎈 Palloncino Volante', '🪄 Xilofono Magico', '🤸 Giochi di Fantasia'],
+    tapHint: '💙 Tocca Bluey per giocare col Palloncino!', actionIcon: '🎈', actionLabel: 'Palloncino!',
+    sparkle1: '🎈', sparkle2: '💙', sfxNotes: [523.25, 659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è la cucciola AZZURRA e BLU che inventa mille giochi con la sorellina Bingo?',
+    missionSpeech: 'Casa Heeler! Trova la cucciola blu Bluey!'
+  },
+  bingo: {
+    id: 'bingo', show: 'bluey', svgType: 'heeler', snoutColor: '#FEF3C7', patchColor: '#EA580C', role: 'eroe', tagLabel: 'Sorellina Dolce',
+    emoji: '🧡', shortName: 'Bingo', title: 'Bingo — La Sorellina Arancione!',
+    dot1: '#FB923C', dot2: '#EA580C', bgGradient: ['#FFEDD5', '#FED7AA'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE & CREMA', colorsShort: 'Arancione e Crema',
+    desc: 'Bingo è la dolce sorellina arancione di Bluey! È curiosa, gentile, ama osservare le coccinelle in giardino e abbracciare il suo coniglietto Floppy!',
+    speech: 'Ciao! Sono Bingo! Guardo le coccinelle e gioco felice con la mia sorella Bluey!',
+    gadgets: ['🐰 Coniglietto Floppy', '🐞 Amica Coccinelle', '🧡 Cuore Dolce'],
+    tapHint: '🧡 Tocca Bingo per far saltare Floppy!', actionIcon: '🐰', actionLabel: 'Salto Floppy!',
+    sparkle1: '🧡', sparkle2: '🐞', sfxNotes: [587.33, 659.25, 880],
+    missionPrompt: 'Chi è la sorellina ARANCIONE di Bluey che adora il suo coniglietto Floppy?',
+    missionSpeech: 'Casa Heeler! Trova la dolce Bingo arancione!'
+  },
+  bandit: {
+    id: 'bandit', show: 'bluey', svgType: 'heeler', snoutColor: '#FDE68A', patchColor: '#1E293B', role: 'eroe', tagLabel: 'Super Papà',
+    emoji: '🦴', shortName: 'Papà Bandit', title: 'Bandit — Il Papà più Buffo!',
+    dot1: '#2563EB', dot2: '#1E293B', bgGradient: ['#DBEAFE', '#CBD5E1'], cardTint: '#EFF6FF',
+    colorsLabel: 'BLU SCURO & AZZURRO', colorsShort: 'Blu e Azzurro',
+    desc: 'Bandit è il papà di Bluey e Bingo: è sempre pronto a trasformarsi in un robot ballerino, un treno o un cavallo pur di far ridere le sue bimbe!',
+    speech: 'Oh biscotti! Sono papà Bandit! Pronti per un altro gioco super buffo?',
+    gadgets: ['🤖 Robot Ballerino', '🎒 Archeologo', '😂 Papà Simpatico'],
+    tapHint: '🦴 Tocca Papà Bandit per il Ballo Robot!', actionIcon: '🤖', actionLabel: 'Ballo Robot!',
+    sparkle1: '🤖', sparkle2: '💙', sfxNotes: [392, 523.25, 659.25],
+    missionPrompt: 'Chi è il papà BLU SCURO di Bluey e Bingo che fa sempre il robot ballerino?',
+    missionSpeech: 'Casa Heeler! Trova papà Bandit!'
+  },
+  chilli: {
+    id: 'chilli', show: 'bluey', svgType: 'heeler', snoutColor: '#FEF3C7', patchColor: '#C2410C', role: 'eroe', tagLabel: 'Super Mamma',
+    emoji: '❤️', shortName: 'Mamma Chilli', title: 'Chilli — La Mamma Saggia & Allegro!',
+    dot1: '#F97316', dot2: '#FDE047', bgGradient: ['#FFEDD5', '#FEF9C3'], cardTint: '#FFFBEB',
+    colorsLabel: 'ARANCIONE & ORO', colorsShort: 'Arancione e Oro',
+    desc: 'Chilli è la mamma di Bluey e Bingo: dà sempre consigli dolci, fa ridere tutta la casa e sa ballare benissimo!',
+    speech: 'Ciao piccoli! Sono mamma Chilli! Un grande sorriso e un abbraccio sistemano tutto!',
+    gadgets: ['💃 Regine del Ballo', '💛 Consigli Dolci', '🏡 Mamma Super'],
+    tapHint: '❤️ Tocca Mamma Chilli per un balletto felice!', actionIcon: '💃', actionLabel: 'Ballo Felice!',
+    sparkle1: '❤️', sparkle2: '✨', sfxNotes: [523.25, 659.25, 783.99],
+    missionPrompt: 'Chi è la mamma ARANCIONE e ORO di Bluey e Bingo?',
+    missionSpeech: 'Casa Heeler! Trova mamma Chilli!'
+  },
+  muffin: {
+    id: 'muffin', show: 'bluey', svgType: 'heeler', snoutColor: '#FFFFFF', patchColor: '#64748B', role: 'eroe', tagLabel: 'Cuginetta Scatenata',
+    emoji: '🦄', shortName: 'Muffin', title: 'Muffin — Energia a Mille!',
+    dot1: '#94A3B8', dot2: '#EC4899', bgGradient: ['#F1F5F9', '#FCE7F3'], cardTint: '#F8FAFC',
+    colorsLabel: 'BIANCO, GRIGIO & ROSA', colorsShort: 'Bianco e Grigio',
+    desc: 'Muffin è la cuginetta scatenata di Bluey e Bingo! Corre ovunque con la sua macchinina elettrica e ama travestirsi da ballerina e fenicottero!',
+    speech: 'Ciao! Sono Muffin! Sono la regina dei fenicotteri e vado velocissima!',
+    gadgets: ['🦩 Regina Fenicotteri', '🚗 Mini Macchina', '⚡ Super Energia'],
+    tapHint: '🦄 Tocca Muffin per la danza del Fenicottero!', actionIcon: '🦩', actionLabel: 'Fenicottero!',
+    sparkle1: '🦩', sparkle2: '💖', sfxNotes: [659.25, 783.99, 1046.5],
+    missionPrompt: 'Chi è la cuginetta BIANCA e GRIGIA piena di energia di Bluey e Bingo?',
+    missionSpeech: 'Casa Heeler! Trova la cuginetta Muffin!'
+  },
+  chloe: {
+    id: 'chloe', show: 'bluey', svgType: 'heeler', snoutColor: '#FFFFFF', patchColor: '#1E293B', role: 'eroe', tagLabel: 'Migliore Amica',
+    emoji: '🐙', shortName: 'Chloe', title: 'Chloe — La Dalmata Fantasiosa!',
+    dot1: '#E2E8F0', dot2: '#1E293B', bgGradient: ['#F8FAFC', '#E0F2FE'], cardTint: '#F8FAFC',
+    colorsLabel: 'BIANCO & NERO A MACCHIE', colorsShort: 'Bianco e Nero',
+    desc: 'Chloe è la migliore amica di Bluey! È una dalmata bianca con le macchie nere che adora giocare al gioco del Polpo e delle Principesse!',
+    speech: 'Ciao! Sono Chloe! Giochiamo insieme al Polpo e inventiamo storie fantastiche!',
+    gadgets: ['🐙 Gioco del Polpo', '🎨 Creativa', '🤝 Migliore Amica'],
+    tapHint: '🐙 Tocca Chloe per il gioco del Polpo!', actionIcon: '🐙', actionLabel: 'Gioco Polpo!',
+    sparkle1: '🐙', sparkle2: '✨', sfxNotes: [523.25, 659.25, 880],
+    missionPrompt: 'Chi è la migliore amica dalmata BIANCA e NERA di Bluey?',
+    missionSpeech: 'Casa Heeler! Trova l’amica Chloe!'
+  },
+
+  // === BING & I SUOI AMICI (6) ===
+  bing: {
+    id: 'bing', show: 'bing', svgType: 'bing', headColor: '#1E293B', eyeColor: '#22C55E', role: 'eroe', tagLabel: 'Coniglietto Curioso',
+    emoji: '🐰', shortName: 'Bing', title: 'Bing — È una Cosa da Bing!',
+    dot1: '#EF4444', dot2: '#22C55E', bgGradient: ['#FEE2E2', '#DCFCE7'], cardTint: '#FFF1F2',
+    colorsLabel: 'NERO, ROSSO & VERDE', colorsShort: 'Rosso e Verde',
+    desc: 'Bing è un dolce coniglietto nero con la salopette rossa a quadretti e la maglia verde! Ogni giorno scopre il mondo insieme al suo amico Flop!',
+    speech: 'Ciao! Sono Bing! Con la mia salopette rossa e il mio amico Flop imparo cose nuove ogni giorno!',
+    gadgets: ['🔴 Salopette Rossa', '🧸 Pupazzo Hoppity', '🌈 È una cosa da Bing!'],
+    tapHint: '🐰 Tocca Bing per far saltare Hoppity!', actionIcon: '🐰', actionLabel: 'Hoppity Voosh!',
+    sparkle1: '🐰', sparkle2: '❤️', sfxNotes: [523.25, 659.25, 783.99],
+    missionPrompt: 'Chi è il coniglietto NERO con la salopette ROSSA e la maglia VERDE amico di Flop?',
+    missionSpeech: 'Parco di Bing! Trova il coniglietto Bing!'
+  },
+  flop: {
+    id: 'flop', show: 'bing', svgType: 'bing', headColor: '#F97316', eyeColor: '#1E293B', role: 'eroe', tagLabel: 'Amico Paziente',
+    emoji: '🧡', shortName: 'Flop', title: 'Flop — Il Migliore Aiutante di Bing!',
+    dot1: '#F97316', dot2: '#FDE047', bgGradient: ['#FFEDD5', '#FEF9C3'], cardTint: '#FFF7ED',
+    colorsLabel: 'ARANCIONE CALDO', colorsShort: 'Arancione',
+    desc: 'Flop è il piccolo amico arancione fatto a maglia che si prende sempre cura di Bing con tanta pazienza, dolcezza e una buona parola!',
+    speech: 'Ciao Bing-amico! Sono Flop! Non preoccuparti, tutto si sistema: è una cosa da Bing!',
+    gadgets: ['🧡 Tanta Pazienza', '☕ Cioccolata Calda', '🤗 Abbracci Dolci'],
+    tapHint: '🧡 Tocca Flop per una frase dolce!', actionIcon: '🧡', actionLabel: 'Tutto Bene!',
+    sparkle1: '🧡', sparkle2: '✨', sfxNotes: [440, 523.25, 659.25],
+    missionPrompt: 'Chi è il piccolo amico ARANCIONE paziente che aiuta sempre Bing?',
+    missionSpeech: 'Parco di Bing! Trova il dolce Flop arancione!'
+  },
+  sula: {
+    id: 'sula', show: 'bing', svgType: 'bing', headColor: '#A16207', eyeColor: '#1E293B', role: 'eroe', tagLabel: 'Elefantina Allegra',
+    emoji: '🐘', shortName: 'Sula', title: 'Sula — L’Elefantina con le Scarpine d’Oro!',
+    dot1: '#EC4899', dot2: '#FACC15', bgGradient: ['#FCE7F3', '#FEF08A'], cardTint: '#FDF2F8',
+    colorsLabel: 'MARRONE, ROSA & ORO', colorsShort: 'Rosa e Oro',
+    desc: 'Sula è la migliore amica di Bing! È un’elefantina marrone allegra che adora le cose brillanti, i vestiti rosa, le fatine e le sue scarpine dorate!',
+    speech: 'Ciao! Sono Sula! Adoro le stelline, le fatine e giocare al parco con Bing!',
+    gadgets: ['✨ Scarpine d’Oro', '🧚 Fatina Hippo', '💖 Vestito Rosa'],
+    tapHint: '🐘 Tocca Sula per una pioggia di brillantini!', actionIcon: '✨', actionLabel: 'Brillantini!',
+    sparkle1: '🐘', sparkle2: '✨', sfxNotes: [587.33, 739.99, 880],
+    missionPrompt: 'Chi è l’elefantina migliore amica di Bing con il vestito ROSA e le scarpine d’ORO?',
+    missionSpeech: 'Parco di Bing! Trova l’elefantina Sula!'
+  },
+  pando: {
+    id: 'pando', show: 'bing', svgType: 'bing', headColor: '#FFFFFF', eyeColor: '#1E293B', role: 'eroe', tagLabel: 'Panda Giocherellone',
+    emoji: '🐼', shortName: 'Pando', title: 'Pando — Il Panda Pieno di Energia!',
+    dot1: '#FACC15', dot2: '#1E293B', bgGradient: ['#FEF9C3', '#E2E8F0'], cardTint: '#FEFCE8',
+    colorsLabel: 'BIANCO, NERO & GIALLO', colorsShort: 'Bianco, Nero e Giallo',
+    desc: 'Pando è il simpatico panda vicino di casa di Bing! Indossa la maglietta gialla, adora andare sull’altalena e correre dappertutto!',
+    speech: 'Ciao! Sono Pando! Andiamo subito sull’altalena e facciamo una gara di corsa!',
+    gadgets: ['💛 Maglia Gialla', '🛝 Altalena', '🏃 Super Corsa'],
+    tapHint: '🐼 Tocca Pando per farlo saltare felice!', actionIcon: '🐼', actionLabel: 'Evviva!',
+    sparkle1: '🐼', sparkle2: '💛', sfxNotes: [523.25, 587.33, 783.99],
+    missionPrompt: 'Chi è il panda BIANCO e NERO con la maglietta GIALLA amico di Bing?',
+    missionSpeech: 'Parco di Bing! Trova il panda Pando!'
+  },
+  coco: {
+    id: 'coco', show: 'bing', svgType: 'bing', headColor: '#F8FAFC', eyeColor: '#2563EB', role: 'eroe', tagLabel: 'Cugina Maggiore',
+    emoji: '🎀', shortName: 'Coco', title: 'Coco — La Coniglietta Bianca!',
+    dot1: '#F472B6', dot2: '#FFFFFF', bgGradient: ['#FCE7F3', '#F8FAFC'], cardTint: '#FDF2F8',
+    colorsLabel: 'BIANCO & ROSA', colorsShort: 'Bianco e Rosa',
+    desc: 'Coco è la cugina più grande di Bing! È una coniglietta bianca dolcissima che ama il rosa, i giochi da grandi e badare al fratellino Charlie!',
+    speech: 'Ciao! Sono Coco! Mi piace fare finta di essere una principessa con il mio vestitino rosa!',
+    gadgets: ['🎀 Vestito Rosa', '👑 Giochi da Grandi', '🐰 Cugina di Bing'],
+    tapHint: '🎀 Tocca Coco per un girotondo rosa!', actionIcon: '🎀', actionLabel: 'Girotondo!',
+    sparkle1: '🎀', sparkle2: '💕', sfxNotes: [659.25, 783.99, 987.77],
+    missionPrompt: 'Chi è la coniglietta BIANCA con il vestito ROSA, cugina grande di Bing?',
+    missionSpeech: 'Parco di Bing! Trova la coniglietta Coco!'
+  },
+  charlie: {
+    id: 'charlie', show: 'bing', svgType: 'bing', headColor: '#F8FAFC', eyeColor: '#2563EB', role: 'eroe', tagLabel: 'Piccolo Fratellino',
+    emoji: '🍼', shortName: 'Charlie', title: 'Charlie — Il Piccolo Coniglietto!',
+    dot1: '#38BDF8', dot2: '#FDE047', bgGradient: ['#E0F2FE', '#FEF9C3'], cardTint: '#F0F9FF',
+    colorsLabel: 'AZZURRO & BIANCO', colorsShort: 'Azzurro e Bianco',
+    desc: 'Charlie è il piccolo fratellino di Coco e cuginetto di Bing! Ride sempre, gioca con i cubi colorati e fa tenerezza a tutti!',
+    speech: 'Hihi! Sono il piccolo Charlie! Mi piace giocare con i cubetti colorati!',
+    gadgets: ['🧸 Cubi Colorati', '😊 Risatine Dolci', '💙 Tutina Azzurra'],
+    tapHint: '🍼 Tocca Charlie per una dolce risatina!', actionIcon: '😊', actionLabel: 'Hihihi!',
+    sparkle1: '💙', sparkle2: '⭐', sfxNotes: [587.33, 659.25, 783.99],
+    missionPrompt: 'Chi è il piccolo coniglietto BIANCO con la tutina AZZURRA fratellino di Coco?',
+    missionSpeech: 'Parco di Bing! Trova il piccolo Charlie!'
   }
 };
 
