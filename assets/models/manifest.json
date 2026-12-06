@@ -1,3 +1,10 @@
 {
-  "models": []
+  "models": [
+    "spidey",
+    "gwen",
+    "ironman",
+    "cap",
+    "goku",
+    "vegeta"
+  ]
 }

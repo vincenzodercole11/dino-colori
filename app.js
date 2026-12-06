@@ -30965,12 +30965,22 @@ let sharedGltfLoader = null;
 function loadCartoonGlbIntoStage(stageKey, url, hero) {
   const st = cartoon3DStages[stageKey];
   if (!st || !url || typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function') return false;
-  if (!sharedGltfLoader) sharedGltfLoader = new THREE.GLTFLoader();
+  if (!sharedGltfLoader) {
+    sharedGltfLoader = new THREE.GLTFLoader();
+    if (typeof THREE.DRACOLoader === 'function') {
+      const dracoLoader = new THREE.DRACOLoader();
+      dracoLoader.setDecoderPath('vendor/draco/');
+      sharedGltfLoader.setDRACOLoader(dracoLoader);
+    }
+  }
 
-  if (st.polyBadge) st.polyBadge.textContent = '⏳ Caricamento .GLB...';
+  const reqId = `${hero ? hero.id : 'glb'}_${Date.now()}_${Math.random()}`;
+  st.glbReqId = reqId;
+  if (st.polyBadge) st.polyBadge.textContent = '⏳ Caricamento 3D .GLB...';
   sharedGltfLoader.load(
     url,
     (gltf) => {
+      if (st.glbReqId !== reqId) return;
       const model = gltf.scene || (gltf.scenes && gltf.scenes[0]);
       if (!model) return;
 
@@ -30982,44 +30992,52 @@ function loadCartoonGlbIntoStage(stageKey, url, hero) {
       st.anim = null;
       st.mixer = null;
 
-      // Auto-scala e appoggia perfettamente i piedi sulla pedana (y = 0)
-      const box = new THREE.Box3().setFromObject(model);
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-      const scale = 2.05 / maxDim;
-      model.scale.setScalar(scale);
-      model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-
+      model.updateMatrixWorld(true);
       model.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
+          child.frustumCulled = false;
         }
       });
 
-      st.charHolder.add(model);
+      // Auto-scala e appoggia perfettamente i piedi sulla pedana (y = 0)
+      const wrapper = new THREE.Group();
+      wrapper.add(model);
+      wrapper.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(wrapper);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z);
+      if (isFinite(maxDim) && maxDim > 0.0001) {
+        const scale = 2.15 / maxDim;
+        model.scale.multiplyScalar(scale);
+        wrapper.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(wrapper);
+        const center2 = new THREE.Vector3();
+        box2.getCenter(center2);
+        model.position.x -= center2.x;
+        model.position.y -= box2.min.y;
+        model.position.z -= center2.z;
+      }
+
+      st.charHolder.add(wrapper);
       st.rotY = 0;
       st.rotX = 0;
-      st.jumpBoost = 0.65;
+      st.jumpBoost = 0.35;
 
-      if (gltf.animations && gltf.animations.length) {
-        st.mixer = new THREE.AnimationMixer(model);
-        st.mixer.clipAction(gltf.animations[0]).play();
-      }
       if (st.polyBadge) {
-        const tris = countGroupTriangles(model);
+        const tris = countGroupTriangles(wrapper);
         st.polyBadge.textContent = `🎬 .GLB • ${tris.toLocaleString('it-IT')} poligoni`;
-      }
-      if (typeof showDinoToast === 'function' && hero) {
-        showDinoToast(`🎬 Modello 3D .GLB caricato per ${hero.shortName || hero.id}!`);
       }
     },
     undefined,
     (err) => {
-      console.warn('Errore caricamento .GLB:', err);
+      if (st.glbReqId !== reqId) return;
+      console.warn('Errore caricamento .GLB:', url, err);
       if (st.polyBadge) st.polyBadge.textContent = '⚠️ Errore .GLB';
     }
   );
