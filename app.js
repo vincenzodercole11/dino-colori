@@ -18582,45 +18582,45 @@ const SOUNDBOARD_BEATS = [
 ];
 
 const SOUNDBOARD_PADS = [
-  // Fila 1: Batteria & DJ (8)
+  // Fila 1: Batteria & Console DJ (8)
   { id: 'kick',     emoji: '🥁', label: 'Grancassa',   bg: '#EF4444', shadow: '#B91C1C' },
   { id: 'snare',    emoji: '🪘', label: 'Rullante',    bg: '#F97316', shadow: '#C2410C' },
-  { id: 'clap',     emoji: '👏', label: 'Applauso',    bg: '#F59E0B', shadow: '#B45309' },
+  { id: 'clap',     emoji: '👏', label: 'Clap Club',   bg: '#F59E0B', shadow: '#B45309' },
   { id: 'hihat',    emoji: '🎩', label: 'Hi-Hat',      bg: '#EAB308', shadow: '#A16207' },
-  { id: 'crash',    emoji: '💥', label: 'Piatto',      bg: '#EC4899', shadow: '#BE185D' },
-  { id: 'scratch',  emoji: '💿', label: 'Scratch DJ',  bg: '#8B5CF6', shadow: '#6D28D9' },
+  { id: 'crash',    emoji: '💥', label: 'Crash',       bg: '#EC4899', shadow: '#BE185D' },
+  { id: 'scratch',  emoji: '💿', label: 'Vinyl Scratch', bg: '#8B5CF6', shadow: '#6D28D9' },
   { id: 'airhorn',  emoji: '📯', label: 'Airhorn DJ',  bg: '#E11D48', shadow: '#9F1239' },
-  { id: 'subbass',  emoji: '🔊', label: 'Sub Bass',    bg: '#4F46E5', shadow: '#3730A3' },
+  { id: 'subbass',  emoji: '🔊', label: 'Sub 808',     bg: '#4F46E5', shadow: '#3730A3' },
 
-  // Fila 2: Melodie & Strumenti (8)
-  { id: 'note_c',   emoji: '🎹', label: 'Do',          bg: '#3B82F6', shadow: '#1D4ED8' },
-  { id: 'note_d',   emoji: '🎹', label: 'Re',          bg: '#0EA5E9', shadow: '#0369A1' },
-  { id: 'note_e',   emoji: '🎹', label: 'Mi',          bg: '#06B6D4', shadow: '#0E7490' },
-  { id: 'note_g',   emoji: '🎹', label: 'Sol',         bg: '#14B8A6', shadow: '#0F766E' },
-  { id: 'note_a',   emoji: '🎹', label: 'La',          bg: '#10B981', shadow: '#047857' },
-  { id: 'note_c2',  emoji: '🎹', label: 'Do Alto',     bg: '#22C55E', shadow: '#15803D' },
+  // Fila 2: Le 7 Note Musicali Complete + Do Alto (8)
+  { id: 'note_c',   emoji: '🎵', label: 'Do',          bg: '#EF4444', shadow: '#B91C1C' },
+  { id: 'note_d',   emoji: '🎵', label: 'Re',          bg: '#F97316', shadow: '#C2410C' },
+  { id: 'note_e',   emoji: '🎵', label: 'Mi',          bg: '#EAB308', shadow: '#A16207' },
+  { id: 'note_f',   emoji: '🎵', label: 'Fa',          bg: '#22C55E', shadow: '#15803D' },
+  { id: 'note_g',   emoji: '🎵', label: 'Sol',         bg: '#06B6D4', shadow: '#0E7490' },
+  { id: 'note_a',   emoji: '🎵', label: 'La',          bg: '#3B82F6', shadow: '#1D4ED8' },
+  { id: 'note_b',   emoji: '🎵', label: 'Si',          bg: '#8B5CF6', shadow: '#6D28D9' },
+  { id: 'note_c2',  emoji: '✨', label: 'Do Alto',     bg: '#EC4899', shadow: '#BE185D' },
+
+  // Fila 3: 8 Effetti Realistici da DJ Club (8)
+  { id: 'dj_drop',      emoji: '💣', label: 'Bass Drop',   bg: '#7C3AED', shadow: '#5B21B6' },
+  { id: 'dj_riser',     emoji: '🌀', label: 'DJ Riser',    bg: '#2563EB', shadow: '#1E40AF' },
+  { id: 'dj_rewind',    emoji: '⏪', label: 'Rewind',      bg: '#0284C7', shadow: '#075985' },
+  { id: 'dj_siren',     emoji: '🚨', label: 'Dub Siren',   bg: '#DC2626', shadow: '#991B1B' },
+  { id: 'dj_snareroll', emoji: '⚡', label: 'Snare Roll',  bg: '#D97706', shadow: '#92400E' },
+  { id: 'dj_wub',       emoji: '🎛️', label: 'Dubstep Wub', bg: '#059669', shadow: '#065F46' },
+  { id: 'dj_tape',      emoji: '📼', label: 'Tape Stop',   bg: '#475569', shadow: '#1E293B' },
+  { id: 'dj_crowd',     emoji: '🙌', label: 'Crowd Hype',  bg: '#DB2777', shadow: '#9D174D' },
+
+  // Fila 4: Strumenti, Laser & Animali (8)
   { id: 'guitar',   emoji: '🎸', label: 'Chitarra',    bg: '#84CC16', shadow: '#4D7C0F' },
-  { id: 'trumpet',  emoji: '🎺', label: 'Tromba',      bg: '#D97706', shadow: '#92400E' },
-
-  // Fila 3: Effetti Buffi & Cartoon (8)
-  { id: 'boing',    emoji: '🦘', label: 'Boing!',      bg: '#A855F7', shadow: '#7E22CE' },
-  { id: 'rocket',   emoji: '🚀', label: 'Razzo',       bg: '#6366F1', shadow: '#4338CA' },
-  { id: 'laser',    emoji: '🛸', label: 'Laser',       bg: '#0284C7', shadow: '#075985' },
-  { id: 'bubble',   emoji: '🫧', label: 'Bolla Pop',   bg: '#0891B2', shadow: '#155E75' },
-  { id: 'bell',     emoji: '🔔', label: 'Campanello',  bg: '#F59E0B', shadow: '#B45309' },
-  { id: 'honk',     emoji: '🚗', label: 'Clacson',     bg: '#EA580C', shadow: '#9A3412' },
-  { id: 'magic',    emoji: '🪄', label: 'Magia',       bg: '#C026D3', shadow: '#86198F' },
-  { id: 'party',    emoji: '🎉', label: 'Festa!',      bg: '#DB2777', shadow: '#9D174D' },
-
-  // Fila 4: Animali & Suoni Simpatici (8)
+  { id: 'trumpet',  emoji: '🎺', label: 'Tromba',      bg: '#EA580C', shadow: '#9A3412' },
+  { id: 'laser',    emoji: '🛸', label: 'Laser DJ',    bg: '#0891B2', shadow: '#155E75' },
   { id: 'dog',      emoji: '🐶', label: 'Bau!',        bg: '#D97706', shadow: '#92400E' },
   { id: 'cat',      emoji: '🐱', label: 'Miao!',       bg: '#EC4899', shadow: '#9D174D' },
   { id: 'frog',     emoji: '🐸', label: 'Cra-Cra!',    bg: '#16A34A', shadow: '#166534' },
-  { id: 'duck',     emoji: '🦆', label: 'Qua-Qua!',    bg: '#CA8A04', shadow: '#854D0E' },
-  { id: 'cow',      emoji: '🐄', label: 'Muuu!',       bg: '#475569', shadow: '#1E293B' },
   { id: 'lion',     emoji: '🦁', label: 'Roar!',       bg: '#B45309', shadow: '#78350F' },
-  { id: 'robot',    emoji: '🤖', label: 'Robot',       bg: '#2563EB', shadow: '#1E40AF' },
-  { id: 'powerup',  emoji: '⭐', label: 'Super!',      bg: '#7C3AED', shadow: '#5B21B6' }
+  { id: 'powerup',  emoji: '⭐', label: 'Super!',      bg: '#6366F1', shadow: '#4338CA' }
 ];
 
 let sbActiveBeatId = null;
@@ -18740,44 +18740,231 @@ function playSoundboardPadSound(padId) {
       sbPlayHiHat(ctx, t, 0.45, 0.38);
       break;
     case 'scratch': {
+      // Vinyl Scratch realistico: rumore filtrato bandpass + oscillatore pitch-bend rapido avanti/indietro
+      const noise = ctx.createBufferSource();
+      noise.buffer = getSbNoiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 5.5;
+      bp.frequency.setValueAtTime(650, t);
+      bp.frequency.exponentialRampToValueAtTime(2400, t + 0.08);
+      bp.frequency.exponentialRampToValueAtTime(420, t + 0.17);
+      bp.frequency.exponentialRampToValueAtTime(1900, t + 0.25);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.32, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      noise.connect(bp).connect(ng).connect(ctx.destination);
+      noise.start(t);
+      noise.stop(t + 0.29);
+
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, t);
-      osc.frequency.exponentialRampToValueAtTime(760, t + 0.08);
-      osc.frequency.exponentialRampToValueAtTime(180, t + 0.18);
-      osc.frequency.exponentialRampToValueAtTime(520, t + 0.26);
-      gain.gain.setValueAtTime(0.24, t);
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(840, t + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(175, t + 0.17);
+      osc.frequency.exponentialRampToValueAtTime(620, t + 0.25);
+      gain.gain.setValueAtTime(0.18, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
       osc.connect(gain).connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.3);
+      osc.stop(t + 0.29);
       break;
     }
     case 'airhorn':
-      [392, 493.88, 587.33].forEach((f) => {
+      // Reggaeton / Club Airhorn multi-voce detuned con filtro brillante
+      [392, 493.88, 587.33, 783.99].forEach((f, idx) => {
         const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
         const g = ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(f * 0.94, t);
-        osc.frequency.linearRampToValueAtTime(f, t + 0.05);
-        g.gain.setValueAtTime(0.14, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-        osc.connect(g).connect(ctx.destination);
+        filt.type = 'bandpass';
+        filt.frequency.value = 1450;
+        filt.Q.value = 1.6;
+        osc.frequency.setValueAtTime(f * 0.91, t);
+        osc.frequency.linearRampToValueAtTime(f * (1 + (idx - 1.5) * 0.004), t + 0.045);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.setValueAtTime(0.15, t + 0.34);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+        osc.connect(filt).connect(g).connect(ctx.destination);
         osc.start(t);
-        osc.stop(t + 0.44);
+        osc.stop(t + 0.58);
       });
       break;
     case 'subbass':
-      sbPlayKick(ctx, t, 0.8, 95);
-      sbPlayBassNote(ctx, t, 55, 0.45, 0.5);
+      sbPlayKick(ctx, t, 0.85, 95);
+      sbPlayBassNote(ctx, t, 55, 0.52, 0.55);
       break;
-    case 'note_c':  sbPlaySynthNote(ctx, t, 523.25, 0.36, 0.34, 'triangle'); break;
-    case 'note_d':  sbPlaySynthNote(ctx, t, 587.33, 0.36, 0.34, 'triangle'); break;
-    case 'note_e':  sbPlaySynthNote(ctx, t, 659.25, 0.36, 0.34, 'triangle'); break;
-    case 'note_g':  sbPlaySynthNote(ctx, t, 783.99, 0.36, 0.34, 'triangle'); break;
-    case 'note_a':  sbPlaySynthNote(ctx, t, 880.00, 0.36, 0.34, 'triangle'); break;
-    case 'note_c2': sbPlaySynthNote(ctx, t, 1046.5, 0.38, 0.34, 'triangle'); break;
+    case 'note_c':  sbPlaySynthNote(ctx, t, 523.25, 0.38, 0.36, 'triangle'); break;
+    case 'note_d':  sbPlaySynthNote(ctx, t, 587.33, 0.38, 0.36, 'triangle'); break;
+    case 'note_e':  sbPlaySynthNote(ctx, t, 659.25, 0.38, 0.36, 'triangle'); break;
+    case 'note_f':  sbPlaySynthNote(ctx, t, 698.46, 0.38, 0.36, 'triangle'); break;
+    case 'note_g':  sbPlaySynthNote(ctx, t, 783.99, 0.38, 0.36, 'triangle'); break;
+    case 'note_a':  sbPlaySynthNote(ctx, t, 880.00, 0.38, 0.36, 'triangle'); break;
+    case 'note_b':  sbPlaySynthNote(ctx, t, 987.77, 0.38, 0.36, 'triangle'); break;
+    case 'note_c2': sbPlaySynthNote(ctx, t, 1046.5, 0.40, 0.36, 'triangle'); break;
+    case 'dj_drop': {
+      // Bass Drop 808 da club: attacco punch + discesa sub 165Hz -> 32Hz
+      sbPlayKick(ctx, t, 0.9, 170);
+      const sub = ctx.createOscillator();
+      const g = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(140, t);
+      sub.frequency.exponentialRampToValueAtTime(34, t + 0.72);
+      g.gain.setValueAtTime(0.62, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
+      sub.connect(g).connect(ctx.destination);
+      sub.start(t);
+      sub.stop(t + 0.8);
+      break;
+    }
+    case 'dj_riser': {
+      // DJ Riser: noise sweep risonante + synth che sale verso il drop!
+      const len = Math.floor(ctx.sampleRate * 0.95);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.Q.value = 4.2;
+      filt.frequency.setValueAtTime(280, t);
+      filt.frequency.exponentialRampToValueAtTime(4800, t + 0.9);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.04, t);
+      g.gain.linearRampToValueAtTime(0.32, t + 0.85);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.94);
+      src.connect(filt).connect(g).connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.95);
+
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(1180, t + 0.9);
+      og.gain.setValueAtTime(0.04, t);
+      og.gain.linearRampToValueAtTime(0.16, t + 0.85);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.94);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.95);
+      break;
+    }
+    case 'dj_rewind': {
+      // Vinyl Rewind / Spinback realistico
+      const osc = ctx.createOscillator();
+      const bp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      bp.type = 'bandpass';
+      bp.Q.value = 3;
+      bp.frequency.setValueAtTime(320, t);
+      bp.frequency.exponentialRampToValueAtTime(2800, t + 0.32);
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(1450, t + 0.24);
+      osc.frequency.exponentialRampToValueAtTime(680, t + 0.36);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      osc.connect(bp).connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.4);
+      break;
+    }
+    case 'dj_siren': {
+      // Dub Siren modulata con LFO
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(760, t);
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(8.5, t);
+      lfoG.gain.setValueAtTime(240, t);
+      lfo.connect(lfoG).connect(osc.frequency);
+      g.gain.setValueAtTime(0.26, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.74);
+      lfo.stop(t + 0.74);
+      break;
+    }
+    case 'dj_snareroll':
+      // Rullata accelerata pre-drop da DJ!
+      [0, 0.14, 0.26, 0.36, 0.44, 0.50, 0.55, 0.59, 0.63].forEach((off, idx) => {
+        sbPlaySnare(ctx, t + off, 0.26 + idx * 0.035);
+      });
+      break;
+    case 'dj_wub': {
+      // Dubstep Wobble Bass (sawtooth + lowpass modulato LFO)
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(68, t);
+      filt.type = 'lowpass';
+      filt.Q.value = 7.5;
+      filt.frequency.setValueAtTime(520, t);
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(6.0, t);
+      lfoG.gain.setValueAtTime(420, t);
+      lfo.connect(lfoG).connect(filt.frequency);
+      g.gain.setValueAtTime(0.42, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+      osc.connect(filt).connect(g).connect(ctx.destination);
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.74);
+      lfo.stop(t + 0.74);
+      break;
+    }
+    case 'dj_tape': {
+      // Tape Stop: accordo che rallenta e scende fino a fermarsi
+      [440, 554.37, 659.25].forEach((f) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(48, t + 0.52);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.58);
+      });
+      break;
+    }
+    case 'dj_crowd': {
+      // Crowd Hype / Concerto: applauso + boato filtrato
+      [0, 0.04, 0.09, 0.14, 0.2, 0.27, 0.35].forEach((off) => {
+        sbPlaySnare(ctx, t + off, 0.24);
+      });
+      const len = Math.floor(ctx.sampleRate * 0.65);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(950, t);
+      bp.frequency.linearRampToValueAtTime(1600, t + 0.35);
+      bp.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.linearRampToValueAtTime(0.28, t + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.64);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.65);
+      break;
+    }
     case 'guitar':
       [261.63, 329.63, 392.0, 523.25].forEach((f, i) => sbPlaySynthNote(ctx, t + i * 0.02, f, 0.32, 0.14, 'sawtooth'));
       break;
@@ -21689,6 +21876,7 @@ const pianoTrainingState = {
   active: false,
   step: 0,
   demoRunning: false,
+  demoLoop: false,
   demoTimer: null,
   completedIds: new Set()
 };
@@ -21783,35 +21971,61 @@ function highlightPianoTrainingTarget() {
   }
 }
 
+function syncPianoTrainingDemoButtons() {
+  const demoBtn = document.getElementById('btn-piano-train-demo');
+  const loopBtn = document.getElementById('btn-piano-train-loop');
+  if (demoBtn) {
+    demoBtn.textContent = pianoTrainingState.demoRunning && !pianoTrainingState.demoLoop
+      ? '⏹️ Ferma Demo'
+      : '▶️ Ascolta Demo';
+  }
+  if (loopBtn) {
+    const isLooping = pianoTrainingState.demoRunning && pianoTrainingState.demoLoop;
+    loopBtn.classList.toggle('is-active', isLooping);
+    loopBtn.setAttribute('aria-pressed', String(isLooping));
+    loopBtn.textContent = isLooping ? '⏹️ Ferma Loop' : '🔁 Loop Demo';
+  }
+}
+
 function stopPianoTrainingDemo() {
   if (pianoTrainingState.demoTimer) {
     clearTimeout(pianoTrainingState.demoTimer);
     pianoTrainingState.demoTimer = null;
   }
   pianoTrainingState.demoRunning = false;
-  const demoBtn = document.getElementById('btn-piano-train-demo');
-  if (demoBtn) demoBtn.textContent = '▶️ Ascolta Demo';
+  pianoTrainingState.demoLoop = false;
+  syncPianoTrainingDemoButtons();
   if (!pianoTrainingState.active) clearPianoTrainingKeyHighlights();
   renderPianoTrainingRibbon();
 }
 
-function playPianoTrainingDemo() {
+function playPianoTrainingDemo(loopMode = false) {
   if (pianoTrainingState.demoRunning) {
+    const switchingMode = pianoTrainingState.demoLoop !== Boolean(loopMode);
     stopPianoTrainingDemo();
-    return;
+    if (!switchingMode) return;
   }
   stopPianoTraining(false);
   const song = getCurrentTrainingSong();
   if (!song) return;
 
   pianoTrainingState.demoRunning = true;
+  pianoTrainingState.demoLoop = Boolean(loopMode);
   pianoTrainingState.step = 0;
-  const demoBtn = document.getElementById('btn-piano-train-demo');
-  if (demoBtn) demoBtn.textContent = '⏹️ Ferma Demo';
+  syncPianoTrainingDemoButtons();
 
   const beatMs = Math.round(60000 / song.bpm);
   const playStep = (idx) => {
-    if (!pianoTrainingState.demoRunning || idx >= song.notes.length) {
+    if (!pianoTrainingState.demoRunning) return;
+    const currentSong = getCurrentTrainingSong();
+    if (!currentSong || idx >= currentSong.notes.length) {
+      if (pianoTrainingState.demoLoop && pianoTrainingState.demoRunning) {
+        pianoTrainingState.step = 0;
+        clearPianoTrainingKeyHighlights();
+        renderPianoTrainingRibbon();
+        pianoTrainingState.demoTimer = setTimeout(() => playStep(0), Math.max(420, Math.round(beatMs * 1.4)));
+        return;
+      }
       stopPianoTrainingDemo();
       pianoTrainingState.step = 0;
       renderPianoTrainingRibbon();
@@ -21821,13 +22035,14 @@ function playPianoTrainingDemo() {
     renderPianoTrainingRibbon();
     clearPianoTrainingKeyHighlights();
 
-    const [midi, beats] = song.notes[idx];
+    const [midi, beats] = currentSong.notes[idx];
     const keyObj = pianoState.keys.find((k) => k.midi === midi);
     const keyEl = document.getElementById(`piano-key-${midi}`);
     if (keyEl) keyEl.classList.add('is-train-target');
     if (keyObj && keyEl) triggerPianoKeyElement(keyEl, keyObj, true);
 
-    pianoTrainingState.demoTimer = setTimeout(() => playStep(idx + 1), Math.max(150, Math.round(beats * beatMs)));
+    const curBeatMs = Math.round(60000 / currentSong.bpm);
+    pianoTrainingState.demoTimer = setTimeout(() => playStep(idx + 1), Math.max(150, Math.round(beats * curBeatMs)));
   };
 
   playStep(0);
@@ -22158,6 +22373,7 @@ function initPianoStudioDecks() {
   // Controlli Training
   const trainToggle = document.getElementById('btn-piano-train-toggle');
   const trainDemo = document.getElementById('btn-piano-train-demo');
+  const trainLoop = document.getElementById('btn-piano-train-loop');
   const trainReset = document.getElementById('btn-piano-train-reset');
   if (trainToggle) {
     trainToggle.addEventListener('click', () => {
@@ -22166,7 +22382,10 @@ function initPianoStudioDecks() {
     });
   }
   if (trainDemo) {
-    trainDemo.addEventListener('click', () => playPianoTrainingDemo());
+    trainDemo.addEventListener('click', () => playPianoTrainingDemo(false));
+  }
+  if (trainLoop) {
+    trainLoop.addEventListener('click', () => playPianoTrainingDemo(true));
   }
   if (trainReset) {
     trainReset.addEventListener('click', () => {

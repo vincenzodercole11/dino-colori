@@ -9691,10 +9691,68 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%) !important;
 }
 
-/* Fullscreen compatto: nascondi deck ingombranti solo se non in training/base, o rendili ultra-sottili */
+.piano-studio-btn.is-loop.is-active {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  border-color: #c2410c !important;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.35);
+}
+
+/* Fullscreen Piano Studio: Presets Basi + Training (con Loop!) SEMPRE visibili e compatti sopra la tastiera gigante! */
 #panel-pianoforte.is-game-fullscreen .piano-studio-decks,
 #panel-pianoforte:fullscreen .piano-studio-decks {
+  display: grid !important;
+  grid-template-columns: 1.25fr 1fr !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-deck-card,
+#panel-pianoforte:fullscreen .piano-deck-card {
+  padding: 5px 8px !important;
+  gap: 4px !important;
+  border-radius: 12px !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-deck-head,
+#panel-pianoforte:fullscreen .piano-deck-head {
   display: none !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-song-pills,
+#panel-pianoforte:fullscreen .piano-song-pills,
+#panel-pianoforte.is-game-fullscreen .piano-backing-pills,
+#panel-pianoforte:fullscreen .piano-backing-pills {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 4px !important;
+  scrollbar-width: none;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-song-pill,
+#panel-pianoforte:fullscreen .piano-song-pill,
+#panel-pianoforte.is-game-fullscreen .piano-backing-pill,
+#panel-pianoforte:fullscreen .piano-backing-pill,
+#panel-pianoforte.is-game-fullscreen .piano-studio-btn,
+#panel-pianoforte:fullscreen .piano-studio-btn {
+  padding: 3px 8px !important;
+  font-size: 0.74rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-training-ribbon,
+#panel-pianoforte:fullscreen .piano-training-ribbon,
+#panel-pianoforte.is-game-fullscreen .piano-scale-hint,
+#panel-pianoforte:fullscreen .piano-scale-hint {
+  display: none !important;
+}
+
+#panel-pianoforte.is-game-fullscreen .piano-backing-live,
+#panel-pianoforte:fullscreen .piano-backing-live {
+  padding: 2px 6px !important;
+  font-size: 0.72rem !important;
 }
 
 @media (max-width: 900px) {
