@@ -9703,6 +9703,285 @@ body.ufs-landscape-layout #panel-canzoni.is-game-fullscreen .song-card-emoji {
   }
 }
 
+/* ==========================================================================
+   OTTIMIZZAZIONE UX SCHERMO INTERO UNIVERSALE PER OGNI GIOCO (26 ATTIVITÀ)
+   ========================================================================== */
+
+/* 1) Barra HUD flottante ad alto contrasto con safe-area (mai coperta da notch/punch-hole e leggibile su chiaro e scuro) */
+.universal-fs-hud {
+  top: max(8px, env(safe-area-inset-top, 8px)) !important;
+  right: max(10px, env(safe-area-inset-right, 10px)) !important;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+}
+
+.universal-fs-hud .fs-hud-btn {
+  min-height: 36px;
+  padding: 6px 12px !important;
+  font-size: 0.82rem !important;
+  font-weight: 800;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* 2) Arene 3D & Arcade Immersive a 100dvh senza scroll (Basket 3D, Carrozzeria 360°, Dino Park) */
+#panel-basket.is-game-fullscreen,
+#panel-basket:fullscreen,
+#panel-carrozzeria.is-game-fullscreen,
+#panel-carrozzeria:fullscreen,
+#panel-dinopark.is-game-fullscreen,
+#panel-dinopark:fullscreen {
+  overflow: hidden !important;
+  padding: max(8px, env(safe-area-inset-top, 8px))
+           max(10px, env(safe-area-inset-right, 10px))
+           max(8px, env(safe-area-inset-bottom, 8px))
+           max(10px, env(safe-area-inset-left, 10px)) !important;
+}
+
+#panel-basket.is-game-fullscreen,
+#panel-basket:fullscreen,
+#panel-carrozzeria.is-game-fullscreen,
+#panel-carrozzeria:fullscreen {
+  background: #0f172a !important;
+}
+
+#panel-basket.is-game-fullscreen .storybook-shell,
+#panel-basket:fullscreen .storybook-shell,
+#panel-carrozzeria.is-game-fullscreen .storybook-shell,
+#panel-carrozzeria:fullscreen .storybook-shell,
+#panel-dinopark.is-game-fullscreen .storybook-shell,
+#panel-dinopark:fullscreen .storybook-shell {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+}
+
+/* Basket 3D Fullscreen: Campo gigante + scoreboard compatto */
+#panel-basket.is-game-fullscreen .basket-top-bar,
+#panel-basket:fullscreen .basket-top-bar {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding-right: 175px;
+  gap: 6px;
+}
+
+#panel-basket.is-game-fullscreen .basket-stage-wrap,
+#panel-basket:fullscreen .basket-stage-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+#panel-basket.is-game-fullscreen #basket-canvas,
+#panel-basket:fullscreen #basket-canvas {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+#panel-basket.is-game-fullscreen .basket-custom-dock,
+#panel-basket:fullscreen .basket-custom-dock {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  gap: 6px !important;
+}
+
+body.ufs-landscape-layout #panel-basket.is-game-fullscreen .basket-custom-dock {
+  display: none !important;
+}
+
+/* Carrozzeria 360° Fullscreen: Showroom 3D gigante + dock compatto */
+#panel-carrozzeria.is-game-fullscreen .garage-topbar,
+#panel-carrozzeria:fullscreen .garage-topbar {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding-right: 175px;
+  gap: 6px;
+}
+
+#panel-carrozzeria.is-game-fullscreen .garage-stage-wrap,
+#panel-carrozzeria:fullscreen .garage-stage-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+#panel-carrozzeria.is-game-fullscreen #garage-canvas,
+#panel-carrozzeria:fullscreen #garage-canvas {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+#panel-carrozzeria.is-game-fullscreen .garage-vehicles-strip,
+#panel-carrozzeria:fullscreen .garage-vehicles-strip,
+#panel-carrozzeria.is-game-fullscreen .garage-custom-panel,
+#panel-carrozzeria:fullscreen .garage-custom-panel {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+}
+
+body.ufs-landscape-layout #panel-carrozzeria.is-game-fullscreen .garage-custom-panel {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  align-items: center;
+  max-height: 68px;
+}
+
+/* Dino Park Fullscreen: Canvas gigante + controlli compatti */
+#panel-dinopark.is-game-fullscreen .dinopark-toolbar,
+#panel-dinopark:fullscreen .dinopark-toolbar {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding-right: 175px;
+  gap: 6px;
+}
+
+#panel-dinopark.is-game-fullscreen .dinopark-stage-wrap,
+#panel-dinopark:fullscreen .dinopark-stage-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#panel-dinopark.is-game-fullscreen #dinopark-canvas,
+#panel-dinopark:fullscreen #dinopark-canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain;
+}
+
+#panel-dinopark.is-game-fullscreen .dinopark-controls-box,
+#panel-dinopark:fullscreen .dinopark-controls-box {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+}
+
+/* 3) Mappamondo 3D & Corpo Umano 3D Fullscreen: Stage 3D molto più grande e leggibile */
+#panel-mappamondo.is-game-fullscreen,
+#panel-mappamondo:fullscreen {
+  background: linear-gradient(180deg, #0b1120 0%, #172554 100%) !important;
+}
+
+#panel-mappamondo.is-game-fullscreen .storybook-shell,
+#panel-mappamondo:fullscreen .storybook-shell {
+  max-width: 1240px !important;
+}
+
+#panel-mappamondo.is-game-fullscreen .world-toolbar,
+#panel-mappamondo:fullscreen .world-toolbar,
+#panel-corpo.is-game-fullscreen .corpo-toolbar,
+#panel-corpo:fullscreen .corpo-toolbar,
+#panel-citta.is-game-fullscreen .citta-toolbar,
+#panel-citta:fullscreen .citta-toolbar,
+#panel-memory.is-game-fullscreen .memory-toolbar,
+#panel-memory:fullscreen .memory-toolbar {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+}
+
+#panel-mappamondo.is-game-fullscreen .world-globe-3d-wrap,
+#panel-mappamondo:fullscreen .world-globe-3d-wrap {
+  height: clamp(320px, 64dvh, 640px) !important;
+}
+
+#panel-corpo.is-game-fullscreen .corpo-3d-wrap,
+#panel-corpo:fullscreen .corpo-3d-wrap {
+  min-height: clamp(300px, 56dvh, 560px) !important;
+}
+
+/* 4) Memory Magico & Quiz Città Fullscreen: griglia centrata e ben visibile senza scroll continuo */
+#panel-memory.is-game-fullscreen .storybook-shell,
+#panel-memory:fullscreen .storybook-shell {
+  max-width: 960px !important;
+}
+
+#panel-memory.is-game-fullscreen .memory-board-grid,
+#panel-memory:fullscreen .memory-board-grid {
+  width: 100% !important;
+  max-width: min(820px, 100%) !important;
+  margin: 0 auto !important;
+  gap: 8px !important;
+}
+
+#panel-citta.is-game-fullscreen .citta-photo-frame,
+#panel-citta:fullscreen .citta-photo-frame {
+  max-height: clamp(220px, 44dvh, 420px) !important;
+}
+
+/* 5) Cartoni & Spidey Fullscreen: Palco 3D .GLB ampio e protagonista (anche su smartphone!) */
+#panel-cartoni.is-game-fullscreen .storybook-shell,
+#panel-cartoni:fullscreen .storybook-shell,
+#panel-spidey.is-game-fullscreen .storybook-shell,
+#panel-spidey:fullscreen .storybook-shell {
+  max-width: 1200px !important;
+}
+
+#panel-cartoni.is-game-fullscreen .spidey-portrait-stage,
+#panel-cartoni:fullscreen .spidey-portrait-stage,
+#panel-spidey.is-game-fullscreen .spidey-portrait-stage,
+#panel-spidey:fullscreen .spidey-portrait-stage {
+  height: clamp(290px, 50dvh, 460px) !important;
+  max-height: none !important;
+}
+
+/* 6) Esplora Dinosauri, Mescola Colori, Uova Dinosauro Fullscreen: mai tagliati in alto su smartphone */
+#panel-esplora.is-game-fullscreen .storybook-shell,
+#panel-esplora:fullscreen .storybook-shell,
+#panel-mescola.is-game-fullscreen .storybook-shell,
+#panel-mescola:fullscreen .storybook-shell,
+#panel-uova.is-game-fullscreen .storybook-shell,
+#panel-uova:fullscreen .storybook-shell {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-width: 1080px !important;
+  margin: 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 4px 12px 28px !important;
+}
+
+/* 7) Lavagna Magneti Fullscreen: lavagna ampia + lista magneti sempre drag-and-drop comoda */
+#panel-magneti.is-game-fullscreen .magneti-board-wrap,
+#panel-magneti:fullscreen .magneti-board-wrap {
+  flex: 1 1 auto !important;
+  min-height: clamp(260px, 50dvh, 520px) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

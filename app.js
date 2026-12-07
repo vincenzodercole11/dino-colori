@@ -13086,6 +13086,25 @@ function initCueAndBowlingGames() {
 
 let activeUniversalFsPanel = null;
 let ufsWantLandscape = true;
+let ufsDispatchingResize = false;
+
+function refreshAllFullscreenCanvases() {
+  setTimeout(() => {
+    if (typeof syncBiliardoPowerUI === 'function') syncBiliardoPowerUI(0, bilPresetPowerPct);
+    if (typeof drawBiliardoScene === 'function') drawBiliardoScene();
+    if (typeof drawBowlingScene === 'function') drawBowlingScene();
+    if (typeof drawRigoriScene === 'function') drawRigoriScene();
+    if (typeof drawRunnerSceneFrame === 'function') drawRunnerSceneFrame();
+    if (typeof drawPuzzleScene === 'function') drawPuzzleScene();
+    if (typeof drawCanzoniStage === 'function') drawCanzoniStage();
+    // Notifica tutti i canvas WebGL 3D (Basket, Carrozzeria, Mappamondo, Corpo, Cartoni/Spidey) e 2D (Magneti, Grafia, DinoPark)
+    ufsDispatchingResize = true;
+    try {
+      window.dispatchEvent(new Event('resize'));
+    } catch (_) {}
+    setTimeout(() => { ufsDispatchingResize = false; }, 30);
+  }, 55);
+}
 
 function syncUniversalFullscreenOrientation() {
   const btnRotate = document.getElementById('btn-ufs-rotate');
@@ -13116,15 +13135,7 @@ function syncUniversalFullscreenOrientation() {
     if (btnRotate) btnRotate.textContent = '🔄 Orizzontale';
   }
 
-  setTimeout(() => {
-    syncBiliardoPowerUI(0, bilPresetPowerPct);
-    drawBiliardoScene();
-    drawBowlingScene();
-    drawRigoriScene();
-    drawRunnerSceneFrame();
-    if (typeof drawPuzzleScene === 'function') drawPuzzleScene();
-    if (typeof drawCanzoniStage === 'function') drawCanzoniStage();
-  }, 40);
+  refreshAllFullscreenCanvases();
 }
 
 function openActiveGameFullscreen(specificPanelEl = null) {
@@ -13153,9 +13164,6 @@ function openActiveGameFullscreen(specificPanelEl = null) {
     'panel-memory',
     'panel-mappamondo',
     'panel-citta',
-    'panel-dinopark',
-    'panel-carrozzeria',
-    'panel-basket',
     'panel-animali',
     'panel-esplora',
     'panel-mescola',
@@ -13163,10 +13171,11 @@ function openActiveGameFullscreen(specificPanelEl = null) {
   ].includes(panel.id);
 
   activeUniversalFsPanel = panel;
-  // I pannelli a schede (Cartoni, Spidey, Animali, Dinosauri) restano verticali su smartphone; i campi di gioco ruotano in orizzontale!
+  // I pannelli a schede restano verticali su smartphone; le arene di gioco (sport, corsa, 3D, puzzle, piano, dinopark) usano l'orientamento orizzontale!
   ufsWantLandscape = !isScrollableCardPanel;
   document.body.classList.add('game-panel-fs-active');
   panel.classList.add('is-game-fullscreen');
+  panel.scrollTop = 0;
 
   // Sposta #universal-fs-hud DENTRO il pannello così resta visibile sia col Fullscreen nativo sia ruotato a 90°!
   const hud = document.getElementById('universal-fs-hud');
@@ -13197,7 +13206,7 @@ function openActiveGameFullscreen(specificPanelEl = null) {
   }
 
   syncUniversalFullscreenOrientation();
-  setTimeout(syncUniversalFullscreenOrientation, 160);
+  setTimeout(syncUniversalFullscreenOrientation, 180);
 }
 
 function exitUniversalGameFullscreen(exitNative = true) {
@@ -13234,11 +13243,7 @@ function exitUniversalGameFullscreen(exitNative = true) {
     }
   }
 
-  setTimeout(() => {
-    syncBiliardoPowerUI(0, bilPresetPowerPct);
-    drawBiliardoScene();
-    drawBowlingScene();
-  }, 80);
+  refreshAllFullscreenCanvases();
 }
 
 function initUniversalGameFullscreen() {
@@ -13286,6 +13291,7 @@ function initUniversalGameFullscreen() {
   }
 
   const onViewportChange = () => {
+    if (ufsDispatchingResize) return;
     if (activeUniversalFsPanel) {
       syncUniversalFullscreenOrientation();
     }
