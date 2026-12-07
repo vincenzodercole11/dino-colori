@@ -14035,6 +14035,7 @@ let puzShapeId = 'rect_dino';
 let puzPieceCount = 6;
 let puzCutStyle = 'jigsaw'; // 'jigsaw' | 'rect' | 'tri' | 'poly'
 let puzShowGuide = true;
+let puzHardMode = false;
 
 let puzPieces = [];
 let puzTopZ = 10;
@@ -16247,8 +16248,8 @@ function drawPuzzleScene() {
     ctx.restore();
   }
 
-  // 3. Feedback visivo del Campo Semi-Magnetico quando il pezzo si avvicina alla sua sede!
-  if (puzActiveDrag && puzActiveDrag.piece) {
+  // 3. Feedback visivo del Campo Semi-Magnetico quando il pezzo si avvicina alla sua sede (disabilitato in Modalità Difficile!)
+  if (!puzHardMode && puzActiveDrag && puzActiveDrag.piece) {
     const dp = puzActiveDrag.piece;
     const { snapRadius, magnetFieldRadius } = getPuzzleMagnetMetrics(dp);
     const rawX = puzActiveDrag.rawX ?? dp.cx;
@@ -16298,7 +16299,7 @@ function drawPuzzleScene() {
     const maxTrayDim = puzPieceCount <= 6 ? 128 : puzPieceCount <= 12 ? 96 : 74;
     const bigDim = Math.max(p.sw, p.sh);
     const trayScale = inTray && bigDim > maxTrayDim ? maxTrayDim / bigDim : 1.0;
-    const magPull = isGrabbed ? (puzActiveDrag.magnetPull || 0) : 0;
+    const magPull = isGrabbed && !puzHardMode ? (puzActiveDrag.magnetPull || 0) : 0;
     const drawScale = isGrabbed ? 1.05 - magPull * 0.05 : trayScale;
 
     ctx.save();
@@ -16308,7 +16309,7 @@ function drawPuzzleScene() {
 
     const shadowLift = isGrabbed ? 1 - magPull * 0.65 : 1;
     ctx.shadowColor = isGrabbed
-      ? magPull > 0.35
+      ? !puzHardMode && magPull > 0.35
         ? 'rgba(34, 197, 94, 0.55)'
         : 'rgba(0, 0, 0, 0.48)'
       : 'rgba(0, 0, 0, 0.30)';
@@ -16556,14 +16557,66 @@ function initMagicPuzzleGame() {
     });
   });
 
-  // Pulsanti essenziali: Guida, Aiutino, Mescola + controlli rapidi Schermo Intero!
+  // Pulsanti essenziali: Guida, Difficile, Aiutino, Mescola + controlli rapidi Schermo Intero!
   const btnGuide = document.getElementById('btn-puzzle-guide');
   const guideLabel = document.getElementById('puzzle-guide-label');
+  const btnHard = document.getElementById('btn-puzzle-hard');
+  const hardLabel = document.getElementById('puzzle-hard-label');
+
+  const syncPuzzleGuideUI = () => {
+    if (btnGuide) btnGuide.setAttribute('aria-pressed', String(puzShowGuide));
+    if (guideLabel) guideLabel.textContent = puzShowGuide ? 'Guida ON' : 'Guida OFF';
+  };
+
+  const setPuzzleHardMode = (isHard, withFeedback = true) => {
+    puzHardMode = Boolean(isHard);
+    document.querySelectorAll('[data-puz-diff]').forEach((b) => {
+      const act = (b.dataset.puzDiff === 'hard') === puzHardMode;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
+    });
+    if (btnHard) {
+      btnHard.setAttribute('aria-pressed', String(puzHardMode));
+      btnHard.classList.toggle('primary-orange', puzHardMode);
+    }
+    if (hardLabel) {
+      hardLabel.textContent = puzHardMode ? 'Difficile ON' : 'Difficile OFF';
+    }
+    // In modalità difficile disattiva automaticamente la guida sotto la sagoma (resta comunque riattivabile)
+    puzShowGuide = !puzHardMode;
+    syncPuzzleGuideUI();
+    const shapeDef = getActivePuzzleShapeDef();
+    const cellDefs = buildPuzzleCellDefinitions(shapeDef, puzPieceCount, puzCutStyle);
+    rebuildBoardBackgroundCache(shapeDef, cellDefs);
+    drawPuzzleScene();
+    if (withFeedback) {
+      playSportSound('puzzle_pickup', 0.78, puzHardMode ? 1.18 : 0.96);
+      if (typeof showDinoToast === 'function') {
+        showDinoToast(
+          puzHardMode
+            ? '🔥 Modalità Difficile: nessun pezzo evidenziato sul risultato!'
+            : '😊 Modalità Normale: guida e calamita attive!'
+        );
+      }
+    }
+  };
+
+  document.querySelectorAll('[data-puz-diff]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPuzzleHardMode(btn.dataset.puzDiff === 'hard', true);
+    });
+  });
+
+  if (btnHard) {
+    btnHard.addEventListener('click', () => {
+      setPuzzleHardMode(!puzHardMode, true);
+    });
+  }
+
   if (btnGuide) {
     btnGuide.addEventListener('click', () => {
       puzShowGuide = !puzShowGuide;
-      btnGuide.setAttribute('aria-pressed', String(puzShowGuide));
-      if (guideLabel) guideLabel.textContent = puzShowGuide ? 'Guida ON' : 'Guida OFF';
+      syncPuzzleGuideUI();
       playSportSound('puzzle_pickup', 0.72, 1.1);
       const shapeDef = getActivePuzzleShapeDef();
       const cellDefs = buildPuzzleCellDefinitions(shapeDef, puzPieceCount, puzCutStyle);
@@ -16694,12 +16747,11 @@ function initMagicPuzzleGame() {
     puzActiveDrag.rawX = rawX;
     puzActiveDrag.rawY = rawY;
 
-    // ATTRAZIONE SEMI-MAGNETICA: attira dolcemente il pezzo verso la sua casella quando ci passa vicino,
-    // ma lascia sempre libertà alla mano di allontanarlo se vuole continuare a muoverlo!
+    // ATTRAZIONE SEMI-MAGNETICA (disattivata in Modalità Difficile per non rivelare la posizione!):
     const { snapRadius, magnetFieldRadius } = getPuzzleMagnetMetrics(p);
     const rawDist = Math.hypot(rawX - p.homeCx, rawY - p.homeCy);
 
-    if (rawX < PUZ_TRAY_X0 - 10 && rawDist < magnetFieldRadius) {
+    if (!puzHardMode && rawX < PUZ_TRAY_X0 - 10 && rawDist < magnetFieldRadius) {
       const t = 1 - rawDist / magnetFieldRadius; // 0 al bordo esterno -> 1 al centro esatto
       const pull =
         rawDist < snapRadius * 0.45

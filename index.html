@@ -1530,6 +1530,12 @@
             <button type="button" class="template-pill" data-puz-cut="poly">⬢ Geometrici</button>
           </div>
 
+          <div class="puzzle-opt-group" role="group" aria-label="Difficoltà del puzzle">
+            <span class="puzzle-opt-label">🔥 Sfida:</span>
+            <button type="button" class="template-pill is-active" data-puz-diff="normal">😊 Normale</button>
+            <button type="button" class="template-pill" data-puz-diff="hard">🔥 Difficile</button>
+          </div>
+
           <div class="puzzle-opt-group" id="puzzle-cat-bar" role="group" aria-label="Categoria puzzle">
             <span class="puzzle-opt-label">🎨 Tema:</span>
             <button type="button" class="template-pill is-active" data-puz-cat="tutti">🌟 Tutti (68)</button>
@@ -1569,6 +1575,10 @@
             <button type="button" class="tactile-btn primary-blue" id="btn-puzzle-guide" aria-pressed="true" title="Mostra o nascondi il disegno guida sotto la sagoma">
               <span>👁️</span>
               <span id="puzzle-guide-label">Guida ON</span>
+            </button>
+            <button type="button" class="tactile-btn" id="btn-puzzle-hard" aria-pressed="false" title="Modalità Difficile: nessun pezzo evidenziato sul risultato">
+              <span>🔥</span>
+              <span id="puzzle-hard-label">Difficile OFF</span>
             </button>
             <button type="button" class="tactile-btn primary-green" id="btn-puzzle-hint" title="Posiziona un pezzo di aiuto">
               <span>💡</span>
@@ -2369,6 +2379,6 @@
   <script src="vendor/three.min.js"></script>
   <script src="vendor/DRACOLoader.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
-  <script src="app.js?v=65"></script>
+  <script src="app.js?v=66"></script>
 </body>
 </html>
